@@ -12,5 +12,12 @@ public sealed record ScenarioResult<TResult>(TResult Minimum, TResult Maximum, T
     /// <summary>Gets the result of a scenario.</summary>
     /// <param name="scenario">The scenario.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="scenario"/> is not a defined value.</exception>
-    public TResult this[Scenario scenario] => throw new NotImplementedException();
+    public TResult this[Scenario scenario] => scenario switch
+    {
+        Scenario.Minimum => Minimum,
+        Scenario.Maximum => Maximum,
+        Scenario.Average => Average,
+        Scenario.Random => Random,
+        _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The scenario is not a defined value."),
+    };
 }

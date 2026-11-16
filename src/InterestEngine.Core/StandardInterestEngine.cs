@@ -13,5 +13,5 @@ public sealed class StandardInterestEngine(InterestEngineOptions options, IRateS
     : InterestEngineBase<PeriodResult>(options, rateSelector)
 {
     /// <inheritdoc />
-    protected override PeriodResult CreateResult(PeriodResult result) => throw new NotImplementedException();
+    protected override PeriodResult CreateResult(PeriodResult result) => result;
 }

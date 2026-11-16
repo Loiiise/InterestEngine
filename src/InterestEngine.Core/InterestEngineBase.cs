@@ -13,6 +13,9 @@ namespace InterestEngine.Core;
 public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     where TResult : PeriodResult
 {
+    private readonly InterestEngineOptions _options;
+    private readonly IRateSelector _rateSelector;
+
     /// <summary>Creates the engine.</summary>
     /// <param name="options">The configuration.</param>
     /// <param name="rateSelector">
@@ -27,29 +30,44 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     /// </exception>
     protected InterestEngineBase(InterestEngineOptions options, IRateSelector? rateSelector = null)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(options);
+        if (!Enum.IsDefined(options.Period))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.Period,
+                "The period is not a defined value.");
+        }
+
+        if (rateSelector is null && (options.InterestRate.IsRange || options.InflationRate is { IsRange: true }))
+        {
+            throw new ArgumentException(FixedRateSelector.RangeMessage, nameof(options));
+        }
+
+        _options = options;
+        _rateSelector = rateSelector ?? FixedRateSelector.Instance;
     }
 
     /// <inheritdoc />
-    public Period Period => throw new NotImplementedException();
+    public Period Period => _options.Period;
 
     /// <inheritdoc />
-    public TResult CalculateFinal(decimal startingAmount, int periods) => throw new NotImplementedException();
+    public TResult CalculateFinal(decimal startingAmount, int periods) => CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     public TResult CalculateFinal(decimal startingAmount, IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     public IReadOnlyList<TResult> CalculatePeriods(decimal startingAmount, int periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
     public IReadOnlyList<TResult> CalculatePeriods(decimal startingAmount, IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
-    public IInterestSimulation<TResult> StartSimulation(decimal startingAmount) => throw new NotImplementedException();
+    public IInterestSimulation<TResult> StartSimulation(decimal startingAmount) => new Simulation(this, startingAmount);
 
     /// <summary>
     /// Schedules deposits or payments for a period, on top of the ones passed in. Called once per period, after the
@@ -61,4 +79,81 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     /// <summary>Turns the calculated figures of a period into this engine's result.</summary>
     /// <param name="result">The figures of the period.</param>
     protected abstract TResult CreateResult(PeriodResult result);
+
+    private TResult CalculatePeriod(
+        decimal startingAmount,
+        TResult? previous,
+        decimal pendingAdjustment,
+        PeriodInput? input)
+    {
+        var periodNumber = (previous?.PeriodNumber ?? 0) + 1;
+        var openingBalance = previous?.ClosingBalance ?? new Amount(startingAmount, startingAmount);
+        var interestRate = _rateSelector.SelectInterestRate(input?.InterestRate ?? _options.InterestRate);
+        var inflationRate = _rateSelector.SelectInflationRate(
+            input?.InflationRate ?? _options.InflationRate ?? default);
+
+        var scheduled = GetScheduledAdjustment(new PeriodContext
+        {
+            PeriodNumber = periodNumber,
+            OpeningBalance = openingBalance.Nominal,
+            InterestRate = interestRate,
+            InflationRate = inflationRate,
+            Previous = previous,
+        });
+
+        var adjustmentAtStart = pendingAdjustment + (input?.AdjustmentAtStart ?? 0m) + scheduled.AtStart;
+        var adjustmentAtEnd = (input?.AdjustmentAtEnd ?? 0m) + scheduled.AtEnd;
+        var balanceBeforeInterest = openingBalance.Nominal + adjustmentAtStart;
+        var interest = balanceBeforeInterest * interestRate;
+        var closingBalance = balanceBeforeInterest + interest + adjustmentAtEnd;
+
+        // Adjustments at the start are deflated by the price index at the start, everything else by the one at the end.
+        var openingIndex = previous?.PriceIndex ?? 1m;
+        var closingIndex = openingIndex * (1m + inflationRate);
+        var adjustment = new Amount(
+            adjustmentAtStart + adjustmentAtEnd,
+            adjustmentAtStart / openingIndex + adjustmentAtEnd / closingIndex);
+        var interestAmount = new Amount(interest, interest / closingIndex);
+
+        return CreateResult(new PeriodResult
+        {
+            PeriodNumber = periodNumber,
+            InterestRate = interestRate,
+            InflationRate = inflationRate,
+            RealInterestRate = (1m + interestRate) / (1m + inflationRate) - 1m,
+            PriceIndex = closingIndex,
+            OpeningBalance = openingBalance,
+            Adjustment = adjustment,
+            Interest = interestAmount,
+            ClosingBalance = new Amount(closingBalance, closingBalance / closingIndex),
+            TotalAdjustments = Add(previous?.TotalAdjustments, adjustment),
+            TotalInterest = Add(previous?.TotalInterest, interestAmount),
+        });
+    }
+
+    private static Amount Add(Amount? total, Amount amount) =>
+        total is { } sum ? new Amount(sum.Nominal + amount.Nominal, sum.Real + amount.Real) : amount;
+
+    /// <summary>Holds the state of one step-by-step calculation; the engine itself stays stateless.</summary>
+    private sealed class Simulation(InterestEngineBase<TResult> engine, decimal startingAmount)
+        : IInterestSimulation<TResult>
+    {
+        private readonly List<TResult> _results = [];
+        private decimal _pendingAdjustment;
+
+        public int PeriodsCompleted => _results.Count;
+
+        public IReadOnlyList<TResult> Results => _results;
+
+        public void Adjust(decimal amount) => _pendingAdjustment += amount;
+
+        public TResult Next(PeriodInput? input = null)
+        {
+            // Nothing changes until the period is calculated, so a rejected input leaves the simulation as it was.
+            var result = engine.CalculatePeriod(startingAmount, _results.LastOrDefault(), _pendingAdjustment, input);
+            _results.Add(result);
+            _pendingAdjustment = 0m;
+            return result;
+        }
+    }
 }

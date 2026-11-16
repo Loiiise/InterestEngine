@@ -8,6 +8,8 @@ namespace InterestEngine.Core;
 /// </summary>
 public sealed class ScenarioRateSelector : IRateSelector
 {
+    private readonly IRandomSource _randomSource;
+
     /// <summary>Creates the selector.</summary>
     /// <param name="scenario">The scenario to follow.</param>
     /// <param name="randomSource">
@@ -17,15 +19,39 @@ public sealed class ScenarioRateSelector : IRateSelector
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="scenario"/> is not a defined value.</exception>
     public ScenarioRateSelector(Scenario scenario, IRandomSource? randomSource = null)
     {
-        throw new NotImplementedException();
+        if (!Enum.IsDefined(scenario))
+        {
+            throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "The scenario is not a defined value.");
+        }
+
+        Scenario = scenario;
+        _randomSource = randomSource ?? new SystemRandomSource();
     }
 
     /// <summary>The scenario this selector follows.</summary>
-    public Scenario Scenario => throw new NotImplementedException();
+    public Scenario Scenario { get; }
 
     /// <inheritdoc />
-    public decimal SelectInterestRate(Rate rate) => throw new NotImplementedException();
+    public decimal SelectInterestRate(Rate rate) => Select(rate, forMinimum: rate.Minimum, forMaximum: rate.Maximum);
 
     /// <inheritdoc />
-    public decimal SelectInflationRate(Rate rate) => throw new NotImplementedException();
+    public decimal SelectInflationRate(Rate rate) => Select(rate, forMinimum: rate.Maximum, forMaximum: rate.Minimum);
+
+    private decimal Select(Rate rate, decimal forMinimum, decimal forMaximum)
+    {
+        // A fixed rate never consumes a random number.
+        if (!rate.IsRange)
+        {
+            return rate.Minimum;
+        }
+
+        return Scenario switch
+        {
+            Scenario.Minimum => forMinimum,
+            Scenario.Maximum => forMaximum,
+            Scenario.Average => (rate.Minimum + rate.Maximum) / 2m,
+            // Random: the constructor rejects undefined scenarios.
+            _ => rate.Minimum + (rate.Maximum - rate.Minimum) * _randomSource.NextFraction(),
+        };
+    }
 }

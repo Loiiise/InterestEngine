@@ -9,6 +9,12 @@ namespace InterestEngine.Core;
 /// </remarks>
 public readonly record struct Rate
 {
+    private Rate(decimal minimum, decimal maximum)
+    {
+        Minimum = minimum;
+        Maximum = maximum;
+    }
+
     /// <summary>The lowest value of the range; equal to <see cref="Maximum"/> for a fixed rate.</summary>
     public decimal Minimum { get; }
 
@@ -16,17 +22,30 @@ public readonly record struct Rate
     public decimal Maximum { get; }
 
     /// <summary>Whether <see cref="Minimum"/> and <see cref="Maximum"/> differ.</summary>
-    public bool IsRange => throw new NotImplementedException();
+    public bool IsRange => Minimum != Maximum;
 
     /// <summary>Creates a fixed rate.</summary>
     /// <param name="rate">The rate as a fraction, e.g. <c>0.05m</c> for 5 %.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="rate"/> is -100 % or lower.</exception>
-    public static Rate Fixed(decimal rate) => throw new NotImplementedException();
+    public static Rate Fixed(decimal rate)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rate, -1m);
+        return new Rate(rate, rate);
+    }
 
     /// <summary>Creates a range of rates.</summary>
     /// <param name="minimum">The lowest rate as a fraction.</param>
     /// <param name="maximum">The highest rate as a fraction.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="minimum"/> is -100 % or lower.</exception>
     /// <exception cref="ArgumentException"><paramref name="maximum"/> is lower than <paramref name="minimum"/>.</exception>
-    public static Rate Range(decimal minimum, decimal maximum) => throw new NotImplementedException();
+    public static Rate Range(decimal minimum, decimal maximum)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(minimum, -1m);
+        if (maximum < minimum)
+        {
+            throw new ArgumentException("The maximum is lower than the minimum.", nameof(maximum));
+        }
+
+        return new Rate(minimum, maximum);
+    }
 }

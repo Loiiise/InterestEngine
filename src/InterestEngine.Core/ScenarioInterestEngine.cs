@@ -7,6 +7,11 @@ namespace InterestEngine.Core;
 public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TResult>>
     where TResult : PeriodResult
 {
+    private readonly IInterestEngine<TResult> _minimum;
+    private readonly IInterestEngine<TResult> _maximum;
+    private readonly IInterestEngine<TResult> _average;
+    private readonly IInterestEngine<TResult> _random;
+
     /// <summary>Creates the engine.</summary>
     /// <param name="createEngine">
     /// Creates the engine for one scenario from the <see cref="ScenarioRateSelector"/> of that scenario. It is called
@@ -21,33 +26,77 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
         Func<IRateSelector, IInterestEngine<TResult>> createEngine,
         IRandomSource? randomSource = null)
     {
-        throw new NotImplementedException();
+        ArgumentNullException.ThrowIfNull(createEngine);
+
+        var source = randomSource ?? new SystemRandomSource();
+        _minimum = createEngine(new ScenarioRateSelector(Scenario.Minimum, source));
+        _maximum = createEngine(new ScenarioRateSelector(Scenario.Maximum, source));
+        _average = createEngine(new ScenarioRateSelector(Scenario.Average, source));
+        _random = createEngine(new ScenarioRateSelector(Scenario.Random, source));
     }
 
     /// <inheritdoc />
-    public Period Period => throw new NotImplementedException();
+    public Period Period => _minimum.Period;
 
     /// <inheritdoc />
     public ScenarioResult<TResult> CalculateFinal(decimal startingAmount, int periods) =>
-        throw new NotImplementedException();
+        CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     public ScenarioResult<TResult> CalculateFinal(decimal startingAmount, IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     public IReadOnlyList<ScenarioResult<TResult>> CalculatePeriods(decimal startingAmount, int periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
     public IReadOnlyList<ScenarioResult<TResult>> CalculatePeriods(
         decimal startingAmount,
         IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
     public IInterestSimulation<ScenarioResult<TResult>> StartSimulation(decimal startingAmount) =>
-        throw new NotImplementedException();
+        new Simulation(
+            _minimum.StartSimulation(startingAmount),
+            _maximum.StartSimulation(startingAmount),
+            _average.StartSimulation(startingAmount),
+            _random.StartSimulation(startingAmount));
+
+    /// <summary>Runs the simulations of the four scenarios in lock-step.</summary>
+    private sealed class Simulation(
+        IInterestSimulation<TResult> minimum,
+        IInterestSimulation<TResult> maximum,
+        IInterestSimulation<TResult> average,
+        IInterestSimulation<TResult> random)
+        : IInterestSimulation<ScenarioResult<TResult>>
+    {
+        private readonly List<ScenarioResult<TResult>> _results = [];
+
+        public int PeriodsCompleted => _results.Count;
+
+        public IReadOnlyList<ScenarioResult<TResult>> Results => _results;
+
+        public void Adjust(decimal amount)
+        {
+            minimum.Adjust(amount);
+            maximum.Adjust(amount);
+            average.Adjust(amount);
+            random.Adjust(amount);
+        }
+
+        public ScenarioResult<TResult> Next(PeriodInput? input = null)
+        {
+            var result = new ScenarioResult<TResult>(
+                minimum.Next(input),
+                maximum.Next(input),
+                average.Next(input),
+                random.Next(input));
+            _results.Add(result);
+            return result;
+        }
+    }
 }
 
 /// <summary>
