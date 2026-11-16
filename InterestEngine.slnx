@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/InterestEngine.Core/InterestEngine.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/InterestEngine.Core.Tests/InterestEngine.Core.Tests.csproj" />
+  </Folder>
+</Solution>
