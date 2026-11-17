@@ -10,6 +10,9 @@ public class MonteCarloTests
 
     public static TheoryData<decimal> Percentiles => [0m, 10m, 50m, 90m, 100m];
 
+    // Independent, and the default movement.
+    public static TheoryData<decimal, decimal> Movements => new() { { 0m, 0m }, { 0.7m, 0.8m } };
+
     public static TheoryData<decimal, decimal, decimal, decimal, decimal, decimal, int> BoundedRuns
     {
         get
@@ -194,15 +197,22 @@ public class MonteCarloTests
         result.RandomRuns.Select(run => run.InflationRate).Distinct().Count().ShouldBe(5);
     }
 
-    [Fact]
-    public void A_single_run_draws_exactly_like_one_engine_following_the_random_scenario()
+    [Theory]
+    [MemberData(nameof(Movements))]
+    public void A_single_run_draws_exactly_like_one_engine_following_the_random_scenario(
+        decimal correlation,
+        decimal persistence)
     {
         // What the random scenario was before it had runs.
         var options = RangedOptions();
+        var movement = new RateMovement { Correlation = correlation, Persistence = persistence };
         var single = new StandardInterestEngine(
             options,
-            new ScenarioRateSelector(Scenario.Random, new SystemRandomSource(seed: 42)));
-        var scenarios = new ScenarioInterestEngine(options, new SystemRandomSource(seed: 42), Engines.SingleRun);
+            new ScenarioRateSelector(Scenario.Random, new SystemRandomSource(seed: 42), movement));
+        var scenarios = new ScenarioInterestEngine(
+            options,
+            new SystemRandomSource(seed: 42),
+            new RandomScenarioOptions { Runs = 1, Movement = movement });
 
         scenarios.CalculatePeriods(1_000m, 24).Select(result => result.Random)
             .ShouldBe(single.CalculatePeriods(1_000m, 24));
@@ -265,8 +275,8 @@ public class MonteCarloTests
     [Fact]
     public void The_mean_of_many_runs_approaches_the_average_scenario()
     {
-        // With independent draws, the expected product of the growth factors is the product of the expected factors:
-        // the Average scenario. A run's balance after 10 periods varies by about 9 %, so the mean of 2,000 runs lands
+        // With independent draws, which Engines.Runs uses, the expected product of the growth factors is the product of
+        // the expected factors: the Average scenario. A run's balance after 10 periods varies by about 9 %, so the mean of 2,000 runs lands
         // within about 0.2 % of it; the 1 % tolerance leaves a wide margin. Seeded, so deterministic.
         var result = new ScenarioInterestEngine(
                 new InterestEngineOptions { Period = Period.Year, InterestRate = Rate.Range(0m, 0.1m) },

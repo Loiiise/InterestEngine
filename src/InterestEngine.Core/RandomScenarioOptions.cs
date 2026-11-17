@@ -11,4 +11,9 @@ public sealed record RandomScenarioOptions
     /// single run is one possible path, not a statistic.
     /// </summary>
     public int Runs { get; init; } = DefaultRuns;
+
+    /// <summary>
+    /// How the random interest rate and inflation move from period to period: together, and slowly or quickly.
+    /// </summary>
+    public RateMovement Movement { get; init; } = RateMovement.Default;
 }

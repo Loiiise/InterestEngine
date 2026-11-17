@@ -81,6 +81,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     protected abstract TResult CreateResult(PeriodResult result);
 
     private TResult CalculatePeriod(
+        IRatePath ratePath,
         decimal startingAmount,
         TResult? previous,
         decimal pendingAdjustment,
@@ -88,8 +89,8 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     {
         var periodNumber = (previous?.PeriodNumber ?? 0) + 1;
         var openingBalance = previous?.ClosingBalance ?? new Amount(startingAmount, startingAmount);
-        var interestRate = _rateSelector.SelectInterestRate(input?.InterestRate ?? _options.InterestRate);
-        var inflationRate = _rateSelector.SelectInflationRate(
+        var (interestRate, inflationRate) = ratePath.Next(
+            input?.InterestRate ?? _options.InterestRate,
             input?.InflationRate ?? _options.InflationRate ?? default);
 
         var scheduled = GetScheduledAdjustment(new PeriodContext
@@ -138,6 +139,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
     private sealed class Simulation(InterestEngineBase<TResult> engine, decimal startingAmount)
         : IInterestSimulation<TResult>
     {
+        private readonly IRatePath _ratePath = engine._rateSelector.StartPath(engine.Period);
         private readonly List<TResult> _results = [];
         private decimal _pendingAdjustment;
 
@@ -150,7 +152,12 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
         public TResult Next(PeriodInput? input = null)
         {
             // Nothing changes until the period is calculated, so a rejected input leaves the simulation as it was.
-            var result = engine.CalculatePeriod(startingAmount, _results.LastOrDefault(), _pendingAdjustment, input);
+            var result = engine.CalculatePeriod(
+                _ratePath,
+                startingAmount,
+                _results.LastOrDefault(),
+                _pendingAdjustment,
+                input);
             _results.Add(result);
             _pendingAdjustment = 0m;
             return result;

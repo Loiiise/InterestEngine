@@ -1,16 +1,13 @@
 namespace InterestEngine.Core;
 
-/// <summary>Picks the value of a <see cref="Rate"/> to apply in one period.</summary>
-/// <remarks>An engine calls it once per period for the interest rate, and then once for the inflation.</remarks>
+/// <summary>Picks the rates that apply in every period of a calculation.</summary>
+/// <remarks>
+/// An engine starts one <see cref="IRatePath"/> per simulation. Whatever carries over from one period to the next,
+/// such as where random rates currently are, belongs to that path, so it never leaks into another calculation.
+/// </remarks>
 public interface IRateSelector
 {
-    /// <summary>Picks the interest rate to apply in one period.</summary>
-    /// <param name="rate">The interest rate, fixed or a range.</param>
-    /// <exception cref="ArgumentException">The selector does not accept <paramref name="rate"/>.</exception>
-    decimal SelectInterestRate(Rate rate);
-
-    /// <summary>Picks the inflation to apply in one period.</summary>
-    /// <param name="rate">The inflation, fixed or a range.</param>
-    /// <exception cref="ArgumentException">The selector does not accept <paramref name="rate"/>.</exception>
-    decimal SelectInflationRate(Rate rate);
+    /// <summary>Starts picking the rates of one calculation.</summary>
+    /// <param name="period">The length of one period of that calculation.</param>
+    IRatePath StartPath(Period period);
 }

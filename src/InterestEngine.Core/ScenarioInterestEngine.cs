@@ -31,7 +31,7 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     /// <see langword="null"/>.
     /// </param>
     /// <param name="randomOptions">
-    /// How to calculate <see cref="Scenario.Random"/>, such as the number of runs; the defaults of
+    /// How to calculate <see cref="Scenario.Random"/>: the number of runs and how the rates move; the defaults of
     /// <see cref="RandomScenarioOptions"/> when <see langword="null"/>.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="createEngine"/> is <see langword="null"/>.</exception>
@@ -45,18 +45,21 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     {
         ArgumentNullException.ThrowIfNull(createEngine);
 
-        var runs = (randomOptions ?? new RandomScenarioOptions()).Runs;
-        if (runs < 1)
+        var options = randomOptions ?? new RandomScenarioOptions();
+        if (options.Runs < 1)
         {
-            throw new ArgumentOutOfRangeException(nameof(randomOptions), runs, "At least one random run is required.");
+            throw new ArgumentOutOfRangeException(
+                nameof(randomOptions),
+                options.Runs,
+                "At least one random run is required.");
         }
 
         var source = randomSource ?? new SystemRandomSource();
         _minimum = createEngine(new ScenarioRateSelector(Scenario.Minimum, source));
         _maximum = createEngine(new ScenarioRateSelector(Scenario.Maximum, source));
         _average = createEngine(new ScenarioRateSelector(Scenario.Average, source));
-        _random = createEngine(new ScenarioRateSelector(Scenario.Random, source));
-        _randomRuns = runs;
+        _random = createEngine(new ScenarioRateSelector(Scenario.Random, source, options.Movement));
+        _randomRuns = options.Runs;
     }
 
     /// <inheritdoc />
@@ -144,7 +147,7 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
 /// <see langword="null"/>.
 /// </param>
 /// <param name="randomOptions">
-/// How to calculate <see cref="Scenario.Random"/>, such as the number of runs; the defaults of
+/// How to calculate <see cref="Scenario.Random"/>: the number of runs and how the rates move; the defaults of
 /// <see cref="RandomScenarioOptions"/> when <see langword="null"/>.
 /// </param>
 public sealed class ScenarioInterestEngine(
