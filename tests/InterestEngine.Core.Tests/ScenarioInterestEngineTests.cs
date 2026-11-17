@@ -1,6 +1,7 @@
 namespace InterestEngine.Core.Tests;
 
-// The random scenario always runs on a StubRandomSource, so every expectation is deterministic.
+// The random scenario always runs once, on a StubRandomSource, so every expectation is deterministic. MonteCarloTests
+// covers more runs.
 public class ScenarioInterestEngineTests
 {
     public static TheoryData<Period> Periods => [.. Enum.GetValues<Period>()];
@@ -123,7 +124,8 @@ public class ScenarioInterestEngineTests
                 InterestRate = Rate.Range(0m, 0.1m),
                 InflationRate = Rate.Range(0m, 0.04m),
             },
-            new StubRandomSource(0m, 0m, 0.5m, 0.5m, 0.25m, 0.25m));
+            new StubRandomSource(0m, 0m, 0.5m, 0.5m, 0.25m, 0.25m),
+            Engines.SingleRun);
 
         var results = engine.CalculatePeriods(1_000m, 3);
 
@@ -135,7 +137,10 @@ public class ScenarioInterestEngineTests
     [MemberData(nameof(FixedRuns))]
     public void Fixed_rates_give_four_identical_scenarios(decimal amount, decimal rate, decimal inflation, int periods)
     {
-        var engine = new ScenarioInterestEngine(Engines.Options(rate, inflation), new StubRandomSource(0.6m));
+        var engine = new ScenarioInterestEngine(
+            Engines.Options(rate, inflation),
+            new StubRandomSource(0.6m),
+            Engines.SingleRun);
 
         foreach (var result in engine.CalculatePeriods(amount, periods))
         {
@@ -300,7 +305,8 @@ public class ScenarioInterestEngineTests
         var options = new InterestEngineOptions { Period = Period.Year, InterestRate = Rate.Range(0.02m, 0.06m) };
         var engine = new ScenarioInterestEngine<PeriodResult>(
             selector => new InterestOnlyLoanEngine(options, selector),
-            new StubRandomSource(0.5m));
+            new StubRandomSource(0.5m),
+            Engines.SingleRun);
 
         var results = engine.CalculatePeriods(1_000m, 5);
 
@@ -338,7 +344,8 @@ public class ScenarioInterestEngineTests
                 engines[selector.ShouldBeOfType<ScenarioRateSelector>().Scenario] = contributionEngine;
                 return contributionEngine;
             },
-            new StubRandomSource(0.25m));
+            new StubRandomSource(0.25m),
+            Engines.SingleRun);
 
         engine.CalculateFinal(1_000m, 1);
 

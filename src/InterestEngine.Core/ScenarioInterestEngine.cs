@@ -1,9 +1,15 @@
 namespace InterestEngine.Core;
 
 /// <summary>
-/// Runs one engine per <see cref="Scenario"/>, side by side, and returns the four results of every period.
+/// Runs one engine per <see cref="Scenario"/>, side by side, and returns the results of every period:
+/// <see cref="Scenario.Minimum"/>, <see cref="Scenario.Maximum"/> and <see cref="Scenario.Average"/> once, and
+/// <see cref="Scenario.Random"/> once per random run.
 /// </summary>
 /// <typeparam name="TResult">The result of one period of the engine that runs each scenario.</typeparam>
+/// <remarks>
+/// The random runs draw from one random source, taking turns every period, so the same seed and number of runs give
+/// the same results. Every run of every period is kept: 1,000 runs of 360 monthly periods keep 360,000 results.
+/// </remarks>
 public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TResult>>
     where TResult : PeriodResult
 {
@@ -15,16 +21,25 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     /// <summary>Creates the engine.</summary>
     /// <param name="createEngine">
     /// Creates the engine for one scenario from the <see cref="ScenarioRateSelector"/> of that scenario. It is called
-    /// once per scenario.
+    /// once per scenario. The engine of <see cref="Scenario.Random"/> calculates every run as a separate simulation,
+    /// so it must not keep the state of a calculation itself.
     /// </param>
     /// <param name="randomSource">
     /// The random numbers for <see cref="Scenario.Random"/>; an unseeded <see cref="SystemRandomSource"/> when
     /// <see langword="null"/>.
     /// </param>
+    /// <param name="randomOptions">
+    /// How to calculate <see cref="Scenario.Random"/>, such as the number of runs; the defaults of
+    /// <see cref="RandomScenarioOptions"/> when <see langword="null"/>.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="createEngine"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The number of runs in <paramref name="randomOptions"/> is less than 1.
+    /// </exception>
     public ScenarioInterestEngine(
         Func<IRateSelector, IInterestEngine<TResult>> createEngine,
-        IRandomSource? randomSource = null)
+        IRandomSource? randomSource = null,
+        RandomScenarioOptions? randomOptions = null)
     {
         ArgumentNullException.ThrowIfNull(createEngine);
 
@@ -92,7 +107,7 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
                 minimum.Next(input),
                 maximum.Next(input),
                 average.Next(input),
-                random.Next(input));
+                new RandomRuns<TResult>([random.Next(input)]));
             _results.Add(result);
             return result;
         }
@@ -107,5 +122,15 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
 /// The random numbers for <see cref="Scenario.Random"/>; an unseeded <see cref="SystemRandomSource"/> when
 /// <see langword="null"/>.
 /// </param>
-public sealed class ScenarioInterestEngine(InterestEngineOptions options, IRandomSource? randomSource = null)
-    : ScenarioInterestEngine<PeriodResult>(selector => new StandardInterestEngine(options, selector), randomSource);
+/// <param name="randomOptions">
+/// How to calculate <see cref="Scenario.Random"/>, such as the number of runs; the defaults of
+/// <see cref="RandomScenarioOptions"/> when <see langword="null"/>.
+/// </param>
+public sealed class ScenarioInterestEngine(
+    InterestEngineOptions options,
+    IRandomSource? randomSource = null,
+    RandomScenarioOptions? randomOptions = null)
+    : ScenarioInterestEngine<PeriodResult>(
+        selector => new StandardInterestEngine(options, selector),
+        randomSource,
+        randomOptions);

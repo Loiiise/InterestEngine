@@ -20,6 +20,10 @@ public enum Scenario
     /// <summary>The midpoint of every range.</summary>
     Average,
 
-    /// <summary>A uniformly distributed random value within every range, drawn anew each period.</summary>
+    /// <summary>
+    /// A uniformly distributed random value within every range, drawn anew each period. A
+    /// <see cref="ScenarioInterestEngine{TResult}"/> calculates it once per random run, as set by
+    /// <see cref="RandomScenarioOptions.Runs"/>.
+    /// </summary>
     Random,
 }
