@@ -92,6 +92,11 @@ public class ScenarioRateSelectorTests
     public void An_undefined_scenario_is_rejected() =>
         Should.Throw<ArgumentOutOfRangeException>(() => new ScenarioRateSelector((Scenario)42));
 
+    [Theory]
+    [MemberData(nameof(Scenarios))]
+    public void Starting_a_path_rejects_an_undefined_period(Scenario scenario) =>
+        Should.Throw<ArgumentOutOfRangeException>(() => new ScenarioRateSelector(scenario).StartPath((Period)42));
+
     private static PeriodRates FirstRates(ScenarioRateSelector selector) =>
         selector.StartPath(Period.Year).Next(Interest, Inflation);
 }

@@ -28,7 +28,16 @@ public sealed record RateMovement
     /// rate takes the same relative position in its range as inflation in every period, and at -1 the mirrored one.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is below -1 or above 1.</exception>
-    public decimal Correlation { get; init; }
+    public decimal Correlation
+    {
+        get;
+        init => field = value is >= -1m and <= 1m
+            ? value
+            : throw new ArgumentOutOfRangeException(
+                nameof(Correlation),
+                value,
+                "The correlation is not between -1 and 1.");
+    }
 
     /// <summary>
     /// How much of a rate's distance from the middle of its range is left a year later, from 0 to 1. At 0 every period
@@ -36,5 +45,14 @@ public sealed record RateMovement
     /// yearly engines behave alike. A distance halves in ln 0.5 / ln persistence years: about 3 years at 0.8.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is below 0 or above 1.</exception>
-    public decimal Persistence { get; init; }
+    public decimal Persistence
+    {
+        get;
+        init => field = value is >= 0m and <= 1m
+            ? value
+            : throw new ArgumentOutOfRangeException(
+                nameof(Persistence),
+                value,
+                "The persistence is not between 0 and 1.");
+    }
 }
