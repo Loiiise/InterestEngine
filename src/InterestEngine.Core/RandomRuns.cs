@@ -23,7 +23,20 @@ public sealed class RandomRuns<TResult> : IReadOnlyList<TResult>, IEquatable<Ran
     /// </exception>
     public RandomRuns(IEnumerable<TResult> runs)
     {
-        _runs = [.. runs];
+        ArgumentNullException.ThrowIfNull(runs);
+
+        TResult[] copy = [.. runs];
+        if (copy.Length == 0)
+        {
+            throw new ArgumentException("At least one run is required.", nameof(runs));
+        }
+
+        if (Array.Exists(copy, run => run is null))
+        {
+            throw new ArgumentException("A run is null.", nameof(runs));
+        }
+
+        _runs = copy;
     }
 
     /// <inheritdoc />
@@ -37,7 +50,11 @@ public sealed class RandomRuns<TResult> : IReadOnlyList<TResult>, IEquatable<Ran
     /// Picks the figure from the result of a run, for example <c>result =&gt; result.ClosingBalance.Real</c>.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
-    public Distribution Distribution(Func<TResult, decimal> figure) => throw new NotImplementedException();
+    public Distribution Distribution(Func<TResult, decimal> figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        return new Distribution(_runs.Select(figure));
+    }
 
     /// <inheritdoc />
     public IEnumerator<TResult> GetEnumerator() => ((IEnumerable<TResult>)_runs).GetEnumerator();
@@ -46,11 +63,21 @@ public sealed class RandomRuns<TResult> : IReadOnlyList<TResult>, IEquatable<Ran
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     /// <inheritdoc />
-    public bool Equals(RandomRuns<TResult>? other) => throw new NotImplementedException();
+    public bool Equals(RandomRuns<TResult>? other) =>
+        other is not null && (ReferenceEquals(this, other) || _runs.SequenceEqual(other._runs));
 
     /// <inheritdoc />
-    public override bool Equals(object? obj) => throw new NotImplementedException();
+    public override bool Equals(object? obj) => obj is RandomRuns<TResult> other && Equals(other);
 
     /// <inheritdoc />
-    public override int GetHashCode() => throw new NotImplementedException();
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var run in _runs)
+        {
+            hash.Add(run);
+        }
+
+        return hash.ToHashCode();
+    }
 }

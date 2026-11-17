@@ -8,7 +8,8 @@ namespace InterestEngine.Core;
 /// <typeparam name="TResult">The result of one period of the engine that runs each scenario.</typeparam>
 /// <remarks>
 /// The random runs draw from one random source, taking turns every period, so the same seed and number of runs give
-/// the same results. Every run of every period is kept: 1,000 runs of 360 monthly periods keep 360,000 results.
+/// the same results. Every run of every period is kept: 1,000 runs of 360 monthly periods keep 360,000 results, about
+/// 100 MB of <see cref="PeriodResult"/>s.
 /// </remarks>
 public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TResult>>
     where TResult : PeriodResult
@@ -17,6 +18,7 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     private readonly IInterestEngine<TResult> _maximum;
     private readonly IInterestEngine<TResult> _average;
     private readonly IInterestEngine<TResult> _random;
+    private readonly int _randomRuns;
 
     /// <summary>Creates the engine.</summary>
     /// <param name="createEngine">
@@ -43,11 +45,18 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     {
         ArgumentNullException.ThrowIfNull(createEngine);
 
+        var runs = (randomOptions ?? new RandomScenarioOptions()).Runs;
+        if (runs < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(randomOptions), runs, "At least one random run is required.");
+        }
+
         var source = randomSource ?? new SystemRandomSource();
         _minimum = createEngine(new ScenarioRateSelector(Scenario.Minimum, source));
         _maximum = createEngine(new ScenarioRateSelector(Scenario.Maximum, source));
         _average = createEngine(new ScenarioRateSelector(Scenario.Average, source));
         _random = createEngine(new ScenarioRateSelector(Scenario.Random, source));
+        _randomRuns = runs;
     }
 
     /// <inheritdoc />
@@ -72,19 +81,27 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
         StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
-    public IInterestSimulation<ScenarioResult<TResult>> StartSimulation(decimal startingAmount) =>
-        new Simulation(
+    public IInterestSimulation<ScenarioResult<TResult>> StartSimulation(decimal startingAmount)
+    {
+        var randomRuns = new IInterestSimulation<TResult>[_randomRuns];
+        for (var run = 0; run < randomRuns.Length; run++)
+        {
+            randomRuns[run] = _random.StartSimulation(startingAmount);
+        }
+
+        return new Simulation(
             _minimum.StartSimulation(startingAmount),
             _maximum.StartSimulation(startingAmount),
             _average.StartSimulation(startingAmount),
-            _random.StartSimulation(startingAmount));
+            randomRuns);
+    }
 
-    /// <summary>Runs the simulations of the four scenarios in lock-step.</summary>
+    /// <summary>Runs the simulations of the four scenarios, and of every random run, in lock-step.</summary>
     private sealed class Simulation(
         IInterestSimulation<TResult> minimum,
         IInterestSimulation<TResult> maximum,
         IInterestSimulation<TResult> average,
-        IInterestSimulation<TResult> random)
+        IInterestSimulation<TResult>[] randomRuns)
         : IInterestSimulation<ScenarioResult<TResult>>
     {
         private readonly List<ScenarioResult<TResult>> _results = [];
@@ -98,7 +115,10 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
             minimum.Adjust(amount);
             maximum.Adjust(amount);
             average.Adjust(amount);
-            random.Adjust(amount);
+            foreach (var run in randomRuns)
+            {
+                run.Adjust(amount);
+            }
         }
 
         public ScenarioResult<TResult> Next(PeriodInput? input = null)
@@ -107,7 +127,8 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
                 minimum.Next(input),
                 maximum.Next(input),
                 average.Next(input),
-                new RandomRuns<TResult>([random.Next(input)]));
+                // The runs take turns in a fixed order, so a seeded random source gives the same results every time.
+                new RandomRuns<TResult>(Array.ConvertAll(randomRuns, run => run.Next(input))));
             _results.Add(result);
             return result;
         }
