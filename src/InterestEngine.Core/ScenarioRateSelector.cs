@@ -3,8 +3,8 @@ namespace InterestEngine.Core;
 /// <summary>
 /// Picks rates the way one scenario does: <see cref="Core.Scenario.Minimum"/> takes the lowest interest and the
 /// highest inflation, <see cref="Core.Scenario.Maximum"/> the reverse, <see cref="Core.Scenario.Average"/> the
-/// midpoints, and <see cref="Core.Scenario.Random"/> a uniformly distributed value within each range, drawn anew on
-/// every call. A fixed rate is returned as it is.
+/// midpoints, and <see cref="Core.Scenario.Random"/> random values within each range that move as its
+/// <see cref="Movement"/> describes. A fixed rate is returned as it is.
 /// </summary>
 public sealed class ScenarioRateSelector : IRateSelector
 {
@@ -16,8 +16,12 @@ public sealed class ScenarioRateSelector : IRateSelector
     /// The random numbers for <see cref="Core.Scenario.Random"/>; an unseeded <see cref="SystemRandomSource"/> when
     /// <see langword="null"/>.
     /// </param>
+    /// <param name="movement">
+    /// How the rates of <see cref="Core.Scenario.Random"/> move from period to period;
+    /// <see cref="RateMovement.Default"/> when <see langword="null"/>.
+    /// </param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="scenario"/> is not a defined value.</exception>
-    public ScenarioRateSelector(Scenario scenario, IRandomSource? randomSource = null)
+    public ScenarioRateSelector(Scenario scenario, IRandomSource? randomSource = null, RateMovement? movement = null)
     {
         if (!Enum.IsDefined(scenario))
         {
@@ -25,33 +29,128 @@ public sealed class ScenarioRateSelector : IRateSelector
         }
 
         Scenario = scenario;
+        Movement = movement ?? RateMovement.Default;
         _randomSource = randomSource ?? new SystemRandomSource();
     }
 
     /// <summary>The scenario this selector follows.</summary>
     public Scenario Scenario { get; }
 
-    /// <inheritdoc />
-    public decimal SelectInterestRate(Rate rate) => Select(rate, forMinimum: rate.Minimum, forMaximum: rate.Maximum);
+    /// <summary>How random rates move from period to period. Only <see cref="Core.Scenario.Random"/> uses it.</summary>
+    public RateMovement Movement { get; }
 
     /// <inheritdoc />
-    public decimal SelectInflationRate(Rate rate) => Select(rate, forMinimum: rate.Maximum, forMaximum: rate.Minimum);
-
-    private decimal Select(Rate rate, decimal forMinimum, decimal forMaximum)
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="period"/> is not a defined value.</exception>
+    public IRatePath StartPath(Period period)
     {
-        // A fixed rate never consumes a random number.
-        if (!rate.IsRange)
+        if (!Enum.IsDefined(period))
         {
-            return rate.Minimum;
+            throw new ArgumentOutOfRangeException(nameof(period), period, "The period is not a defined value.");
         }
 
         return Scenario switch
         {
-            Scenario.Minimum => forMinimum,
-            Scenario.Maximum => forMaximum,
-            Scenario.Average => (rate.Minimum + rate.Maximum) / 2m,
-            // Random: the constructor rejects undefined scenarios.
-            _ => rate.Minimum + (rate.Maximum - rate.Minimum) * _randomSource.NextFraction(),
+            Scenario.Random when Movement == RateMovement.Independent => new IndependentPath(_randomSource),
+            Scenario.Random => new MovingPath(_randomSource, Movement, period),
+            _ => new ChoicePath(Scenario),
         };
+    }
+
+    /// <summary>The choices of the minimum, maximum and average scenarios, which carry nothing over.</summary>
+    private sealed class ChoicePath(Scenario scenario) : IRatePath
+    {
+        public PeriodRates Next(Rate interestRate, Rate inflationRate) => new(
+            Choose(interestRate, forMinimum: interestRate.Minimum, forMaximum: interestRate.Maximum),
+            Choose(inflationRate, forMinimum: inflationRate.Maximum, forMaximum: inflationRate.Minimum));
+
+        private decimal Choose(Rate rate, decimal forMinimum, decimal forMaximum)
+        {
+            if (!rate.IsRange)
+            {
+                return rate.Minimum;
+            }
+
+            return scenario switch
+            {
+                Scenario.Minimum => forMinimum,
+                Scenario.Maximum => forMaximum,
+                _ => (rate.Minimum + rate.Maximum) / 2m,
+            };
+        }
+    }
+
+    /// <summary>Fresh, independent random values every period, which carry nothing over.</summary>
+    private sealed class IndependentPath(IRandomSource randomSource) : IRatePath
+    {
+        // The interest rate draws first. A fixed rate never consumes a random number.
+        public PeriodRates Next(Rate interestRate, Rate inflationRate) => new(Draw(interestRate), Draw(inflationRate));
+
+        private decimal Draw(Rate rate) =>
+            rate.IsRange ? rate.Minimum + (rate.Maximum - rate.Minimum) * randomSource.NextFraction() : rate.Minimum;
+    }
+
+    /// <summary>
+    /// Random rates that move together and change slowly. Each rate has a hidden position: a standard normal value,
+    /// with 0 in the middle of its range. Every period both positions keep part of themselves and take in a fresh
+    /// shock, which the interest rate shares with inflation. The normal distribution of a position tells where in its
+    /// range the rate lies, so each period's rate stays uniformly distributed over the range.
+    /// </summary>
+    private sealed class MovingPath : IRatePath
+    {
+        // A fraction of exactly 0 or 1 would be an infinite shock, so fractions stay this far inside.
+        private const double Margin = 1.0 / (1L << 53);
+
+        private readonly IRandomSource _randomSource;
+        private readonly double _correlation;
+        private readonly double _ownShare;
+        private readonly double _persistence;
+        private readonly double _freshShare;
+        private double _interest;
+        private double _inflation;
+        private bool _started;
+
+        public MovingPath(IRandomSource randomSource, RateMovement movement, Period period)
+        {
+            _randomSource = randomSource;
+            _correlation = (double)movement.Correlation;
+            _ownShare = Math.Sqrt(1 - _correlation * _correlation);
+
+            // The persistence is per year: a monthly path keeps the twelfth root of it every month. StartPath rejects
+            // undefined periods.
+            var periodsPerYear = period == Period.Month ? 12 : 1;
+            _persistence = Math.Pow((double)movement.Persistence, 1.0 / periodsPerYear);
+            _freshShare = Math.Sqrt(1 - _persistence * _persistence);
+        }
+
+        public PeriodRates Next(Rate interestRate, Rate inflationRate)
+        {
+            // Both shocks are drawn every period, also for a fixed rate, so the positions keep moving underneath it.
+            var interestShock = DrawShock();
+            var inflationShock = DrawShock();
+            var sharedShock = _correlation * inflationShock + _ownShare * interestShock;
+
+            if (_started)
+            {
+                _inflation = _persistence * _inflation + _freshShare * inflationShock;
+                _interest = _persistence * _interest + _freshShare * sharedShock;
+            }
+            else
+            {
+                // The first period may start anywhere in the ranges, like a fresh draw.
+                _inflation = inflationShock;
+                _interest = sharedShock;
+                _started = true;
+            }
+
+            return new PeriodRates(Place(interestRate, _interest), Place(inflationRate, _inflation));
+        }
+
+        private double DrawShock() =>
+            StandardNormal.InverseCdf(Math.Clamp((double)_randomSource.NextFraction(), Margin, 1 - Margin));
+
+        private static decimal Place(Rate rate, double position) =>
+            rate.IsRange
+                ? rate.Minimum + (rate.Maximum - rate.Minimum) * (decimal)StandardNormal.Cdf(position)
+                : rate.Minimum;
     }
 }

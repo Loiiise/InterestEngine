@@ -16,7 +16,7 @@ public interface IInterestSimulation<TResult>
     /// <summary>
     /// Deposits (positive) or withdraws (negative) an amount before the next period's interest. It is reported as part
     /// of the next period's <see cref="PeriodResult.Adjustment"/>, and several calls add up. In a scenario simulation
-    /// the amount applies to every scenario.
+    /// the amount applies to every scenario and every random run.
     /// </summary>
     /// <param name="amount">The amount to deposit or withdraw.</param>
     void Adjust(decimal amount);

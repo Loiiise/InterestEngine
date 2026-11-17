@@ -20,12 +20,28 @@ internal static class Engines
         Period period = Period.Year) =>
         new(Options(interestRate, inflationRate, period));
 
-    /// <summary>A scenario engine whose random scenario always draws <paramref name="randomFraction"/>.</summary>
+    /// <summary>
+    /// Calculates the random scenario <paramref name="runs"/> times, with independent rates: every random fraction
+    /// lands straight on its range, so the tests can work out what a stub source gives. MovingRatesTests covers the
+    /// other movements.
+    /// </summary>
+    public static RandomScenarioOptions Runs(int runs) => new() { Runs = runs, Movement = RateMovement.Independent };
+
+    /// <summary>
+    /// Calculates the random scenario once, with independent rates. Every test uses it unless it is about the number
+    /// of runs, so the suite stays fast.
+    /// </summary>
+    public static RandomScenarioOptions SingleRun { get; } = Runs(1);
+
+    /// <summary>
+    /// A scenario engine with a single, independent random run that always draws <paramref name="randomFraction"/>.
+    /// </summary>
     public static ScenarioInterestEngine Scenarios(
         Rate interestRate,
         Rate? inflationRate = null,
         decimal randomFraction = 0.25m) =>
         new(
             new InterestEngineOptions { Period = Period.Year, InterestRate = interestRate, InflationRate = inflationRate },
-            new StubRandomSource(randomFraction));
+            new StubRandomSource(randomFraction),
+            SingleRun);
 }
