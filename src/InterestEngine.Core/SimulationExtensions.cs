@@ -20,6 +20,7 @@ public static class SimulationExtensions
     /// </exception>
     public static IReadOnlyList<TResult> Run<TResult>(this IInterestSimulation<TResult> simulation, int periods)
     {
+        ArgumentNullException.ThrowIfNull(simulation);
         ArgumentOutOfRangeException.ThrowIfLessThan(periods, 1);
 
         for (var period = 0; period < periods; period++)
@@ -46,6 +47,7 @@ public static class SimulationExtensions
         this IInterestSimulation<TResult> simulation,
         IReadOnlyList<PeriodInput> periods)
     {
+        ArgumentNullException.ThrowIfNull(simulation);
         ArgumentNullException.ThrowIfNull(periods);
         if (periods.Count == 0)
         {
