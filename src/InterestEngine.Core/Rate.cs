@@ -1,8 +1,9 @@
 namespace InterestEngine.Core;
 
 /// <summary>
-/// A rate per <see cref="Period"/>, expressed as a fraction (<c>0.05m</c> is 5 %). It is either a fixed value or a
-/// range; a fixed rate is a range whose <see cref="Minimum"/> equals its <see cref="Maximum"/>.
+/// A rate per <see cref="Period"/> (or per year, for an <see cref="AnnualRateSelector"/>), expressed as a fraction
+/// (<c>0.05m</c> is 5 %). It is either a fixed value or a range; a fixed rate is a range whose <see cref="Minimum"/>
+/// equals its <see cref="Maximum"/>.
 /// </summary>
 /// <remarks>
 /// Every rate must be greater than -100 % (<c>-1</c>). <c>default(Rate)</c> is a fixed rate of 0 %.

@@ -3,6 +3,18 @@ namespace InterestEngine.Core.Tests.TestSupport;
 /// <summary>Generates theory data from every combination of the given values.</summary>
 internal static class Grid
 {
+    public static TheoryData<T1, T2> Of<T1, T2>(IEnumerable<T1> first, IEnumerable<T2> second)
+    {
+        var data = new TheoryData<T1, T2>();
+        foreach (var a in first)
+        foreach (var b in second)
+        {
+            data.Add(a, b);
+        }
+
+        return data;
+    }
+
     public static TheoryData<T1, T2, T3> Of<T1, T2, T3>(
         IEnumerable<T1> first,
         IEnumerable<T2> second,

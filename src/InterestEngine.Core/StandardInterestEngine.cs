@@ -13,5 +13,6 @@ public sealed class StandardInterestEngine(InterestEngineOptions options, IRateS
     : InterestEngineBase<PeriodResult>(options, rateSelector)
 {
     /// <inheritdoc />
-    protected override PeriodResult CreateResult(PeriodResult result) => result;
+    protected override PeriodResult CreateResult(PeriodResult result, PeriodContext context, PeriodAdjustment scheduled) =>
+        result;
 }

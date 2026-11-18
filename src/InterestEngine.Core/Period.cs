@@ -1,7 +1,8 @@
 namespace InterestEngine.Core;
 
 /// <summary>
-/// The length of one calculation period. Interest and inflation rates are always expressed per period.
+/// The length of one calculation period. Interest and inflation rates are expressed per period; an
+/// <see cref="AnnualRateSelector"/> converts annual ones.
 /// </summary>
 public enum Period
 {
