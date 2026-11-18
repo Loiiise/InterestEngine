@@ -74,6 +74,49 @@ public class ExtensionHookTests
     }
 
     [Fact]
+    public void The_context_reports_the_adjustments_passed_in()
+    {
+        var engine = new ContributionEngine(Engines.Options(0.1m), contribution: 100m);
+        var simulation = engine.StartSimulation(1_000m);
+
+        simulation.Adjust(50m);
+        simulation.Next(new PeriodInput { AdjustmentAtStart = 25m, AdjustmentAtEnd = -10m });
+
+        engine.Contexts.Single().PassedInAdjustment.ShouldBe(new PeriodAdjustment(AtStart: 75m, AtEnd: -10m));
+    }
+
+    [Fact]
+    public void Adjustments_passed_in_only_count_for_their_own_period()
+    {
+        var engine = new ContributionEngine(Engines.Options(0.1m), contribution: 100m);
+        var simulation = engine.StartSimulation(1_000m);
+
+        simulation.Adjust(50m);
+        simulation.Next();
+        simulation.Next();
+
+        engine.Contexts.Select(context => context.PassedInAdjustment)
+            .ShouldBe([new PeriodAdjustment(AtStart: 50m, AtEnd: 0m), PeriodAdjustment.None]);
+    }
+
+    [Fact]
+    public void CreateResult_is_given_the_context_and_the_scheduled_adjustment_of_the_period()
+    {
+        var engine = new ContributionEngine(Engines.Options(0.1m), contribution: 100m);
+
+        var results = engine.CalculatePeriods(1_000m, 2);
+
+        engine.CreatedResults.Count.ShouldBe(2);
+        for (var index = 0; index < results.Count; index++)
+        {
+            var (figures, context, scheduled) = engine.CreatedResults[index];
+            context.ShouldBeSameAs(engine.Contexts[index]);
+            scheduled.ShouldBe(new PeriodAdjustment(AtStart: 100m, AtEnd: 0m));
+            Figures(figures).ShouldBe(Figures(results[index]));
+        }
+    }
+
+    [Fact]
     public void A_scheduled_adjustment_at_the_end_is_applied_after_interest()
     {
         var result = new InterestOnlyLoanEngine(Engines.Options(0.1m)).CalculateFinal(1_000m, 3);

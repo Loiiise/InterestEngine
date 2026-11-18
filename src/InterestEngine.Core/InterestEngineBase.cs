@@ -78,7 +78,11 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
 
     /// <summary>Turns the calculated figures of a period into this engine's result.</summary>
     /// <param name="result">The figures of the period.</param>
-    protected abstract TResult CreateResult(PeriodResult result);
+    /// <param name="context">
+    /// What was known before the period was calculated: the context <see cref="GetScheduledAdjustment"/> was given.
+    /// </param>
+    /// <param name="scheduled">What <see cref="GetScheduledAdjustment"/> scheduled for the period.</param>
+    protected abstract TResult CreateResult(PeriodResult result, PeriodContext context, PeriodAdjustment scheduled);
 
     private TResult CalculatePeriod(
         IRatePath ratePath,
@@ -93,17 +97,22 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
             input?.InterestRate ?? _options.InterestRate,
             input?.InflationRate ?? _options.InflationRate ?? default);
 
-        var scheduled = GetScheduledAdjustment(new PeriodContext
+        var passedIn = new PeriodAdjustment(
+            AtStart: pendingAdjustment + (input?.AdjustmentAtStart ?? 0m),
+            AtEnd: input?.AdjustmentAtEnd ?? 0m);
+        var context = new PeriodContext
         {
             PeriodNumber = periodNumber,
             OpeningBalance = openingBalance.Nominal,
             InterestRate = interestRate,
             InflationRate = inflationRate,
+            PassedInAdjustment = passedIn,
             Previous = previous,
-        });
+        };
+        var scheduled = GetScheduledAdjustment(context);
 
-        var adjustmentAtStart = pendingAdjustment + (input?.AdjustmentAtStart ?? 0m) + scheduled.AtStart;
-        var adjustmentAtEnd = (input?.AdjustmentAtEnd ?? 0m) + scheduled.AtEnd;
+        var adjustmentAtStart = passedIn.AtStart + scheduled.AtStart;
+        var adjustmentAtEnd = passedIn.AtEnd + scheduled.AtEnd;
         var balanceBeforeInterest = openingBalance.Nominal + adjustmentAtStart;
         var interest = balanceBeforeInterest * interestRate;
         var closingBalance = balanceBeforeInterest + interest + adjustmentAtEnd;
@@ -129,7 +138,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
             ClosingBalance = new Amount(closingBalance, closingBalance / closingIndex),
             TotalAdjustments = Add(previous?.TotalAdjustments, adjustment),
             TotalInterest = Add(previous?.TotalInterest, interestAmount),
-        });
+        }, context, scheduled);
     }
 
     private static Amount Add(Amount? total, Amount amount) =>

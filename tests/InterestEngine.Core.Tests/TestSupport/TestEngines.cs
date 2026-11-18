@@ -16,7 +16,7 @@ internal sealed record ContributionPeriodResult : PeriodResult
 
 /// <summary>
 /// A test-only engine that deposits a fixed contribution at the start of every period, and records every
-/// <see cref="PeriodContext"/> it is given.
+/// <see cref="PeriodContext"/> it is given and every call to CreateResult.
 /// </summary>
 internal sealed class ContributionEngine(
     InterestEngineOptions options,
@@ -26,14 +26,23 @@ internal sealed class ContributionEngine(
 {
     public List<PeriodContext> Contexts { get; } = [];
 
+    /// <summary>What every call to CreateResult was given, in order.</summary>
+    public List<(PeriodResult Figures, PeriodContext Context, PeriodAdjustment Scheduled)> CreatedResults { get; } = [];
+
     protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context)
     {
         Contexts.Add(context);
         return new PeriodAdjustment(AtStart: contribution, AtEnd: 0m);
     }
 
-    protected override ContributionPeriodResult CreateResult(PeriodResult result) =>
-        new(result) { ScheduledContribution = contribution };
+    protected override ContributionPeriodResult CreateResult(
+        PeriodResult result,
+        PeriodContext context,
+        PeriodAdjustment scheduled)
+    {
+        CreatedResults.Add((result, context, scheduled));
+        return new(result) { ScheduledContribution = contribution };
+    }
 }
 
 /// <summary>
@@ -46,5 +55,6 @@ internal sealed class InterestOnlyLoanEngine(InterestEngineOptions options, IRat
     protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context) =>
         new(AtStart: 0m, AtEnd: -(context.OpeningBalance * context.InterestRate));
 
-    protected override PeriodResult CreateResult(PeriodResult result) => result;
+    protected override PeriodResult CreateResult(PeriodResult result, PeriodContext context, PeriodAdjustment scheduled) =>
+        result;
 }
