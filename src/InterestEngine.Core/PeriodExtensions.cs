@@ -8,5 +8,10 @@ public static class PeriodExtensions
     /// </summary>
     /// <param name="period">The period.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="period"/> is not a defined value.</exception>
-    public static int PeriodsPerYear(this Period period) => throw new NotImplementedException();
+    public static int PeriodsPerYear(this Period period) => period switch
+    {
+        Period.Year => 1,
+        Period.Month => 12,
+        _ => throw new ArgumentOutOfRangeException(nameof(period), period, "The period is not a defined value."),
+    };
 }

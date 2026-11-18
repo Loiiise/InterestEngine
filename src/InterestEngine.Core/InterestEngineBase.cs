@@ -97,18 +97,22 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
             input?.InterestRate ?? _options.InterestRate,
             input?.InflationRate ?? _options.InflationRate ?? default);
 
+        var passedIn = new PeriodAdjustment(
+            AtStart: pendingAdjustment + (input?.AdjustmentAtStart ?? 0m),
+            AtEnd: input?.AdjustmentAtEnd ?? 0m);
         var context = new PeriodContext
         {
             PeriodNumber = periodNumber,
             OpeningBalance = openingBalance.Nominal,
             InterestRate = interestRate,
             InflationRate = inflationRate,
+            PassedInAdjustment = passedIn,
             Previous = previous,
         };
         var scheduled = GetScheduledAdjustment(context);
 
-        var adjustmentAtStart = pendingAdjustment + (input?.AdjustmentAtStart ?? 0m) + scheduled.AtStart;
-        var adjustmentAtEnd = (input?.AdjustmentAtEnd ?? 0m) + scheduled.AtEnd;
+        var adjustmentAtStart = passedIn.AtStart + scheduled.AtStart;
+        var adjustmentAtEnd = passedIn.AtEnd + scheduled.AtEnd;
         var balanceBeforeInterest = openingBalance.Nominal + adjustmentAtStart;
         var interest = balanceBeforeInterest * interestRate;
         var closingBalance = balanceBeforeInterest + interest + adjustmentAtEnd;

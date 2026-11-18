@@ -23,6 +23,12 @@ namespace InterestEngine.CompoundInterest;
 /// </remarks>
 public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInterestPeriodResult>
 {
+    private const string RangeMessage =
+        "A rate is a range. Pass a rate selector to follow one scenario, or use a ScenarioCompoundInterestCalculator "
+        + "to calculate all four.";
+
+    private readonly int _periodsPerYear;
+
     /// <summary>Creates the calculator.</summary>
     /// <param name="options">The configuration.</param>
     /// <param name="rateSelector">
@@ -41,23 +47,112 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         : base(ToEngineOptions(options, rateSelector), new AnnualRateSelector(rateSelector, options.InterestRateConvention))
     {
         Options = options;
+
+        // The base constructor has rejected an undefined period.
+        _periodsPerYear = options.Period.PeriodsPerYear();
     }
 
     /// <summary>The configuration.</summary>
     public CompoundInterestOptions Options { get; }
 
     /// <inheritdoc />
-    protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context) =>
-        throw new NotImplementedException();
+    protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context)
+    {
+        var contribution = Contribution(context);
+        return Options.ContributionTiming == ContributionTiming.Start
+            ? new PeriodAdjustment(AtStart: contribution, AtEnd: 0m)
+            : new PeriodAdjustment(AtStart: 0m, AtEnd: contribution);
+    }
 
     /// <inheritdoc />
     protected override CompoundInterestPeriodResult CreateResult(
         PeriodResult result,
         PeriodContext context,
-        PeriodAdjustment scheduled) =>
-        throw new NotImplementedException();
+        PeriodAdjustment scheduled)
+    {
+        var made = scheduled.AtStart + scheduled.AtEnd;
+        var shortfall = made - PlannedContribution(context.PeriodNumber);
+
+        // Deflated by the price index at the moment the contribution is due, like the adjustments.
+        var priceIndex = Options.ContributionTiming == ContributionTiming.Start
+            ? context.Previous?.PriceIndex ?? 1m
+            : result.PriceIndex;
+
+        return new CompoundInterestPeriodResult(result)
+        {
+            Contribution = new Amount(made, made / priceIndex),
+            Shortfall = new Amount(shortfall, shortfall / priceIndex),
+        };
+    }
 
     /// <summary>Checks the options and turns them into the options of the engine underneath.</summary>
-    private static InterestEngineOptions ToEngineOptions(CompoundInterestOptions options, IRateSelector? rateSelector) =>
-        throw new NotImplementedException();
+    private static InterestEngineOptions ToEngineOptions(CompoundInterestOptions options, IRateSelector? rateSelector)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (!Enum.IsDefined(options.ContributionTiming))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.ContributionTiming,
+                "The contribution timing is not a defined value.");
+        }
+
+        if (options.AnnualContributionIncrease <= -1m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.AnnualContributionIncrease,
+                "The annual contribution increase is -100 % or lower.");
+        }
+
+        // The engine underneath always gets an AnnualRateSelector, so it can't tell that no rate selector was given.
+        if (rateSelector is null && (options.AnnualInterestRate.IsRange || options.AnnualInflationRate is { IsRange: true }))
+        {
+            throw new ArgumentException(RangeMessage, nameof(options));
+        }
+
+        // The rates stay annual: the AnnualRateSelector converts each period's value.
+        return new InterestEngineOptions
+        {
+            Period = options.Period,
+            InterestRate = options.AnnualInterestRate,
+            InflationRate = options.AnnualInflationRate,
+        };
+    }
+
+    /// <summary>
+    /// The contribution the plan makes in a period: the planned one, except that a withdrawal stops at what the
+    /// balance holds when it is due.
+    /// </summary>
+    private decimal Contribution(PeriodContext context)
+    {
+        var planned = PlannedContribution(context.PeriodNumber);
+        if (planned >= 0m)
+        {
+            return planned;
+        }
+
+        // The balance when the withdrawal is due, worked out the way the engine will calculate the period.
+        var passedIn = context.PassedInAdjustment;
+        var available = context.OpeningBalance + passedIn.AtStart;
+        if (Options.ContributionTiming == ContributionTiming.End)
+        {
+            available = available + available * context.InterestRate + passedIn.AtEnd;
+        }
+
+        return available > 0m ? Math.Max(planned, -available) : 0m;
+    }
+
+    /// <summary>The contribution the plan intends for a period: the first year's, raised at the start of every year.</summary>
+    private decimal PlannedContribution(int periodNumber)
+    {
+        var growth = 1m + Options.AnnualContributionIncrease;
+        var factor = 1m;
+        for (var year = (periodNumber - 1) / _periodsPerYear; year > 0; year--)
+        {
+            factor *= growth;
+        }
+
+        return Options.Contribution * factor;
+    }
 }

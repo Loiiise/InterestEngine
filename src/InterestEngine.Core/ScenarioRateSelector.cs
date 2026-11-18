@@ -117,8 +117,7 @@ public sealed class ScenarioRateSelector : IRateSelector
 
             // The persistence is per year: a monthly path keeps the twelfth root of it every month. StartPath rejects
             // undefined periods.
-            var periodsPerYear = period == Period.Month ? 12 : 1;
-            _persistence = Math.Pow((double)movement.Persistence, 1.0 / periodsPerYear);
+            _persistence = Math.Pow((double)movement.Persistence, 1.0 / period.PeriodsPerYear());
             _freshShare = Math.Sqrt(1 - _persistence * _persistence);
         }
 
