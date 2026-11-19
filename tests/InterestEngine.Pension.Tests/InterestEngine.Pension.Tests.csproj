@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="InterestEngine.Core" />
+    <Using Include="InterestEngine.Core.Tests.TestSupport" />
+    <Using Include="InterestEngine.Pension.Tests.TestSupport" />
+    <Using Include="Shouldly" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The oracles and helpers of the Core tests, shared as source rather than copied. -->
+  <ItemGroup>
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\DecimalAssertions.cs" Link="TestSupport\Shared\DecimalAssertions.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\DecimalMath.cs" Link="TestSupport\Shared\DecimalMath.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Grid.cs" Link="TestSupport\Shared\Grid.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Oracle.cs" Link="TestSupport\Shared\Oracle.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\RecordingRateSelector.cs" Link="TestSupport\Shared\RecordingRateSelector.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\StubRandomSource.cs" Link="TestSupport\Shared\StubRandomSource.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\InterestEngine.Pension\InterestEngine.Pension.csproj" />
+  </ItemGroup>
+
+</Project>
