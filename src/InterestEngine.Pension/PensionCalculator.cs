@@ -38,6 +38,13 @@ namespace InterestEngine.Pension;
 /// </remarks>
 public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
 {
+    private const string RangeMessage =
+        "A rate is a range. Pass a rate selector to follow one scenario, or use a ScenarioPensionCalculator to "
+        + "calculate all four.";
+
+    private readonly AnnualRateSelector _rateSelector;
+    private readonly PotCalculator _pot;
+
     /// <summary>Creates the calculator.</summary>
     /// <param name="options">The configuration.</param>
     /// <param name="rateSelector">
@@ -57,6 +64,10 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
     {
         Validate(options, rateSelector);
         Options = options;
+
+        // Every period is a year, so the annual rates need no conversion and the convention makes no difference.
+        _rateSelector = new AnnualRateSelector(rateSelector);
+        _pot = new PotCalculator(options);
     }
 
     /// <summary>The configuration.</summary>
@@ -71,31 +82,139 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
     public PensionPeriodResult CalculateFinal(decimal startingAmount, int periods) =>
-        throw new NotImplementedException();
+        CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
     public PensionPeriodResult CalculateFinal(decimal startingAmount, IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        CalculatePeriods(startingAmount, periods)[^1];
 
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
     public IReadOnlyList<PensionPeriodResult> CalculatePeriods(decimal startingAmount, int periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
     public IReadOnlyList<PensionPeriodResult> CalculatePeriods(
         decimal startingAmount,
         IReadOnlyList<PeriodInput> periods) =>
-        throw new NotImplementedException();
+        StartSimulation(startingAmount).Run(periods);
 
     /// <inheritdoc />
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
-    public IInterestSimulation<PensionPeriodResult> StartSimulation(decimal startingAmount) =>
-        throw new NotImplementedException();
+    public IInterestSimulation<PensionPeriodResult> StartSimulation(decimal startingAmount)
+    {
+        if (startingAmount < 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(startingAmount),
+                startingAmount,
+                "The starting amount is negative.");
+        }
+
+        return new Simulation(this, startingAmount);
+    }
 
     /// <summary>Checks the options.</summary>
-    private static void Validate(PensionOptions options, IRateSelector? rateSelector) =>
-        throw new NotImplementedException();
+    private static void Validate(PensionOptions options, IRateSelector? rateSelector)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.AccumulationYears < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.AccumulationYears,
+                "The accumulation years are negative.");
+        }
+
+        if (options.PayoutYears < 1)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.PayoutYears,
+                "The payout years are fewer than one.");
+        }
+
+        if (options.Contribution < 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.Contribution,
+                "The contribution is negative.");
+        }
+
+        if (options.AnnualContributionIncrease <= -1m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.AnnualContributionIncrease,
+                "The annual contribution increase is -100 % or lower.");
+        }
+
+        // The path would reject a range too, but only in the first year.
+        if (rateSelector is null && (options.AnnualInterestRate.IsRange || options.AnnualInflationRate is { IsRange: true }))
+        {
+            throw new ArgumentException(RangeMessage, nameof(options));
+        }
+    }
+
+    /// <summary>
+    /// Holds the state of one step-by-step calculation: one rate path for both routes, and a simulation of each route.
+    /// The calculator itself stays stateless.
+    /// </summary>
+    private sealed class Simulation : IInterestSimulation<PensionPeriodResult>
+    {
+        private readonly PensionCalculator _calculator;
+        private readonly IRatePath _ratePath;
+        private readonly IInterestSimulation<PotPeriodResult> _pension;
+        private readonly IInterestSimulation<PotPeriodResult> _alternative;
+        private readonly List<PensionPeriodResult> _results = [];
+        private decimal _pendingAdjustment;
+
+        public Simulation(PensionCalculator calculator, decimal startingAmount)
+        {
+            _calculator = calculator;
+            _ratePath = calculator._rateSelector.StartPath(Period.Year);
+            _pension = calculator._pot.StartSimulation(startingAmount);
+            _alternative = calculator._pot.StartSimulation(startingAmount);
+        }
+
+        public int PeriodsCompleted => _results.Count;
+
+        public IReadOnlyList<PensionPeriodResult> Results => _results;
+
+        public void Adjust(decimal amount) => _pendingAdjustment += amount;
+
+        public PensionPeriodResult Next(PeriodInput? input = null)
+        {
+            // The path picks first, so a rate it rejects leaves the simulation as it was.
+            var options = _calculator.Options;
+            var (interestRate, inflationRate) = _ratePath.Next(
+                input?.InterestRate ?? options.AnnualInterestRate,
+                input?.InflationRate ?? options.AnnualInflationRate ?? default);
+
+            // Both routes take the rates of the year and the adjustments passed in, in full.
+            var routeInput = new PeriodInput
+            {
+                InterestRate = Rate.Fixed(interestRate),
+                InflationRate = Rate.Fixed(inflationRate),
+                AdjustmentAtStart = _pendingAdjustment + (input?.AdjustmentAtStart ?? 0m),
+                AdjustmentAtEnd = input?.AdjustmentAtEnd ?? 0m,
+            };
+            var pension = _pension.Next(routeInput);
+            var alternative = _alternative.Next(routeInput);
+
+            var result = new PensionPeriodResult(pension, alternative)
+            {
+                Contribution = pension.Contribution,
+                Payout = pension.Payout,
+                TotalContributions = pension.TotalContributions,
+                TotalPayouts = pension.TotalPayouts,
+            };
+            _results.Add(result);
+            _pendingAdjustment = 0m;
+            return result;
+        }
+    }
 }
