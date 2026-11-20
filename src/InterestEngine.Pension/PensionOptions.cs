@@ -36,14 +36,23 @@ public sealed record PensionOptions
 
     /// <summary>
     /// The gross amount deposited (inleg) at the start of the first accumulation year; later years follow
-    /// <see cref="AnnualContributionIncrease"/>. 0 unless set. It must not be negative, as a pension pot can't be drawn
-    /// on before the pension date.
+    /// <see cref="AnnualContributionIncrease"/> and <see cref="ContributionInflationLinkage"/>. 0 unless set. It must not
+    /// be negative, as a pension pot can't be drawn on before the pension date.
     /// </summary>
     public decimal Contribution { get; init; }
 
     /// <summary>
     /// How much the contribution grows every year, as a fraction: <c>0.02m</c> raises it by 2 % every year after the
-    /// first, compounding. It must be greater than -100 %; 0 keeps the contribution level.
+    /// first, compounding. It must be greater than -100 %; 0 keeps the contribution level. It multiplies with the rise
+    /// from <see cref="ContributionInflationLinkage"/>, so with full linkage it is growth in real terms.
     /// </summary>
     public decimal AnnualContributionIncrease { get; init; }
+
+    /// <summary>
+    /// How strongly the contribution follows inflation (indexatie), from 0 to 1: every year after the first it rises by
+    /// this share of the inflation of the year before, and falls by it after deflation. At 0 it ignores inflation; at 1
+    /// it follows inflation in full and keeps its purchasing power; at 0.5 it rises by half the inflation. 0 unless set.
+    /// The payouts don't follow it: they stay the annuity of what the pot holds.
+    /// </summary>
+    public decimal ContributionInflationLinkage { get; init; }
 }

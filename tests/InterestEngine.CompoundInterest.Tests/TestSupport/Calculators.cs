@@ -13,7 +13,8 @@ internal static class Calculators
         ContributionTiming timing = ContributionTiming.Start,
         decimal annualContributionIncrease = 0m,
         decimal? annualInflationRate = null,
-        AnnualRateConvention convention = AnnualRateConvention.Effective) =>
+        AnnualRateConvention convention = AnnualRateConvention.Effective,
+        decimal contributionInflationLinkage = 0m) =>
         new()
         {
             Period = period,
@@ -23,6 +24,7 @@ internal static class Calculators
             Contribution = contribution,
             ContributionTiming = timing,
             AnnualContributionIncrease = annualContributionIncrease,
+            ContributionInflationLinkage = contributionInflationLinkage,
         };
 
     public static CompoundInterestCalculator Calculator(
@@ -32,7 +34,8 @@ internal static class Calculators
         ContributionTiming timing = ContributionTiming.Start,
         decimal annualContributionIncrease = 0m,
         decimal? annualInflationRate = null,
-        AnnualRateConvention convention = AnnualRateConvention.Effective) =>
+        AnnualRateConvention convention = AnnualRateConvention.Effective,
+        decimal contributionInflationLinkage = 0m) =>
         new(Options(
             annualInterestRate,
             period,
@@ -40,7 +43,8 @@ internal static class Calculators
             timing,
             annualContributionIncrease,
             annualInflationRate,
-            convention));
+            convention,
+            contributionInflationLinkage));
 
     /// <summary>
     /// A scenario calculator with a single, independent random run that always draws <paramref name="randomFraction"/>.
@@ -51,7 +55,8 @@ internal static class Calculators
         Period period = Period.Year,
         decimal contribution = 0m,
         ContributionTiming timing = ContributionTiming.Start,
-        decimal randomFraction = 0.25m) =>
+        decimal randomFraction = 0.25m,
+        decimal contributionInflationLinkage = 0m) =>
         new(
             new CompoundInterestOptions
             {
@@ -60,6 +65,7 @@ internal static class Calculators
                 AnnualInflationRate = annualInflationRate,
                 Contribution = contribution,
                 ContributionTiming = timing,
+                ContributionInflationLinkage = contributionInflationLinkage,
             },
             new StubRandomSource(randomFraction),
             new RandomScenarioOptions { Runs = 1, Movement = RateMovement.Independent });

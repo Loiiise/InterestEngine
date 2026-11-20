@@ -20,6 +20,19 @@ public sealed record PeriodContext
     public required decimal InflationRate { get; init; }
 
     /// <summary>
+    /// The inflation over the year before the one this period falls in: the price index at the start of this year
+    /// divided by the one at the start of the year before, minus 1. It is the same for every period of a year, and 0 in
+    /// the first year.
+    /// </summary>
+    /// <remarks>
+    /// The years of a calculation are counted from its first period, <see cref="PeriodExtensions.PeriodsPerYear"/>
+    /// periods each, so with monthly periods this is the inflation of the twelve months of the year before, compounded.
+    /// It is known when a year starts, so an engine that raises an amount once a year, such as a contribution linked to
+    /// inflation, raises it by (part of) this.
+    /// </remarks>
+    public decimal PreviousYearInflationRate { get; init; }
+
+    /// <summary>
     /// The deposits and withdrawals passed in for this period, before the engine schedules its own: at the start, the
     /// amounts given to <see cref="IInterestSimulation{TResult}.Adjust"/> plus
     /// <see cref="PeriodInput.AdjustmentAtStart"/>; at the end, <see cref="PeriodInput.AdjustmentAtEnd"/>.
