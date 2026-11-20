@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Pension;
 
@@ -8,9 +9,10 @@ namespace InterestEngine.Pension;
 /// </summary>
 /// <remarks>
 /// The balances are what the pot holds, and <see cref="PeriodResult.Interest"/> is its return.
-/// <see cref="PeriodResult.Adjustment"/> is <see cref="Contribution"/> minus <see cref="Payout"/>, plus the adjustments
-/// passed in. The contribution is made at the start of the year, so it is deflated by the price index at the start of
-/// the year; the payout is made at the end, so it is deflated by the price index at the end.
+/// <see cref="PeriodResult.Adjustment"/> is <see cref="Contribution"/> minus <see cref="Payout"/>, minus a tax on what
+/// the pot holds, plus the adjustments passed in. The contribution is made at the start of the year, so it is deflated by
+/// the price index at the start of the year; the payout and the taxes are paid at the end, so they are deflated by the
+/// price index at the end.
 /// </remarks>
 public sealed record PotPeriodResult : PeriodResult
 {
@@ -39,4 +41,31 @@ public sealed record PotPeriodResult : PeriodResult
 
     /// <summary>The sum of all payouts up to and including this year.</summary>
     public Amount TotalPayouts { get; init; }
+
+    /// <summary>
+    /// The capital tax the route paid in the year: a tax on what it holds, paid from the pot before the payout, and a tax
+    /// on realized gains, paid out of the payout. Only the alternative of a taxed pension pays it.
+    /// </summary>
+    public Amount Tax { get; init; }
+
+    /// <summary>The sum of all capital taxes up to and including this year.</summary>
+    public Amount TotalTax { get; init; }
+
+    /// <summary>The payout after the tax on the gains it realized: <see cref="Payout"/> minus that tax.</summary>
+    public Amount NetPayout { get; init; }
+
+    /// <summary>The sum of all net payouts up to and including this year.</summary>
+    public Amount TotalNetPayouts { get; init; }
+
+    /// <summary>
+    /// The tax still to pay on gains if the whole pot were paid out at the end of the year (latente belastingclaim), under
+    /// the taxes on realized gains of the year; 0 without them.
+    /// </summary>
+    public Amount DeferredTax { get; init; }
+
+    /// <summary>
+    /// What the capital taxes of the route remember after the year: its cost basis, the losses carried forward, the index
+    /// of the tax amounts and the figures of the year. <see langword="null"/> for a route that isn't taxed.
+    /// </summary>
+    public CapitalTaxPosition? TaxPosition { get; init; }
 }

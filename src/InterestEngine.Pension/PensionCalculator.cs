@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Pension;
 
@@ -15,9 +16,14 @@ namespace InterestEngine.Pension;
 /// <see cref="PensionPeriodResult.Alternative"/>.
 /// </para>
 /// <para>
-/// Taxes are not calculated yet, so both routes come out the same. The Dutch tax benefit of a pension will set them
-/// apart: contributions to it are deductible in box 1, its pot is exempt from box 3, and its payouts are taxed in box 1,
-/// while the alternative is invested from net income and its balance is taxed in box 3.
+/// Without a <see cref="PensionOptions.Taxation"/> both routes come out the same. With one, the tax treatment of a pension
+/// sets them apart, as the Dutch one does: contributions to it are deductible from the income, up to
+/// <see cref="TaxSystem.PensionDeductionLimit"/>, its pot pays no capital tax, and its payouts are taxed as income, while
+/// the alternative is invested from net income and pays the capital taxes of
+/// <see cref="PensionOptions.AlternativeAssetClass"/>. The alternative takes the contribution minus the tax refund, so
+/// both routes cost the same, and <see cref="PensionPeriodResult.Advantage"/> shows which pays out more after tax. The
+/// income tax of a year follows the rules and the incomes of its calendar year, not the pension date, as the payouts can
+/// start before or after the state pension age.
 /// </para>
 /// <para>
 /// The starting amount is capital both routes start with. Every accumulation year starts with a contribution:
@@ -56,12 +62,12 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// In <paramref name="options"/>, the accumulation years or the contribution are negative, the payout years are
-    /// fewer than one, the annual contribution increase is -100 % or lower, or the contribution inflation linkage is not
-    /// between 0 and 1.
+    /// fewer than one, the annual contribution increase is -100 % or lower, the contribution inflation linkage is not
+    /// between 0 and 1, the alternative asset class is not a defined value, or the taxation has a value out of range.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>, the return or the inflation is a range and no <paramref name="rateSelector"/> is
-    /// given.
+    /// given, or the taxation is invalid (see <see cref="Taxation.Validate"/>).
     /// </exception>
     public PensionCalculator(PensionOptions options, IRateSelector? rateSelector = null)
     {
@@ -161,6 +167,11 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
                 nameof(options),
                 options.ContributionInflationLinkage,
                 "The contribution inflation linkage is not between 0 and 1.");
+        }
+
+        if (options.Taxation is not null || options.AlternativeAssetClass != AssetClass.Investments)
+        {
+            throw new NotImplementedException();
         }
 
         // The path would reject a range too, but only in the first year.

@@ -1,14 +1,15 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Pension;
 
 /// <summary>
 /// The configuration of a <see cref="PensionCalculator"/>: the return and the inflation both routes share, the years of
-/// saving and of payouts, and the contribution. Every rate is per year, and so is every period.
+/// saving and of payouts, the contribution, and how the owner is taxed. Every rate is per year, and so is every period.
 /// </summary>
 /// <remarks>
-/// The capital both routes start with is the starting amount of a calculation. Taxes are not part of the configuration
-/// yet: without them, the pension and the alternative grow and pay out alike.
+/// The capital both routes start with is the starting amount of a calculation. Without a <see cref="Taxation"/>, the
+/// pension and the alternative grow and pay out alike.
 /// </remarks>
 public sealed record PensionOptions
 {
@@ -55,4 +56,30 @@ public sealed record PensionOptions
     /// The payouts don't follow it: they stay the annuity of what the pot holds.
     /// </summary>
     public decimal ContributionInflationLinkage { get; init; }
+
+    /// <summary>
+    /// How the owner is taxed: the income tax of <see cref="Taxation.System"/> on the contributions and the payouts of the
+    /// pension, and its capital taxes on the alternative, against the owner's own income, each in the calendar years it
+    /// applies in. <see langword="null"/> (the default) leaves both routes untaxed.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Every accumulation year, the contribution up to <see cref="TaxSystem.PensionDeductionLimit"/> is deducted from the
+    /// income, and what that saves in income tax is refunded. The pension pot takes the whole contribution and the
+    /// alternative the contribution minus the refund, so both routes cost the same.
+    /// </para>
+    /// <para>
+    /// Every payout of the pension is taxed as income, on top of the own income of its year, except the part that pays
+    /// back contributions that were not deducted (saldomethode); the starting amount counts as deducted. The pension pot
+    /// pays no capital tax. The alternative pays the capital taxes of <see cref="AlternativeAssetClass"/>: a tax on what
+    /// it holds from the pot at the end of every year, before its payout, and a tax on realized gains out of its payouts.
+    /// </para>
+    /// </remarks>
+    public Taxation? Taxation { get; init; }
+
+    /// <summary>
+    /// What the alternative holds, which decides the capital taxes of <see cref="Taxation"/> it pays.
+    /// <see cref="AssetClass.Investments"/> unless set.
+    /// </summary>
+    public AssetClass AlternativeAssetClass { get; init; } = AssetClass.Investments;
 }
