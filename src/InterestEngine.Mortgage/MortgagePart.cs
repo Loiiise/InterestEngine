@@ -27,4 +27,11 @@ public sealed record MortgagePart
     /// describes. <see langword="null"/> keeps the agreed rate for the whole term.
     /// </summary>
     public int? FixedRatePeriodInMonths { get; init; }
+
+    /// <summary>
+    /// The number of months, counted from the first month of the calculation, in which the interest of this part is
+    /// deductible, as <see cref="MortgageOptions.InterestDeductionMonths"/> describes: 360 for an annuity or linear part
+    /// and none for an interest-only part unless set. It must be 0 or more.
+    /// </summary>
+    public int? InterestDeductionMonths { get; init; }
 }

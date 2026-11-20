@@ -6,9 +6,14 @@ namespace InterestEngine.Mortgage;
 /// <summary>The outcome of one month of a <see cref="MortgageCalculator"/>: all its loan parts together.</summary>
 /// <remarks>
 /// <para>
-/// Every amount is the sum of that amount over the <see cref="Parts"/>, nominal and real alike. The balances are the
-/// debt still owed, <see cref="PeriodResult.Interest"/> is the interest charged, and
+/// Every amount a loan part has too is the sum of that amount over the <see cref="Parts"/>, nominal and real alike. The
+/// balances are the debt still owed, <see cref="PeriodResult.Interest"/> is the interest charged, and
 /// <see cref="PeriodResult.Adjustment"/> is the adjustments passed in minus <see cref="Payment"/>.
+/// </para>
+/// <para>
+/// The income tax of a taxed mortgage is settled in the last month of every tax year, so <see cref="ImputedRent"/>,
+/// <see cref="ExcessImputedRentDeduction"/> and <see cref="TaxBenefit"/> are 0 in the other months. Without a taxation
+/// every tax figure is 0 and the net payments equal the payments.
 /// </para>
 /// <para>
 /// <see cref="PeriodResult.InterestRate"/> is the average of the monthly rates of the parts, weighted by the debt each
@@ -42,4 +47,42 @@ public sealed record MortgagePeriodResult : PeriodResult
 
     /// <summary>The result of every loan part: the main part first, then the additional parts in their order.</summary>
     public MortgagePartResults Parts { get; init; }
+
+    /// <summary>
+    /// The interest of the month that is deductible: the interest of every part within its interest deduction months
+    /// (<see cref="MortgageOptions.InterestDeductionMonths"/>). What it saves depends on the own-home rules of its year.
+    /// </summary>
+    public Amount DeductibleInterest { get; init; }
+
+    /// <summary>
+    /// The imputed rent of the tax year (eigenwoningforfait) on the home value of that year, booked in its last month.
+    /// Deflated at the end of the month.
+    /// </summary>
+    public Amount ImputedRent { get; init; }
+
+    /// <summary>
+    /// What is deducted in the tax year because the imputed rent exceeds the deductible interest of the year (Wet Hillen),
+    /// booked in its last month. Deflated at the end of the month.
+    /// </summary>
+    public Amount ExcessImputedRentDeduction { get; init; }
+
+    /// <summary>
+    /// What the mortgage saves in income tax in the tax year, booked in its last month: the income tax on the own income
+    /// alone minus the income tax with the deductible interest and the imputed rent of the year. It is negative when the
+    /// imputed rent costs more than the interest saves, as it does once nothing deductible is owed. Deflated at the end of
+    /// the month.
+    /// </summary>
+    public Amount TaxBenefit { get; init; }
+
+    /// <summary>
+    /// The payment after the tax benefit (netto maandlast): <see cref="Payment"/> minus <see cref="TaxBenefit"/>. It
+    /// differs from the payment only in the last month of a tax year, where it can be negative.
+    /// </summary>
+    public Amount NetPayment { get; init; }
+
+    /// <summary>The sum of all tax benefits up to and including this month.</summary>
+    public Amount TotalTaxBenefit { get; init; }
+
+    /// <summary>The sum of all net payments up to and including this month.</summary>
+    public Amount TotalNetPayments { get; init; }
 }

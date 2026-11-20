@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Mortgage;
 
@@ -57,4 +58,34 @@ public sealed record MortgageOptions
     /// The inflation per year, fixed or a range, always as an effective rate. <see langword="null"/> means 0 %.
     /// </summary>
     public Rate? AnnualInflationRate { get; init; }
+
+    /// <summary>
+    /// The number of months, counted from the first month of the calculation, in which the interest of the main loan part
+    /// is deductible when the mortgage is taxed. <see langword="null"/> (the default) gives 360 for an annuity or linear
+    /// part and none for an interest-only part, as the Dutch rules for a mortgage taken out since 2013 do; set it for an
+    /// older mortgage or one under the transitional rules (overgangsrecht). It must be 0 or more.
+    /// </summary>
+    public int? InterestDeductionMonths { get; init; }
+
+    /// <summary>
+    /// How the owner is taxed: the deduction of the interest (hypotheekrenteaftrek) and the imputed rent
+    /// (eigenwoningforfait) of <see cref="Taxation.System"/>, against the owner's own income, each in the calendar years
+    /// it applies in. <see langword="null"/> (the default) leaves the mortgage untaxed.
+    /// </summary>
+    /// <remarks>
+    /// The income tax is settled once a year, in the last month of every tax year: the income tax on the owner's own
+    /// income alone, minus the income tax with the deductible interest of the year and the imputed rent on
+    /// <see cref="HomeValue"/>, is the tax benefit of the year. A year the calculation doesn't complete is not settled.
+    /// </remarks>
+    public Taxation? Taxation { get; init; }
+
+    /// <summary>
+    /// The value of the home in the first year of the calculation (WOZ-waarde), on which the imputed rent of
+    /// <see cref="Taxation"/> is charged; it follows <see cref="HomeValueIndexation"/> after that. It must be 0 or more;
+    /// 0 unless set.
+    /// </summary>
+    public decimal HomeValue { get; init; }
+
+    /// <summary>How <see cref="HomeValue"/> changes from year to year. <see cref="Indexation.Inflation"/> unless set.</summary>
+    public Indexation HomeValueIndexation { get; init; } = Indexation.Inflation;
 }

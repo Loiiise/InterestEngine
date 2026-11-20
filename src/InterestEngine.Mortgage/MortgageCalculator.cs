@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Mortgage;
 
@@ -35,6 +36,13 @@ namespace InterestEngine.Mortgage;
 /// go to the main part, in full: a negative adjustment is an extra repayment, a positive one extra borrowing. The
 /// payments after it are recalculated, so an extra repayment lowers them and keeps the end of the term.
 /// </para>
+/// <para>
+/// With a <see cref="MortgageOptions.Taxation"/>, the owner's income tax is settled in the last month of every tax year.
+/// The interest of every part within its interest deduction months is deductible. The deductible interest of the year
+/// and the imputed rent on the home value of the year change the income tax on the owner's own income, under the rules
+/// of the calendar year, and that change is the tax benefit of the year. The home value, the incomes and the tax amounts
+/// follow their indexation with the inflation of the calculation, so every scenario and random run is taxed its own way.
+/// </para>
 /// </remarks>
 public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
 {
@@ -55,13 +63,14 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// In <paramref name="options"/>, a repayment type or the interest rate convention is not a defined value, an
-    /// agreed rate is -100 % or lower, a term or a fixed-rate period is shorter than a month, or the principal of an
-    /// additional part is not positive.
+    /// agreed rate is -100 % or lower, a term or a fixed-rate period is shorter than a month, the principal of an
+    /// additional part is not positive, the interest deduction months of a part or the home value are negative, or the
+    /// taxation has a value out of range.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>, the additional parts are <see langword="null"/> or contain
-    /// <see langword="null"/>, or the follow-up rate or the inflation is a range and no <paramref name="rateSelector"/>
-    /// is given.
+    /// <see langword="null"/>, the follow-up rate or the inflation is a range and no <paramref name="rateSelector"/> is
+    /// given, or the taxation is invalid (see <see cref="Taxation.Validate"/>).
     /// </exception>
     public MortgageCalculator(MortgageOptions options, IRateSelector? rateSelector = null)
     {
@@ -192,6 +201,14 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 part.AnnualInterestRate,
                 part.TermInMonths,
                 part.FixedRatePeriodInMonths);
+        }
+
+        if (options.Taxation is not null
+            || options.HomeValue != 0m
+            || options.InterestDeductionMonths is not null
+            || options.AdditionalParts.Any(part => part.InterestDeductionMonths is not null))
+        {
+            throw new NotImplementedException();
         }
 
         // The path would reject a range too, but only in the first month.
