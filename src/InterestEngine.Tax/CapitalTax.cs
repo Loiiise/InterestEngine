@@ -70,6 +70,55 @@ public sealed record CapitalTax : IYearRange
     /// How much the tax amounts have grown since the first year of the calculation: the allowance, the loss threshold
     /// and every bracket are multiplied by it. 1 in the first year.
     /// </param>
-    public CapitalTaxResult Calculate(CapitalTaxYear year, decimal lossesCarriedForward = 0m, decimal index = 1m) =>
-        throw new NotImplementedException();
+    /// <exception cref="InvalidOperationException"><see cref="Base"/> is not a defined value.</exception>
+    public CapitalTaxResult Calculate(CapitalTaxYear year, decimal lossesCarriedForward = 0m, decimal index = 1m)
+    {
+        var allowance = Allowance * index;
+        switch (Base)
+        {
+            case CapitalTaxBase.Wealth:
+            {
+                var wealth = Math.Max(0m, year.OpeningBalance - allowance);
+                return new CapitalTaxResult(wealth, Brackets.Apply(wealth, index), lossesCarriedForward);
+            }
+
+            case CapitalTaxBase.DeemedReturn:
+            {
+                var deemed = DeemedReturn.Apply(Math.Max(0m, year.OpeningBalance - allowance), index);
+                var taxable = CounterEvidence ? Math.Min(deemed, Math.Max(0m, year.Return)) : deemed;
+                return new CapitalTaxResult(taxable, Brackets.Apply(taxable, index), lossesCarriedForward);
+            }
+
+            case CapitalTaxBase.ActualReturn:
+                return OnResult(year.Return, lossesCarriedForward, allowance, index);
+
+            case CapitalTaxBase.RealizedGain:
+                return OnResult(year.RealizedGain, lossesCarriedForward, allowance, index);
+
+            default:
+                throw new InvalidOperationException("The base is not a defined value.");
+        }
+    }
+
+    /// <summary>Whether the tax is on what a pot holds, so it is settled before the withdrawals at the end of a year.</summary>
+    internal bool IsOnHoldings => Base is not CapitalTaxBase.RealizedGain;
+
+    /// <summary>
+    /// The tax on a return or gain: above the allowance, after the losses carried forward; a loss is carried forward
+    /// as far as it exceeds the threshold.
+    /// </summary>
+    private CapitalTaxResult OnResult(decimal result, decimal losses, decimal allowance, decimal index)
+    {
+        var carried = CarryForwardLosses ? losses : 0m;
+        if (result < 0m)
+        {
+            var lossAboveThreshold = Math.Max(0m, -result - LossThreshold * index);
+            return new CapitalTaxResult(0m, 0m, CarryForwardLosses ? carried + lossAboveThreshold : 0m);
+        }
+
+        var aboveAllowance = Math.Max(0m, result - allowance);
+        var used = Math.Min(aboveAllowance, carried);
+        var taxable = aboveAllowance - used;
+        return new CapitalTaxResult(taxable, Brackets.Apply(taxable, index), carried - used);
+    }
 }

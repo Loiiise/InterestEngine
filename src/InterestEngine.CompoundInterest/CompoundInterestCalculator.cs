@@ -27,6 +27,13 @@ namespace InterestEngine.CompoundInterest;
 /// Every rate is annual, also in a <see cref="PeriodInput"/>: an <see cref="AnnualRateSelector"/> picks each period's
 /// annual value and converts it. The results report the rates per period.
 /// </para>
+/// <para>
+/// With <see cref="CompoundInterestOptions.Taxation"/> the pot pays the capital taxes of its asset class at the end of
+/// the last period of every tax year: the taxes on what it holds from the pot, before the withdrawal of that moment, and
+/// the taxes on the gains its withdrawals realized out of what was withdrawn. A withdrawal sells its share of the pot at
+/// average cost. The results report the tax of the period, the total so far, the tax a full withdrawal would still
+/// cost, and the position the next period continues from.
+/// </para>
 /// </remarks>
 public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInterestPeriodResult>
 {
@@ -35,6 +42,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         + "to calculate all four.";
 
     private readonly int _periodsPerYear;
+    private readonly IReadOnlyList<CapitalTax>? _capitalTaxes;
 
     /// <summary>Creates the calculator.</summary>
     /// <param name="options">The configuration.</param>
@@ -58,8 +66,12 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     {
         Options = options;
 
-        // The base constructor has rejected an undefined period.
+        // The base constructor has rejected an undefined period, and a taxed pot without a defined asset class.
         _periodsPerYear = options.Period.PeriodsPerYear();
+        if (options.Taxation is { } taxation)
+        {
+            _capitalTaxes = taxation.System.CapitalTaxes(options.AssetClass!.Value);
+        }
     }
 
     /// <summary>The configuration.</summary>
@@ -68,6 +80,14 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     /// <inheritdoc />
     protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context)
     {
+        if (_capitalTaxes is not null)
+        {
+            var taxed = Taxed(context, _capitalTaxes);
+            return new PeriodAdjustment(
+                AtStart: taxed.ContributionAtStart,
+                AtEnd: taxed.ContributionAtEnd - taxed.HoldingsTax);
+        }
+
         var contribution = Contribution(context);
         return Options.ContributionTiming == ContributionTiming.Start
             ? new PeriodAdjustment(AtStart: contribution, AtEnd: 0m)
@@ -80,7 +100,12 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         PeriodContext context,
         PeriodAdjustment scheduled)
     {
-        var made = scheduled.AtStart + scheduled.AtEnd;
+        // A tax paid from the pot is part of what was scheduled at the end, so a taxed pot works its contribution out
+        // again.
+        TaxedPeriod? taxed = _capitalTaxes is null ? null : Taxed(context, _capitalTaxes);
+        var made = taxed is { } period
+            ? period.ContributionAtStart + period.ContributionAtEnd
+            : scheduled.AtStart + scheduled.AtEnd;
         var planned = PlannedContribution(context);
         var shortfall = made - planned;
 
@@ -89,11 +114,29 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
             ? context.Previous?.PriceIndex ?? 1m
             : result.PriceIndex;
 
-        return new CompoundInterestPeriodResult(result)
+        var figures = new CompoundInterestPeriodResult(result)
         {
             Contribution = new Amount(made, made / priceIndex),
             Shortfall = new Amount(shortfall, shortfall / priceIndex),
             PlannedContribution = new Amount(planned, planned / priceIndex),
+        };
+        if (taxed is not { } taxedPeriod)
+        {
+            return figures;
+        }
+
+        // The taxes are paid, and the tax still due on the gains is worked out, at the end of the period.
+        var tax = taxedPeriod.HoldingsTax + taxedPeriod.GainsTax;
+        var taxPaid = new Amount(tax, tax / result.PriceIndex);
+        var deferred = taxedPeriod.Position.DeferredTax(_capitalTaxes!, taxedPeriod.Year, result.ClosingBalance.Nominal);
+        return figures with
+        {
+            Tax = taxPaid,
+            TotalTax = ((CompoundInterestPeriodResult?)context.Previous)?.TotalTax is { } total
+                ? new Amount(total.Nominal + taxPaid.Nominal, total.Real + taxPaid.Real)
+                : taxPaid,
+            DeferredTax = new Amount(deferred, deferred / result.PriceIndex),
+            TaxPosition = taxedPeriod.Position,
         };
     }
 
@@ -125,9 +168,22 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
                 "The contribution inflation linkage is not between 0 and 1.");
         }
 
-        if (options.Taxation is not null)
+        if (options.Taxation is { } taxation)
         {
-            throw new NotImplementedException();
+            if (options.AssetClass is not { } assetClass)
+            {
+                throw new ArgumentException("The pot is taxed, but its asset class is not set.", nameof(options));
+            }
+
+            if (!Enum.IsDefined(assetClass))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(options),
+                    assetClass,
+                    "The asset class is not a defined value.");
+            }
+
+            taxation.Validate(nameof(options));
         }
 
         // The engine underneath always gets an AnnualRateSelector, so it can't tell that no rate selector was given.
@@ -151,12 +207,6 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     /// </summary>
     private decimal Contribution(PeriodContext context)
     {
-        var planned = PlannedContribution(context);
-        if (planned >= 0m)
-        {
-            return planned;
-        }
-
         // The balance when the withdrawal is due, worked out the way the engine will calculate the period.
         var passedIn = context.PassedInAdjustment;
         var available = context.OpeningBalance + passedIn.AtStart;
@@ -165,8 +215,75 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
             available = available + available * context.InterestRate + passedIn.AtEnd;
         }
 
-        return available > 0m ? Math.Max(planned, -available) : 0m;
+        return Made(PlannedContribution(context), available);
     }
+
+    /// <summary>
+    /// What happens to a taxed pot in a period: the contribution the plan makes, the taxes settled at the end of a tax
+    /// year, and the position the next period continues from. It follows the period the way the engine will calculate
+    /// it: at the start the adjustments passed in and then the plan's contribution, then the interest, and at the end the
+    /// taxes on what the pot holds, the adjustments passed in, the plan's contribution and the taxes on realized gains.
+    /// </summary>
+    private TaxedPeriod Taxed(PeriodContext context, IReadOnlyList<CapitalTax> rules)
+    {
+        var taxation = Options.Taxation!;
+        var year = taxation.CalendarYear(Options.Period.YearOf(context.PeriodNumber));
+        var previous = (CompoundInterestPeriodResult?)context.Previous;
+
+        // The pot's cost is what it starts with; every year after the first, the tax amounts follow their indexation.
+        var position = previous?.TaxPosition ?? CapitalTaxPosition.Open(context.OpeningBalance);
+        if (Options.Period.IsFirstPeriodOfYear(context.PeriodNumber))
+        {
+            var indexFactor = previous is null
+                ? 1m
+                : taxation.System.AmountsIndexation.Factor(context.PreviousYearInflationRate);
+            position = position.StartYear(context.OpeningBalance, indexFactor);
+        }
+
+        var planned = PlannedContribution(context);
+        var passedIn = context.PassedInAdjustment;
+        var atStart = Options.ContributionTiming == ContributionTiming.Start;
+
+        var balance = context.OpeningBalance;
+        position = position.Adjust(passedIn.AtStart, balance);
+        balance += passedIn.AtStart;
+        var contributionAtStart = atStart ? Made(planned, balance) : 0m;
+        position = position.Adjust(contributionAtStart, balance);
+
+        var balanceBeforeInterest = context.OpeningBalance + (passedIn.AtStart + contributionAtStart);
+        balance = balanceBeforeInterest + balanceBeforeInterest * context.InterestRate;
+
+        var endOfYear = Options.Period.IsLastPeriodOfYear(context.PeriodNumber);
+        var holdingsTax = 0m;
+        if (endOfYear)
+        {
+            var settlement = position.SettleHoldings(rules, year, balance);
+            holdingsTax = settlement.Tax;
+            position = settlement.Position;
+            balance -= holdingsTax;
+        }
+
+        position = position.Adjust(passedIn.AtEnd, balance);
+        balance += passedIn.AtEnd;
+        var contributionAtEnd = atStart ? 0m : Made(planned, balance);
+        position = position.Adjust(contributionAtEnd, balance);
+
+        var gainsTax = 0m;
+        if (endOfYear)
+        {
+            var settlement = position.SettleGains(rules, year);
+            gainsTax = settlement.Tax;
+            position = settlement.Position;
+        }
+
+        return new TaxedPeriod(contributionAtStart, contributionAtEnd, holdingsTax, gainsTax, year, position);
+    }
+
+    /// <summary>
+    /// The contribution the plan can make: the planned one, except that a withdrawal stops at what is available.
+    /// </summary>
+    private static decimal Made(decimal planned, decimal available) =>
+        planned >= 0m ? planned : available > 0m ? Math.Max(planned, -available) : 0m;
 
     /// <summary>
     /// The contribution the plan intends for a period: <see cref="CompoundInterestOptions.Contribution"/> in the first
@@ -192,4 +309,19 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
             * (1m + Options.AnnualContributionIncrease)
             * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
     }
+
+    /// <summary>What happens to a taxed pot in a period.</summary>
+    /// <param name="ContributionAtStart">The contribution the plan makes at the start of the period.</param>
+    /// <param name="ContributionAtEnd">The contribution the plan makes at the end of the period.</param>
+    /// <param name="HoldingsTax">The tax on what the pot holds, paid from the pot at the end of a tax year.</param>
+    /// <param name="GainsTax">The tax on realized gains, paid out of the withdrawals at the end of a tax year.</param>
+    /// <param name="Year">The calendar year of the period.</param>
+    /// <param name="Position">The position after the period.</param>
+    private readonly record struct TaxedPeriod(
+        decimal ContributionAtStart,
+        decimal ContributionAtEnd,
+        decimal HoldingsTax,
+        decimal GainsTax,
+        int Year,
+        CapitalTaxPosition Position);
 }

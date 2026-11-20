@@ -31,7 +31,18 @@ public readonly record struct Indexation
     public decimal AnnualIncrease
     {
         get => _annualIncrease;
-        init => _annualIncrease = value;
+        init
+        {
+            if (value <= -1m)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(AnnualIncrease),
+                    value,
+                    "The annual increase is -100 % or lower.");
+            }
+
+            _annualIncrease = value;
+        }
     }
 
     /// <summary>
@@ -43,7 +54,18 @@ public readonly record struct Indexation
     public decimal InflationLinkage
     {
         get => _inflationLinkage;
-        init => _inflationLinkage = value;
+        init
+        {
+            if (value is < 0m or > 1m)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(InflationLinkage),
+                    value,
+                    "The inflation linkage is not between 0 and 1.");
+            }
+
+            _inflationLinkage = value;
+        }
     }
 
     /// <summary>
@@ -53,5 +75,6 @@ public readonly record struct Indexation
     /// <param name="previousYearInflationRate">
     /// The inflation of the year before, as <see cref="PeriodContext.PreviousYearInflationRate"/> gives it.
     /// </param>
-    public decimal Factor(decimal previousYearInflationRate) => throw new NotImplementedException();
+    public decimal Factor(decimal previousYearInflationRate) =>
+        (1m + AnnualIncrease) * (1m + InflationLinkage * previousYearInflationRate);
 }

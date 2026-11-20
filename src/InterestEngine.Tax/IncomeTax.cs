@@ -43,6 +43,46 @@ public sealed record IncomeTax : IYearRange
     /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
     /// </list>
     /// </remarks>
-    public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m) =>
-        throw new NotImplementedException();
+    public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
+    {
+        var imputedRent = 0m;
+        var excessImputedRentDeduction = 0m;
+        var ownHomeIncome = 0m;
+        if (ownHome is not null)
+        {
+            imputedRent = ownHome.ImputedRent.Apply(items.HomeValue, index);
+            var netIncome = imputedRent - items.DeductibleInterest;
+            excessImputedRentDeduction = netIncome > 0m ? ownHome.ExcessImputedRentDeduction * netIncome : 0m;
+            ownHomeIncome = netIncome - excessImputedRentDeduction;
+        }
+
+        var taxableIncome = items.OwnIncome + items.Additions - items.Deductions + ownHomeIncome;
+
+        // The deduction for the home took the income from taxableIncome - ownHomeIncome down to taxableIncome: the top of
+        // the income left after the other deductions.
+        var surcharge = ownHome?.MaximumDeductionRate is { } maximum && ownHomeIncome < 0m
+            ? Brackets.ExcessAbove(maximum, taxableIncome, taxableIncome - ownHomeIncome, index)
+            : 0m;
+        var taxBeforeCredits = Brackets.Apply(taxableIncome, index) + surcharge;
+
+        var credits = 0m;
+        foreach (var credit in Credits)
+        {
+            var basis = credit.Basis == TaxCreditBasis.OwnIncome ? items.OwnIncome : taxableIncome;
+            credits += credit.Calculate(basis, index);
+        }
+
+        var creditsUsed = Math.Min(credits, taxBeforeCredits);
+        return new IncomeTaxResult
+        {
+            ImputedRent = imputedRent,
+            ExcessImputedRentDeduction = excessImputedRentDeduction,
+            OwnHomeIncome = ownHomeIncome,
+            TaxableIncome = taxableIncome,
+            DeductionCapSurcharge = surcharge,
+            TaxBeforeCredits = taxBeforeCredits,
+            Credits = creditsUsed,
+            Tax = taxBeforeCredits - creditsUsed,
+        };
+    }
 }

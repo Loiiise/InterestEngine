@@ -31,7 +31,25 @@ public sealed class Brackets : IReadOnlyList<Bracket>, IEquatable<Brackets>
     /// </exception>
     public Brackets(IEnumerable<Bracket> brackets)
     {
-        _brackets = [.. brackets];
+        ArgumentNullException.ThrowIfNull(brackets);
+
+        Bracket[] copy = [.. brackets];
+        if (copy.Length > 0 && copy[0].From != 0m)
+        {
+            throw new ArgumentException("The first bracket doesn't start at 0.", nameof(brackets));
+        }
+
+        for (var index = 1; index < copy.Length; index++)
+        {
+            if (copy[index].From <= copy[index - 1].From)
+            {
+                throw new ArgumentException(
+                    "A bracket doesn't start higher than the one before it.",
+                    nameof(brackets));
+            }
+        }
+
+        _brackets = copy;
     }
 
     /// <summary>No brackets: they apply nothing to any amount.</summary>
@@ -63,7 +81,49 @@ public sealed class Brackets : IReadOnlyList<Bracket>, IEquatable<Brackets>
     /// How much the tax amounts have grown since the first year of the calculation: every bracket starts at its
     /// <see cref="Bracket.From"/> times this. 1 in the first year.
     /// </param>
-    public decimal Apply(decimal amount, decimal index = 1m) => throw new NotImplementedException();
+    public decimal Apply(decimal amount, decimal index = 1m)
+    {
+        var total = 0m;
+        for (var bracket = 0; bracket < _brackets.Length; bracket++)
+        {
+            var from = _brackets[bracket].From * index;
+            if (amount <= from)
+            {
+                break;
+            }
+
+            var to = bracket + 1 < _brackets.Length ? Math.Min(amount, _brackets[bracket + 1].From * index) : amount;
+            total += _brackets[bracket].Rate * (to - from);
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// The part of the range from <paramref name="low"/> to <paramref name="high"/> that falls in each bracket whose rate
+    /// is above <paramref name="rate"/>, times the difference between the two rates.
+    /// </summary>
+    internal decimal ExcessAbove(decimal rate, decimal low, decimal high, decimal index)
+    {
+        var total = 0m;
+        for (var bracket = 0; bracket < _brackets.Length; bracket++)
+        {
+            var excess = _brackets[bracket].Rate - rate;
+            if (excess <= 0m)
+            {
+                continue;
+            }
+
+            var from = Math.Max(low, _brackets[bracket].From * index);
+            var to = bracket + 1 < _brackets.Length ? Math.Min(high, _brackets[bracket + 1].From * index) : high;
+            if (to > from)
+            {
+                total += excess * (to - from);
+            }
+        }
+
+        return total;
+    }
 
     /// <inheritdoc />
     public IEnumerator<Bracket> GetEnumerator() => ((IEnumerable<Bracket>)_brackets).GetEnumerator();

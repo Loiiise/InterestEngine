@@ -39,11 +39,15 @@ public sealed record Taxation
     /// <summary>The calendar year of a year of the calculation: <see cref="StartYear"/> + <paramref name="calculationYear"/> - 1.</summary>
     /// <param name="calculationYear">The year of the calculation, starting at 1.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="calculationYear"/> is less than 1.</exception>
-    public int CalendarYear(int calculationYear) => throw new NotImplementedException();
+    public int CalendarYear(int calculationYear)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(calculationYear, 1);
+        return StartYear + calculationYear - 1;
+    }
 
     /// <summary>Whether the person is at the state pension age in a calendar year.</summary>
     /// <param name="year">The calendar year.</param>
-    public bool AtStatePensionAge(int year) => throw new NotImplementedException();
+    public bool AtStatePensionAge(int year) => StatePensionYear is { } statePensionYear && year >= statePensionYear;
 
     /// <summary>Checks the taxation and its <see cref="System"/>.</summary>
     /// <param name="paramName">The name of the parameter the taxation came in, for the exceptions.</param>
@@ -55,5 +59,30 @@ public sealed record Taxation
     /// <see cref="StartYear"/>, <see cref="StatePensionYear"/> or a year of an income is less than 1, an income or
     /// <see cref="PensionAccrual"/> is negative, or a value in the system is out of range.
     /// </exception>
-    public void Validate(string? paramName = null) => throw new NotImplementedException();
+    public void Validate(string? paramName = null)
+    {
+        if (System is null)
+        {
+            throw new ArgumentException("The tax system is null.", paramName);
+        }
+
+        if (StartYear < 1)
+        {
+            throw new ArgumentOutOfRangeException(paramName, StartYear, "The start year is less than 1.");
+        }
+
+        if (StatePensionYear is < 1)
+        {
+            throw new ArgumentOutOfRangeException(paramName, StatePensionYear, "The state pension year is less than 1.");
+        }
+
+        Validation.NotNegative(PensionAccrual, "The pension accrual", paramName);
+        foreach (var income in Validation.Items(Income, "incomes", paramName))
+        {
+            Validation.Years(income, "an income", paramName);
+            Validation.NotNegative(income.Amount, "An income", paramName);
+        }
+
+        System.Validate(paramName);
+    }
 }

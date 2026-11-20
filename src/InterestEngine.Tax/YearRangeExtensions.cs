@@ -10,5 +10,14 @@ public static class YearRangeExtensions
     /// <param name="range">The range.</param>
     /// <param name="year">The calendar year.</param>
     /// <exception cref="ArgumentNullException"><paramref name="range"/> is <see langword="null"/>.</exception>
-    public static bool AppliesIn(this IYearRange range, int year) => throw new NotImplementedException();
+    public static bool AppliesIn(this IYearRange range, int year)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        return (range.FromYear is not { } from || year >= from) && (range.UntilYear is not { } until || year <= until);
+    }
+
+    /// <summary>Whether two ranges share a calendar year.</summary>
+    internal static bool Overlaps(this IYearRange range, IYearRange other) =>
+        (range.FromYear ?? int.MinValue) <= (other.UntilYear ?? int.MaxValue)
+        && (other.FromYear ?? int.MinValue) <= (range.UntilYear ?? int.MaxValue);
 }

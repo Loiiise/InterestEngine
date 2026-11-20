@@ -31,5 +31,6 @@ public sealed record TaxCredit
     /// </summary>
     /// <param name="income">The income of <see cref="Basis"/>, in money of the moment.</param>
     /// <param name="index">How much the tax amounts have grown since the first year of the calculation; 1 in the first.</param>
-    public decimal Calculate(decimal income, decimal index = 1m) => throw new NotImplementedException();
+    public decimal Calculate(decimal income, decimal index = 1m) =>
+        Math.Max(0m, Amount * index + Brackets.Apply(income, index));
 }

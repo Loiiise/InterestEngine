@@ -45,7 +45,7 @@ public sealed record CapitalTaxPosition
     /// Start its first year with <see cref="StartYear"/>.
     /// </summary>
     /// <param name="balance">The balance the pot starts with.</param>
-    public static CapitalTaxPosition Open(decimal balance) => throw new NotImplementedException();
+    public static CapitalTaxPosition Open(decimal balance) => new() { CostBasis = balance };
 
     /// <summary>
     /// Starts a tax year: remembers its opening balance, clears the figures of the year before, and multiplies
@@ -56,8 +56,13 @@ public sealed record CapitalTaxPosition
     /// How much the tax amounts grow this year: 1 in the first year, and the factor of
     /// <see cref="TaxSystem.AmountsIndexation"/> in later ones.
     /// </param>
-    public CapitalTaxPosition StartYear(decimal openingBalance, decimal indexFactor) =>
-        throw new NotImplementedException();
+    public CapitalTaxPosition StartYear(decimal openingBalance, decimal indexFactor) => this with
+    {
+        AmountsIndex = AmountsIndex * indexFactor,
+        YearOpeningBalance = openingBalance,
+        YearNetDeposits = 0m,
+        YearRealizedGain = 0m,
+    };
 
     /// <summary>
     /// Records a deposit or a withdrawal. A deposit adds to the cost basis. A withdrawal sells its share of what the pot
@@ -66,7 +71,21 @@ public sealed record CapitalTaxPosition
     /// </summary>
     /// <param name="amount">The deposit (positive) or withdrawal (negative).</param>
     /// <param name="balanceBefore">What the pot held just before it.</param>
-    public CapitalTaxPosition Adjust(decimal amount, decimal balanceBefore) => throw new NotImplementedException();
+    public CapitalTaxPosition Adjust(decimal amount, decimal balanceBefore)
+    {
+        if (amount >= 0m)
+        {
+            return this with { CostBasis = CostBasis + amount, YearNetDeposits = YearNetDeposits + amount };
+        }
+
+        var (costSold, valueSold) = Sell(-amount, balanceBefore);
+        return this with
+        {
+            CostBasis = CostBasis - costSold,
+            YearNetDeposits = YearNetDeposits + amount,
+            YearRealizedGain = YearRealizedGain + (valueSold - costSold),
+        };
+    }
 
     /// <summary>
     /// Records a tax paid from the pot. Like a withdrawal it takes its share of the cost basis, so what stays keeps its
@@ -74,7 +93,11 @@ public sealed record CapitalTaxPosition
     /// </summary>
     /// <param name="amount">The tax paid, 0 or more.</param>
     /// <param name="balanceBefore">What the pot held just before it.</param>
-    public CapitalTaxPosition PayTax(decimal amount, decimal balanceBefore) => throw new NotImplementedException();
+    public CapitalTaxPosition PayTax(decimal amount, decimal balanceBefore)
+    {
+        var (costSold, _) = Sell(amount, balanceBefore);
+        return this with { CostBasis = CostBasis - costSold, YearNetDeposits = YearNetDeposits - amount };
+    }
 
     /// <summary>
     /// Settles the taxes on what the pot holds at the end of a tax year: those of the rules that apply in the year and
@@ -86,8 +109,18 @@ public sealed record CapitalTaxPosition
     /// <param name="year">The calendar year.</param>
     /// <param name="balance">The balance now, before the tax and before the withdrawals of this moment.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
-    public CapitalTaxSettlement SettleHoldings(IReadOnlyList<CapitalTax> rules, int year, decimal balance) =>
-        throw new NotImplementedException();
+    public CapitalTaxSettlement SettleHoldings(IReadOnlyList<CapitalTax> rules, int year, decimal balance)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        var figures = new CapitalTaxYear
+        {
+            OpeningBalance = YearOpeningBalance,
+            Return = balance - YearOpeningBalance - YearNetDeposits,
+        };
+        var (tax, losses) = Settle(rules, year, figures, onHoldings: true);
+        return new CapitalTaxSettlement(tax, (this with { LossesCarriedForward = losses }).PayTax(tax, balance));
+    }
 
     /// <summary>
     /// Settles the taxes on the gains realized in a tax year: those of the rules that apply in the year and tax the
@@ -97,8 +130,13 @@ public sealed record CapitalTaxPosition
     /// <param name="rules">The capital taxes of the pot, in the same order at every settlement.</param>
     /// <param name="year">The calendar year.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
-    public CapitalTaxSettlement SettleGains(IReadOnlyList<CapitalTax> rules, int year) =>
-        throw new NotImplementedException();
+    public CapitalTaxSettlement SettleGains(IReadOnlyList<CapitalTax> rules, int year)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        var (tax, losses) = Settle(rules, year, new CapitalTaxYear { RealizedGain = YearRealizedGain }, onHoldings: false);
+        return new CapitalTaxSettlement(tax, this with { LossesCarriedForward = losses, YearRealizedGain = 0m });
+    }
 
     /// <summary>
     /// The tax still to pay on gains if the whole pot were withdrawn now (latente belastingclaim): what the rules that
@@ -109,8 +147,61 @@ public sealed record CapitalTaxPosition
     /// <param name="year">The calendar year.</param>
     /// <param name="balance">The balance now.</param>
     /// <exception cref="ArgumentNullException"><paramref name="rules"/> is <see langword="null"/>.</exception>
-    public decimal DeferredTax(IReadOnlyList<CapitalTax> rules, int year, decimal balance) =>
-        throw new NotImplementedException();
+    public decimal DeferredTax(IReadOnlyList<CapitalTax> rules, int year, decimal balance)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        var gain = YearRealizedGain + (balance - CostBasis);
+        return Settle(rules, year, new CapitalTaxYear { RealizedGain = gain }, onHoldings: false).Tax;
+    }
+
+    /// <summary>
+    /// The cost and the value a withdrawal sells: its share of what the pot holds, all of it at most, and nothing when
+    /// the pot holds nothing.
+    /// </summary>
+    private (decimal Cost, decimal Value) Sell(decimal withdrawal, decimal balanceBefore)
+    {
+        if (withdrawal <= 0m || balanceBefore <= 0m)
+        {
+            return (0m, 0m);
+        }
+
+        return withdrawal >= balanceBefore
+            ? (CostBasis, balanceBefore)
+            : (CostBasis * withdrawal / balanceBefore, withdrawal);
+    }
+
+    /// <summary>
+    /// The tax of the rules that apply in the year and tax what the pot holds (or, when <paramref name="onHoldings"/>
+    /// is <see langword="false"/>, its realized gains), and the losses every rule carries forward after it.
+    /// </summary>
+    private (decimal Tax, decimal[] Losses) Settle(
+        IReadOnlyList<CapitalTax> rules,
+        int year,
+        CapitalTaxYear figures,
+        bool onHoldings)
+    {
+        var losses = new decimal[Math.Max(rules.Count, LossesCarriedForward.Count)];
+        for (var rule = 0; rule < LossesCarriedForward.Count; rule++)
+        {
+            losses[rule] = LossesCarriedForward[rule];
+        }
+
+        var tax = 0m;
+        for (var rule = 0; rule < rules.Count; rule++)
+        {
+            if (rules[rule].IsOnHoldings != onHoldings || !rules[rule].AppliesIn(year))
+            {
+                continue;
+            }
+
+            var result = rules[rule].Calculate(figures, losses[rule], AmountsIndex);
+            tax += result.Tax;
+            losses[rule] = result.LossesCarriedForward;
+        }
+
+        return (tax, losses);
+    }
 
     /// <inheritdoc />
     public bool Equals(CapitalTaxPosition? other) =>

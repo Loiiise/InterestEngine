@@ -24,5 +24,106 @@ public sealed partial record TaxSystem
     /// When new figures are published they replace these. Every amount is read in money of the first year of a
     /// calculation, so for a calculation that starts before 2029 the amounts of the box 3 bill come out a little high.
     /// </remarks>
-    public static TaxSystem Netherlands => throw new NotImplementedException();
+    public static TaxSystem Netherlands { get; } = CreateNetherlands();
+
+    /// <summary>Builds <see cref="Netherlands"/>.</summary>
+    private static TaxSystem CreateNetherlands()
+    {
+        // Box 3 under the overbruggingswet until 2028, and under the Wet werkelijk rendement box 3 from 2029.
+        var deemedReturn = new CapitalTax
+        {
+            UntilYear = 2028,
+            Base = CapitalTaxBase.DeemedReturn,
+            Allowance = 59_357m,
+            DeemedReturn = Brackets.Flat(0.0128m),
+            CounterEvidence = true,
+            Brackets = Brackets.Flat(0.36m),
+        };
+        var otherAssetsDeemedReturn = deemedReturn with { DeemedReturn = Brackets.Flat(0.06m) };
+        var actualReturn = new CapitalTax
+        {
+            FromYear = 2029,
+            Base = CapitalTaxBase.ActualReturn,
+            Allowance = 1_800m,
+            Brackets = [new(0m, 0.355m), new(60_000m, 0.385m)],
+            CarryForwardLosses = true,
+            LossThreshold = 500m,
+        };
+
+        return new TaxSystem
+        {
+            IncomeTax =
+            [
+                new IncomeTax
+                {
+                    Brackets = [new(0m, 0.3575m), new(38_883m, 0.3756m), new(78_426m, 0.4950m)],
+                    Credits =
+                    [
+                        // The algemene heffingskorting and the arbeidskorting.
+                        new TaxCredit { Amount = 3_115m, Brackets = [new(0m, 0m), new(29_736m, -0.06398m)] },
+                        new TaxCredit
+                        {
+                            Basis = TaxCreditBasis.OwnIncome,
+                            Brackets =
+                            [
+                                new(0m, 0.08324m),
+                                new(11_965m, 0.31009m),
+                                new(25_845m, 0.0195m),
+                                new(45_592m, -0.0651m),
+                            ],
+                        },
+                    ],
+                },
+            ],
+            IncomeTaxFromStatePensionAge =
+            [
+                new IncomeTax
+                {
+                    Brackets = [new(0m, 0.1785m), new(38_883m, 0.3756m), new(78_426m, 0.4950m)],
+                    Credits =
+                    [
+                        // The algemene heffingskorting from the state pension age, and the ouderenkorting.
+                        new TaxCredit { Amount = 1_556m, Brackets = [new(0m, 0m), new(29_736m, -0.03195m)] },
+                        new TaxCredit { Amount = 2_067m, Brackets = [new(0m, 0m), new(46_002m, -0.15m)] },
+                    ],
+                },
+            ],
+            OwnHome = OwnHomeRules(),
+            Savings = [deemedReturn, actualReturn],
+            Investments = [otherAssetsDeemedReturn, actualReturn],
+            RealEstate = [otherAssetsDeemedReturn, actualReturn with { Base = CapitalTaxBase.RealizedGain }],
+            PensionDeductionLimit = Jaarruimte,
+        };
+    }
+
+    /// <summary>
+    /// The own home, one rule a year while the Wet Hillen deduction phases out: 71.867 % in 2026, 4.8 percentage
+    /// points less every year, and none from 2041.
+    /// </summary>
+    private static OwnHomeTax[] OwnHomeRules()
+    {
+        Brackets imputedRent = [new(0m, 0.0035m), new(1_350_000m, 0.0235m)];
+        var withoutHillen = new OwnHomeTax { FromYear = 2041, ImputedRent = imputedRent, MaximumDeductionRate = 0.3756m };
+
+        return
+        [
+            .. Enumerable.Range(2026, 15).Select(year => withoutHillen with
+            {
+                FromYear = year == 2026 ? null : year,
+                UntilYear = year,
+                ExcessImputedRentDeduction = 0.71867m - 0.048m * (year - 2026),
+            }),
+            withoutHillen,
+        ];
+    }
+
+    /// <summary>
+    /// The jaarruimte: 30 % of last year's income up to €137,800 minus the AOW-franchise of €19,172, minus 6.27 times
+    /// the pension accrual (factor A), and never below 0.
+    /// </summary>
+    private static decimal Jaarruimte(DeductionLimitContext context)
+    {
+        var premiumBase = Math.Max(0m, Math.Min(context.PreviousYearIncome, 137_800m) - 19_172m);
+        return Math.Max(0m, 0.30m * premiumBase - 6.27m * context.PensionAccrual);
+    }
 }

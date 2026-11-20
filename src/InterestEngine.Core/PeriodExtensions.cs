@@ -24,7 +24,8 @@ public static class PeriodExtensions
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
     /// </exception>
-    public static int YearOf(this Period period, int periodNumber) => throw new NotImplementedException();
+    public static int YearOf(this Period period, int periodNumber) =>
+        (periodNumber - 1) / PeriodsPerYearOf(period, periodNumber) + 1;
 
     /// <summary>Whether a period is the first of a year of the calculation.</summary>
     /// <param name="period">The length of one period.</param>
@@ -32,7 +33,8 @@ public static class PeriodExtensions
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
     /// </exception>
-    public static bool IsFirstPeriodOfYear(this Period period, int periodNumber) => throw new NotImplementedException();
+    public static bool IsFirstPeriodOfYear(this Period period, int periodNumber) =>
+        (periodNumber - 1) % PeriodsPerYearOf(period, periodNumber) == 0;
 
     /// <summary>Whether a period is the last of a year of the calculation, so the year is complete after it.</summary>
     /// <param name="period">The length of one period.</param>
@@ -40,5 +42,14 @@ public static class PeriodExtensions
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
     /// </exception>
-    public static bool IsLastPeriodOfYear(this Period period, int periodNumber) => throw new NotImplementedException();
+    public static bool IsLastPeriodOfYear(this Period period, int periodNumber) =>
+        periodNumber % PeriodsPerYearOf(period, periodNumber) == 0;
+
+    /// <summary>The number of periods in a year, once the period and the number of a period in it are checked.</summary>
+    private static int PeriodsPerYearOf(Period period, int periodNumber)
+    {
+        var periodsPerYear = period.PeriodsPerYear();
+        ArgumentOutOfRangeException.ThrowIfLessThan(periodNumber, 1);
+        return periodsPerYear;
+    }
 }
