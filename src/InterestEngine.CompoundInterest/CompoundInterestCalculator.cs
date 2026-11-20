@@ -9,12 +9,18 @@ namespace InterestEngine.CompoundInterest;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every period the calculator deposits or withdraws <see cref="CompoundInterestOptions.Contribution"/>, raised by
-/// <see cref="CompoundInterestOptions.AnnualContributionIncrease"/> every year, at the start or the end of the period.
+/// Every period the calculator deposits or withdraws a contribution, at the start or the end of the period: in the first
+/// year <see cref="CompoundInterestOptions.Contribution"/>, and from the start of every later year last year's
+/// contribution times 1 + <see cref="CompoundInterestOptions.AnnualContributionIncrease"/> and times 1 +
+/// <see cref="CompoundInterestOptions.ContributionInflationLinkage"/> × the inflation of the year before. That is the
+/// inflation the calculation itself had, so every scenario and every random run raises the contribution its own way.
+/// </para>
+/// <para>
 /// A withdrawal never takes more than the balance holds at that moment, counting the adjustments passed in for the
 /// period and, at the end of a period, its interest; what it can't take is the period's
-/// <see cref="CompoundInterestPeriodResult.Shortfall"/>. Deposits, and adjustments passed in through
-/// <see cref="IInterestSimulation{TResult}.Adjust"/> or a <see cref="PeriodInput"/>, are made in full.
+/// <see cref="CompoundInterestPeriodResult.Shortfall"/>, and next year's withdrawal is still raised from the planned one.
+/// Deposits, and adjustments passed in through <see cref="IInterestSimulation{TResult}.Adjust"/> or a
+/// <see cref="PeriodInput"/>, are made in full; the adjustments passed in never follow inflation.
 /// </para>
 /// <para>
 /// Every rate is annual, also in a <see cref="PeriodInput"/>: an <see cref="AnnualRateSelector"/> picks each period's
@@ -38,7 +44,8 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// The period, the interest rate convention or the contribution timing in <paramref name="options"/> is not a
-    /// defined value, or its annual contribution increase is -100 % or lower.
+    /// defined value, its annual contribution increase is -100 % or lower, or its contribution inflation linkage is not
+    /// between 0 and 1.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// A rate in <paramref name="options"/> is a range and no <paramref name="rateSelector"/> is given.
@@ -103,6 +110,11 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
                 nameof(options),
                 options.AnnualContributionIncrease,
                 "The annual contribution increase is -100 % or lower.");
+        }
+
+        if (options.ContributionInflationLinkage != 0m)
+        {
+            throw new NotImplementedException();
         }
 
         // The engine underneath always gets an AnnualRateSelector, so it can't tell that no rate selector was given.

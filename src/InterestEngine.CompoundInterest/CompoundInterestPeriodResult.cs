@@ -5,9 +5,9 @@ namespace InterestEngine.CompoundInterest;
 
 /// <summary>The outcome of one period of a <see cref="CompoundInterestCalculator"/>.</summary>
 /// <remarks>
-/// <see cref="Contribution"/> minus <see cref="Shortfall"/> is the contribution the plan intended for the period. Both
-/// are deflated at the moment the contribution is due: by the price index at the start of the period for
-/// <see cref="ContributionTiming.Start"/>, and at its end for <see cref="ContributionTiming.End"/>.
+/// <see cref="Contribution"/> minus <see cref="Shortfall"/> is <see cref="PlannedContribution"/>, the contribution the
+/// plan intended for the period. All three are deflated at the moment the contribution is due: by the price index at the
+/// start of the period for <see cref="ContributionTiming.Start"/>, and at its end for <see cref="ContributionTiming.End"/>.
 /// </remarks>
 public sealed record CompoundInterestPeriodResult : PeriodResult
 {
@@ -30,4 +30,13 @@ public sealed record CompoundInterestPeriodResult : PeriodResult
     /// always 0 for a deposit.
     /// </summary>
     public Amount Shortfall { get; init; }
+
+    /// <summary>
+    /// The deposit (positive) or withdrawal (negative) the plan intended for this period:
+    /// <see cref="CompoundInterestOptions.Contribution"/>, raised every year by
+    /// <see cref="CompoundInterestOptions.AnnualContributionIncrease"/> and by the linked share of inflation.
+    /// <see cref="Contribution"/> is what could be made of it. Next year's contribution is raised from this one, not
+    /// from what could be made.
+    /// </summary>
+    public Amount PlannedContribution { get; init; }
 }

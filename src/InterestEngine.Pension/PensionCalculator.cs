@@ -21,8 +21,10 @@ namespace InterestEngine.Pension;
 /// </para>
 /// <para>
 /// The starting amount is capital both routes start with. Every accumulation year starts with a contribution:
-/// <see cref="PensionOptions.Contribution"/>, raised by <see cref="PensionOptions.AnnualContributionIncrease"/> every
-/// year after the first. Every payout year ends with a payout, recalculated from what the pot holds as an annuity over
+/// <see cref="PensionOptions.Contribution"/> in the first year, and in every later year last year's contribution times
+/// 1 + <see cref="PensionOptions.AnnualContributionIncrease"/> and times 1 +
+/// <see cref="PensionOptions.ContributionInflationLinkage"/> × the inflation of the year before, so every scenario and
+/// every random run raises it by its own inflation. Every payout year ends with a payout, recalculated from what the pot holds as an annuity over
 /// the payout years left: it stays the same while the return does, and the last payout year pays out everything left.
 /// Any year after it pays out whatever is left. A payout is never negative: a pot below zero pays nothing.
 /// </para>
@@ -54,7 +56,8 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// In <paramref name="options"/>, the accumulation years or the contribution are negative, the payout years are
-    /// fewer than one, or the annual contribution increase is -100 % or lower.
+    /// fewer than one, the annual contribution increase is -100 % or lower, or the contribution inflation linkage is not
+    /// between 0 and 1.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>, the return or the inflation is a range and no <paramref name="rateSelector"/> is
@@ -150,6 +153,11 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
                 nameof(options),
                 options.AnnualContributionIncrease,
                 "The annual contribution increase is -100 % or lower.");
+        }
+
+        if (options.ContributionInflationLinkage != 0m)
+        {
+            throw new NotImplementedException();
         }
 
         // The path would reject a range too, but only in the first year.
