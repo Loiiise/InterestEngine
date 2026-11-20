@@ -50,9 +50,16 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         "A rate is a range. Pass a rate selector to follow one scenario, or use a ScenarioMortgageCalculator to "
         + "calculate all four.";
 
+    /// <summary>
+    /// The months in which the interest of an annuity or linear part is deductible unless set: 30 years, as the Dutch
+    /// rules for a mortgage taken out since 2013 allow.
+    /// </summary>
+    private const int StandardInterestDeductionMonths = 360;
+
     private readonly AnnualRateSelector _rateSelector;
     private readonly LoanPart[] _parts;
     private readonly decimal _additionalPrincipal;
+    private readonly HomeOwnerTax? _tax;
 
     /// <summary>Creates the calculator.</summary>
     /// <param name="options">The configuration.</param>
@@ -87,6 +94,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 options.AnnualInterestRate,
                 options.TermInMonths,
                 options.FixedRatePeriodInMonths,
+                options.InterestDeductionMonths,
                 convention),
             .. options.AdditionalParts.Select(part => CreatePart(
                 part.Principal,
@@ -94,9 +102,13 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 part.AnnualInterestRate,
                 part.TermInMonths,
                 part.FixedRatePeriodInMonths,
+                part.InterestDeductionMonths,
                 convention)),
         ];
         _additionalPrincipal = _parts.Sum(part => part.Principal ?? 0m);
+        _tax = options.Taxation is { } taxation
+            ? new HomeOwnerTax(taxation, options.HomeValue, options.HomeValueIndexation)
+            : null;
     }
 
     /// <summary>The configuration.</summary>
@@ -170,7 +182,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
             options.RepaymentType,
             options.AnnualInterestRate,
             options.TermInMonths,
-            options.FixedRatePeriodInMonths);
+            options.FixedRatePeriodInMonths,
+            options.InterestDeductionMonths);
 
         if (options.AdditionalParts is null)
         {
@@ -200,16 +213,16 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 part.RepaymentType,
                 part.AnnualInterestRate,
                 part.TermInMonths,
-                part.FixedRatePeriodInMonths);
+                part.FixedRatePeriodInMonths,
+                part.InterestDeductionMonths);
         }
 
-        if (options.Taxation is not null
-            || options.HomeValue != 0m
-            || options.InterestDeductionMonths is not null
-            || options.AdditionalParts.Any(part => part.InterestDeductionMonths is not null))
+        if (options.HomeValue < 0m)
         {
-            throw new NotImplementedException();
+            throw new ArgumentOutOfRangeException(nameof(options), options.HomeValue, "The home value is negative.");
         }
+
+        options.Taxation?.Validate(nameof(options));
 
         // The path would reject a range too, but only in the first month.
         if (rateSelector is null
@@ -226,13 +239,15 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <param name="annualInterestRate">The agreed rate per year.</param>
     /// <param name="termInMonths">The term in months.</param>
     /// <param name="fixedRatePeriodInMonths">The fixed-rate period in months, if any.</param>
+    /// <param name="interestDeductionMonths">The months in which the interest is deductible, if set.</param>
     private static void ValidatePart(
         string paramName,
         string name,
         RepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths,
-        int? fixedRatePeriodInMonths)
+        int? fixedRatePeriodInMonths,
+        int? interestDeductionMonths)
     {
         if (!Enum.IsDefined(repaymentType))
         {
@@ -265,6 +280,14 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 fixedRatePeriodInMonths,
                 $"The fixed-rate period of {name} is shorter than a month.");
         }
+
+        if (interestDeductionMonths < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                paramName,
+                interestDeductionMonths,
+                $"The interest deduction months of {name} are negative.");
+        }
     }
 
     /// <summary>Creates a loan part from checked settings.</summary>
@@ -274,12 +297,15 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         decimal annualInterestRate,
         int termInMonths,
         int? fixedRatePeriodInMonths,
+        int? interestDeductionMonths,
         AnnualRateConvention convention) =>
         new(
             new MortgagePartCalculator(repaymentType, termInMonths),
             principal,
             AnnualRates.ToPeriodRate(annualInterestRate, Period.Month, convention),
-            fixedRatePeriodInMonths);
+            fixedRatePeriodInMonths,
+            interestDeductionMonths
+            ?? (repaymentType == RepaymentType.InterestOnly ? 0 : StandardInterestDeductionMonths));
 
     /// <summary>Adds the results of the loan parts up to the result of the mortgage.</summary>
     /// <param name="parts">The results of the parts, the main part first.</param>
@@ -347,6 +373,42 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         return sum;
     }
 
+    /// <summary>
+    /// Adds the tax figures to the result of a month: its deductible interest, and in the last month of a tax year the
+    /// settlement of the year, deflated by the price index at the end of the month. An untaxed month has neither.
+    /// </summary>
+    /// <param name="result">The result of the month without tax figures.</param>
+    /// <param name="previous">The result of the month before, if any.</param>
+    /// <param name="deductibleInterest">The deductible interest of the month.</param>
+    /// <param name="settlement">The settlement of the tax year that ends with the month, if it does.</param>
+    private static MortgagePeriodResult WithTaxes(
+        MortgagePeriodResult result,
+        MortgagePeriodResult? previous,
+        Amount deductibleInterest,
+        HomeOwnerTax.Settlement settlement)
+    {
+        var benefit = Deflate(settlement.TaxBenefit, result.PriceIndex);
+        var totalBenefit = previous is null ? benefit : Add(previous.TotalTaxBenefit, benefit);
+        return result with
+        {
+            DeductibleInterest = deductibleInterest,
+            ImputedRent = Deflate(settlement.ImputedRent, result.PriceIndex),
+            ExcessImputedRentDeduction = Deflate(settlement.ExcessImputedRentDeduction, result.PriceIndex),
+            TaxBenefit = benefit,
+            NetPayment = Subtract(result.Payment, benefit),
+            TotalTaxBenefit = totalBenefit,
+            TotalNetPayments = Subtract(result.TotalPayments, totalBenefit),
+        };
+    }
+
+    private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
+
+    private static Amount Add(Amount first, Amount second) =>
+        new(first.Nominal + second.Nominal, first.Real + second.Real);
+
+    private static Amount Subtract(Amount first, Amount second) =>
+        new(first.Nominal - second.Nominal, first.Real - second.Real);
+
     /// <summary>A loan part as the calculator runs it.</summary>
     /// <param name="Engine">The engine that calculates the part.</param>
     /// <param name="Principal">
@@ -357,20 +419,27 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <param name="FixedRatePeriodInMonths">
     /// The fixed-rate period in months; <see langword="null"/> keeps the agreed rate for the whole term.
     /// </param>
+    /// <param name="InterestDeductionMonths">
+    /// The months, from the first, in which the interest is deductible: as set, or the default for the repayment type.
+    /// </param>
     private sealed record LoanPart(
         MortgagePartCalculator Engine,
         decimal? Principal,
         decimal AgreedRate,
-        int? FixedRatePeriodInMonths)
+        int? FixedRatePeriodInMonths,
+        int InterestDeductionMonths)
     {
         /// <summary>Whether a month starts one of the fixed-rate periods after the first.</summary>
         public bool IsFixedAgainIn(int month) =>
             FixedRatePeriodInMonths is { } period && month > period && (month - 1) % period == 0;
+
+        /// <summary>Whether the interest of a month is deductible: whether the month is within the deduction months.</summary>
+        public bool IsDeductibleIn(int month) => month <= InterestDeductionMonths;
     }
 
     /// <summary>
-    /// Holds the state of one step-by-step calculation: one rate path for all parts, and a simulation and the current
-    /// rate of every part. The calculator itself stays stateless.
+    /// Holds the state of one step-by-step calculation: one rate path for all parts, a simulation and the current rate of
+    /// every part, and the tax year of a taxed mortgage. The calculator itself stays stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<MortgagePeriodResult>
     {
@@ -380,6 +449,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         private readonly decimal[] _rates;
         private readonly List<MortgagePeriodResult> _results = [];
         private decimal _pendingAdjustment;
+        private HomeOwnerTax.TaxYear? _taxYear;
 
         public Simulation(MortgageCalculator calculator, decimal mainPrincipal)
         {
@@ -389,6 +459,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 calculator._parts,
                 part => part.Engine.StartSimulation(part.Principal ?? mainPrincipal));
             _rates = Array.ConvertAll(calculator._parts, part => part.AgreedRate);
+            _taxYear = calculator._tax?.FirstYear;
         }
 
         public int PeriodsCompleted => _results.Count;
@@ -432,10 +503,62 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 debts[index] = parts[index].OpeningBalance.Nominal + adjustmentAtStart;
             }
 
-            var result = Combine(parts, debts);
+            var (taxYear, deductibleInterest, settlement) = Tax(parts, month);
+            var result = WithTaxes(
+                Combine(parts, debts),
+                _results.Count > 0 ? _results[^1] : null,
+                deductibleInterest,
+                settlement);
             _results.Add(result);
+            _taxYear = taxYear;
             _pendingAdjustment = 0m;
             return result;
+        }
+
+        /// <summary>
+        /// The tax year after a month, the deductible interest of the month, and in the last month of a tax year its
+        /// settlement; nothing for an untaxed mortgage.
+        /// </summary>
+        /// <param name="parts">The results of the parts in the month.</param>
+        /// <param name="month">The number of the month, starting at 1.</param>
+        private (HomeOwnerTax.TaxYear? Year, Amount DeductibleInterest, HomeOwnerTax.Settlement Settlement) Tax(
+            MortgagePartPeriodResult[] parts,
+            int month)
+        {
+            if (_calculator._tax is not { } tax || _taxYear is not { } year)
+            {
+                return (null, default, default);
+            }
+
+            // A new tax year follows the inflation of the one before.
+            if (month > 1 && Period.Month.IsFirstPeriodOfYear(month))
+            {
+                year = tax.NextYear(year, _results.PreviousYearInflationRate(Period.Month));
+            }
+
+            var deductibleInterest = DeductibleInterest(parts, month);
+            year = year with { DeductibleInterest = year.DeductibleInterest + deductibleInterest.Nominal };
+            var settlement = Period.Month.IsLastPeriodOfYear(month) ? tax.Settle(year) : default;
+            return (year, deductibleInterest, settlement);
+        }
+
+        /// <summary>The interest of the parts within their interest deduction months.</summary>
+        /// <param name="parts">The results of the parts in the month.</param>
+        /// <param name="month">The number of the month, starting at 1.</param>
+        private Amount DeductibleInterest(MortgagePartPeriodResult[] parts, int month)
+        {
+            var nominal = 0m;
+            var real = 0m;
+            for (var index = 0; index < parts.Length; index++)
+            {
+                if (_calculator._parts[index].IsDeductibleIn(month))
+                {
+                    nominal += parts[index].Interest.Nominal;
+                    real += parts[index].Interest.Real;
+                }
+            }
+
+            return new Amount(nominal, real);
         }
     }
 }
