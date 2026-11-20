@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.CompoundInterest;
 
@@ -44,11 +45,13 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// The period, the interest rate convention or the contribution timing in <paramref name="options"/> is not a
-    /// defined value, its annual contribution increase is -100 % or lower, or its contribution inflation linkage is not
-    /// between 0 and 1.
+    /// defined value, its annual contribution increase is -100 % or lower, its contribution inflation linkage is not
+    /// between 0 and 1, or the pot is taxed with an asset class that is not a defined value or a taxation with a value
+    /// out of range.
     /// </exception>
     /// <exception cref="ArgumentException">
-    /// A rate in <paramref name="options"/> is a range and no <paramref name="rateSelector"/> is given.
+    /// A rate in <paramref name="options"/> is a range and no <paramref name="rateSelector"/> is given, or the pot is
+    /// taxed without an asset class or with an invalid taxation (see <see cref="Taxation.Validate"/>).
     /// </exception>
     public CompoundInterestCalculator(CompoundInterestOptions options, IRateSelector? rateSelector = null)
         : base(ToEngineOptions(options, rateSelector), new AnnualRateSelector(rateSelector, options.InterestRateConvention))
@@ -120,6 +123,11 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
                 nameof(options),
                 options.ContributionInflationLinkage,
                 "The contribution inflation linkage is not between 0 and 1.");
+        }
+
+        if (options.Taxation is not null)
+        {
+            throw new NotImplementedException();
         }
 
         // The engine underneath always gets an AnnualRateSelector, so it can't tell that no rate selector was given.

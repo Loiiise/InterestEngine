@@ -16,6 +16,7 @@
     <Using Include="InterestEngine.CompoundInterest.Tests.TestSupport" />
     <Using Include="InterestEngine.Core" />
     <Using Include="InterestEngine.Core.Tests.TestSupport" />
+    <Using Include="InterestEngine.Tax" />
     <Using Include="Shouldly" />
     <Using Include="Xunit" />
   </ItemGroup>

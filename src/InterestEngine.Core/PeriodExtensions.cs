@@ -14,4 +14,31 @@ public static class PeriodExtensions
         Period.Month => 12,
         _ => throw new ArgumentOutOfRangeException(nameof(period), period, "The period is not a defined value."),
     };
+
+    /// <summary>
+    /// The year of the calculation a period falls in, starting at 1: the years are counted from the first period,
+    /// <see cref="PeriodsPerYear"/> periods each.
+    /// </summary>
+    /// <param name="period">The length of one period.</param>
+    /// <param name="periodNumber">The number of the period, starting at 1.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
+    /// </exception>
+    public static int YearOf(this Period period, int periodNumber) => throw new NotImplementedException();
+
+    /// <summary>Whether a period is the first of a year of the calculation.</summary>
+    /// <param name="period">The length of one period.</param>
+    /// <param name="periodNumber">The number of the period, starting at 1.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
+    /// </exception>
+    public static bool IsFirstPeriodOfYear(this Period period, int periodNumber) => throw new NotImplementedException();
+
+    /// <summary>Whether a period is the last of a year of the calculation, so the year is complete after it.</summary>
+    /// <param name="period">The length of one period.</param>
+    /// <param name="periodNumber">The number of the period, starting at 1.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="period"/> is not a defined value, or <paramref name="periodNumber"/> is less than 1.
+    /// </exception>
+    public static bool IsLastPeriodOfYear(this Period period, int periodNumber) => throw new NotImplementedException();
 }

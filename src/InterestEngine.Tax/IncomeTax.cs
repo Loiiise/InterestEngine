@@ -1,0 +1,48 @@
+namespace InterestEngine.Tax;
+
+/// <summary>
+/// An income tax over a range of calendar years: brackets on the taxable income, minus tax credits, such as box 1 of the
+/// Dutch income tax.
+/// </summary>
+/// <remarks>
+/// The tax an engine causes is a difference: the tax with its items minus the tax on the taxpayer's own income alone.
+/// Every amount is in money of the first year of a calculation and follows <see cref="TaxSystem.AmountsIndexation"/>;
+/// the rates stay as they are.
+/// </remarks>
+public sealed record IncomeTax : IYearRange
+{
+    /// <inheritdoc />
+    public int? FromYear { get; init; }
+
+    /// <inheritdoc />
+    public int? UntilYear { get; init; }
+
+    /// <summary>The brackets on the taxable income. Every rate is from 0 to 1.</summary>
+    public required Brackets Brackets { get; init; }
+
+    /// <summary>The tax credits subtracted from the tax; none unless set.</summary>
+    public IReadOnlyList<TaxCredit> Credits { get; init; } = [];
+
+    /// <summary>Calculates the tax of one year.</summary>
+    /// <param name="items">What is taxed, in money of the year.</param>
+    /// <param name="ownHome">
+    /// The rules for the own home that apply in the year, or <see langword="null"/> when there are none: then the home
+    /// value and the interest don't count.
+    /// </param>
+    /// <param name="index">
+    /// How much the tax amounts have grown since the first year of the calculation: every amount of these rules and of
+    /// <paramref name="ownHome"/> is multiplied by it. 1 in the first year.
+    /// </param>
+    /// <remarks>
+    /// <list type="number">
+    /// <item>The imputed rent minus the deductible interest is the net income from the home; when it is positive, the
+    /// share <see cref="OwnHomeTax.ExcessImputedRentDeduction"/> of it is deducted.</item>
+    /// <item>The taxable income is the own income plus additions, minus deductions, plus that income from the home.</item>
+    /// <item>The brackets are applied to it. When the home gives a deduction, the part of it that falls in a bracket
+    /// with a rate above <see cref="OwnHomeTax.MaximumDeductionRate"/> pays the difference back.</item>
+    /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
+    /// </list>
+    /// </remarks>
+    public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m) =>
+        throw new NotImplementedException();
+}

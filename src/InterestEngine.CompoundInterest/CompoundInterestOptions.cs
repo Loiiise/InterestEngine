@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.CompoundInterest;
 
@@ -54,4 +55,23 @@ public sealed record CompoundInterestOptions
     /// rises by half the inflation. 0 unless set. A withdrawal follows inflation the same way.
     /// </summary>
     public decimal ContributionInflationLinkage { get; init; }
+
+    /// <summary>
+    /// How the pot is taxed: the capital taxes of <see cref="Taxation.System"/> for <see cref="AssetClass"/>, each in the
+    /// calendar years it applies in. <see langword="null"/> (the default) leaves the pot untaxed.
+    /// </summary>
+    /// <remarks>
+    /// Every tax is settled at the end of the last period of each tax year. A tax on what the pot holds (on
+    /// <see cref="CapitalTaxBase.Wealth"/>, a <see cref="CapitalTaxBase.DeemedReturn"/> or the
+    /// <see cref="CapitalTaxBase.ActualReturn"/>) is paid from the pot, before the withdrawal of that moment, which then
+    /// takes at most what is left. A tax on <see cref="CapitalTaxBase.RealizedGain"/> is paid out of the year's
+    /// withdrawals, so the pot itself isn't touched.
+    /// </remarks>
+    public Taxation? Taxation { get; init; }
+
+    /// <summary>
+    /// What the pot holds, which decides the capital taxes of <see cref="Taxation"/> that apply: required when the pot
+    /// is taxed, and ignored when it isn't.
+    /// </summary>
+    public AssetClass? AssetClass { get; init; }
 }
