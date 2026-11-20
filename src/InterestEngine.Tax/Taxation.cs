@@ -5,9 +5,20 @@ namespace InterestEngine.Tax;
 /// person's own situation. Every engine takes the same one.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A tax year is a year of the calculation: twelve months from its first period. Year n is calendar year
 /// <see cref="StartYear"/> + n - 1, which decides the rules and incomes that apply. Every tax is settled once a year, at
-/// the end of the year's last period, so a year the calculation doesn't complete is not settled.
+/// the end of the year's last period, so a year the calculation doesn't complete is not settled. There is no tax year
+/// that starts in another month: a calculation that starts in July still counts its first twelve months as calendar
+/// year <see cref="StartYear"/>.
+/// </para>
+/// <para>
+/// It describes one taxpayer: fiscal partners are left out. For partners, enter the partner who takes the deductions,
+/// and give the capital taxes twice the allowance. Every engine also works out its taxes on its own, against the own
+/// income alone, so the taxes of one person's engines aren't combined: a mortgage and a pension in the same year don't
+/// share the brackets their deductions fall in, and every pot has the whole allowance of a capital tax and its own
+/// losses.
+/// </para>
 /// </remarks>
 public sealed record Taxation
 {

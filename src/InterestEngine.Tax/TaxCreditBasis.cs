@@ -11,7 +11,8 @@ public enum TaxCreditBasis
 
     /// <summary>
     /// The taxpayer's own income alone, before any addition or deduction, as with the Dutch arbeidskorting on income from
-    /// work. A deduction leaves it as it is.
+    /// work. A deduction leaves it as it is. Every income of <see cref="Taxation.Income"/> counts, also one that isn't
+    /// from work, such as a pension from an employer.
     /// </summary>
     OwnIncome,
 }

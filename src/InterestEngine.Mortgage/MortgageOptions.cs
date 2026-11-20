@@ -73,9 +73,16 @@ public sealed record MortgageOptions
     /// it applies in. <see langword="null"/> (the default) leaves the mortgage untaxed.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The income tax is settled once a year, in the last month of every tax year: the income tax on the owner's own
     /// income alone, minus the income tax with the deductible interest of the year and the imputed rent on
     /// <see cref="HomeValue"/>, is the tax benefit of the year. A year the calculation doesn't complete is not settled.
+    /// </para>
+    /// <para>
+    /// Left out: the imputed rent is charged on the home value of the year itself, where the Dutch rules take the value of
+    /// a year earlier; and a loan part whose interest isn't deductible doesn't count as a debt in a capital tax, as it
+    /// would in box 3.
+    /// </para>
     /// </remarks>
     public Taxation? Taxation { get; init; }
 

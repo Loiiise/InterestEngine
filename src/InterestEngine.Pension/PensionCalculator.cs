@@ -41,7 +41,8 @@ namespace InterestEngine.Pension;
 /// <para>
 /// The adjustments passed in through <see cref="IInterestSimulation{TResult}.Adjust"/> or a <see cref="PeriodInput"/>
 /// go to both routes, in full. The payouts after them are recalculated, so the payout years keep their end; an
-/// adjustment at the end of a year counts from the next year.
+/// adjustment at the end of a year counts from the next year. Under a taxation the pension neither deducts nor taxes
+/// them, as <see cref="PensionOptions.Taxation"/> describes.
 /// </para>
 /// </remarks>
 public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>

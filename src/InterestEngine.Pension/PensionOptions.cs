@@ -74,6 +74,13 @@ public sealed record PensionOptions
     /// pays no capital tax. The alternative pays the capital taxes of <see cref="AlternativeAssetClass"/>: a tax on what
     /// it holds from the pot at the end of every year, before its payout, and a tax on realized gains out of its payouts.
     /// </para>
+    /// <para>
+    /// Left out: the adjustments passed in are neither deducted nor taxed in the pension, and don't count as
+    /// contributions that come back tax-free. In the alternative, though, a deposit adds to its cost, and a withdrawal
+    /// can realize a gain whose tax comes off its net payout. Taking money out of the pension early isn't taxed, as
+    /// cashing it in would be. The yearly cap on the contributions that come back tax-free isn't applied, and a
+    /// contribution deducted in a year without an income tax still counts as deducted.
+    /// </para>
     /// </remarks>
     public Taxation? Taxation { get; init; }
 

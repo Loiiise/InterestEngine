@@ -21,8 +21,25 @@ public sealed partial record TaxSystem
     /// <item><b>Jaarruimte</b>: 30 % of last year's income up to €137,800 minus €19,172, minus 6.27 times the pension
     /// accrual, and never below 0. The unused room of earlier years (reserveringsruimte) is left out.</item>
     /// </list>
+    /// <para>
     /// When new figures are published they replace these. Every amount is read in money of the first year of a
     /// calculation, so for a calculation that starts before 2029 the amounts of the box 3 bill come out a little high.
+    /// </para>
+    /// <para>Also left out or simplified:</para>
+    /// <list type="bullet">
+    /// <item><b>Box 3</b>: the deemed return of 1.28 % on savings is the provisional figure, as the final one is set after
+    /// the year. Debts, their threshold and their deemed return are left out.</item>
+    /// <item><b>Real estate under the bill</b>: the bill taxes rent and other direct returns every year, and the rise in
+    /// value when the property is sold. The engines don't split the return of a pot, so here real estate is taxed on its
+    /// realized gain alone. Its cost basis also carries on into 2029, without a step-up of the purchase price of property
+    /// owned before then to its value at the start. The bill and its novelle may still change.</item>
+    /// <item><b>Credits</b>: the arbeidskorting counts every own income as income from work, also a pension from an
+    /// employer, and from the state pension age there is none, also for someone who still works.</item>
+    /// <item><b>Pensions</b>: the yearly cap of €2,269 on the contributions that come back tax-free under the
+    /// saldomethode.</item>
+    /// <item><b>Box 2</b> isn't part of the system, as no engine calculates a company. Build it as a capital tax on the
+    /// realized gain: 24.5 % up to €68,843 and 31 % above in 2026.</item>
+    /// </list>
     /// </remarks>
     public static TaxSystem Netherlands { get; } = CreateNetherlands();
 

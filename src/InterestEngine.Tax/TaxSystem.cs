@@ -16,6 +16,13 @@ namespace InterestEngine.Tax;
 /// Every amount in it is in money of the first year of a calculation and follows <see cref="AmountsIndexation"/> after
 /// that; the rates stay as they are.
 /// </para>
+/// <para>
+/// Left out: debts, which lower a tax on capital such as box 3; losses carried back to earlier years, and losses that
+/// expire; rounding to whole euros, as a tax authority does; and other taxes, such as a transfer tax when a home is
+/// bought (overdrachtsbelasting), local taxes on property (OZB, waterschapsbelasting), the income-related health
+/// insurance contribution on pension payouts (Zvw), a dividend tax that is set off against the income tax, and gift and
+/// inheritance taxes.
+/// </para>
 /// </remarks>
 public sealed partial record TaxSystem
 {

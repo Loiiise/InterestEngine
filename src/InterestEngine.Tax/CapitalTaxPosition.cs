@@ -15,6 +15,11 @@ namespace InterestEngine.Tax;
 /// Every amount is in money of the moment, except that the rules' amounts are multiplied by <see cref="AmountsIndex"/>.
 /// Two positions are equal when all their figures are, with the losses in the same order.
 /// </para>
+/// <para>
+/// When the rules change, the cost basis and the losses of every rule carry on: a change of rules gives no step-up of
+/// the cost basis. The position doesn't keep the taxable amount of a settlement; <see cref="CapitalTax.Calculate"/>
+/// gives it for the figures of a year.
+/// </para>
 /// </remarks>
 public sealed record CapitalTaxPosition
 {

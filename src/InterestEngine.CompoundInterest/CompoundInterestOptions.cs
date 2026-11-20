@@ -65,7 +65,8 @@ public sealed record CompoundInterestOptions
     /// <see cref="CapitalTaxBase.Wealth"/>, a <see cref="CapitalTaxBase.DeemedReturn"/> or the
     /// <see cref="CapitalTaxBase.ActualReturn"/>) is paid from the pot, before the withdrawal of that moment, which then
     /// takes at most what is left. A tax on <see cref="CapitalTaxBase.RealizedGain"/> is paid out of the year's
-    /// withdrawals, so the pot itself isn't touched.
+    /// withdrawals, so the pot itself isn't touched. The allowances and losses are this pot's alone: they aren't shared
+    /// with pots in other calculations, and debts don't lower the tax.
     /// </remarks>
     public Taxation? Taxation { get; init; }
 

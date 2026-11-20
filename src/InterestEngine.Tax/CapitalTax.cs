@@ -53,7 +53,7 @@ public sealed record CapitalTax : IYearRange
     /// <summary>
     /// For <see cref="CapitalTaxBase.ActualReturn"/> and <see cref="CapitalTaxBase.RealizedGain"/> only: a loss is
     /// carried forward without a time limit and offset against the taxable amounts of later years, after their
-    /// allowance. <see langword="false"/> unless set.
+    /// allowance. It isn't carried back to earlier years. <see langword="false"/> unless set.
     /// </summary>
     public bool CarryForwardLosses { get; init; }
 
