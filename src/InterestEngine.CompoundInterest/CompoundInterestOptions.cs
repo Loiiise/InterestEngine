@@ -32,7 +32,8 @@ public sealed record CompoundInterestOptions
 
     /// <summary>
     /// The amount deposited (positive) or withdrawn (negative) every period of the first year; later years follow
-    /// <see cref="AnnualContributionIncrease"/>. A withdrawal never takes more than the balance holds.
+    /// <see cref="AnnualContributionIncrease"/> and <see cref="ContributionInflationLinkage"/>. A withdrawal never takes
+    /// more than the balance holds.
     /// </summary>
     public decimal Contribution { get; init; }
 
@@ -41,7 +42,16 @@ public sealed record CompoundInterestOptions
 
     /// <summary>
     /// How much the contribution grows every year, as a fraction: <c>0.02m</c> raises it by 2 % at the start of every
-    /// year after the first, compounding. It must be greater than -100 %; 0 keeps the contribution level.
+    /// year after the first, compounding. It must be greater than -100 %; 0 keeps the contribution level. It multiplies
+    /// with the rise from <see cref="ContributionInflationLinkage"/>, so with full linkage it is growth in real terms.
     /// </summary>
     public decimal AnnualContributionIncrease { get; init; }
+
+    /// <summary>
+    /// How strongly the contribution follows inflation, from 0 to 1: at the start of every year after the first it rises
+    /// by this share of the inflation of the year before, and falls by it after deflation. At 0 it ignores inflation; at
+    /// 1 it follows inflation in full, so a contribution due at the start of a year keeps its purchasing power; at 0.5 it
+    /// rises by half the inflation. 0 unless set. A withdrawal follows inflation the same way.
+    /// </summary>
+    public decimal ContributionInflationLinkage { get; init; }
 }

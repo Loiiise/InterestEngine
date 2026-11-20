@@ -28,7 +28,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         var year = context.PeriodNumber;
         if (year <= Options.AccumulationYears)
         {
-            return new PeriodAdjustment(AtStart: PlannedContribution(year), AtEnd: 0m);
+            return new PeriodAdjustment(AtStart: PlannedContribution(context), AtEnd: 0m);
         }
 
         // What the pot holds and what that comes to with the year's return, worked out the way the engine calculates the
@@ -72,9 +72,20 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         };
     }
 
-    /// <summary>The contribution of an accumulation year: the first year's, raised every year after it.</summary>
-    private decimal PlannedContribution(int year) =>
-        Options.Contribution * Power(1m + Options.AnnualContributionIncrease, year - 1);
+    /// <summary>
+    /// The contribution of an accumulation year: <see cref="PensionOptions.Contribution"/> in the first, and last year's
+    /// in every year after it, raised by the annual increase and by the linked share of the inflation of the year before.
+    /// A contribution is always made in full, so last year's is the one in the previous result.
+    /// </summary>
+    private decimal PlannedContribution(PeriodContext context)
+    {
+        var previous = (PotPeriodResult?)context.Previous;
+        return previous is null
+            ? Options.Contribution
+            : previous.Contribution.Nominal
+                * (1m + Options.AnnualContributionIncrease)
+                * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
+    }
 
     /// <summary>
     /// The equal payouts that empty a pot in the years left at a constant return: B·r / (1 - (1 + r)^-m), or B / m at

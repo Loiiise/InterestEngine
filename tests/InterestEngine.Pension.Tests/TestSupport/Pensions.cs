@@ -9,7 +9,8 @@ internal static class Pensions
         int payoutYears,
         decimal contribution = 0m,
         decimal annualContributionIncrease = 0m,
-        decimal? annualInflationRate = null) =>
+        decimal? annualInflationRate = null,
+        decimal contributionInflationLinkage = 0m) =>
         new()
         {
             AnnualInterestRate = Rate.Fixed(annualInterestRate),
@@ -18,6 +19,7 @@ internal static class Pensions
             PayoutYears = payoutYears,
             Contribution = contribution,
             AnnualContributionIncrease = annualContributionIncrease,
+            ContributionInflationLinkage = contributionInflationLinkage,
         };
 
     public static PensionCalculator Calculator(
@@ -26,14 +28,16 @@ internal static class Pensions
         int payoutYears,
         decimal contribution = 0m,
         decimal annualContributionIncrease = 0m,
-        decimal? annualInflationRate = null) =>
+        decimal? annualInflationRate = null,
+        decimal contributionInflationLinkage = 0m) =>
         new(Options(
             annualInterestRate,
             accumulationYears,
             payoutYears,
             contribution,
             annualContributionIncrease,
-            annualInflationRate));
+            annualInflationRate,
+            contributionInflationLinkage));
 
     /// <summary>
     /// A scenario calculator with a single, independent random run that draws <paramref name="randomFractions"/> in
