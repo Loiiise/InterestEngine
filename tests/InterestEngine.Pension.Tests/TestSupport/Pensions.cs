@@ -51,7 +51,7 @@ internal static class Pensions
 
     /// <summary>
     /// The pension pot of a result in the shape of the alternative, so the two routes compare as equals: the figures of
-    /// the result, with its contributions and payouts.
+    /// the result, with its contributions and payouts, gross and net. The pension pot pays no capital tax.
     /// </summary>
     public static PotPeriodResult PensionPot(PensionPeriodResult result) =>
         new(result)
@@ -60,5 +60,7 @@ internal static class Pensions
             Payout = result.Payout,
             TotalContributions = result.TotalContributions,
             TotalPayouts = result.TotalPayouts,
+            NetPayout = result.NetPayout,
+            TotalNetPayouts = result.TotalNetPayouts,
         };
 }

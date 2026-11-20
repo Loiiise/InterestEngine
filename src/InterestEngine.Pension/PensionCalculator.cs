@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Pension;
 
@@ -15,9 +16,14 @@ namespace InterestEngine.Pension;
 /// <see cref="PensionPeriodResult.Alternative"/>.
 /// </para>
 /// <para>
-/// Taxes are not calculated yet, so both routes come out the same. The Dutch tax benefit of a pension will set them
-/// apart: contributions to it are deductible in box 1, its pot is exempt from box 3, and its payouts are taxed in box 1,
-/// while the alternative is invested from net income and its balance is taxed in box 3.
+/// Without a <see cref="PensionOptions.Taxation"/> both routes come out the same. With one, the tax treatment of a pension
+/// sets them apart, as the Dutch one does: contributions to it are deductible from the income, up to
+/// <see cref="TaxSystem.PensionDeductionLimit"/>, its pot pays no capital tax, and its payouts are taxed as income, while
+/// the alternative is invested from net income and pays the capital taxes of
+/// <see cref="PensionOptions.AlternativeAssetClass"/>. The alternative takes the contribution minus the tax refund, so
+/// both routes cost the same, and <see cref="PensionPeriodResult.Advantage"/> shows which pays out more after tax. The
+/// income tax of a year follows the rules and the incomes of its calendar year, not the pension date, as the payouts can
+/// start before or after the state pension age.
 /// </para>
 /// <para>
 /// The starting amount is capital both routes start with. Every accumulation year starts with a contribution:
@@ -35,7 +41,8 @@ namespace InterestEngine.Pension;
 /// <para>
 /// The adjustments passed in through <see cref="IInterestSimulation{TResult}.Adjust"/> or a <see cref="PeriodInput"/>
 /// go to both routes, in full. The payouts after them are recalculated, so the payout years keep their end; an
-/// adjustment at the end of a year counts from the next year.
+/// adjustment at the end of a year counts from the next year. Under a taxation the pension neither deducts nor taxes
+/// them, as <see cref="PensionOptions.Taxation"/> describes.
 /// </para>
 /// </remarks>
 public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
@@ -46,6 +53,7 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
 
     private readonly AnnualRateSelector _rateSelector;
     private readonly PotCalculator _pot;
+    private readonly PensionTax? _tax;
 
     /// <summary>Creates the calculator.</summary>
     /// <param name="options">The configuration.</param>
@@ -56,12 +64,12 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// In <paramref name="options"/>, the accumulation years or the contribution are negative, the payout years are
-    /// fewer than one, the annual contribution increase is -100 % or lower, or the contribution inflation linkage is not
-    /// between 0 and 1.
+    /// fewer than one, the annual contribution increase is -100 % or lower, the contribution inflation linkage is not
+    /// between 0 and 1, the alternative asset class is not a defined value, or the taxation has a value out of range.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>, the return or the inflation is a range and no <paramref name="rateSelector"/> is
-    /// given.
+    /// given, or the taxation is invalid (see <see cref="Taxation.Validate"/>).
     /// </exception>
     public PensionCalculator(PensionOptions options, IRateSelector? rateSelector = null)
     {
@@ -71,6 +79,7 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         // Every period is a year, so the annual rates need no conversion and the convention makes no difference.
         _rateSelector = new AnnualRateSelector(rateSelector);
         _pot = new PotCalculator(options);
+        _tax = options.Taxation is { } taxation ? new PensionTax(taxation) : null;
     }
 
     /// <summary>The configuration.</summary>
@@ -163,6 +172,16 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
                 "The contribution inflation linkage is not between 0 and 1.");
         }
 
+        if (!Enum.IsDefined(options.AlternativeAssetClass))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.AlternativeAssetClass,
+                "The alternative asset class is not a defined value.");
+        }
+
+        options.Taxation?.Validate(nameof(options));
+
         // The path would reject a range too, but only in the first year.
         if (rateSelector is null && (options.AnnualInterestRate.IsRange || options.AnnualInflationRate is { IsRange: true }))
         {
@@ -170,9 +189,60 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         }
     }
 
+    /// <summary>The result of a year from the results of both routes and the income tax of the year.</summary>
+    /// <param name="pension">The result of the pension pot.</param>
+    /// <param name="alternative">The result of the alternative.</param>
+    /// <param name="previous">The result of the year before, if any.</param>
+    /// <param name="tax">The income tax of the year, in money of the year.</param>
+    private static PensionPeriodResult Combine(
+        PotPeriodResult pension,
+        PotPeriodResult alternative,
+        PensionPeriodResult? previous,
+        YearTax tax)
+    {
+        // What comes with the contribution is counted at the start of the year, like the contribution; the tax on the
+        // payout at the end, like the payout.
+        var atStart = previous?.PriceIndex ?? 1m;
+        var refund = Deflate(tax.Refund, atStart);
+        var payoutTax = Deflate(tax.PayoutTax, pension.PriceIndex);
+        var totalPayoutTax = previous is null ? payoutTax : Add(previous.TotalPayoutTax, payoutTax);
+        var totalNetPayouts = Subtract(pension.TotalPayouts, totalPayoutTax);
+        return new PensionPeriodResult(pension, alternative)
+        {
+            Contribution = pension.Contribution,
+            Payout = pension.Payout,
+            TotalContributions = pension.TotalContributions,
+            TotalPayouts = pension.TotalPayouts,
+            DeductedContribution = Deflate(tax.Deducted, atStart),
+            TaxRefund = refund,
+            NetContribution = Subtract(pension.Contribution, refund),
+            PayoutTax = payoutTax,
+            NetPayout = Subtract(pension.Payout, payoutTax),
+            TotalTaxRefunds = previous is null ? refund : Add(previous.TotalTaxRefunds, refund),
+            TotalPayoutTax = totalPayoutTax,
+            TotalNetPayouts = totalNetPayouts,
+            Advantage = Subtract(totalNetPayouts, alternative.TotalNetPayouts),
+        };
+    }
+
+    private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
+
+    private static Amount Add(Amount first, Amount second) =>
+        new(first.Nominal + second.Nominal, first.Real + second.Real);
+
+    private static Amount Subtract(Amount first, Amount second) =>
+        new(first.Nominal - second.Nominal, first.Real - second.Real);
+
+    /// <summary>The income tax of one year of a calculation, in money of the year.</summary>
+    /// <param name="Deducted">The part of the contribution deducted from the income.</param>
+    /// <param name="Refund">What deducting it saves in income tax.</param>
+    /// <param name="PayoutTax">The income tax on the payout.</param>
+    private readonly record struct YearTax(decimal Deducted, decimal Refund, decimal PayoutTax);
+
     /// <summary>
-    /// Holds the state of one step-by-step calculation: one rate path for both routes, and a simulation of each route.
-    /// The calculator itself stays stateless.
+    /// Holds the state of one step-by-step calculation: one rate path for both routes, a simulation of each route, the
+    /// contribution the alternative takes every year, and the tax year of a taxed pension. The calculator itself stays
+    /// stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<PensionPeriodResult>
     {
@@ -180,15 +250,21 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         private readonly IRatePath _ratePath;
         private readonly IInterestSimulation<PotPeriodResult> _pension;
         private readonly IInterestSimulation<PotPeriodResult> _alternative;
+        private readonly List<decimal> _alternativeContributions = [];
         private readonly List<PensionPeriodResult> _results = [];
         private decimal _pendingAdjustment;
+        private PensionTax.TaxYear? _taxYear;
 
         public Simulation(PensionCalculator calculator, decimal startingAmount)
         {
             _calculator = calculator;
             _ratePath = calculator._rateSelector.StartPath(Period.Year);
             _pension = calculator._pot.StartSimulation(startingAmount);
-            _alternative = calculator._pot.StartSimulation(startingAmount);
+
+            // The alternative takes the contribution worked out for it every year, so it has an engine of its own.
+            _alternative = new PotCalculator(calculator.Options, year => _alternativeContributions[year - 1])
+                .StartSimulation(startingAmount);
+            _taxYear = calculator._tax?.FirstYear;
         }
 
         public int PeriodsCompleted => _results.Count;
@@ -214,18 +290,41 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
                 AdjustmentAtEnd = input?.AdjustmentAtEnd ?? 0m,
             };
             var pension = _pension.Next(routeInput);
+
+            // The alternative takes the pension's contribution minus what deducting it saves, so both routes cost the
+            // same.
+            var (taxYear, tax) = Tax(pension);
+            _alternativeContributions.Add(pension.Contribution.Nominal - tax.Refund);
             var alternative = _alternative.Next(routeInput);
 
-            var result = new PensionPeriodResult(pension, alternative)
-            {
-                Contribution = pension.Contribution,
-                Payout = pension.Payout,
-                TotalContributions = pension.TotalContributions,
-                TotalPayouts = pension.TotalPayouts,
-            };
+            var result = Combine(pension, alternative, _results.Count > 0 ? _results[^1] : null, tax);
             _results.Add(result);
+            _taxYear = taxYear;
             _pendingAdjustment = 0m;
             return result;
+        }
+
+        /// <summary>
+        /// The income tax of a year: the deducted part of the pension's contribution, what deducting it saves, and the tax
+        /// on the pension's payout, with the tax year after the year. Nothing for an untaxed pension.
+        /// </summary>
+        /// <param name="pension">The result of the pension pot in the year.</param>
+        private (PensionTax.TaxYear? Year, YearTax Tax) Tax(PotPeriodResult pension)
+        {
+            if (_calculator._tax is not { } tax || _taxYear is not { } year)
+            {
+                return (null, default);
+            }
+
+            // A tax year after the first follows the inflation of the year before.
+            if (_results.Count > 0)
+            {
+                year = tax.NextYear(year, _results.PreviousYearInflationRate(Period.Year));
+            }
+
+            var (deducted, refund, contributed) = tax.Contribute(year, pension.Contribution.Nominal);
+            var (payoutTax, paidOut) = tax.PayOut(contributed, pension.Payout.Nominal);
+            return (paidOut, new YearTax(deducted, refund, payoutTax));
         }
     }
 }

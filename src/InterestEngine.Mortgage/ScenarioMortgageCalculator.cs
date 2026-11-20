@@ -9,7 +9,9 @@ namespace InterestEngine.Mortgage;
 /// </summary>
 /// <remarks>
 /// <see cref="Scenario.Minimum"/> takes the lowest follow-up rate and the highest inflation: the cheapest mortgage, in
-/// nominal and in real terms. <see cref="Scenario.Maximum"/> takes the reverse: the most expensive one.
+/// nominal and in real terms. <see cref="Scenario.Maximum"/> takes the reverse: the most expensive one. Under a
+/// <see cref="MortgageOptions.Taxation"/> that order holds for the payments, but not always for the net payments, as the
+/// incomes, the home value and the tax amounts follow the inflation of each scenario.
 /// </remarks>
 /// <param name="options">The configuration.</param>
 /// <param name="randomSource">

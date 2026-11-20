@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.CompoundInterest;
 
@@ -39,4 +40,26 @@ public sealed record CompoundInterestPeriodResult : PeriodResult
     /// from what could be made.
     /// </summary>
     public Amount PlannedContribution { get; init; }
+
+    /// <summary>
+    /// The capital tax settled in this period: 0 except in the last period of a tax year, and always 0 for an untaxed
+    /// pot. A tax on what the pot holds is paid from the pot and is part of <see cref="PeriodResult.Adjustment"/>; a tax
+    /// on realized gains is paid out of the year's withdrawals. Deflated at the end of the period.
+    /// </summary>
+    public Amount Tax { get; init; }
+
+    /// <summary>The sum of <see cref="Tax"/> up to and including this period.</summary>
+    public Amount TotalTax { get; init; }
+
+    /// <summary>
+    /// The tax still to pay on gains if the whole pot were withdrawn at the end of this period (latente belastingclaim),
+    /// under the taxes on realized gains of the current year; 0 without them. Deflated at the end of the period.
+    /// </summary>
+    public Amount DeferredTax { get; init; }
+
+    /// <summary>
+    /// What the taxes on the pot remember after this period: its cost basis, the losses carried forward, the index of
+    /// the tax amounts and the figures of the tax year so far. <see langword="null"/> for an untaxed pot.
+    /// </summary>
+    public CapitalTaxPosition? TaxPosition { get; init; }
 }

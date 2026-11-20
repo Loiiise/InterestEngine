@@ -1,7 +1,7 @@
 namespace InterestEngine.Pension.Tests;
 
-// Taxes are not calculated yet, so the alternative takes the same money as the pension, at the same rates, and grows
-// and pays out the same. The tax issue will set the two routes apart.
+// Without taxes the alternative takes the same money as the pension, at the same rates, and grows and pays out the
+// same. Taxes set the two routes apart.
 public class AlternativeTests
 {
     public static TheoryData<int, int> Terms => Grid.Of([0, 1, 20], [1, 15]);

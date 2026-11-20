@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Pension;
 
@@ -14,8 +15,9 @@ namespace InterestEngine.Pension;
 /// </para>
 /// <para>
 /// <see cref="Alternative"/> is the same money invested outside a pension. Both routes share the return and the
-/// inflation of the year, so their rates and price index are the same. Until taxes are calculated, so is everything
-/// else.
+/// inflation of the year, so their rates and price index are the same. Without a taxation, so is everything else, and
+/// every tax figure is 0. With one, the alternative takes <see cref="NetContribution"/> and pays its capital taxes, while
+/// the payouts of the pension are taxed as income.
 /// </para>
 /// </remarks>
 public sealed record PensionPeriodResult : PeriodResult
@@ -47,4 +49,47 @@ public sealed record PensionPeriodResult : PeriodResult
 
     /// <summary>The result of the alternative: the same money, invested outside a pension.</summary>
     public PotPeriodResult Alternative { get; init; }
+
+    /// <summary>
+    /// The part of <see cref="Contribution"/> deducted from the income: at most <see cref="TaxSystem.PensionDeductionLimit"/>.
+    /// Deflated at the start of the year.
+    /// </summary>
+    public Amount DeductedContribution { get; init; }
+
+    /// <summary>
+    /// What deducting <see cref="DeductedContribution"/> saves in income tax in the year (teruggave), counted at the start
+    /// of the year with the contribution.
+    /// </summary>
+    public Amount TaxRefund { get; init; }
+
+    /// <summary>
+    /// What the contribution costs after the refund (netto inleg): <see cref="Contribution"/> minus
+    /// <see cref="TaxRefund"/>. The alternative takes it as its contribution.
+    /// </summary>
+    public Amount NetContribution { get; init; }
+
+    /// <summary>
+    /// The income tax on <see cref="Payout"/>, on top of the own income of the year, after the contributions that were
+    /// not deducted have come back tax-free. Deflated at the end of the year.
+    /// </summary>
+    public Amount PayoutTax { get; init; }
+
+    /// <summary>The payout after its tax (netto uitkering): <see cref="Payout"/> minus <see cref="PayoutTax"/>.</summary>
+    public Amount NetPayout { get; init; }
+
+    /// <summary>The sum of all tax refunds up to and including this year.</summary>
+    public Amount TotalTaxRefunds { get; init; }
+
+    /// <summary>The sum of all taxes on payouts up to and including this year.</summary>
+    public Amount TotalPayoutTax { get; init; }
+
+    /// <summary>The sum of all net payouts up to and including this year.</summary>
+    public Amount TotalNetPayouts { get; init; }
+
+    /// <summary>
+    /// How much more the pension has paid out after tax than the alternative, up to and including this year:
+    /// <see cref="TotalNetPayouts"/> minus those of <see cref="Alternative"/>. Both routes cost the same, so a positive
+    /// advantage is what the tax treatment of the pension is worth.
+    /// </summary>
+    public Amount Advantage { get; init; }
 }
