@@ -78,7 +78,8 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         PeriodAdjustment scheduled)
     {
         var made = scheduled.AtStart + scheduled.AtEnd;
-        var shortfall = made - PlannedContribution(context.PeriodNumber);
+        var planned = PlannedContribution(context);
+        var shortfall = made - planned;
 
         // Deflated by the price index at the moment the contribution is due, like the adjustments.
         var priceIndex = Options.ContributionTiming == ContributionTiming.Start
@@ -89,6 +90,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         {
             Contribution = new Amount(made, made / priceIndex),
             Shortfall = new Amount(shortfall, shortfall / priceIndex),
+            PlannedContribution = new Amount(planned, planned / priceIndex),
         };
     }
 
@@ -112,9 +114,12 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
                 "The annual contribution increase is -100 % or lower.");
         }
 
-        if (options.ContributionInflationLinkage != 0m)
+        if (options.ContributionInflationLinkage is < 0m or > 1m)
         {
-            throw new NotImplementedException();
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.ContributionInflationLinkage,
+                "The contribution inflation linkage is not between 0 and 1.");
         }
 
         // The engine underneath always gets an AnnualRateSelector, so it can't tell that no rate selector was given.
@@ -138,7 +143,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     /// </summary>
     private decimal Contribution(PeriodContext context)
     {
-        var planned = PlannedContribution(context.PeriodNumber);
+        var planned = PlannedContribution(context);
         if (planned >= 0m)
         {
             return planned;
@@ -155,16 +160,28 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         return available > 0m ? Math.Max(planned, -available) : 0m;
     }
 
-    /// <summary>The contribution the plan intends for a period: the first year's, raised at the start of every year.</summary>
-    private decimal PlannedContribution(int periodNumber)
+    /// <summary>
+    /// The contribution the plan intends for a period: <see cref="CompoundInterestOptions.Contribution"/> in the first
+    /// year, and the previous period's planned contribution after that, raised at the start of every year by the annual
+    /// increase and by the linked share of the inflation of the year before. It depends on the inflation the calculation
+    /// had, so it is carried from period to period rather than worked out from the period number.
+    /// </summary>
+    private decimal PlannedContribution(PeriodContext context)
     {
-        var growth = 1m + Options.AnnualContributionIncrease;
-        var factor = 1m;
-        for (var year = (periodNumber - 1) / _periodsPerYear; year > 0; year--)
+        var previous = (CompoundInterestPeriodResult?)context.Previous;
+        if (previous is null)
         {
-            factor *= growth;
+            return Options.Contribution;
         }
 
-        return Options.Contribution * factor;
+        var planned = previous.PlannedContribution.Nominal;
+        if ((context.PeriodNumber - 1) % _periodsPerYear != 0)
+        {
+            return planned;
+        }
+
+        return planned
+            * (1m + Options.AnnualContributionIncrease)
+            * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
     }
 }

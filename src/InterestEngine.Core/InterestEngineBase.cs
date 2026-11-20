@@ -88,6 +88,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
         IRatePath ratePath,
         decimal startingAmount,
         TResult? previous,
+        decimal previousYearInflationRate,
         decimal pendingAdjustment,
         PeriodInput? input)
     {
@@ -106,6 +107,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
             OpeningBalance = openingBalance.Nominal,
             InterestRate = interestRate,
             InflationRate = inflationRate,
+            PreviousYearInflationRate = previousYearInflationRate,
             PassedInAdjustment = passedIn,
             Previous = previous,
         };
@@ -149,6 +151,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
         : IInterestSimulation<TResult>
     {
         private readonly IRatePath _ratePath = engine._rateSelector.StartPath(engine.Period);
+        private readonly int _periodsPerYear = engine.Period.PeriodsPerYear();
         private readonly List<TResult> _results = [];
         private decimal _pendingAdjustment;
 
@@ -165,11 +168,27 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
                 _ratePath,
                 startingAmount,
                 _results.LastOrDefault(),
+                PreviousYearInflationRate(),
                 _pendingAdjustment,
                 input);
             _results.Add(result);
             _pendingAdjustment = 0m;
             return result;
         }
+
+        /// <summary>
+        /// The inflation over the year before the one the next period falls in: the price index at the start of that
+        /// year divided by the one at the start of the year before, minus 1. 0 in the first year.
+        /// </summary>
+        private decimal PreviousYearInflationRate()
+        {
+            var yearsCompleted = _results.Count / _periodsPerYear;
+            return yearsCompleted == 0
+                ? 0m
+                : PriceIndexAfter(yearsCompleted) / PriceIndexAfter(yearsCompleted - 1) - 1m;
+        }
+
+        /// <summary>The price index after a number of whole years: 1 at the start of the calculation.</summary>
+        private decimal PriceIndexAfter(int years) => years == 0 ? 1m : _results[years * _periodsPerYear - 1].PriceIndex;
     }
 }

@@ -155,9 +155,12 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
                 "The annual contribution increase is -100 % or lower.");
         }
 
-        if (options.ContributionInflationLinkage != 0m)
+        if (options.ContributionInflationLinkage is < 0m or > 1m)
         {
-            throw new NotImplementedException();
+            throw new ArgumentOutOfRangeException(
+                nameof(options),
+                options.ContributionInflationLinkage,
+                "The contribution inflation linkage is not between 0 and 1.");
         }
 
         // The path would reject a range too, but only in the first year.
