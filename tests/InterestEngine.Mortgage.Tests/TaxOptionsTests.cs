@@ -1,7 +1,8 @@
 namespace InterestEngine.Mortgage.Tests;
 
-// A mortgage is untaxed unless a taxation is set; without one, the home value and the interest deduction months change
-// nothing. The settings are checked when the calculator is created.
+// A mortgage is untaxed unless a taxation is set. Without one it still reports the interest that is deductible, so the
+// interest deduction months decide that and nothing else, and the home value changes nothing. The settings are checked
+// when the calculator is created.
 public class TaxOptionsTests
 {
     public static TheoryData<RepaymentType, bool> Runs => Grid.Of(Enum.GetValues<RepaymentType>(), [false, true]);
@@ -31,8 +32,7 @@ public class TaxOptionsTests
             .CalculatePeriods(250_000m, 36);
 
         results.ShouldAllBe(result =>
-            result.DeductibleInterest == default(Amount)
-            && result.ImputedRent == default(Amount)
+            result.ImputedRent == default(Amount)
             && result.ExcessImputedRentDeduction == default(Amount)
             && result.TaxBenefit == default(Amount)
             && result.TotalTaxBenefit == default(Amount)
@@ -40,23 +40,69 @@ public class TaxOptionsTests
             && result.TotalNetPayments == result.TotalPayments);
     }
 
+    [Theory]
+    [MemberData(nameof(Runs))]
+    public void An_untaxed_mortgage_reports_the_same_deductible_interest_as_a_taxed_one(
+        RepaymentType repaymentType,
+        bool withAdditionalPart)
+    {
+        var options = Mortgages.Options(
+            repaymentType,
+            0.045m,
+            termInMonths: 24,
+            annualInflationRate: 0.02m,
+            additionalParts: withAdditionalPart ? [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)] : null);
+
+        var untaxed = new MortgageCalculator(options).CalculatePeriods(250_000m, 36);
+        var taxed = new MortgageCalculator(options.TaxedWith(Taxes.Flat(0.4m))).CalculatePeriods(250_000m, 36);
+
+        untaxed.Select(result => result.DeductibleInterest).ShouldBe(taxed.Select(result => result.DeductibleInterest));
+    }
+
     [Fact]
-    public void A_home_value_and_interest_deduction_months_without_a_taxation_change_nothing()
+    public void An_untaxed_mortgage_reports_the_interest_of_its_deductible_parts()
+    {
+        var results = Mortgages.Calculator(
+                RepaymentType.Annuity,
+                0.04m,
+                additionalParts: [Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m)])
+            .CalculatePeriods(250_000m, 24);
+
+        results.ShouldAllBe(result => result.DeductibleInterest == result.Parts[0].Interest);
+    }
+
+    [Fact]
+    public void A_home_value_without_a_taxation_changes_nothing()
     {
         var options = Mortgages.Options(
             RepaymentType.InterestOnly,
             0.04m,
             additionalParts: [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)]);
-        var withSettings = options with
+        var withHomeValue = options with { HomeValue = 400_000m, HomeValueIndexation = Indexation.None };
+
+        new MortgageCalculator(withHomeValue).CalculatePeriods(250_000m, 24)
+            .ShouldBe(new MortgageCalculator(options).CalculatePeriods(250_000m, 24));
+    }
+
+    [Fact]
+    public void Interest_deduction_months_without_a_taxation_change_only_the_deductible_interest()
+    {
+        var options = Mortgages.Options(
+            RepaymentType.InterestOnly,
+            0.04m,
+            additionalParts: [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)]);
+        var withMonths = options with
         {
             InterestDeductionMonths = 120,
-            HomeValue = 400_000m,
-            HomeValueIndexation = Indexation.None,
             AdditionalParts = [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m) with { InterestDeductionMonths = 0 }],
         };
 
-        new MortgageCalculator(withSettings).CalculatePeriods(250_000m, 24)
-            .ShouldBe(new MortgageCalculator(options).CalculatePeriods(250_000m, 24));
+        var results = new MortgageCalculator(withMonths).CalculatePeriods(250_000m, 24);
+
+        results.ShouldAllBe(result => result.DeductibleInterest == result.Parts[0].Interest);
+        results.Select(result => result with { DeductibleInterest = default })
+            .ShouldBe(new MortgageCalculator(options).CalculatePeriods(250_000m, 24)
+                .Select(result => result with { DeductibleInterest = default }));
     }
 
     [Fact]

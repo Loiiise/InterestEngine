@@ -35,22 +35,34 @@ public sealed record IncomeTax : IYearRange
     /// </param>
     /// <remarks>
     /// <list type="number">
-    /// <item>The imputed rent minus the deductible interest is the net income from the home; when it is positive, the
-    /// share <see cref="OwnHomeTax.ExcessImputedRentDeduction"/> of it is deducted.</item>
+    /// <item>The imputed rent, for the part of the year of <see cref="IncomeTaxItems.OwnHomeMonths"/>, minus the
+    /// deductible interest is the net income from the home; when it is positive, the share
+    /// <see cref="OwnHomeTax.ExcessImputedRentDeduction"/> of it is deducted.</item>
     /// <item>The taxable income is the own income plus additions, minus deductions, plus that income from the home.</item>
     /// <item>The brackets are applied to it. When the home gives a deduction, the part of it that falls in a bracket
     /// with a rate above <see cref="OwnHomeTax.MaximumDeductionRate"/> pays the difference back.</item>
     /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
     /// </list>
     /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <see cref="IncomeTaxItems.OwnHomeMonths"/> of <paramref name="items"/> is less than 0 or more than 12.
+    /// </exception>
     public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
     {
+        items.Validate(nameof(items));
+
         var imputedRent = 0m;
         var excessImputedRentDeduction = 0m;
         var ownHomeIncome = 0m;
         if (ownHome is not null)
         {
+            // The brackets apply to the whole value, and the months to the imputed rent they give.
             imputedRent = ownHome.ImputedRent.Apply(items.HomeValue, index);
+            if (items.OwnHomeMonths is { } months and not 12)
+            {
+                imputedRent = imputedRent * months / 12m;
+            }
+
             var netIncome = imputedRent - items.DeductibleInterest;
             excessImputedRentDeduction = netIncome > 0m ? ownHome.ExcessImputedRentDeduction * netIncome : 0m;
             ownHomeIncome = netIncome - excessImputedRentDeduction;

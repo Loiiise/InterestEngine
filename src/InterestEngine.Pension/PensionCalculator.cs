@@ -128,6 +128,41 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         return new Simulation(this, startingAmount);
     }
 
+    /// <summary>
+    /// Starts a step-by-step calculation whose contributions come from the caller, such as a plan that decides them year by
+    /// year: every accumulation year contributes what <paramref name="contributions"/> gives for it, instead of the
+    /// contribution the options plan. A contribution from the caller is taxed like a planned one, and the alternative
+    /// takes it minus its refund.
+    /// </summary>
+    /// <param name="startingAmount">The capital both routes start with.</param>
+    /// <param name="contributions">
+    /// The contribution of an accumulation year, by the number of the year, starting at 1. It is asked once, when the
+    /// year is calculated, before anything else, and isn't asked in the payout years. It must be 0 or more.
+    /// </param>
+    /// <remarks>
+    /// The options' <see cref="PensionOptions.Contribution"/>, <see cref="PensionOptions.AnnualContributionIncrease"/>
+    /// and <see cref="PensionOptions.ContributionInflationLinkage"/> are ignored. A contribution below 0 makes
+    /// <see cref="IInterestSimulation{TResult}.Next"/> throw an <see cref="ArgumentOutOfRangeException"/> and leaves the
+    /// simulation as it was.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="contributions"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
+    public IInterestSimulation<PensionPeriodResult> StartSimulation(
+        decimal startingAmount,
+        Func<int, decimal> contributions)
+    {
+        ArgumentNullException.ThrowIfNull(contributions);
+        if (startingAmount < 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(startingAmount),
+                startingAmount,
+                "The starting amount is negative.");
+        }
+
+        return new Simulation(this, startingAmount, contributions);
+    }
+
     /// <summary>Checks the options.</summary>
     private static void Validate(PensionOptions options, IRateSelector? rateSelector)
     {
@@ -241,25 +276,39 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
 
     /// <summary>
     /// Holds the state of one step-by-step calculation: one rate path for both routes, a simulation of each route, the
-    /// contribution the alternative takes every year, and the tax year of a taxed pension. The calculator itself stays
-    /// stateless.
+    /// contributions from the caller, the contribution the alternative takes every year, and the tax year of a taxed
+    /// pension. The calculator itself stays stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<PensionPeriodResult>
     {
         private readonly PensionCalculator _calculator;
         private readonly IRatePath _ratePath;
+        private readonly Func<int, decimal>? _contributions;
         private readonly IInterestSimulation<PotPeriodResult> _pension;
         private readonly IInterestSimulation<PotPeriodResult> _alternative;
+        private readonly List<decimal> _givenContributions = [];
         private readonly List<decimal> _alternativeContributions = [];
         private readonly List<PensionPeriodResult> _results = [];
         private decimal _pendingAdjustment;
         private PensionTax.TaxYear? _taxYear;
 
-        public Simulation(PensionCalculator calculator, decimal startingAmount)
+        /// <summary>Starts a calculation.</summary>
+        /// <param name="calculator">The calculator.</param>
+        /// <param name="startingAmount">The capital both routes start with.</param>
+        /// <param name="contributions">
+        /// The contributions from the caller, by the number of the year; <see langword="null"/> for the planned ones.
+        /// </param>
+        public Simulation(PensionCalculator calculator, decimal startingAmount, Func<int, decimal>? contributions = null)
         {
             _calculator = calculator;
             _ratePath = calculator._rateSelector.StartPath(Period.Year);
-            _pension = calculator._pot.StartSimulation(startingAmount);
+            _contributions = contributions;
+
+            // Contributions from the caller are kept as they are given, so the pension pot has an engine of its own.
+            _pension = contributions is null
+                ? calculator._pot.StartSimulation(startingAmount)
+                : PotCalculator.PensionPotOf(calculator.Options, year => _givenContributions[year - 1])
+                    .StartSimulation(startingAmount);
 
             // The alternative takes the contribution worked out for it every year, so it has an engine of its own.
             _alternative = new PotCalculator(calculator.Options, year => _alternativeContributions[year - 1])
@@ -275,11 +324,32 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
 
         public PensionPeriodResult Next(PeriodInput? input = null)
         {
-            // The path picks first, so a rate it rejects leaves the simulation as it was.
+            // A contribution from the caller is asked for first, so one it gives wrong leaves the simulation as it was.
             var options = _calculator.Options;
+            var year = _results.Count + 1;
+            decimal? given = null;
+            if (_contributions is { } contributions && year <= options.AccumulationYears)
+            {
+                var contribution = contributions(year);
+                if (contribution < 0m)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(input),
+                        contribution,
+                        $"The contribution the caller gave for year {year} is negative.");
+                }
+
+                given = contribution;
+            }
+
+            // The path picks first, so a rate it rejects leaves the simulation as it was.
             var (interestRate, inflationRate) = _ratePath.Next(
                 input?.InterestRate ?? options.AnnualInterestRate,
                 input?.InflationRate ?? options.AnnualInflationRate ?? default);
+            if (given is { } yearContribution)
+            {
+                _givenContributions.Add(yearContribution);
+            }
 
             // Both routes take the rates of the year and the adjustments passed in, in full.
             var routeInput = new PeriodInput

@@ -23,9 +23,8 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
     /// <summary>Creates the engine of the pension pot, which plans its own contributions and pays no capital tax.</summary>
     /// <param name="options">The plan of contributions and payouts, as the calculator checked it.</param>
     public PotCalculator(PensionOptions options)
-        : base(new InterestEngineOptions { Period = Period.Year, InterestRate = default })
+        : this(options, contributionOf: null, capitalTaxes: null)
     {
-        Options = options;
     }
 
     /// <summary>
@@ -35,14 +34,32 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
     /// <param name="options">The plan of contributions and payouts, as the calculator checked it.</param>
     /// <param name="contributionOf">The contribution of an accumulation year, by the number of the year.</param>
     public PotCalculator(PensionOptions options, Func<int, decimal> contributionOf)
-        : this(options)
+        : this(options, contributionOf, options.Taxation?.System.CapitalTaxes(options.AlternativeAssetClass))
     {
+    }
+
+    private PotCalculator(
+        PensionOptions options,
+        Func<int, decimal>? contributionOf,
+        IReadOnlyList<CapitalTax>? capitalTaxes)
+        : base(new InterestEngineOptions { Period = Period.Year, InterestRate = default })
+    {
+        Options = options;
         _contributionOf = contributionOf;
-        _capitalTaxes = options.Taxation?.System.CapitalTaxes(options.AlternativeAssetClass);
+        _capitalTaxes = capitalTaxes;
     }
 
     /// <summary>The plan of contributions and payouts, as the calculator checked it.</summary>
     public PensionOptions Options { get; }
+
+    /// <summary>
+    /// Creates the engine of a pension pot whose contributions come from the caller of the calculator; like the pot that
+    /// plans its own, it pays no capital tax.
+    /// </summary>
+    /// <param name="options">The plan of payouts, as the calculator checked it.</param>
+    /// <param name="contributionOf">The contribution of an accumulation year, by the number of the year.</param>
+    public static PotCalculator PensionPotOf(PensionOptions options, Func<int, decimal> contributionOf) =>
+        new(options, contributionOf, capitalTaxes: null);
 
     /// <inheritdoc />
     protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context)

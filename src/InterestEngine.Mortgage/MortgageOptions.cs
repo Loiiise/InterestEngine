@@ -61,7 +61,8 @@ public sealed record MortgageOptions
 
     /// <summary>
     /// The number of months, counted from the first month of the calculation, in which the interest of the main loan part
-    /// is deductible when the mortgage is taxed. <see langword="null"/> (the default) gives 360 for an annuity or linear
+    /// is deductible: it counts in <see cref="MortgagePeriodResult.DeductibleInterest"/>, taxed or not, and is deducted
+    /// when the mortgage is taxed. <see langword="null"/> (the default) gives 360 for an annuity or linear
     /// part and none for an interest-only part, as the Dutch rules for a mortgage taken out since 2013 do; set it for an
     /// older mortgage or one under the transitional rules (overgangsrecht). It must be 0 or more.
     /// </summary>

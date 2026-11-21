@@ -1,0 +1,160 @@
+# InterestEngine
+
+InterestEngine is a C# (.NET 10) library that calculates personal finances over time, the Dutch way: savings and
+investments, mortgages, a private pension (lijfrente), the Dutch income tax and taxes on capital, and a household
+**plan** that combines all of them month by month. It has no user interface; a web front end is planned on top of it.
+
+Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
+money (purchasing power at the start), and every calculation can run under uncertain rates as four **scenarios**
+plus any number of **random runs**.
+
+## Reading these docs
+
+Read this page first, then the page of the project you work on. The pages explain what each part does and why; the
+XML documentation comments (`///`) on every public member are the reference for details, and the code is the last
+stop. The pages name the files to open when you do need the code.
+
+| Page | What it covers |
+|---|---|
+| [architecture.md](architecture.md) | How the projects fit together: the engine contract, scenarios, engines built from other engines, statelessness, results, taxes. **Read second.** |
+| [core.md](core.md) | `InterestEngine.Core`: the engine interfaces, results, rates and periods, rate selection, scenarios and random runs, the base class for engines. |
+| [compound-interest.md](compound-interest.md) | `InterestEngine.CompoundInterest`: a pot of savings or investments with contributions and withdrawals. |
+| [mortgage.md](mortgage.md) | `InterestEngine.Mortgage`: a Dutch mortgage with loan parts, fixed-rate periods and the mortgage interest deduction. |
+| [pension.md](pension.md) | `InterestEngine.Pension`: a lijfrente next to investing the same money elsewhere, with its tax treatment. |
+| [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3, and the Dutch preset. |
+| [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes. |
+
+## The solution
+
+```
+InterestEngine.slnx
+├── src/
+│   ├── InterestEngine.Core               engine contract, rates, scenarios, base engine      (no dependencies)
+│   ├── InterestEngine.Tax                tax systems and tax calculations                     → Core
+│   ├── InterestEngine.CompoundInterest   savings and investments                              → Core, Tax
+│   ├── InterestEngine.Mortgage           mortgages                                            → Core, Tax
+│   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
+│   └── InterestEngine.Plan               household plan combining the engines                 → all of the above
+└── tests/
+    └── InterestEngine.<Project>.Tests    one xUnit project per source project
+```
+
+Each engine project has the same shape: an `…Options` record (the configuration), a `…Calculator` (the engine for one
+scenario), a `Scenario…Calculator` (the same engine run for all four scenarios), and a `…PeriodResult` record (the
+outcome of one period).
+
+## Concepts used everywhere
+
+These words mean the same thing in every project.
+
+- **Period.** A calculation runs period by period: a month or a year (`Period.Month`, `Period.Year`). Mortgages and
+  plans are monthly, pensions yearly, a compound interest pot either. Periods are numbered from 1, and the **years of a
+  calculation** are counted from its first period: months 1–12 are year 1, whatever the calendar says.
+- **Rates are fractions.** `0.05m` is 5 %. Every public option takes **annual** rates; an engine converts them to rates
+  per period. An annual rate is **effective** (twelve compounded months give exactly the annual rate, as savings rates
+  are quoted) or **nominal** (annual / 12, as Dutch lenders charge mortgage interest). Inflation is always effective.
+- **Fixed or a range.** A `Rate` is fixed (`Rate.Fixed(0.04m)`) or a range (`Rate.Range(0.02m, 0.06m)`). A calculator
+  that follows one scenario accepts ranges only when it is given a rate selector; the `Scenario…Calculator` of every
+  engine is the usual way to calculate ranges.
+- **Scenarios.** For ranges there are four scenarios: `Minimum` (lowest interest, highest inflation), `Maximum` (the
+  reverse), `Average` (midpoints) and `Random` (random values within the ranges, calculated once per **random run**,
+  1,000 by default). Percentiles come from the random runs, not from `Minimum` and `Maximum`.
+- **Nominal and real.** Every money figure is an `Amount(Nominal, Real)`. The real value is the nominal one divided by
+  the **price index** at the moment the money moves: money at the start of a period uses the index at its start,
+  everything else the index at its end. Real values therefore don't add up exactly; the gap is purchasing power lost to
+  inflation.
+- **Adjustments.** Deposits (positive) and withdrawals (negative) from outside: `simulation.Adjust(amount)` or a
+  `PeriodInput` with `AdjustmentAtStart` / `AdjustmentAtEnd`. Money at the start of a period earns that period's
+  interest; money at the end doesn't.
+- **Indexation.** How an amount changes from year to year: multiplied at the start of every year after the first by
+  (1 + annual increase) × (1 + linkage × the inflation of the year before). `Indexation.Inflation` keeps purchasing
+  power, `Indexation.None` keeps the amount. The inflation is the one the calculation itself had, so every scenario and
+  random run indexes its own way.
+- **Calculation years and calendar years.** Taxes need calendar years: a `Taxation` names the calendar year of
+  calculation year 1 (`StartYear`), and year *n* is `StartYear + n − 1`. Taxes are settled once a year, at the end of
+  the year's last period.
+- **Results.** Every period returns an immutable record derived from `PeriodResult`, with value equality. A result
+  carries opening balance, adjustment, interest and closing balance (opening + adjustment + interest = closing), the
+  rates and price index of the period, and running totals.
+- **Validation.** Every calculator checks its options in its constructor and throws `ArgumentNullException`,
+  `ArgumentOutOfRangeException` or `ArgumentException`, as the XML docs of each constructor list in full.
+
+## A first example
+
+```csharp
+using InterestEngine.CompoundInterest;
+using InterestEngine.Core;
+
+// €10,000 now plus €200 a month at 2–8 % a year, with 1–3 % inflation, for 30 years.
+var options = new CompoundInterestOptions
+{
+    Period = Period.Month,
+    AnnualInterestRate = Rate.Range(0.02m, 0.08m),
+    AnnualInflationRate = Rate.Range(0.01m, 0.03m),
+    Contribution = 200m,
+    ContributionInflationLinkage = 1m,      // the contribution keeps its purchasing power
+};
+
+var results = new ScenarioCompoundInterestCalculator(options, new SystemRandomSource(seed: 42))
+    .CalculatePeriods(startingAmount: 10_000m, periods: 360);
+
+var last = results[^1];
+var median = last.RandomRuns.Distribution(result => result.ClosingBalance.Real).Median;
+var worstCase = last.Minimum.ClosingBalance.Real;   // every month at 2 % with 3 % inflation
+```
+
+Every engine works the same way: build the options, pick a calculator, and call `CalculatePeriods`, `CalculateFinal`
+or `StartSimulation` (step by step, with adjustments in between). See [plan.md](plan.md) for a household example.
+
+## Working on the code
+
+**Build and test** (the SDK version and the test runner, Microsoft.Testing.Platform, are pinned in `global.json`):
+
+```bash
+dotnet build InterestEngine.slnx
+dotnet test --solution InterestEngine.slnx
+dotnet test --project tests/InterestEngine.Plan.Tests
+```
+
+**Code conventions.**
+
+- `Directory.Build.props` turns on nullable reference types and `TreatWarningsAsErrors`, and every source project
+  generates its XML documentation, so **every public member needs an XML doc comment** and a missing one, or a broken
+  `cref`, fails the build.
+- Package versions are managed centrally in `Directory.Packages.props`.
+- Options and results are records with `init` properties. Collections in results that must compare by value have
+  their own types (`RandomRuns<T>`, `MortgagePartResults`, `PlanAccountResults`, `ReachedMilestones`, `Brackets`).
+- Calculators are stateless and immutable; the state of one calculation lives in its simulation (see
+  [architecture.md](architecture.md)).
+- Comments and XML docs explain *why*, in plain sentences, with the Dutch term in parentheses where there is one
+  (*lijfrente*, *jaarruimte*, *eigenwoningforfait*).
+
+**Tests.** xUnit v3 with Shouldly.
+
+- Hand-checked values use round numbers: rates such as exactly 1 % a month (`1.01^12 − 1` effective) keep them
+  exact.
+- Long-running identities, such as opening + adjustment + interest = closing every period, are checked over generated
+  grids (`Grid.Of`).
+- *Oracles* (`CompoundInterestOracle`, `MortgageOracle`, `PensionOracle`) recompute expected values independently.
+- `ShouldBeApproximately(expected, scale)` compares decimals to 20 significant digits, and `StubRandomSource` makes
+  random runs deterministic.
+- Each test project's `TestSupport` folder holds its shorthands.
+
+**How features are built.** Work is driven by GitHub issues on a branch named `<issue>-<name>`, in three gated phases:
+
+1. Design, agreed before any code.
+2. The new types with `NotImplementedException` stubs, and a test suite that fails on the new paths only.
+3. The implementation, without changing the tests.
+
+Once a feature is implemented, ask the maintainer whether the pages in `docs/` that describe it should be updated.
+
+## Not covered (yet)
+
+A loan calculator with its own term, a web interface, and these follow-up issues of the plan:
+
+- one box 3 allowance shared by all pots;
+- fiscal partners;
+- selling a home;
+- debts in box 3.
+
+Each page lists what its part leaves out.

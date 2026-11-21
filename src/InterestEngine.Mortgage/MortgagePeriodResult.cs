@@ -13,7 +13,8 @@ namespace InterestEngine.Mortgage;
 /// <para>
 /// The income tax of a taxed mortgage is settled in the last month of every tax year, so <see cref="ImputedRent"/>,
 /// <see cref="ExcessImputedRentDeduction"/> and <see cref="TaxBenefit"/> are 0 in the other months. Without a taxation
-/// every tax figure is 0 and the net payments equal the payments.
+/// every tax figure is 0 and the net payments equal the payments; the <see cref="DeductibleInterest"/> is still reported,
+/// so a calculation that settles the income tax itself can use it.
 /// </para>
 /// <para>
 /// <see cref="PeriodResult.InterestRate"/> is the average of the monthly rates of the parts, weighted by the debt each
@@ -50,7 +51,8 @@ public sealed record MortgagePeriodResult : PeriodResult
 
     /// <summary>
     /// The interest of the month that is deductible: the interest of every part within its interest deduction months
-    /// (<see cref="MortgageOptions.InterestDeductionMonths"/>). What it saves depends on the own-home rules of its year.
+    /// (<see cref="MortgageOptions.InterestDeductionMonths"/>), also when the mortgage is untaxed. What it saves depends on
+    /// the own-home rules of its year.
     /// </summary>
     public Amount DeductibleInterest { get; init; }
 
