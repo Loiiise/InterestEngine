@@ -5,7 +5,7 @@ namespace InterestEngine.Mortgage;
 /// Every type pays at the end of every month, recalculated from the debt still owed, and repays everything still owed
 /// in the last month of the term.
 /// </remarks>
-public enum RepaymentType
+public enum MortgageRepaymentType
 {
     /// <summary>
     /// An annuity mortgage (annuïteitenhypotheek): the same payment every month while the rate stays the same, of which

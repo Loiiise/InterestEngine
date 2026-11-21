@@ -3,15 +3,15 @@ namespace InterestEngine.Mortgage.Tests;
 // What every repayment type has in common: interest on the debt, the end of the term, and the months after it.
 public class TermTests
 {
-    public static TheoryData<RepaymentType> RepaymentTypes => [.. Enum.GetValues<RepaymentType>()];
+    public static TheoryData<MortgageRepaymentType> RepaymentTypes => [.. Enum.GetValues<MortgageRepaymentType>()];
 
-    public static TheoryData<RepaymentType, decimal> Repayments => Grid.Of(
-        Enum.GetValues<RepaymentType>(),
+    public static TheoryData<MortgageRepaymentType, decimal> Repayments => Grid.Of(
+        Enum.GetValues<MortgageRepaymentType>(),
         [0m, 0.012m, 0.12m]);
 
     [Theory]
     [MemberData(nameof(RepaymentTypes))]
-    public void The_first_month_charges_interest_on_the_amount_borrowed(RepaymentType repaymentType)
+    public void The_first_month_charges_interest_on_the_amount_borrowed(MortgageRepaymentType repaymentType)
     {
         var result = Mortgages.Calculator(repaymentType, 0.12m).CalculateFinal(250_000m, 1);
 
@@ -22,7 +22,7 @@ public class TermTests
 
     [Theory]
     [MemberData(nameof(RepaymentTypes))]
-    public void A_term_of_one_month_repays_everything_with_a_month_of_interest(RepaymentType repaymentType)
+    public void A_term_of_one_month_repays_everything_with_a_month_of_interest(MortgageRepaymentType repaymentType)
     {
         var result = Mortgages.Calculator(repaymentType, 0.12m, termInMonths: 1).CalculateFinal(1_000m, 1);
 
@@ -34,7 +34,7 @@ public class TermTests
     [Theory]
     [MemberData(nameof(Repayments))]
     public void Every_repayment_type_repays_the_amount_borrowed_in_its_term(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualRate)
     {
         var results = Mortgages.Calculator(repaymentType, annualRate, termInMonths: 120)
@@ -48,7 +48,7 @@ public class TermTests
 
     [Theory]
     [MemberData(nameof(RepaymentTypes))]
-    public void Months_after_the_term_owe_and_pay_nothing(RepaymentType repaymentType)
+    public void Months_after_the_term_owe_and_pay_nothing(MortgageRepaymentType repaymentType)
     {
         var results = Mortgages.Calculator(repaymentType, 0.12m, termInMonths: 12).CalculatePeriods(1_200m, 24);
 
@@ -65,7 +65,7 @@ public class TermTests
 
     [Theory]
     [MemberData(nameof(RepaymentTypes))]
-    public void Part_of_the_term_leaves_the_rest_of_the_amount_borrowed_owed(RepaymentType repaymentType)
+    public void Part_of_the_term_leaves_the_rest_of_the_amount_borrowed_owed(MortgageRepaymentType repaymentType)
     {
         var result = Mortgages.Calculator(repaymentType, 0.12m).CalculateFinal(300_000m, 120);
 

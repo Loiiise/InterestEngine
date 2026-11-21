@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using InterestEngine.Core;
+using InterestEngine.Loan;
 
 namespace InterestEngine.Mortgage;
 
@@ -10,9 +11,9 @@ namespace InterestEngine.Mortgage;
 /// The <see cref="MortgageCalculator"/> passes in every month's rate and inflation, as fixed monthly rates in a
 /// <see cref="PeriodInput"/>, so every part of a mortgage shares the rates the mortgage picked once.
 /// </remarks>
-internal sealed class MortgagePartCalculator : InterestEngineBase<MortgagePartPeriodResult>
+internal sealed class MortgagePartCalculator : InterestEngineBase<LoanPeriodResult>
 {
-    public MortgagePartCalculator(RepaymentType repaymentType, int termInMonths)
+    public MortgagePartCalculator(MortgageRepaymentType repaymentType, int termInMonths)
         : base(new InterestEngineOptions { Period = Period.Month, InterestRate = default })
     {
         RepaymentType = repaymentType;
@@ -20,7 +21,7 @@ internal sealed class MortgagePartCalculator : InterestEngineBase<MortgagePartPe
     }
 
     /// <summary>How the part is paid off.</summary>
-    public RepaymentType RepaymentType { get; }
+    public MortgageRepaymentType RepaymentType { get; }
 
     /// <summary>The term in months. Its last month, and every month after it, repays everything still owed.</summary>
     public int TermInMonths { get; }
@@ -45,7 +46,7 @@ internal sealed class MortgagePartCalculator : InterestEngineBase<MortgagePartPe
     }
 
     /// <inheritdoc />
-    protected override MortgagePartPeriodResult CreateResult(
+    protected override LoanPeriodResult CreateResult(
         PeriodResult result,
         PeriodContext context,
         PeriodAdjustment scheduled)
@@ -56,8 +57,8 @@ internal sealed class MortgagePartCalculator : InterestEngineBase<MortgagePartPe
         var paid = new Amount(payment, payment / result.PriceIndex);
         var repaid = new Amount(repayment, repayment / result.PriceIndex);
 
-        var previous = (MortgagePartPeriodResult?)context.Previous;
-        return new MortgagePartPeriodResult(result)
+        var previous = (LoanPeriodResult?)context.Previous;
+        return new LoanPeriodResult(result)
         {
             Payment = paid,
             Repayment = repaid,
@@ -72,9 +73,9 @@ internal sealed class MortgagePartCalculator : InterestEngineBase<MortgagePartPe
     /// <param name="monthsLeft">The months left in the term, counting this one; at least 2.</param>
     private decimal RegularPayment(decimal debt, decimal rate, int monthsLeft) => RepaymentType switch
     {
-        RepaymentType.Annuity => Annuity(debt, rate, monthsLeft),
-        RepaymentType.Linear => debt / monthsLeft + debt * rate,
-        RepaymentType.InterestOnly => debt * rate,
+        MortgageRepaymentType.Annuity => Annuity(debt, rate, monthsLeft),
+        MortgageRepaymentType.Linear => debt / monthsLeft + debt * rate,
+        MortgageRepaymentType.InterestOnly => debt * rate,
         _ => throw new UnreachableException("The calculator accepts defined repayment types only."),
     };
 

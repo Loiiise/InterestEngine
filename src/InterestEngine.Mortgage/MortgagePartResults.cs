@@ -1,4 +1,5 @@
 using System.Collections;
+using InterestEngine.Loan;
 
 namespace InterestEngine.Mortgage;
 
@@ -9,9 +10,9 @@ namespace InterestEngine.Mortgage;
 /// <remarks>
 /// Two instances are equal when they hold equal results in the same order, so mortgage results compare by value.
 /// </remarks>
-public sealed class MortgagePartResults : IReadOnlyList<MortgagePartPeriodResult>, IEquatable<MortgagePartResults>
+public sealed class MortgagePartResults : IReadOnlyList<LoanPeriodResult>, IEquatable<MortgagePartResults>
 {
-    private readonly MortgagePartPeriodResult[] _parts;
+    private readonly LoanPeriodResult[] _parts;
 
     /// <summary>Creates the results of a month from the result of every part.</summary>
     /// <param name="parts">The result of every part, the main part first. They are copied.</param>
@@ -19,11 +20,11 @@ public sealed class MortgagePartResults : IReadOnlyList<MortgagePartPeriodResult
     /// <exception cref="ArgumentException">
     /// <paramref name="parts"/> is empty or contains <see langword="null"/>.
     /// </exception>
-    public MortgagePartResults(IEnumerable<MortgagePartPeriodResult> parts)
+    public MortgagePartResults(IEnumerable<LoanPeriodResult> parts)
     {
         ArgumentNullException.ThrowIfNull(parts);
 
-        MortgagePartPeriodResult[] copy = [.. parts];
+        LoanPeriodResult[] copy = [.. parts];
         if (copy.Length == 0)
         {
             throw new ArgumentException("At least one part is required.", nameof(parts));
@@ -41,11 +42,11 @@ public sealed class MortgagePartResults : IReadOnlyList<MortgagePartPeriodResult
     public int Count => _parts.Length;
 
     /// <inheritdoc />
-    public MortgagePartPeriodResult this[int index] => _parts[index];
+    public LoanPeriodResult this[int index] => _parts[index];
 
     /// <inheritdoc />
-    public IEnumerator<MortgagePartPeriodResult> GetEnumerator() =>
-        ((IEnumerable<MortgagePartPeriodResult>)_parts).GetEnumerator();
+    public IEnumerator<LoanPeriodResult> GetEnumerator() =>
+        ((IEnumerable<LoanPeriodResult>)_parts).GetEnumerator();
 
     /// <inheritdoc />
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

@@ -14,7 +14,7 @@ namespace InterestEngine.Mortgage;
 public sealed record MortgageOptions
 {
     /// <summary>How the main loan part is paid off.</summary>
-    public required RepaymentType RepaymentType { get; init; }
+    public required MortgageRepaymentType RepaymentType { get; init; }
 
     /// <summary>
     /// The interest per year agreed for the main loan part, as a fraction: <c>0.04m</c> for 4 %. It applies for the

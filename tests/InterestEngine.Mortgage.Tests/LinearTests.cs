@@ -12,7 +12,7 @@ public class LinearTests
     public void Repays_the_same_every_month_plus_interest_on_the_debt_still_owed()
     {
         // 1,200 over 12 months at 1 % a month: 100 a month, plus 1 % of what is still owed.
-        var results = Mortgages.Calculator(RepaymentType.Linear, 0.12m, termInMonths: 12).CalculatePeriods(1_200m, 12);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.12m, termInMonths: 12).CalculatePeriods(1_200m, 12);
 
         results.Select(r => r.Repayment.Nominal).ShouldAllBe(repayment => repayment == 100m);
         results.Select(r => r.Interest.Nominal).ShouldBe([12m, 11m, 10m, 9m, 8m, 7m, 6m, 5m, 4m, 3m, 2m, 1m]);
@@ -32,7 +32,7 @@ public class LinearTests
         decimal annualRate,
         int months)
     {
-        var results = Mortgages.Calculator(RepaymentType.Linear, annualRate, months).CalculatePeriods(principal, months);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Linear, annualRate, months).CalculatePeriods(principal, months);
 
         foreach (var result in results)
         {
@@ -44,7 +44,7 @@ public class LinearTests
     [MemberData(nameof(Loans))]
     public void Every_month_charges_interest_on_the_debt_still_owed(decimal principal, decimal annualRate, int months)
     {
-        var results = Mortgages.Calculator(RepaymentType.Linear, annualRate, months).CalculatePeriods(principal, months);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Linear, annualRate, months).CalculatePeriods(principal, months);
 
         for (var month = 1; month <= months; month++)
         {
@@ -60,7 +60,7 @@ public class LinearTests
     {
         var interest = MortgageOracle.LinearTotalInterest(principal, annualRate / 12m, months);
 
-        var result = Mortgages.Calculator(RepaymentType.Linear, annualRate, months).CalculateFinal(principal, months);
+        var result = Mortgages.Calculator(MortgageRepaymentType.Linear, annualRate, months).CalculateFinal(principal, months);
 
         var scale = principal + interest;
         result.TotalInterest.Nominal.ShouldBeApproximately(interest, scale);
@@ -71,13 +71,13 @@ public class LinearTests
     [Theory]
     [MemberData(nameof(Loans))]
     public void Nothing_is_owed_after_the_last_payment(decimal principal, decimal annualRate, int months) =>
-        Mortgages.Calculator(RepaymentType.Linear, annualRate, months).CalculateFinal(principal, months)
+        Mortgages.Calculator(MortgageRepaymentType.Linear, annualRate, months).CalculateFinal(principal, months)
             .ClosingBalance.Nominal.ShouldBe(0m);
 
     [Fact]
     public void The_payment_falls_every_month()
     {
-        var results = Mortgages.Calculator(RepaymentType.Linear, 0.048m).CalculatePeriods(250_000m, 360);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.048m).CalculatePeriods(250_000m, 360);
 
         for (var month = 1; month < results.Count; month++)
         {

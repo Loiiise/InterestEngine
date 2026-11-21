@@ -7,7 +7,7 @@ public class FixedRatePeriodTests
     public void The_agreed_rate_holds_for_the_first_fixed_rate_period_and_the_follow_up_rate_after_it()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.Linear,
+                MortgageRepaymentType.Linear,
                 0.12m,
                 termInMonths: 12,
                 fixedRatePeriodInMonths: 6,
@@ -25,7 +25,7 @@ public class FixedRatePeriodTests
     {
         // 12 % for the first 5 of 30 years, then 6 %.
         var results = Mortgages.Calculator(
-                RepaymentType.Annuity,
+                MortgageRepaymentType.Annuity,
                 0.12m,
                 fixedRatePeriodInMonths: 60,
                 followUpAnnualInterestRate: 0.06m)
@@ -52,7 +52,7 @@ public class FixedRatePeriodTests
     public void An_interest_only_payment_follows_the_new_rate()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 0.12m,
                 termInMonths: 12,
                 fixedRatePeriodInMonths: 6,
@@ -65,14 +65,14 @@ public class FixedRatePeriodTests
 
     [Fact]
     public void Without_a_fixed_rate_period_the_agreed_rate_holds_for_the_whole_term() =>
-        Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 24, followUpAnnualInterestRate: 0.24m)
+        Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 24, followUpAnnualInterestRate: 0.24m)
             .CalculatePeriods(1_200m, 24)
             .Select(r => r.InterestRate).ShouldAllBe(rate => rate == 0.01m);
 
     [Fact]
     public void A_fixed_rate_period_longer_than_the_term_keeps_the_agreed_rate() =>
         Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 0.12m,
                 termInMonths: 24,
                 fixedRatePeriodInMonths: 36,
@@ -82,7 +82,7 @@ public class FixedRatePeriodTests
 
     [Fact]
     public void Without_a_follow_up_rate_a_part_is_fixed_again_at_its_agreed_rate() =>
-        Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 12, fixedRatePeriodInMonths: 3)
+        Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 12, fixedRatePeriodInMonths: 3)
             .CalculatePeriods(1_200m, 12)
             .Select(r => r.InterestRate).ShouldAllBe(rate => rate == 0.01m);
 
@@ -92,7 +92,7 @@ public class FixedRatePeriodTests
         // Fixed for 3 months, so only the follow-up rates of months 4, 7 and 10 count: the 36 % passed in for month 4
         // does, the 48 % passed in for month 8 doesn't.
         var calculator = Mortgages.Calculator(
-            RepaymentType.Linear,
+            MortgageRepaymentType.Linear,
             0.12m,
             termInMonths: 12,
             fixedRatePeriodInMonths: 3,
@@ -108,7 +108,7 @@ public class FixedRatePeriodTests
     [Fact]
     public void Without_a_follow_up_rate_a_rate_passed_in_holds_for_one_fixed_rate_period()
     {
-        var calculator = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 12, fixedRatePeriodInMonths: 3);
+        var calculator = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 12, fixedRatePeriodInMonths: 3);
 
         var results = calculator.CalculatePeriods(1_200m, Inputs(12, (4, 0.36m)));
 
@@ -119,7 +119,7 @@ public class FixedRatePeriodTests
     [Fact]
     public void A_fixed_rate_period_of_one_month_makes_the_rate_variable()
     {
-        var calculator = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 4, fixedRatePeriodInMonths: 1);
+        var calculator = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 4, fixedRatePeriodInMonths: 1);
 
         var results = calculator.CalculatePeriods(1_000m, Inputs(4, (1, 0.24m), (2, 0.36m), (3, 0.48m), (4, 0.24m)));
 
@@ -129,7 +129,7 @@ public class FixedRatePeriodTests
     [Fact]
     public void A_rate_passed_in_does_not_change_a_fixed_rate()
     {
-        var calculator = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 3);
+        var calculator = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 3);
 
         var results = calculator.CalculatePeriods(1_000m, Inputs(3, (1, 0.24m), (2, 0.36m), (3, 0.48m)));
 
@@ -140,7 +140,7 @@ public class FixedRatePeriodTests
     public void The_follow_up_rate_follows_the_interest_rate_convention()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 Mortgages.OnePercentAMonth,
                 termInMonths: 4,
                 fixedRatePeriodInMonths: 2,

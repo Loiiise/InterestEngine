@@ -15,7 +15,7 @@ public class MortgageCalculatorTests
     [Fact]
     public void Rejects_an_undefined_repayment_type() =>
         Should.Throw<ArgumentOutOfRangeException>(() =>
-            new MortgageCalculator(Options() with { RepaymentType = (RepaymentType)42 }));
+            new MortgageCalculator(Options() with { RepaymentType = (MortgageRepaymentType)42 }));
 
     [Fact]
     public void Rejects_an_undefined_interest_rate_convention() =>
@@ -56,7 +56,7 @@ public class MortgageCalculatorTests
 
     [Fact]
     public void Rejects_an_additional_part_with_an_undefined_repayment_type() =>
-        Should.Throw<ArgumentOutOfRangeException>(() => WithPart(Part() with { RepaymentType = (RepaymentType)42 }));
+        Should.Throw<ArgumentOutOfRangeException>(() => WithPart(Part() with { RepaymentType = (MortgageRepaymentType)42 }));
 
     [Theory]
     [MemberData(nameof(RatesOfMinus100PercentOrLower))]
@@ -176,7 +176,7 @@ public class MortgageCalculatorTests
     [Fact]
     public void Without_a_convention_the_interest_rate_is_nominal()
     {
-        var options = new MortgageOptions { RepaymentType = RepaymentType.InterestOnly, AnnualInterestRate = 0.12m };
+        var options = new MortgageOptions { RepaymentType = MortgageRepaymentType.InterestOnly, AnnualInterestRate = 0.12m };
 
         var result = new MortgageCalculator(options).CalculateFinal(1_000m, 1);
 
@@ -188,7 +188,7 @@ public class MortgageCalculatorTests
     public void Under_the_effective_convention_twelve_monthly_rates_compound_to_the_annual_rate()
     {
         var result = Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 Mortgages.OnePercentAMonth,
                 convention: AnnualRateConvention.Effective)
             .CalculateFinal(1_000m, 1);
@@ -200,7 +200,7 @@ public class MortgageCalculatorTests
     [Fact]
     public void Without_a_term_a_part_runs_30_years()
     {
-        var options = new MortgageOptions { RepaymentType = RepaymentType.Linear, AnnualInterestRate = 0m };
+        var options = new MortgageOptions { RepaymentType = MortgageRepaymentType.Linear, AnnualInterestRate = 0m };
 
         var results = new MortgageCalculator(options).CalculatePeriods(360_000m, 361);
 
@@ -209,9 +209,9 @@ public class MortgageCalculatorTests
         results[360].Payment.Nominal.ShouldBe(0m);
     }
 
-    private static MortgageOptions Options() => Mortgages.Options(RepaymentType.Annuity, 0.04m);
+    private static MortgageOptions Options() => Mortgages.Options(MortgageRepaymentType.Annuity, 0.04m);
 
-    private static MortgagePart Part() => Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m);
+    private static MortgagePart Part() => Mortgages.Part(50_000m, MortgageRepaymentType.InterestOnly, 0.05m);
 
     private static MortgageCalculator WithPart(MortgagePart part) => new(Options() with { AdditionalParts = [part] });
 }

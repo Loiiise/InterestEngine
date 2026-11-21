@@ -66,7 +66,7 @@ internal static class Plans
     public static MortgageAccount Mortgage(
         string name,
         decimal? principal = null,
-        RepaymentType repaymentType = RepaymentType.InterestOnly,
+        MortgageRepaymentType repaymentType = MortgageRepaymentType.InterestOnly,
         decimal annualInterestRate = 0.06m,
         int termInMonths = 360) =>
         new()

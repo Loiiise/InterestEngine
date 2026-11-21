@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Loan;
 using InterestEngine.Tax;
 
 namespace InterestEngine.Mortgage;
@@ -244,7 +245,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     private static void ValidatePart(
         string paramName,
         string name,
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths,
         int? fixedRatePeriodInMonths,
@@ -294,7 +295,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <summary>Creates a loan part from checked settings.</summary>
     private static LoanPart CreatePart(
         decimal? principal,
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths,
         int? fixedRatePeriodInMonths,
@@ -306,12 +307,12 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
             AnnualRates.ToPeriodRate(annualInterestRate, Period.Month, convention),
             fixedRatePeriodInMonths,
             interestDeductionMonths
-            ?? (repaymentType == RepaymentType.InterestOnly ? 0 : StandardInterestDeductionMonths));
+            ?? (repaymentType == MortgageRepaymentType.InterestOnly ? 0 : StandardInterestDeductionMonths));
 
     /// <summary>Adds the results of the loan parts up to the result of the mortgage.</summary>
     /// <param name="parts">The results of the parts, the main part first.</param>
     /// <param name="debts">The debt of every part before interest.</param>
-    private static MortgagePeriodResult Combine(MortgagePartPeriodResult[] parts, decimal[] debts)
+    private static MortgagePeriodResult Combine(LoanPeriodResult[] parts, decimal[] debts)
     {
         // Every part shares the inflation, so the inflation and the price index are those of the main part.
         var main = parts[0];
@@ -344,7 +345,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// The monthly rates of the parts, weighted by the debt each had before interest; the rate of the main part once
     /// nothing is owed.
     /// </summary>
-    private static decimal AverageRate(MortgagePartPeriodResult[] parts, decimal[] debts)
+    private static decimal AverageRate(LoanPeriodResult[] parts, decimal[] debts)
     {
         var debt = debts.Sum();
         if (debt == 0m)
@@ -362,7 +363,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     }
 
     /// <summary>The sum of an amount over the parts, starting from the main part.</summary>
-    private static Amount Sum(MortgagePartPeriodResult[] parts, Func<MortgagePartPeriodResult, Amount> amount)
+    private static Amount Sum(LoanPeriodResult[] parts, Func<LoanPeriodResult, Amount> amount)
     {
         var sum = amount(parts[0]);
         for (var index = 1; index < parts.Length; index++)
@@ -447,7 +448,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     {
         private readonly MortgageCalculator _calculator;
         private readonly IRatePath _ratePath;
-        private readonly IInterestSimulation<MortgagePartPeriodResult>[] _parts;
+        private readonly IInterestSimulation<LoanPeriodResult>[] _parts;
         private readonly decimal[] _rates;
         private readonly List<MortgagePeriodResult> _results = [];
         private decimal _pendingAdjustment;
@@ -481,7 +482,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 input?.InflationRate ?? options.AnnualInflationRate ?? default);
 
             var month = _results.Count + 1;
-            var parts = new MortgagePartPeriodResult[_parts.Length];
+            var parts = new LoanPeriodResult[_parts.Length];
             var debts = new decimal[_parts.Length];
             for (var index = 0; index < parts.Length; index++)
             {
@@ -524,7 +525,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         /// <param name="parts">The results of the parts in the month.</param>
         /// <param name="month">The number of the month, starting at 1.</param>
         private (HomeOwnerTax.TaxYear? Year, Amount DeductibleInterest, HomeOwnerTax.Settlement Settlement) Tax(
-            MortgagePartPeriodResult[] parts,
+            LoanPeriodResult[] parts,
             int month)
         {
             // Reported taxed or not, so a calculation that settles the income tax itself can use it.
@@ -548,7 +549,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         /// <summary>The interest of the parts within their interest deduction months.</summary>
         /// <param name="parts">The results of the parts in the month.</param>
         /// <param name="month">The number of the month, starting at 1.</param>
-        private Amount DeductibleInterest(MortgagePartPeriodResult[] parts, int month)
+        private Amount DeductibleInterest(LoanPeriodResult[] parts, int month)
         {
             var nominal = 0m;
             var real = 0m;
