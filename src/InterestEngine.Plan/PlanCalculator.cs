@@ -76,6 +76,10 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private readonly int[][] _milestonePots;
     private readonly AccountSlot[] _accounts;
     private readonly bool _rateIsRange;
+    private readonly IReadOnlyList<CapitalTax>[] _potTaxes;
+    private readonly IReadOnlyList<CapitalTax> _realEstateTaxes;
+    private readonly int _ownHome;
+    private readonly bool[] _ownHomeMortgages;
     private readonly Item[] _items;
     private readonly Repayment[] _repayments;
     private readonly Saving[] _savings;
@@ -119,22 +123,32 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     public PlanCalculator(PlanOptions options, IRateSelector? rateSelector = null)
     {
         Validate(options, rateSelector);
-        if (options.Taxation is not null
-            || options.CashFlow.NetIncomeFromTaxation
-            || options.Allocation.Any(rule => rule is ContributeToPension { YearlyAmount: null }))
-        {
-            throw new NotImplementedException();
-        }
-
         Options = options;
         _rateSelector = rateSelector ?? FixedRates.Instance;
 
-        // The engines take the rates the plan picks, always fixed, so they never draw rates of their own.
+        // The engines take the rates the plan picks, always fixed, so they never draw rates of their own. In a taxed plan,
+        // cash and every pot with an asset class pay the taxes on capital of their class like pots of their own.
+        var taxation = options.Taxation;
+        var cashClass = taxation is null ? null : options.Cash.AssetClass;
         _cash = new CompoundInterestCalculator(
-            new CompoundInterestOptions { Period = Period.Month, AnnualInterestRate = options.Cash.AnnualInterestRate },
+            new CompoundInterestOptions
+            {
+                Period = Period.Month,
+                AnnualInterestRate = options.Cash.AnnualInterestRate,
+                Taxation = cashClass is { } assetClass ? CashTaxation(taxation!, assetClass) : null,
+                AssetClass = cashClass,
+            },
             FixedRates.Instance);
         _pots = [.. options.Accounts.OfType<PotAccount>()];
-        _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(pot.Options, FixedRates.Instance));
+        _potTaxes = Array.ConvertAll(
+            _pots,
+            pot => taxation is not null && pot.Options.AssetClass is { } assetClass
+                ? taxation.System.CapitalTaxes(assetClass)
+                : []);
+        _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(
+            taxation is not null && pot.Options.AssetClass is not null ? pot.Options with { Taxation = taxation } : pot.Options,
+            FixedRates.Instance));
+        _realEstateTaxes = taxation?.System.RealEstate ?? [];
         _pensions = [.. options.Accounts.OfType<PensionAccount>()];
         _pensionEngines = Array.ConvertAll(
             _pensions,
@@ -174,6 +188,17 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         _mortgageEngines = Array.ConvertAll(
             _mortgages,
             mortgage => new MortgageCalculator(mortgage.Options, FixedRates.Instance));
+
+        // The own home, if there is one, and its mortgages count in the income tax.
+        _ownHome = Array.FindIndex(_homes, slot => slot.Home.IsOwnHome);
+        _ownHomeMortgages = new bool[_mortgages.Length];
+        if (_ownHome >= 0)
+        {
+            foreach (var mortgage in _homes[_ownHome].Mortgages)
+            {
+                _ownHomeMortgages[mortgage] = true;
+            }
+        }
 
         // The results follow the order of the accounts, with the mortgages after them.
         _accounts =
@@ -272,6 +297,27 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
 
     private static Amount Subtract(Amount first, Amount second) =>
         new(first.Nominal - second.Nominal, first.Real - second.Real);
+
+    /// <summary>
+    /// The taxation cash pays its taxes on capital under: the plan's, without the taxes on realized gains of its asset
+    /// class, as moving money out of cash isn't a sale.
+    /// </summary>
+    private static Taxation CashTaxation(Taxation taxation, AssetClass assetClass)
+    {
+        static IReadOnlyList<CapitalTax> OnHoldings(IReadOnlyList<CapitalTax> rules) =>
+            [.. rules.Where(rule => rule.Base != CapitalTaxBase.RealizedGain)];
+
+        var system = taxation.System;
+        return taxation with
+        {
+            System = assetClass switch
+            {
+                AssetClass.Savings => system with { Savings = OnHoldings(system.Savings) },
+                AssetClass.Investments => system with { Investments = OnHoldings(system.Investments) },
+                _ => system with { RealEstate = OnHoldings(system.RealEstate) },
+            },
+        };
+    }
 
     /// <summary>The positive root of a positive value, by Newton's method in decimal.</summary>
     private static decimal Root(decimal value, int degree)

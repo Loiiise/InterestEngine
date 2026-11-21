@@ -99,7 +99,11 @@ public sealed record TaxYear
     /// <exception cref="ArgumentOutOfRangeException">
     /// <see cref="IncomeTaxItems.OwnHomeMonths"/> of <paramref name="items"/> is less than 0 or more than 12.
     /// </exception>
-    public IncomeTaxResult IncomeTaxOn(IncomeTaxItems items) => throw new NotImplementedException();
+    public IncomeTaxResult IncomeTaxOn(IncomeTaxItems items)
+    {
+        items.Validate(nameof(items));
+        return IncomeTax?.Calculate(items, OwnHome, AmountsIndex) ?? default;
+    }
 
     /// <summary>
     /// The part of the year's pension contributions that can be deducted from the income: all of them without a
@@ -107,7 +111,19 @@ public sealed record TaxYear
     /// </summary>
     /// <param name="contributions">The contributions of the year together, to every pension. It must be 0 or more.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="contributions"/> is negative.</exception>
-    public decimal DeductibleContributions(decimal contributions) => throw new NotImplementedException();
+    public decimal DeductibleContributions(decimal contributions)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(contributions);
+        if (_firstYearDeductionLimit is not { } limit)
+        {
+            return contributions;
+        }
+
+        // Compared before it is raised, so a limit too large to raise deducts every contribution.
+        return limit >= contributions / AmountsIndex
+            ? contributions
+            : Math.Min(contributions, limit * AmountsIndex);
+    }
 
     /// <inheritdoc />
     public bool Equals(TaxYear? other) =>

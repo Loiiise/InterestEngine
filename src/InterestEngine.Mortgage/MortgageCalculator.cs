@@ -376,7 +376,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
 
     /// <summary>
     /// Adds the tax figures to the result of a month: its deductible interest, and in the last month of a tax year the
-    /// settlement of the year, deflated by the price index at the end of the month. An untaxed month has neither.
+    /// settlement of the year, deflated by the price index at the end of the month. An untaxed month has its deductible
+    /// interest but no settlement.
     /// </summary>
     /// <param name="result">The result of the month without tax figures.</param>
     /// <param name="previous">The result of the month before, if any.</param>
@@ -518,7 +519,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
 
         /// <summary>
         /// The tax year after a month, the deductible interest of the month, and in the last month of a tax year its
-        /// settlement; nothing for an untaxed mortgage.
+        /// settlement. An untaxed mortgage has its deductible interest alone.
         /// </summary>
         /// <param name="parts">The results of the parts in the month.</param>
         /// <param name="month">The number of the month, starting at 1.</param>
@@ -526,9 +527,11 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
             MortgagePartPeriodResult[] parts,
             int month)
         {
+            // Reported taxed or not, so a calculation that settles the income tax itself can use it.
+            var deductibleInterest = DeductibleInterest(parts, month);
             if (_calculator._tax is not { } tax || _taxYear is not { } year)
             {
-                return (null, default, default);
+                return (null, deductibleInterest, default);
             }
 
             // A new tax year follows the inflation of the one before.
@@ -537,7 +540,6 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 year = tax.NextYear(year, _results.PreviousYearInflationRate(Period.Month));
             }
 
-            var deductibleInterest = DeductibleInterest(parts, month);
             year = year with { DeductibleInterest = year.DeductibleInterest + deductibleInterest.Nominal };
             var settlement = Period.Month.IsLastPeriodOfYear(month) ? tax.Settle(year) : default;
             return (year, deductibleInterest, settlement);

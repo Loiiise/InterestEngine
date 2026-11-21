@@ -28,6 +28,20 @@ public readonly record struct IncomeTaxItems
     /// </summary>
     public int? OwnHomeMonths { get; init; }
 
+    /// <summary>Checks that <see cref="OwnHomeMonths"/>, when set, is from 0 to 12.</summary>
+    /// <param name="paramName">The name of the parameter the items came in, for the exception.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="OwnHomeMonths"/> is less than 0 or more than 12.</exception>
+    internal void Validate(string paramName)
+    {
+        if (OwnHomeMonths is < 0 or > 12)
+        {
+            throw new ArgumentOutOfRangeException(
+                paramName,
+                OwnHomeMonths,
+                "The months in which the home was the own home are not from 0 to 12.");
+        }
+    }
+
     /// <summary>The interest on the debt for the own home that is deductible this year.</summary>
     public decimal DeductibleInterest { get; init; }
 }

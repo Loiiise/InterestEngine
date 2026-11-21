@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Plan;
 
@@ -18,14 +19,42 @@ public sealed partial class PlanCalculator
             throw new ArgumentOutOfRangeException(OptionsName, options.Cash.Reserve, "The reserve is negative.");
         }
 
+        // An untaxed plan ignores the asset classes, as an untaxed pot does.
+        var taxation = options.Taxation;
+        taxation?.Validate(OptionsName);
+        if (taxation is not null && options.Cash.AssetClass is { } cashClass && !Enum.IsDefined(cashClass))
+        {
+            throw new ArgumentOutOfRangeException(OptionsName, cashClass, "The asset class of cash is not a defined value.");
+        }
+
         var milestones = Items(options.Milestones, "milestones");
         ValidateCashFlow(options.CashFlow, milestones);
+        if (options.CashFlow.NetIncomeFromTaxation && taxation is null)
+        {
+            throw new ArgumentException(
+                "The cash flow takes the net income of the taxation, but the plan has no taxation.",
+                OptionsName);
+        }
 
         // Every account has a name of its own, mortgages included.
         var names = new HashSet<string>(StringComparer.Ordinal);
         var (pots, pensions) = ValidateAccounts(options.Accounts, names);
+        if (taxation is not null)
+        {
+            foreach (var pot in pots)
+            {
+                if (pot.Options.AssetClass is { } assetClass && !Enum.IsDefined(assetClass))
+                {
+                    throw new ArgumentOutOfRangeException(
+                        OptionsName,
+                        assetClass,
+                        $"The asset class of \"{pot.Name}\" is not a defined value.");
+                }
+            }
+        }
+
         var mortgages = ValidateHomesAndMilestones(options.Homes, milestones, pots, names);
-        ValidateRules(options.Allocation, pots, pensions, milestones);
+        ValidateRules(options.Allocation, pots, pensions, milestones, taxation);
 
         var withdrawals = new HashSet<PotAccount>();
         foreach (var pot in Items(options.Withdrawals, "withdrawals"))
@@ -522,7 +551,8 @@ public sealed partial class PlanCalculator
         IReadOnlyList<AllocationRule>? rules,
         PotAccount[] pots,
         PensionAccount[] pensions,
-        IReadOnlyList<Milestone> milestones)
+        IReadOnlyList<Milestone> milestones,
+        Taxation? taxation)
     {
         foreach (var rule in Items(rules, "rules"))
         {
@@ -542,7 +572,7 @@ public sealed partial class PlanCalculator
                     ValidateRepay(repay, pots);
                     break;
                 case ContributeToPension contribution:
-                    ValidateContribution(contribution, pots, pensions);
+                    ValidateContribution(contribution, pots, pensions, taxation);
                     break;
                 default:
                     throw new ArgumentException("A rule is of a kind the plan doesn't know.", OptionsName);
@@ -614,7 +644,11 @@ public sealed partial class PlanCalculator
     }
 
     /// <summary>Checks a <see cref="ContributeToPension"/>.</summary>
-    private static void ValidateContribution(ContributeToPension contribution, PotAccount[] pots, PensionAccount[] pensions)
+    private static void ValidateContribution(
+        ContributeToPension contribution,
+        PotAccount[] pots,
+        PensionAccount[] pensions,
+        Taxation? taxation)
     {
         if (contribution.Account is null)
         {
@@ -634,6 +668,14 @@ public sealed partial class PlanCalculator
                 OptionsName,
                 contribution.YearlyAmount,
                 "The yearly amount of a ContributeToPension is negative.");
+        }
+
+        if (contribution.YearlyAmount is null && taxation?.System.PensionDeductionLimit is null)
+        {
+            throw new ArgumentException(
+                "A ContributeToPension without an amount contributes the most that can be deducted, but the plan has no "
+                + "taxation whose system has a deduction limit.",
+                OptionsName);
         }
 
         var seen = new HashSet<PotAccount>();
