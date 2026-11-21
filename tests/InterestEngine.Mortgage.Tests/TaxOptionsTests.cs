@@ -1,8 +1,8 @@
 namespace InterestEngine.Mortgage.Tests;
 
 // A mortgage is untaxed unless a taxation is set. Without one it still reports the interest that is deductible, so the
-// interest deduction months decide that and nothing else, and the home value changes nothing. The settings are checked
-// when the calculator is created.
+// interest deduction months decide that and nothing else, and the home value changes nothing but the home value and the
+// equity reported. The settings are checked when the calculator is created.
 public class TaxOptionsTests
 {
     public static TheoryData<MortgageRepaymentType, bool> Runs => Grid.Of(Enum.GetValues<MortgageRepaymentType>(), [false, true]);
@@ -72,7 +72,7 @@ public class TaxOptionsTests
     }
 
     [Fact]
-    public void A_home_value_without_a_taxation_changes_nothing()
+    public void A_home_value_without_a_taxation_changes_only_the_home_value_and_the_equity()
     {
         var options = Mortgages.Options(
             MortgageRepaymentType.InterestOnly,
@@ -81,7 +81,9 @@ public class TaxOptionsTests
         var withHomeValue = options with { HomeValue = 400_000m, HomeValueIndexation = Indexation.None };
 
         new MortgageCalculator(withHomeValue).CalculatePeriods(250_000m, 24)
-            .ShouldBe(new MortgageCalculator(options).CalculatePeriods(250_000m, 24));
+            .Select(result => result with { HomeValue = default, Equity = default })
+            .ShouldBe(new MortgageCalculator(options).CalculatePeriods(250_000m, 24)
+                .Select(result => result with { HomeValue = default, Equity = default }));
     }
 
     [Fact]

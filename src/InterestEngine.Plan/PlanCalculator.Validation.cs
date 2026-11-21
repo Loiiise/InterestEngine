@@ -434,6 +434,14 @@ public sealed partial class PlanCalculator
                     OptionsName);
             }
 
+            // The value of the home counts, so a value of the mortgage's own would only disagree with it.
+            if (options.HomeValue != 0m)
+            {
+                throw new ArgumentException(
+                    $"The mortgage \"{mortgage.Name}\" has a home value of its own, while the value of its home counts.",
+                    OptionsName);
+            }
+
             if (mortgage.Principal is null && isOwned)
             {
                 throw new ArgumentException(

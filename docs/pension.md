@@ -123,6 +123,6 @@ var advantageAtTheEnd = years[^1].RandomRuns.Distribution(r => r.Advantage.Real)
 | Location | What's there |
 |---|---|
 | `PensionCalculator.cs` | The yearly loop over both routes, and the tax step. |
-| `PotCalculator.cs` | One route's contributions, payouts and the alternative's capital taxes. |
+| `PotCalculator.cs` | One route's contributions, payouts (an annuity from Core's `Annuity.Payment`, as the loan uses) and the alternative's capital taxes. |
 | `PensionTax.cs` | The deduction and payout tax; internal, built on `TaxYear`. |
 | `tests/InterestEngine.Pension.Tests` | Includes an oracle in `TestSupport`. |

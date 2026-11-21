@@ -4,6 +4,8 @@ namespace InterestEngine.Plan.Tests;
 // they still owe. The mortgages charge a nominal rate: 6 % a year is 0.5 % a month.
 public class HomeTests
 {
+    public static TheoryData<decimal> Inflations => [0m, 0.02m, Plans.OnePercentAMonth, 0.25m];
+
     [Fact]
     public void A_plan_has_no_homes_or_milestones_unless_set()
     {
@@ -115,6 +117,88 @@ public class HomeTests
         };
 
         new PlanCalculator(options).CalculatePeriods(0m, 13)[12].HomeValue.Nominal.ShouldBe(100_000m);
+    }
+
+    [Theory]
+    [MemberData(nameof(Inflations))]
+    public void The_value_of_a_home_can_grow_without_following_inflation(decimal inflation)
+    {
+        var options = new PlanOptions
+        {
+            AnnualInflationRate = Rate.Fixed(inflation),
+            Homes = [Plans.Home("Huis", 100_000m) with { ValueIndexation = new Indexation { AnnualIncrease = 0.03m } }],
+        };
+
+        var results = new PlanCalculator(options).CalculatePeriods(0m, 25);
+
+        results[11].HomeValue.Nominal.ShouldBe(100_000m);
+        results[12].HomeValue.Nominal.ShouldBe(103_000m);
+        results[24].HomeValue.Nominal.ShouldBe(106_090m);
+    }
+
+    [Fact]
+    public void The_value_of_a_home_can_follow_part_of_inflation()
+    {
+        var options = new PlanOptions
+        {
+            AnnualInflationRate = Plans.InflationOfOnePercent,
+            Homes = [Plans.Home("Huis", 100_000m) with { ValueIndexation = new Indexation { InflationLinkage = 0.5m } }],
+        };
+
+        new PlanCalculator(options).CalculatePeriods(0m, 13)[12].HomeValue.Nominal
+            .ShouldBeApproximately(100_000m * (1m + 0.5m * Plans.OnePercentAMonth));
+    }
+
+    [Fact]
+    public void The_value_of_a_home_can_grow_faster_than_inflation()
+    {
+        var options = new PlanOptions
+        {
+            AnnualInflationRate = Plans.InflationOfOnePercent,
+            Homes =
+            [
+                Plans.Home("Huis", 100_000m) with { ValueIndexation = new Indexation { AnnualIncrease = 0.03m, InflationLinkage = 1m } },
+            ],
+        };
+
+        new PlanCalculator(options).CalculatePeriods(0m, 13)[12].HomeValue.Nominal
+            .ShouldBeApproximately(103_000m * Plans.YearOfOnePercentAMonth);
+    }
+
+    [Fact]
+    public void A_fall_in_the_value_of_a_home_is_a_negative_return()
+    {
+        var options = new PlanOptions
+        {
+            Homes = [Plans.Home("Huis", 100_000m) with { ValueIndexation = new Indexation { AnnualIncrease = -0.05m } }],
+        };
+
+        var result = new PlanCalculator(options).CalculatePeriods(0m, 13)[12];
+
+        result.HomeValue.Nominal.ShouldBe(95_000m);
+        result.Interest.Nominal.ShouldBe(-5_000m);
+    }
+
+    [Fact]
+    public void A_home_is_valued_as_the_mortgage_calculator_values_its_home()
+    {
+        var indexation = new Indexation { AnnualIncrease = 0.02m, InflationLinkage = 0.5m };
+        var options = new PlanOptions
+        {
+            AnnualInflationRate = Plans.InflationOfOnePercent,
+            Homes = [Plans.Home("Huis", 300_000m) with { ValueIndexation = indexation }],
+        };
+        var mortgage = Plans.Mortgage("Hypotheek").Options with
+        {
+            AnnualInflationRate = Plans.InflationOfOnePercent,
+            HomeValue = 300_000m,
+            HomeValueIndexation = indexation,
+        };
+
+        var plan = new PlanCalculator(options).CalculatePeriods(0m, 37);
+        var standalone = new MortgageCalculator(mortgage).CalculatePeriods(200_000m, 37);
+
+        plan.Select(result => result.HomeValue).ShouldBe(standalone.Select(result => result.HomeValue));
     }
 
     [Fact]

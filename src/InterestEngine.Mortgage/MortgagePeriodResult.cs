@@ -50,6 +50,20 @@ public sealed record MortgagePeriodResult : PeriodResult
     public MortgagePartResults Parts { get; init; }
 
     /// <summary>
+    /// The value of the home in the month, taxed or not: <see cref="MortgageOptions.HomeValue"/>, raised at the start of
+    /// every year after the first by <see cref="MortgageOptions.HomeValueIndexation"/>, so it is the value of the month's
+    /// year. 0 without a home value. Deflated at the end of the month.
+    /// </summary>
+    public Amount HomeValue { get; init; }
+
+    /// <summary>
+    /// What the home is worth above the debt (overwaarde): <see cref="HomeValue"/> minus the debt at the end of the month,
+    /// below zero when the debt is the larger (onderwaarde). Without a home value it is minus the debt. Deflated at the
+    /// end of the month.
+    /// </summary>
+    public Amount Equity { get; init; }
+
+    /// <summary>
     /// The interest of the month that is deductible: the interest of every part within its interest deduction months
     /// (<see cref="MortgageOptions.InterestDeductionMonths"/>), also when the mortgage is untaxed. What it saves depends on
     /// the own-home rules of its year.

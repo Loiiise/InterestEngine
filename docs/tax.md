@@ -158,7 +158,8 @@ Build it as a `RealizedGain` capital tax.
 | Engine | What it uses |
 |---|---|
 | Compound interest pot | The capital taxes of its `AssetClass` through a `CapitalTaxPosition`; see [compound-interest.md](compound-interest.md). |
-| Mortgage | The interest deduction and imputed rent through `TaxYear.IncomeTaxOn`, against the own income alone; see [mortgage.md](mortgage.md). |
+| Loan | Nothing: loans are untaxed until box 3 counts debts; see [loan.md](loan.md). |
+| Mortgage | The interest deduction and imputed rent through `TaxYear.IncomeTaxOn`, against the own income alone, with the imputed rent on the home value the mortgage reports; see [mortgage.md](mortgage.md). |
 | Pension | The deduction limit and the payout tax through `TaxYear`, and box 3 on the alternative; see [pension.md](pension.md). |
 | Plan | One `IncomeTaxOn` call a year with every pension and the own home together, so they share the brackets; box 3 by giving each pot (and cash) the plan's taxation; real estate taxes on homes that aren't the own home through a `CapitalTaxPosition` per home. See [plan.md](plan.md). |
 

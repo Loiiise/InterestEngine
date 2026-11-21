@@ -77,6 +77,17 @@ public class MortgageTests
     }
 
     [Fact]
+    public void A_mortgage_has_no_home_value_of_its_own_as_the_value_of_its_home_counts()
+    {
+        var result = Run(Options(2_000m))[0];
+        var engine = result.Of(Linear).ShouldNotBeNull();
+
+        engine.HomeValue.ShouldBe(default(Amount));
+        engine.Equity.ShouldBe(new Amount(-11_000m, -11_000m));
+        result.HomeValue.ShouldBe(new Amount(20_000m, 20_000m));
+    }
+
+    [Fact]
     public void A_mortgage_that_is_paid_off_stays_at_zero()
     {
         var results = Run(Options(2_000m), months: 14);
