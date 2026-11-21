@@ -192,6 +192,8 @@ public sealed partial class PlanCalculator
                     ValidatePension(pension);
                     pensions.Add(pension);
                     break;
+                case LoanAccount:
+                    throw new NotImplementedException();
                 case MortgageAccount:
                     throw new ArgumentException(
                         $"The mortgage \"{account.Name}\" is one of the accounts, while a mortgage belongs to its home.",

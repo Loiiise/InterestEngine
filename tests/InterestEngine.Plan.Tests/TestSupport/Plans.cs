@@ -1,3 +1,5 @@
+using InterestEngine.Loan;
+
 namespace InterestEngine.Plan.Tests.TestSupport;
 
 /// <summary>Shorthands for the accounts, cash flows and calculators the tests use.</summary>
@@ -78,6 +80,41 @@ internal static class Plans
                 RepaymentType = repaymentType,
                 AnnualInterestRate = annualInterestRate,
                 TermInMonths = termInMonths,
+            },
+        };
+
+    /// <summary>
+    /// A monthly loan at a nominal rate, so 12 % a year is exactly 1 % a month: linear over a year unless set.
+    /// </summary>
+    public static LoanAccount Loan(
+        string name,
+        decimal principal,
+        LoanRepaymentType repaymentType = LoanRepaymentType.Linear,
+        decimal annualInterestRate = 0.12m,
+        int? termInPeriods = 12,
+        decimal? payment = null) =>
+        Loan(name, principal, Rate.Fixed(annualInterestRate), repaymentType, termInPeriods, payment);
+
+    /// <summary>A monthly loan at a nominal rate, fixed or a range.</summary>
+    public static LoanAccount Loan(
+        string name,
+        decimal principal,
+        Rate annualInterestRate,
+        LoanRepaymentType repaymentType = LoanRepaymentType.Linear,
+        int? termInPeriods = 12,
+        decimal? payment = null) =>
+        new()
+        {
+            Name = name,
+            Principal = principal,
+            Options = new LoanOptions
+            {
+                Period = Period.Month,
+                AnnualInterestRate = annualInterestRate,
+                InterestRateConvention = AnnualRateConvention.Nominal,
+                RepaymentType = repaymentType,
+                TermInPeriods = termInPeriods,
+                Payment = payment,
             },
         };
 
