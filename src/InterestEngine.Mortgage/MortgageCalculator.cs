@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using InterestEngine.Core;
 using InterestEngine.Loan;
 using InterestEngine.Tax;
@@ -13,8 +14,10 @@ namespace InterestEngine.Mortgage;
 /// <para>
 /// The starting amount of a calculation is the amount borrowed: each of the
 /// <see cref="MortgageOptions.AdditionalParts"/> takes its own principal, and the main loan part takes the rest. Every
-/// part runs on an engine of its own. Every month the calculator picks the follow-up rate and the inflation once, for
-/// all parts, so every part sees the same inflation, also in a random run.
+/// part is a loan of its own, run on a <see cref="LoanCalculator"/>: monthly, at the mortgage's interest rate
+/// convention, with the part's repayment type and term. Every month the calculator picks the follow-up rate and the
+/// inflation once, for all parts, and passes every part its annual rate and the inflation, so every part sees the same
+/// inflation, also in a random run.
 /// </para>
 /// <para>
 /// Each part pays at the end of every month, recalculated from the debt it still owes: an annuity pays the same while
@@ -58,7 +61,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// </summary>
     private const int StandardInterestDeductionMonths = 360;
 
-    private readonly AnnualRateSelector _rateSelector;
+    private readonly IRateSelector _rateSelector;
     private readonly LoanPart[] _parts;
     private readonly decimal _additionalPrincipal;
     private readonly HomeOwnerTax? _tax;
@@ -86,8 +89,9 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         Validate(options, rateSelector);
         Options = options;
 
+        // The parts turn the annual rates into monthly ones themselves, so the path picks the annual values.
         var convention = options.InterestRateConvention;
-        _rateSelector = new AnnualRateSelector(rateSelector, convention);
+        _rateSelector = rateSelector ?? FixedRateSelector.Instance;
         _parts =
         [
             CreatePart(
@@ -302,12 +306,28 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         int? interestDeductionMonths,
         AnnualRateConvention convention) =>
         new(
-            new MortgagePartCalculator(repaymentType, termInMonths),
+            new LoanCalculator(new LoanOptions
+            {
+                Period = Period.Month,
+                AnnualInterestRate = Rate.Fixed(annualInterestRate),
+                InterestRateConvention = convention,
+                RepaymentType = ToLoanRepaymentType(repaymentType),
+                TermInPeriods = termInMonths,
+            }),
             principal,
-            AnnualRates.ToPeriodRate(annualInterestRate, Period.Month, convention),
+            annualInterestRate,
             fixedRatePeriodInMonths,
             interestDeductionMonths
             ?? (repaymentType == MortgageRepaymentType.InterestOnly ? 0 : StandardInterestDeductionMonths));
+
+    /// <summary>The loan's repayment type of the same name.</summary>
+    private static LoanRepaymentType ToLoanRepaymentType(MortgageRepaymentType repaymentType) => repaymentType switch
+    {
+        MortgageRepaymentType.Annuity => LoanRepaymentType.Annuity,
+        MortgageRepaymentType.Linear => LoanRepaymentType.Linear,
+        MortgageRepaymentType.InterestOnly => LoanRepaymentType.InterestOnly,
+        _ => throw new UnreachableException("The calculator accepts defined repayment types only."),
+    };
 
     /// <summary>Adds the results of the loan parts up to the result of the mortgage.</summary>
     /// <param name="parts">The results of the parts, the main part first.</param>
@@ -413,12 +433,12 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         new(first.Nominal - second.Nominal, first.Real - second.Real);
 
     /// <summary>A loan part as the calculator runs it.</summary>
-    /// <param name="Engine">The engine that calculates the part.</param>
+    /// <param name="Engine">The loan that calculates the part, given its annual rate every month.</param>
     /// <param name="Principal">
     /// The principal of an additional part; <see langword="null"/> for the main part, which takes what the additional
     /// parts leave of the amount borrowed.
     /// </param>
-    /// <param name="AgreedRate">The agreed rate per month.</param>
+    /// <param name="AgreedRate">The agreed rate per year.</param>
     /// <param name="FixedRatePeriodInMonths">
     /// The fixed-rate period in months; <see langword="null"/> keeps the agreed rate for the whole term.
     /// </param>
@@ -426,7 +446,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// The months, from the first, in which the interest is deductible: as set, or the default for the repayment type.
     /// </param>
     private sealed record LoanPart(
-        MortgagePartCalculator Engine,
+        LoanCalculator Engine,
         decimal? Principal,
         decimal AgreedRate,
         int? FixedRatePeriodInMonths,
@@ -441,8 +461,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     }
 
     /// <summary>
-    /// Holds the state of one step-by-step calculation: one rate path for all parts, a simulation and the current rate of
-    /// every part, and the tax year of a taxed mortgage. The calculator itself stays stateless.
+    /// Holds the state of one step-by-step calculation: one rate path for all parts, a simulation and the current annual
+    /// rate of every part, and the tax year of a taxed mortgage. The calculator itself stays stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<MortgagePeriodResult>
     {
@@ -493,6 +513,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                     _rates[index] = followUp is null ? part.AgreedRate : followUpRate;
                 }
 
+                // Every part gets its annual rate and the annual inflation, and converts them the way the mortgage does.
                 // The adjustments passed in go to the main part.
                 var isMain = index == 0;
                 var adjustmentAtStart = isMain ? _pendingAdjustment + (input?.AdjustmentAtStart ?? 0m) : 0m;

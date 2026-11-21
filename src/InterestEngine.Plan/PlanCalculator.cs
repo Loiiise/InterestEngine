@@ -124,7 +124,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     {
         Validate(options, rateSelector);
         Options = options;
-        _rateSelector = rateSelector ?? FixedRates.Instance;
+        _rateSelector = rateSelector ?? FixedRateSelector.Instance;
 
         // The engines take the rates the plan picks, always fixed, so they never draw rates of their own. In a taxed plan,
         // cash and every pot with an asset class pay the taxes on capital of their class like pots of their own.
@@ -138,7 +138,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
                 Taxation = cashClass is { } assetClass ? CashTaxation(taxation!, assetClass) : null,
                 AssetClass = cashClass,
             },
-            FixedRates.Instance);
+            FixedRateSelector.Instance);
         _pots = [.. options.Accounts.OfType<PotAccount>()];
         _potTaxes = Array.ConvertAll(
             _pots,
@@ -147,12 +147,12 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
                 : []);
         _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(
             taxation is not null && pot.Options.AssetClass is not null ? pot.Options with { Taxation = taxation } : pot.Options,
-            FixedRates.Instance));
+            FixedRateSelector.Instance));
         _realEstateTaxes = taxation?.System.RealEstate ?? [];
         _pensions = [.. options.Accounts.OfType<PensionAccount>()];
         _pensionEngines = Array.ConvertAll(
             _pensions,
-            pension => new PensionCalculator(pension.Options, FixedRates.Instance));
+            pension => new PensionCalculator(pension.Options, FixedRateSelector.Instance));
 
         // The homes owned from the start come first, then those bought, in the order of the milestones; their mortgages
         // follow in the same order.
@@ -187,7 +187,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         _mortgages = [.. mortgages];
         _mortgageEngines = Array.ConvertAll(
             _mortgages,
-            mortgage => new MortgageCalculator(mortgage.Options, FixedRates.Instance));
+            mortgage => new MortgageCalculator(mortgage.Options, FixedRateSelector.Instance));
 
         // The own home, if there is one, and its mortgages count in the income tax.
         _ownHome = Array.FindIndex(_homes, slot => slot.Home.IsOwnHome);
@@ -437,19 +437,4 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <param name="PaidFrom">The indexes of the pots it pays from, in order.</param>
     /// <param name="Index">Its index among the contributions.</param>
     private sealed record Contributing(ContributeToPension Rule, int Pension, int[] PaidFrom, int Index) : Turn;
-
-    /// <summary>The rate selector of the engines, and of a plan without one: it accepts fixed rates only.</summary>
-    private sealed class FixedRates : IRateSelector, IRatePath
-    {
-        public static FixedRates Instance { get; } = new();
-
-        // Fixed rates carry nothing over between periods, so every calculation can share this path.
-        public IRatePath StartPath(Period period) => this;
-
-        public PeriodRates Next(Rate interestRate, Rate inflationRate) =>
-            new(Fixed(interestRate, nameof(interestRate)), Fixed(inflationRate, nameof(inflationRate)));
-
-        private static decimal Fixed(Rate rate, string parameterName) =>
-            rate.IsRange ? throw new ArgumentException(RangeMessage, parameterName) : rate.Minimum;
-    }
 }

@@ -25,6 +25,21 @@ public static class Annuity
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="rate"/> is -100 % or lower, or <paramref name="periods"/> is less than 1.
     /// </exception>
-    public static decimal Payment(decimal balance, decimal rate, int periods) =>
-        throw new NotImplementedException();
+    public static decimal Payment(decimal balance, decimal rate, int periods)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rate, -1m);
+        ArgumentOutOfRangeException.ThrowIfLessThan(periods, 1);
+
+        // Above 0 % the payment is B·r / (1 - (1 + r)^-n); below it, the same multiplied by (1 + r)^n over itself,
+        // B·r·(1 + r)^n / ((1 + r)^n - 1). Either way the power taken is at most 1. At 0 %, or at a rate too small to
+        // change the power in decimal's precision, the payments simply split the balance.
+        if (rate > 0m)
+        {
+            var denominator = 1m - DecimalPower.Of(1m / (1m + rate), periods);
+            return denominator == 0m ? balance / periods : balance * rate / denominator;
+        }
+
+        var growth = DecimalPower.Of(1m + rate, periods);
+        return growth == 1m ? balance / periods : balance * rate * growth / (growth - 1m);
+    }
 }
