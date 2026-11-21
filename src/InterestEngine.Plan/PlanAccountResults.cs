@@ -22,7 +22,26 @@ public sealed class PlanAccountResults : IReadOnlyList<PlanAccountResult>, IEqua
     /// </exception>
     public PlanAccountResults(IEnumerable<PlanAccountResult> accounts)
     {
-        _accounts = [.. accounts];
+        ArgumentNullException.ThrowIfNull(accounts);
+
+        PlanAccountResult[] copy = [.. accounts];
+        var seen = new HashSet<PlanAccount>();
+        foreach (var account in copy)
+        {
+            if (account is null)
+            {
+                throw new ArgumentException("A result is null.", nameof(accounts));
+            }
+
+            if (!seen.Add(account.Account))
+            {
+                throw new ArgumentException(
+                    $"The account \"{account.Account?.Name}\" has two results.",
+                    nameof(accounts));
+            }
+        }
+
+        _accounts = copy;
     }
 
     /// <inheritdoc />
@@ -35,7 +54,24 @@ public sealed class PlanAccountResults : IReadOnlyList<PlanAccountResult>, IEqua
     /// <param name="account">The account.</param>
     /// <exception cref="ArgumentNullException"><paramref name="account"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">There is no result of <paramref name="account"/>.</exception>
-    public PlanAccountResult this[PlanAccount account] => throw new NotImplementedException();
+    public PlanAccountResult this[PlanAccount account]
+    {
+        get
+        {
+            ArgumentNullException.ThrowIfNull(account);
+
+            // Accounts are records, so an equal copy of an account finds its result too.
+            foreach (var result in _accounts)
+            {
+                if (result.Account == account)
+                {
+                    return result;
+                }
+            }
+
+            throw new KeyNotFoundException($"There is no result of the account \"{account.Name}\".");
+        }
+    }
 
     /// <inheritdoc />
     public IEnumerator<PlanAccountResult> GetEnumerator() =>

@@ -59,6 +59,9 @@ public sealed record PlanPeriodResult : PeriodResult
     /// <exception cref="ArgumentNullException"><paramref name="account"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException"><paramref name="account"/> isn't one of the plan's accounts.</exception>
     public TResult? Of<TResult>(PlanAccount<TResult> account)
-        where TResult : PeriodResult =>
-        throw new NotImplementedException();
+        where TResult : PeriodResult
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        return (TResult?)Accounts[account].EngineResult;
+    }
 }
