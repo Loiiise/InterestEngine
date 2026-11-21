@@ -38,7 +38,7 @@ public sealed partial class PlanCalculator
 
         // Every account has a name of its own, mortgages included.
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var (pots, pensions) = ValidateAccounts(options.Accounts, names);
+        var (pots, pensions, loans) = ValidateAccounts(options.Accounts, names);
         if (taxation is not null)
         {
             foreach (var pot in pots)
@@ -72,6 +72,7 @@ public sealed partial class PlanCalculator
                 || options.AnnualInflationRate is { IsRange: true }
                 || Array.Exists(pots, pot => pot.Options.AnnualInterestRate.IsRange)
                 || Array.Exists(pensions, pension => pension.Options.AnnualInterestRate.IsRange)
+                || Array.Exists(loans, loan => loan.Options.AnnualInterestRate.IsRange)
                 || mortgages.Exists(mortgage => mortgage.Options.FollowUpAnnualInterestRate is { IsRange: true })))
         {
             throw new ArgumentException(RangeMessage, OptionsName);
@@ -172,13 +173,14 @@ public sealed partial class PlanCalculator
         }
     }
 
-    /// <summary>Checks the accounts and returns the pots and the pensions among them.</summary>
-    private static (PotAccount[] Pots, PensionAccount[] Pensions) ValidateAccounts(
+    /// <summary>Checks the accounts and returns the pots, the pensions and the loans among them.</summary>
+    private static (PotAccount[] Pots, PensionAccount[] Pensions, LoanAccount[] Loans) ValidateAccounts(
         IReadOnlyList<PlanAccount>? accounts,
         HashSet<string> names)
     {
         var pots = new List<PotAccount>();
         var pensions = new List<PensionAccount>();
+        var loans = new List<LoanAccount>();
         foreach (var account in Items(accounts, "accounts"))
         {
             RequireName(account, names);
@@ -192,8 +194,10 @@ public sealed partial class PlanCalculator
                     ValidatePension(pension);
                     pensions.Add(pension);
                     break;
-                case LoanAccount:
-                    throw new NotImplementedException();
+                case LoanAccount loan:
+                    ValidateLoan(loan);
+                    loans.Add(loan);
+                    break;
                 case MortgageAccount:
                     throw new ArgumentException(
                         $"The mortgage \"{account.Name}\" is one of the accounts, while a mortgage belongs to its home.",
@@ -205,7 +209,7 @@ public sealed partial class PlanCalculator
             }
         }
 
-        return ([.. pots], [.. pensions]);
+        return ([.. pots], [.. pensions], [.. loans]);
     }
 
     /// <summary>Checks that an account has a name, and that no other account has it.</summary>
@@ -248,6 +252,31 @@ public sealed partial class PlanCalculator
         if (options.Taxation is not null)
         {
             throw new ArgumentException($"The pot \"{pot.Name}\" is taxed, while the pots of a plan are untaxed.", OptionsName);
+        }
+    }
+
+    /// <summary>Checks the settings a loan needs in a plan; its engine checks the rest.</summary>
+    private static void ValidateLoan(LoanAccount loan)
+    {
+        var options = loan.Options ?? throw new ArgumentException($"The loan \"{loan.Name}\" has no options.", OptionsName);
+        if (options.Period != Period.Month)
+        {
+            throw new ArgumentException($"The loan \"{loan.Name}\" isn't monthly.", OptionsName);
+        }
+
+        if (options.AnnualInflationRate is not null)
+        {
+            throw new ArgumentException(
+                $"The loan \"{loan.Name}\" has an inflation of its own, while it shares the plan's.",
+                OptionsName);
+        }
+
+        if (loan.Principal <= 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                OptionsName,
+                loan.Principal,
+                $"The principal of the loan \"{loan.Name}\" is not positive.");
         }
     }
 
