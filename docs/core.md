@@ -60,6 +60,7 @@ index at the end. So real values don't add up exactly.
 |---|---|
 | `IRateSelector` | `StartPath(period)` starts one `IRatePath` per simulation. |
 | `IRatePath` | `Next(interestRate, inflationRate)` picks the `PeriodRates` of the next period; called once per period. A path that rejects a rate throws `ArgumentException` and stays as it was. |
+| `FixedRateSelector.Instance` | Accepts fixed rates only and throws for a range. It is what every engine uses when no selector is given, and what an engine built from engines gives the engines inside it. One instance serves every calculation, as fixed rates carry nothing over. |
 | `ScenarioRateSelector(scenario, randomSource?, movement?)` | Picks the way one `Scenario` does. A fixed rate is returned as it is. |
 | `AnnualRateSelector(rateSelector?, interestRateConvention)` | Picks the *annual* value with another selector, then converts it: interest by the convention, inflation always effective. Every public engine with annual options uses one inside. |
 | `Scenario` | `Minimum` (lowest interest with highest inflation), `Maximum` (the reverse), `Average` (midpoints), `Random`. |
@@ -139,6 +140,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | Type | What it does |
 |---|---|
 | `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
+| `Annuity.Payment(balance, rate, periods)` | The level payment at the end of every period that pays off a balance in a number of periods at a rate per period. It can't overflow for long terms or extreme rates, and at 0 %, or a rate too small to matter, it splits the balance evenly. The loan (so every mortgage part too) and the pension pot use it. |
 | `PeriodResultExtensions.PreviousYearInflationRate(results, period)` | The inflation over the year before the next period, from a list of results: the index at the start of this year divided by the index at the start of the previous year, minus 1. Engines with their own loop use it. |
 | `PeriodAdjustment(AtStart, AtEnd)` | Deposits or withdrawals at the start and end of a period. |
 | `PeriodRates(InterestRate, InflationRate)` | The rates a path picked. |
@@ -152,6 +154,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | `InterestEngineBase.cs` | The period calculation and the simulation. |
 | `ScenarioInterestEngine.cs` | The scenario engine and the plain `ScenarioInterestEngine`. |
 | `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. |
+| `Annuity.cs` | The annuity payment; the power it takes is shared with `AnnualRates` (internal `DecimalPower`). |
 | `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
 
 The tests in `tests/InterestEngine.Core.Tests` include closed-form checks, Monte Carlo checks of the random paths, and

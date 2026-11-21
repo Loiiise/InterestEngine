@@ -2,7 +2,7 @@
 
 A household plan, month by month: one household's money moves over time across several engines. Its parts:
 - **cash**;
-- **pots** of savings, investments or loans;
+- **pots** of savings, investments or loans, and **loans** with a term or a fixed payment;
 - **pensions**;
 - **homes** with their mortgages;
 - an income and spending pattern;
@@ -32,10 +32,10 @@ var investments = new PotAccount
     Name = "Beleggingen",
     Options = new() { Period = Period.Month, AnnualInterestRate = Rate.Range(-0.02m, 0.10m), AssetClass = AssetClass.Investments },
 };
-var carLoan = new PotAccount
+var carLoan = new LoanAccount                                   // an annuity over 48 months; loans are untaxed
 {
-    Name = "Autolening", StartingBalance = -15_000m,            // a loan is a pot below zero; no asset class, so untaxed
-    Options = new() { Period = Period.Month, AnnualInterestRate = Rate.Fixed(0.07m) },
+    Name = "Autolening", Principal = 15_000m,
+    Options = new() { Period = Period.Month, AnnualInterestRate = Rate.Fixed(0.07m), TermInPeriods = 48 },
 };
 var pension = new PensionAccount
 {
@@ -46,12 +46,12 @@ var pension = new PensionAccount
 var bank = new MortgageAccount                                  // no principal: borrows the rest of the price
 {
     Name = "Bank",
-    Options = new() { RepaymentType = RepaymentType.Annuity, AnnualInterestRate = 0.04m },
+    Options = new() { RepaymentType = MortgageRepaymentType.Annuity, AnnualInterestRate = 0.04m },
 };
 var family = new MortgageAccount
 {
     Name = "Familielening", Principal = 30_000m,
-    Options = new() { RepaymentType = RepaymentType.Linear, AnnualInterestRate = 0.02m },
+    Options = new() { RepaymentType = MortgageRepaymentType.Linear, AnnualInterestRate = 0.02m },
 };
 
 var saved = new Goal { Name = "Spaardoel", Accounts = [savings], Amount = 50_000m };
@@ -76,7 +76,6 @@ var options = new PlanOptions
     Milestones = [saved, house],
     Allocation =
     [
-        new Repay { Account = carLoan, MonthlyAmount = 350m },
         new Save { Account = savings, Until = Moment.At(house) },
         new ContributeToPension { Account = pension, From = Moment.At(house), PaidFrom = [investments] },  // no amount: max out
         new Save { Account = investments, From = Moment.At(house) },
@@ -144,14 +143,25 @@ Windows (`From`/`Until` of items and rules) include the month of `From` and stop
 
 ### Accounts
 
-`PlanOptions.Accounts` holds pots and pensions, each with a unique `Name`, referenced by object (value equality).
+`PlanOptions.Accounts` holds pots, loans and pensions, each with a unique `Name`, referenced by object (value equality).
 
 - **`PotAccount`** (`Options`: monthly `CompoundInterestOptions`; `StartingBalance`): savings or investments, or a
   **loan** when it starts below zero.
   - A loan pot is charged interest on its debt, and deposits pay it off.
   - The plan never withdraws from a pot below zero.
-  - A loan has no term; a fixed-term loan calculator is a planned engine of its own.
+  - A loan pot has no term or payment of its own: a `Repay` rule pays it off. A loan with a term or a fixed payment is
+    a `LoanAccount`.
   - Its `Options.AssetClass` decides its box 3 in a taxed plan; without one (a loan, say) it is untaxed.
+- **`LoanAccount`** (`Options`: `LoanOptions`; `Principal`): a loan with a term or a fixed payment of its own, such as
+  a personal loan, a car loan or a revolving credit (see [loan.md](loan.md)).
+  - Its options must be monthly and leave the inflation unset.
+  - `Principal` is the debt at the start of the plan. The loan runs from month 1 and its term counts from there, so a
+    loan that's already running goes in with the term it has left.
+  - Its payment is handled like a mortgage's: set aside before any optional rule, paid from cash at the end of the
+    month, and covered by `Withdrawals`.
+  - Its rate, fixed or a range, is placed at the plan's market position like every rate.
+  - It is untaxed, as box 3 doesn't count debts yet.
+  - A loan taken out during the plan isn't covered: no milestone borrows.
 - **`PensionAccount`** (`Options`: `PensionOptions`; `StartingBalance`): a lijfrente running from plan year 1, so its
   accumulation and payout years are plan years. A plan can hold several.
 
@@ -161,8 +171,8 @@ options must leave its own contributions at 0, and its inflation and taxation un
 ### Homes and mortgages
 
 - **`Home`**:
-  - has a `Name`, a `Value` (money of year 1; the price for a purchase), a `ValueIndexation` (inflation unless set) and
-    `Mortgages`;
+  - has a `Name`, a `Value` (money of year 1; the price for a purchase), a `ValueIndexation` (inflation unless set; any
+    `Indexation`, so the value can also grow without following inflation) and `Mortgages`;
   - `IsOwnHome` (true unless set) marks the home lived in; a plan has one own home at most, as homes can't be sold
     yet;
   - `YearlyCostShare` is the running costs (maintenance, insurance, OZB) as a share of the value, paid monthly while
@@ -173,6 +183,9 @@ options must leave its own contributions at 0, and its inflation and taxation un
   - For a purchase, `Principal` is an amount in money of year 1 that grows with the home's value, and exactly one
     mortgage leaves it unset and borrows the rest.
   - A mortgage's months (term, fixed-rate periods, deduction months) count from its own first month.
+  - Its options must leave `HomeValue` at 0, as the value of its home counts. So `Of(mortgage).HomeValue` is 0 and its
+    `Equity` is minus the debt; the homes' value is in `PlanPeriodResult.HomeValue`, worked out the same way a
+    mortgage works out its own.
   - Loan parts at one lender belong in `MortgageOptions.AdditionalParts`; separate mortgages are for separate loans,
     such as a family loan.
 
@@ -202,8 +215,8 @@ month's result lists it in `Milestones`.
   - It never pays more than the loan owes.
 - **`Save`** (`Account`; `Share` of cash above the reserve, 1 unless set; optional `MonthlyAmount` and `Target`
   balance, indexed by `AmountsIndexation`) is optional.
-  - It takes its share of what cash holds above the reserve, with the month's mortgage payments set aside, up to the
-    monthly amount and up to the target.
+  - It takes its share of what cash holds above the reserve, with the month's mortgage and loan payments set aside, up
+    to the monthly amount and up to the target.
   - It can top up a finite wish from its `PaidFrom` pots.
 - **`ContributeToPension`** (`Account`; `YearlyAmount`; `AmountIndexation`; `PaidFrom`) is optional too.
   - In the **first month of every plan year** in its window that is one of the pension's accumulation years, it
@@ -211,8 +224,8 @@ month's result lists it in `Milestones`.
   - Without a `YearlyAmount` it **maxes out**: it contributes the year's deduction limit minus what earlier
     contributions that year took of it. That needs a taxation with a `PensionDeductionLimit`.
   - A window starting mid-year first contributes the next January.
-- **`Withdrawals`** (pots, in order) refill cash *to zero* when spending, repayments and mortgage payments take it below
-  zero. Each pot gives what it holds; a pot below zero gives nothing. What's still missing takes cash below zero.
+- **`Withdrawals`** (pots, in order) refill cash *to zero* when spending, repayments, and mortgage and loan payments take
+  it below zero. Each pot gives what it holds; a pot below zero gives nothing. What's still missing takes cash below zero.
 
 The optional rules (`Save` and `ContributeToPension`) take their turns in list order.
 
@@ -224,17 +237,17 @@ The optional rules (`Save` and `ContributeToPension`) take their turns in list o
    - goals, home values (the change counts as return);
    - in a taxed plan the tax year moves on too, and the year's net own income is worked out.
 2. **Milestones** are checked in order; a purchase buys its home and takes out its mortgages.
-3. **Mortgages** work out their payment, due at the end of the month.
+3. **Mortgages and loans** work out their payment, due at the end of the month.
 4. **Money in and out.**
    - The income comes in, the net own income included, and the spending goes out: rent (if no own home), living
      costs, other expenses and the homes' running costs.
-   - The repayments are paid, and the mortgage payments are set aside.
+   - The repayments are paid, and the mortgage and loan payments are set aside.
    - `Withdrawals` refill what cash can't pay.
 5. **Optional rules.** The `Save` rules, and in the first month of a year the `ContributeToPension` rules, take their
    turns in order.
-6. **Engines step.** Cash, every pot and every mortgage calculate the month; every pension calculates its year in the
-   year's last month. The plan's money moves at the start of the month, so it earns the month's interest; mortgage
-   payments and pension payouts move at its end.
+6. **Engines step.** Cash, every pot, every mortgage and every loan calculate the month; every pension calculates its
+   year in the year's last month. The plan's money moves at the start of the month, so it earns the month's interest;
+   mortgage and loan payments and pension payouts move at its end.
 7. **Year end.** In a taxed plan, at the end of the year's last month, the taxes are settled (see Taxes below).
 
 ## The market
@@ -243,8 +256,8 @@ The plan starts **one rate path per simulation**:
 
 - Every month the path picks the inflation, which every account shares.
 - When any account's rate is a range, the path also picks one **position** from 0 to 1, and every range is placed at
-  it: minimum + (maximum − minimum) × position. The ranges are savings and investment rates, mortgage follow-up rates,
-  pension returns and the cash rate. All rates move together, as one market factor.
+  it: minimum + (maximum − minimum) × position. The ranges are savings and investment rates, loan rates, mortgage
+  follow-up rates, pension returns and the cash rate. All rates move together, as one market factor.
 - In `Minimum` every rate is at its minimum (the cheapest mortgage included) and inflation at its maximum.
 
 A plan's bad case comes from the percentiles of its random runs, not from `Minimum`. A plan with one pot reproduces the
@@ -283,6 +296,7 @@ With `PlanOptions.Taxation`, the plan pays the household's taxes. They are settl
   - **Cash** with an asset class pays only the taxes on what it holds, because moving money out of cash isn't a sale.
   - **Homes.** A home that isn't the own home pays the real estate taxes from cash, from the first 1 January it is
     owned; its mortgages don't lower them.
+  - **Loans** pay nothing and lower nothing: box 3 doesn't count debts yet, and their interest isn't deductible.
 - **The engines run untaxed.** The pension and mortgage engines inside the plan run untaxed: `Of(pension).TaxRefund`
   and `Of(mortgage).TaxBenefit` stay 0, though `Of(mortgage).DeductibleInterest` is filled. The joint figures are in
   `PlanPeriodResult.IncomeTax`.
@@ -311,7 +325,7 @@ Left out:
 | `Milestones` | A `ReachedMilestones`: those reached this month. |
 | `Taxes` | All taxes of the month, refunds below zero: in month 12 the settlement plus box 3 of pots, cash and homes. |
 | `IncomeTax` | A `PlanIncomeTax` in month 12 of a taxed plan, `null` otherwise. It holds `OwnIncome`, `DeductedContributions`, `TaxablePayouts`, `ImputedRent`, `DeductibleInterest`, `ExcessImputedRentDeduction`, `TaxableIncome`, `Tax`, `TaxOnOwnIncome` and `Settlement`. |
-| `Of(account)` | The account engine's own typed result: every month for pots, from the purchase for mortgages, month 12 for pensions, `null` otherwise. |
+| `Of(account)` | The account engine's own typed result: every month for pots and loans, from the purchase for mortgages, month 12 for pensions, `null` otherwise. A mortgage's own result has no home value: `HomeValue` 0 and `Equity` minus the debt. |
 
 **`PlanAccountResult`** is one account as the plan sees it. Mortgages and loans count below zero. Its fields are
 `Account`, `OpeningBalance`, `Deposits`, `Withdrawals`, `Interest`, `ClosingBalance`, `Tax` (what a pot paid from
@@ -320,6 +334,7 @@ itself) and `EngineResult`, with:
 > opening + deposits − withdrawals + interest − tax = closing.
 
 - A mortgage's `Withdrawals` are what it borrowed, and its `Deposits` its payments.
+- A loan's `Deposits` are its payments, and its `Withdrawals` are 0: it starts at minus its principal.
 - A pension's `Withdrawals` are its payouts.
 - Before its purchase, a mortgage reports zeros.
 
@@ -336,12 +351,15 @@ Beyond each account's own options:
   - There is one own home at most.
   - A purchase's principals fit in the price left after the down payment.
   - A purchase without mortgages pays the whole price.
+  - A mortgage leaves its home value at 0, as the value of its home counts.
+- **Loans.** A loan has options, is monthly, has no inflation of its own and a positive principal; its engine checks the
+  rest of its options.
 - **Rules.** A `Save` with `PaidFrom` has an amount or a target.
 - **Taxes.**
   - The taxation is valid.
   - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit.
   - Asset classes are defined values (checked only in a taxed plan).
-- **Ranges.** A range needs a rate selector, or `ScenarioPlanCalculator`.
+- **Ranges.** A range needs a rate selector, or `ScenarioPlanCalculator`; a loan's rate counts too.
 
 `PlanCalculator`'s constructor documents every exception.
 
@@ -351,8 +369,8 @@ Beyond each account's own options:
   every other deposit and withdrawal. Accounts with contributions of their own are rejected.
 - **Rules are plain data**, with no callbacks, so a web form can build a plan.
 - **One market factor** for all rate ranges. Separate correlations per account would need a Core change.
-- **Commitments come before choices.** Spending, repayments and mortgage payments are paid before any optional rule,
-  and a shortfall comes from `Withdrawals`.
+- **Commitments come before choices.** Spending, repayments, and mortgage and loan payments are paid before any
+  optional rule, and a shortfall comes from `Withdrawals`.
 - **The plan simulates a strategy you describe; it doesn't search for the best one.**
 - **Memory.** Every month of every account in every run is kept. Many runs over decades take a lot of memory, so use
   fewer runs when that matters.
@@ -363,15 +381,15 @@ Beyond each account's own options:
 
 | File | What's in it |
 |---|---|
-| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, and `CashTaxation`. |
+| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, loans, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, and `CashTaxation`. |
 | `PlanCalculator.Validation.cs` | Every check, in the order the exceptions are documented. |
-| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`, `ReachMilestones`/`Buy`, `PayMortgages`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct`, `GrowPension`, `SettleYear` and `Report`. |
+| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`, `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct`, `GrowPension`, `SettleYear` and `Report`. |
 | `Moment.cs` | Moments and windows. |
 | `PlanAccountResults.cs`, `ReachedMilestones.cs` | Collections with value equality. |
 
 The tests in `tests/InterestEngine.Plan.Tests` cover:
-- one area per file: cash flow, saving, repaying, withdrawals, milestones, homes, purchases, mortgages, pensions, the
-  three tax areas (income tax, capital taxes, max out), net income, validation;
+- one area per file: cash flow, saving, repaying, withdrawals, milestones, homes, purchases, mortgages, loans, pensions,
+  the three tax areas (income tax, capital taxes, max out), net income, validation;
 - parity with the standalone engines;
 - generated consistency suites (`FullPlanConsistencyTests`, `TaxedPlanConsistencyTests`).
 

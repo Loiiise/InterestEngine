@@ -1,7 +1,7 @@
 # InterestEngine
 
 InterestEngine is a C# (.NET 10) library that calculates personal finances over time, the Dutch way: savings and
-investments, mortgages, a private pension (lijfrente), the Dutch income tax and taxes on capital, and a household
+investments, loans, mortgages, a private pension (lijfrente), the Dutch income tax and taxes on capital, and a household
 **plan** that combines all of them month by month. It has no user interface; a web front end is planned on top of it.
 
 Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
@@ -19,7 +19,8 @@ stop. The pages name the files to open when you do need the code.
 | [architecture.md](architecture.md) | How the projects fit together: the engine contract, scenarios, engines built from other engines, statelessness, results, taxes. **Read second.** |
 | [core.md](core.md) | `InterestEngine.Core`: the engine interfaces, results, rates and periods, rate selection, scenarios and random runs, the base class for engines. |
 | [compound-interest.md](compound-interest.md) | `InterestEngine.CompoundInterest`: a pot of savings or investments with contributions and withdrawals. |
-| [mortgage.md](mortgage.md) | `InterestEngine.Mortgage`: a Dutch mortgage with loan parts, fixed-rate periods and the mortgage interest deduction. |
+| [loan.md](loan.md) | `InterestEngine.Loan`: a loan with a term or a fixed payment, such as a personal loan or a revolving credit. |
+| [mortgage.md](mortgage.md) | `InterestEngine.Mortgage`: a Dutch mortgage built from loans, with fixed-rate periods, the home value and the mortgage interest deduction. |
 | [pension.md](pension.md) | `InterestEngine.Pension`: a lijfrente next to investing the same money elsewhere, with its tax treatment. |
 | [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3, and the Dutch preset. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes. |
@@ -32,7 +33,8 @@ InterestEngine.slnx
 │   ├── InterestEngine.Core               engine contract, rates, scenarios, base engine      (no dependencies)
 │   ├── InterestEngine.Tax                tax systems and tax calculations                     → Core
 │   ├── InterestEngine.CompoundInterest   savings and investments                              → Core, Tax
-│   ├── InterestEngine.Mortgage           mortgages                                            → Core, Tax
+│   ├── InterestEngine.Loan               loans                                                → Core
+│   ├── InterestEngine.Mortgage           mortgages, built from loans                          → Core, Tax, Loan
 │   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
 │   └── InterestEngine.Plan               household plan combining the engines                 → all of the above
 └── tests/
@@ -135,7 +137,8 @@ dotnet test --project tests/InterestEngine.Plan.Tests
   exact.
 - Long-running identities, such as opening + adjustment + interest = closing every period, are checked over generated
   grids (`Grid.Of`).
-- *Oracles* (`CompoundInterestOracle`, `MortgageOracle`, `PensionOracle`) recompute expected values independently.
+- *Oracles* (`CompoundInterestOracle`, `LoanOracle`, `MortgageOracle`, `PensionOracle`) recompute expected values
+  independently.
 - `ShouldBeApproximately(expected, scale)` compares decimals to 20 significant digits, and `StubRandomSource` makes
   random runs deterministic.
 - Each test project's `TestSupport` folder holds its shorthands.
@@ -150,7 +153,7 @@ Once a feature is implemented, ask the maintainer whether the pages in `docs/` t
 
 ## Not covered (yet)
 
-A loan calculator with its own term, a web interface, and these follow-up issues of the plan:
+A web interface, and these follow-up issues of the plan:
 
 - one box 3 allowance shared by all pots;
 - fiscal partners;

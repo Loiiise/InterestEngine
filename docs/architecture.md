@@ -6,18 +6,22 @@ vocabulary.
 ## Layers
 
 ```
-Core  ←  Tax  ←  CompoundInterest, Mortgage, Pension  ←  Plan
+Core  ←  Loan
+Core  ←  Tax  ←  CompoundInterest, Pension
+Core, Tax, Loan  ←  Mortgage
+all of the above  ←  Plan
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
   period is calculated, and how scenarios and random runs work.
 - **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3). It depends only on Core
   (for `Indexation`).
-- **The engines** (compound interest, mortgage, pension) each calculate one financial product and use Tax for their
-  own tax treatment.
+- **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
+  use Tax for their own tax treatment; loans stay untaxed until box 3 counts debts.
 - **Plan** runs several engines together for one household.
 
-Nothing depends on Plan, and the engines don't depend on each other.
+Nothing depends on Plan, and the engines don't depend on each other, with one exception: the mortgage is built from
+loans, so Mortgage depends on Loan.
 
 ## The engine contract
 
@@ -49,6 +53,7 @@ What the starting amount means differs per engine:
 | Engine | Starting amount |
 |---|---|
 | Pot | its balance |
+| Loan | the amount borrowed |
 | Mortgage | the amount borrowed |
 | Pension | the capital both routes start with |
 | Plan | the cash at the start |
@@ -78,7 +83,7 @@ inflationRate)` is called once per period and returns the concrete `PeriodRates`
 
 | Selector / path | Picks |
 |---|---|
-| `FixedRateSelector` (internal, the default) | fixed rates; throws for a range |
+| `FixedRateSelector` (the default) | fixed rates; throws for a range. Public, so an engine built from engines can give it to the engines inside it |
 | `ScenarioRateSelector`, `Minimum` | lowest interest, highest inflation |
 | `ScenarioRateSelector`, `Maximum` | highest interest, lowest inflation |
 | `ScenarioRateSelector`, `Average` | midpoints |
@@ -115,11 +120,13 @@ closing                 = balance before interest + interest + adjustments at en
 price index             = previous index × (1 + period inflation)
 ```
 
-The internal engines are built this way:
+These engines are built this way:
 
 - `CompoundInterestCalculator` (the pot), and `StandardInterestEngine` (Core's plain engine);
-- `MortgagePartCalculator`, one loan part;
-- `PotCalculator`, one route of a pension.
+- `LoanCalculator`, a loan, which is also every loan part of a mortgage;
+- `PotCalculator` (internal), one route of a pension.
+
+The loan and the pension pot work out an annuity with Core's `Annuity.Payment`.
 
 Anything an engine must remember across periods is carried *in its results*, read back through `context.Previous`, not
 in the engine:
@@ -133,17 +140,19 @@ their own:
 
 | Engine | Inner engines |
 |---|---|
-| `MortgageCalculator` | one `MortgagePartCalculator` per loan part |
+| `MortgageCalculator` | one `LoanCalculator` per loan part |
 | `PensionCalculator` | two `PotCalculator`s: the pension pot and the alternative |
-| `PlanCalculator` | cash and every pot (`CompoundInterestCalculator`), every mortgage (`MortgageCalculator`), every pension (`PensionCalculator`) |
+| `PlanCalculator` | cash and every pot (`CompoundInterestCalculator`), every loan (`LoanCalculator`), every mortgage (`MortgageCalculator`), every pension (`PensionCalculator`) |
 
 They share one pattern, which keeps every inner engine in the same market:
 
 1. The outer simulation starts **one** rate path.
 2. Every period it asks that path **once** for the rates.
-3. It hands them to each inner engine as **fixed** rates in a `PeriodInput`.
-4. The inner engines are built with a selector that accepts fixed rates only, so they never draw random numbers of
-   their own.
+3. It hands them to each inner engine as **fixed** rates in a `PeriodInput`. The mortgage and the plan hand over
+   *annual* rates, and each inner engine converts them for its own periods: a mortgage's loan parts with the mortgage's
+   convention.
+4. The inner engines are built with `FixedRateSelector`, which accepts fixed rates only, so they never draw random
+   numbers of their own.
 
 As a result every loan part, both pension routes and every account of a plan see the same inflation, also in a random
 run. A combined engine with one inner engine reproduces the standalone engine exactly, same seed included. The plan has
@@ -190,6 +199,9 @@ Each **engine** owns its tax step and settles it once a year, at the end of the 
 | `MortgageCalculator` | `HomeOwnerTax` (internal) | the interest deduction and the imputed rent, against the owner's own income |
 | `PensionCalculator` | `PensionTax` (internal) | deducts contributions, taxes payouts, and taxes the alternative in box 3 |
 | `PlanCalculator` | one joint income tax per year for all its pensions and its own home; box 3 per pot | gives the pots its taxation, so their engines settle box 3 themselves |
+
+The loan has no tax step: interest on consumer credit isn't deductible, and box 3 doesn't count debts yet. A mortgage's
+loan parts are untaxed too; the mortgage settles their interest deduction itself.
 
 Engines calculated on their own each tax against the own income alone, so two engines don't share brackets; the plan's
 joint calculation is the exception. Tax amounts are in money of the first year of the calculation and grow with
