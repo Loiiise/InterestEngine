@@ -1,5 +1,6 @@
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
+using InterestEngine.Loan;
 using InterestEngine.Mortgage;
 using InterestEngine.Pension;
 using InterestEngine.Tax;
@@ -14,9 +15,10 @@ namespace InterestEngine.Plan;
 /// <remarks>
 /// <para>
 /// Every account runs on the engine of its kind, and so does cash: a <see cref="PotAccount"/> on a
-/// <see cref="CompoundInterestCalculator"/>, a <see cref="MortgageAccount"/> on a <see cref="MortgageCalculator"/> and a
-/// <see cref="PensionAccount"/> on a <see cref="PensionCalculator"/>. The engines keep their own schedules, such as the
-/// payments of a mortgage and the payouts of a pension; every other deposit and withdrawal is the plan's. Every month the
+/// <see cref="CompoundInterestCalculator"/>, a <see cref="LoanAccount"/> on a <see cref="LoanCalculator"/>, a
+/// <see cref="MortgageAccount"/> on a <see cref="MortgageCalculator"/> and a <see cref="PensionAccount"/> on a
+/// <see cref="PensionCalculator"/>. The engines keep their own schedules, such as the payments of a loan or a mortgage and
+/// the payouts of a pension; every other deposit and withdrawal is the plan's. Every month the
 /// plan picks the rates once, from one rate path: the inflation, which every account shares, and a position from 0 to 1 at
 /// which it places the annual rate range of every account, so their rates move together. Each account gets its rate and
 /// the inflation as fixed annual rates, and turns them into rates for its own periods in its own way.
@@ -28,16 +30,16 @@ namespace InterestEngine.Plan;
 /// homes. In a taxed plan the tax year moves on with them.</item>
 /// <item>The milestones are checked, in order. A <see cref="HomePurchase"/> that is reached pays its own funds from its
 /// pots, takes out the mortgages of its home, and adds the home.</item>
-/// <item>Every mortgage works out its payment of the month, due at its end.</item>
+/// <item>Every mortgage and every loan works out its payment of the month, due at its end.</item>
 /// <item>The income comes in, with the net own income of the taxation when the cash flow asks for it, and the spending
 /// goes out of cash, and so do the repayments of every <see cref="Repay"/>;
-/// the mortgage payments are set aside. What cash can't pay, the <see cref="PlanOptions.Withdrawals"/> refill, in order;
-/// anything still missing takes cash below zero.</item>
+/// the payments of the mortgages and the loans are set aside. What cash can't pay, the
+/// <see cref="PlanOptions.Withdrawals"/> refill, in order; anything still missing takes cash below zero.</item>
 /// <item>Every <see cref="Save"/>, and in the first month of a year every <see cref="ContributeToPension"/>, takes its
 /// turn, in order, from what cash holds above its reserve and from its pots to pay from.</item>
-/// <item>Cash, every pot and every mortgage calculate the month, and in the last month of a year every pension its year.
-/// The plan's money moves at the start of the month, so it earns, or misses, the month's interest; the payments of the
-/// mortgages and the payouts of the pensions move at its end.</item>
+/// <item>Cash, every pot, every mortgage and every loan calculate the month, and in the last month of a year every
+/// pension its year. The plan's money moves at the start of the month, so it earns, or misses, the month's interest; the
+/// payments of the mortgages and the loans and the payouts of the pensions move at its end.</item>
 /// <item>In a taxed plan, at the end of the last month of a year, the taxed pots and cash pay their taxes on capital,
 /// and cash pays, or gets back, what the plan's items change in the year's income tax, the taxes on the homes that
 /// aren't the own home, and the taxes on the gains the pots' withdrawals realized.</item>
@@ -67,6 +69,8 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private readonly CompoundInterestCalculator[] _potEngines;
     private readonly PensionAccount[] _pensions;
     private readonly PensionCalculator[] _pensionEngines;
+    private readonly LoanAccount[] _loans;
+    private readonly LoanCalculator[] _loanEngines;
     private readonly HomeSlot[] _homes;
     private readonly MortgageAccount[] _mortgages;
     private readonly MortgageCalculator[] _mortgageEngines;
@@ -99,19 +103,20 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <see cref="Save"/>, the yearly amount of a <see cref="ContributeToPension"/>, the amount of a <see cref="Goal"/>, the
     /// value or yearly cost share of a home, the costs share of a purchase, or the starting balance of a pension is
     /// negative; a real target, or the amount of its item, is not positive, or it takes fewer than one year; a share is not
-    /// above 0 and at most 1; a down payment share is not from 0 to 1; a repayment or the principal of a mortgage is not
-    /// positive; the options of a pot, a mortgage or a pension have a value out of range; a value of the taxation is out of
-    /// range; or a taxed plan gives cash or a pot an asset class that isn't a defined value.
+    /// above 0 and at most 1; a down payment share is not from 0 to 1; a repayment or the principal of a mortgage or a loan
+    /// is not positive; the options of a pot, a loan, a mortgage or a pension have a value out of range; a value of the
+    /// taxation is out of range; or a taxed plan gives cash or a pot an asset class that isn't a defined value.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>: the cash options, the cash flow, a list or an item in it is <see langword="null"/>;
     /// an item of the cash flow has no name, start or end, or has a real target and another indexation than inflation; an
-    /// account, a home or a milestone has no name, or shares it with another of its kind; a pot, a mortgage or a pension
-    /// has no options, makes contributions of its own, or has an inflation or a taxation of its own, a mortgage has a home
-    /// value of its own, or a pot isn't monthly; a mortgage is one of the accounts, belongs to no home or to two, or a
-    /// mortgage of a home owned from the start has no principal; the mortgages of a purchase don't leave exactly one to
-    /// borrow the rest, borrow more than the price leaves, or a purchase without mortgages doesn't pay the whole price;
-    /// there are two own homes, or a home is both owned and bought; a rule, a milestone, <see cref="Save.PaidFrom"/> or
+    /// account, a home or a milestone has no name, or shares it with another of its kind; a pot, a loan, a mortgage or a
+    /// pension has no options, makes contributions of its own, or has an inflation or a taxation of its own, a pot or a
+    /// loan isn't monthly, the options of a loan are invalid (see <see cref="LoanCalculator"/>), or a mortgage has a home
+    /// value of its own; a mortgage is one of the accounts, belongs to no home or to two, or a mortgage of a home owned
+    /// from the start has no principal; the mortgages of a purchase don't leave exactly one to borrow the rest, borrow
+    /// more than the price leaves, or a purchase without mortgages doesn't pay the whole price; there are two own homes,
+    /// or a home is both owned and bought; a rule, a milestone, <see cref="Save.PaidFrom"/> or
     /// <see cref="PlanOptions.Withdrawals"/> names an account that isn't one of the accounts, or names one twice; a
     /// <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target; a purchase with own
     /// funds has no pots to pay them from; a window or milestone waits for a milestone that isn't one of the milestones,
@@ -124,7 +129,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     {
         Validate(options, rateSelector);
         Options = options;
-        _rateSelector = rateSelector ?? FixedRates.Instance;
+        _rateSelector = rateSelector ?? FixedRateSelector.Instance;
 
         // The engines take the rates the plan picks, always fixed, so they never draw rates of their own. In a taxed plan,
         // cash and every pot with an asset class pay the taxes on capital of their class like pots of their own.
@@ -138,7 +143,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
                 Taxation = cashClass is { } assetClass ? CashTaxation(taxation!, assetClass) : null,
                 AssetClass = cashClass,
             },
-            FixedRates.Instance);
+            FixedRateSelector.Instance);
         _pots = [.. options.Accounts.OfType<PotAccount>()];
         _potTaxes = Array.ConvertAll(
             _pots,
@@ -147,12 +152,16 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
                 : []);
         _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(
             taxation is not null && pot.Options.AssetClass is not null ? pot.Options with { Taxation = taxation } : pot.Options,
-            FixedRates.Instance));
+            FixedRateSelector.Instance));
         _realEstateTaxes = taxation?.System.RealEstate ?? [];
         _pensions = [.. options.Accounts.OfType<PensionAccount>()];
         _pensionEngines = Array.ConvertAll(
             _pensions,
-            pension => new PensionCalculator(pension.Options, FixedRates.Instance));
+            pension => new PensionCalculator(pension.Options, FixedRateSelector.Instance));
+
+        // A loan's engine checks the rest of its options; a range is placed by the plan, so the engine gets fixed rates.
+        _loans = [.. options.Accounts.OfType<LoanAccount>()];
+        _loanEngines = Array.ConvertAll(_loans, loan => new LoanCalculator(loan.Options, FixedRateSelector.Instance));
 
         // The homes owned from the start come first, then those bought, in the order of the milestones; their mortgages
         // follow in the same order.
@@ -187,7 +196,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         _mortgages = [.. mortgages];
         _mortgageEngines = Array.ConvertAll(
             _mortgages,
-            mortgage => new MortgageCalculator(mortgage.Options, FixedRates.Instance));
+            mortgage => new MortgageCalculator(mortgage.Options, FixedRateSelector.Instance));
 
         // The own home, if there is one, and its mortgages count in the income tax.
         _ownHome = Array.FindIndex(_homes, slot => slot.Home.IsOwnHome);
@@ -203,13 +212,17 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         // The results follow the order of the accounts, with the mortgages after them.
         _accounts =
         [
-            .. options.Accounts.Select(account => account is PensionAccount pension
-                ? new AccountSlot(AccountKind.Pension, Array.IndexOf(_pensions, pension))
-                : new AccountSlot(AccountKind.Pot, IndexOf((PotAccount)account))),
+            .. options.Accounts.Select(account => account switch
+            {
+                PensionAccount pension => new AccountSlot(AccountKind.Pension, Array.IndexOf(_pensions, pension)),
+                LoanAccount loan => new AccountSlot(AccountKind.Loan, Array.IndexOf(_loans, loan)),
+                _ => new AccountSlot(AccountKind.Pot, IndexOf((PotAccount)account)),
+            }),
             .. Enumerable.Range(0, _mortgages.Length).Select(index => new AccountSlot(AccountKind.Mortgage, index)),
         ];
         _rateIsRange = Array.Exists(_pots, pot => pot.Options.AnnualInterestRate.IsRange)
             || Array.Exists(_pensions, pension => pension.Options.AnnualInterestRate.IsRange)
+            || Array.Exists(_loans, loan => loan.Options.AnnualInterestRate.IsRange)
             || Array.Exists(_mortgages, mortgage => mortgage.Options.FollowUpAnnualInterestRate is { IsRange: true });
 
         var cashFlow = options.CashFlow;
@@ -367,6 +380,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     {
         Pot,
         Pension,
+        Loan,
         Mortgage,
     }
 
@@ -437,19 +451,4 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <param name="PaidFrom">The indexes of the pots it pays from, in order.</param>
     /// <param name="Index">Its index among the contributions.</param>
     private sealed record Contributing(ContributeToPension Rule, int Pension, int[] PaidFrom, int Index) : Turn;
-
-    /// <summary>The rate selector of the engines, and of a plan without one: it accepts fixed rates only.</summary>
-    private sealed class FixedRates : IRateSelector, IRatePath
-    {
-        public static FixedRates Instance { get; } = new();
-
-        // Fixed rates carry nothing over between periods, so every calculation can share this path.
-        public IRatePath StartPath(Period period) => this;
-
-        public PeriodRates Next(Rate interestRate, Rate inflationRate) =>
-            new(Fixed(interestRate, nameof(interestRate)), Fixed(inflationRate, nameof(inflationRate)));
-
-        private static decimal Fixed(Rate rate, string parameterName) =>
-            rate.IsRange ? throw new ArgumentException(RangeMessage, parameterName) : rate.Minimum;
-    }
 }

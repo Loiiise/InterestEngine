@@ -20,10 +20,10 @@ public class TaxedPlanConsistencyTests
         Plans.Pension("Lijfrente", 0.05m, accumulationYears: 4, payoutYears: 2, startingBalance: 2_000m);
 
     private static readonly MortgageAccount Bank =
-        Plans.Mortgage("Bank", repaymentType: RepaymentType.Annuity, annualInterestRate: 0.042m);
+        Plans.Mortgage("Bank", repaymentType: MortgageRepaymentType.Annuity, annualInterestRate: 0.042m);
 
     private static readonly MortgageAccount Family =
-        Plans.Mortgage("Familie", 10_000m, RepaymentType.Linear, 0.02m, termInMonths: 120);
+        Plans.Mortgage("Familie", 10_000m, MortgageRepaymentType.Linear, 0.02m, termInMonths: 120);
 
     private static readonly Goal Saved = new() { Name = "Spaardoel", Accounts = [Savings], Amount = 40_000m };
 

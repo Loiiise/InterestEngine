@@ -5,30 +5,30 @@ namespace InterestEngine.Mortgage.Tests;
 // equity reported. The settings are checked when the calculator is created.
 public class TaxOptionsTests
 {
-    public static TheoryData<RepaymentType, bool> Runs => Grid.Of(Enum.GetValues<RepaymentType>(), [false, true]);
+    public static TheoryData<MortgageRepaymentType, bool> Runs => Grid.Of(Enum.GetValues<MortgageRepaymentType>(), [false, true]);
 
     [Fact]
     public void A_mortgage_is_untaxed_unless_set()
     {
-        var options = Mortgages.Options(RepaymentType.Annuity, 0.04m);
+        var options = Mortgages.Options(MortgageRepaymentType.Annuity, 0.04m);
 
         options.Taxation.ShouldBeNull();
         options.HomeValue.ShouldBe(0m);
         options.HomeValueIndexation.ShouldBe(Indexation.Inflation);
         options.InterestDeductionMonths.ShouldBeNull();
-        Mortgages.Part(50_000m, RepaymentType.Linear, 0.04m).InterestDeductionMonths.ShouldBeNull();
+        Mortgages.Part(50_000m, MortgageRepaymentType.Linear, 0.04m).InterestDeductionMonths.ShouldBeNull();
     }
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void An_untaxed_mortgage_reports_no_tax(RepaymentType repaymentType, bool withAdditionalPart)
+    public void An_untaxed_mortgage_reports_no_tax(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var results = Mortgages.Calculator(
                 repaymentType,
                 0.045m,
                 termInMonths: 24,
                 annualInflationRate: 0.02m,
-                additionalParts: withAdditionalPart ? [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)] : null)
+                additionalParts: withAdditionalPart ? [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.05m)] : null)
             .CalculatePeriods(250_000m, 36);
 
         results.ShouldAllBe(result =>
@@ -43,7 +43,7 @@ public class TaxOptionsTests
     [Theory]
     [MemberData(nameof(Runs))]
     public void An_untaxed_mortgage_reports_the_same_deductible_interest_as_a_taxed_one(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         bool withAdditionalPart)
     {
         var options = Mortgages.Options(
@@ -51,7 +51,7 @@ public class TaxOptionsTests
             0.045m,
             termInMonths: 24,
             annualInflationRate: 0.02m,
-            additionalParts: withAdditionalPart ? [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)] : null);
+            additionalParts: withAdditionalPart ? [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.05m)] : null);
 
         var untaxed = new MortgageCalculator(options).CalculatePeriods(250_000m, 36);
         var taxed = new MortgageCalculator(options.TaxedWith(Taxes.Flat(0.4m))).CalculatePeriods(250_000m, 36);
@@ -63,9 +63,9 @@ public class TaxOptionsTests
     public void An_untaxed_mortgage_reports_the_interest_of_its_deductible_parts()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.Annuity,
+                MortgageRepaymentType.Annuity,
                 0.04m,
-                additionalParts: [Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m)])
+                additionalParts: [Mortgages.Part(50_000m, MortgageRepaymentType.InterestOnly, 0.05m)])
             .CalculatePeriods(250_000m, 24);
 
         results.ShouldAllBe(result => result.DeductibleInterest == result.Parts[0].Interest);
@@ -75,9 +75,9 @@ public class TaxOptionsTests
     public void A_home_value_without_a_taxation_changes_only_the_home_value_and_the_equity()
     {
         var options = Mortgages.Options(
-            RepaymentType.InterestOnly,
+            MortgageRepaymentType.InterestOnly,
             0.04m,
-            additionalParts: [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)]);
+            additionalParts: [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.05m)]);
         var withHomeValue = options with { HomeValue = 400_000m, HomeValueIndexation = Indexation.None };
 
         new MortgageCalculator(withHomeValue).CalculatePeriods(250_000m, 24)
@@ -90,13 +90,13 @@ public class TaxOptionsTests
     public void Interest_deduction_months_without_a_taxation_change_only_the_deductible_interest()
     {
         var options = Mortgages.Options(
-            RepaymentType.InterestOnly,
+            MortgageRepaymentType.InterestOnly,
             0.04m,
-            additionalParts: [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m)]);
+            additionalParts: [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.05m)]);
         var withMonths = options with
         {
             InterestDeductionMonths = 120,
-            AdditionalParts = [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.05m) with { InterestDeductionMonths = 0 }],
+            AdditionalParts = [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.05m) with { InterestDeductionMonths = 0 }],
         };
 
         var results = new MortgageCalculator(withMonths).CalculatePeriods(250_000m, 24);
@@ -120,9 +120,9 @@ public class TaxOptionsTests
     [Fact]
     public void Rejects_negative_interest_deduction_months_of_an_additional_part() =>
         Should.Throw<ArgumentOutOfRangeException>(() => new MortgageCalculator(Mortgages.Options(
-            RepaymentType.Annuity,
+            MortgageRepaymentType.Annuity,
             0.04m,
-            additionalParts: [Mortgages.Part(50_000m, RepaymentType.Annuity, 0.04m) with { InterestDeductionMonths = -1 }])));
+            additionalParts: [Mortgages.Part(50_000m, MortgageRepaymentType.Annuity, 0.04m) with { InterestDeductionMonths = -1 }])));
 
     [Fact]
     public void Rejects_a_negative_home_value() =>

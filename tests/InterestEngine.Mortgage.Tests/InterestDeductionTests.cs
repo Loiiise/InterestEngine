@@ -19,7 +19,7 @@ public class InterestDeductionTests
     public void The_benefit_follows_the_interest_as_the_debt_goes_down()
     {
         // A linear loan of €300,000 at 0.4 % a month over 360 months.
-        var results = new MortgageCalculator(Mortgages.Options(RepaymentType.Linear, 0.048m).TaxedWith(Taxes.Flat(0.4m)))
+        var results = new MortgageCalculator(Mortgages.Options(MortgageRepaymentType.Linear, 0.048m).TaxedWith(Taxes.Flat(0.4m)))
             .CalculatePeriods(300_000m, 24);
 
         results[11].TaxBenefit.Nominal.ShouldBeApproximately(0.4m * LinearInterest(1, 12));
@@ -67,7 +67,7 @@ public class InterestDeductionTests
     [Fact]
     public void The_deductible_interest_of_an_annuity_is_its_interest_of_every_month()
     {
-        var results = new MortgageCalculator(Mortgages.Options(RepaymentType.Annuity, 0.048m).TaxedWith(Taxes.Flat(0.4m)))
+        var results = new MortgageCalculator(Mortgages.Options(MortgageRepaymentType.Annuity, 0.048m).TaxedWith(Taxes.Flat(0.4m)))
             .CalculatePeriods(300_000m, 24);
 
         results.ShouldAllBe(result => result.DeductibleInterest == result.Interest);
@@ -77,7 +77,7 @@ public class InterestDeductionTests
     public void An_interest_only_part_is_not_deductible_unless_set()
     {
         var results = new MortgageCalculator(
-                Mortgages.Options(RepaymentType.InterestOnly, 0.06m).TaxedWith(Taxes.Flat(0.4m)))
+                Mortgages.Options(MortgageRepaymentType.InterestOnly, 0.06m).TaxedWith(Taxes.Flat(0.4m)))
             .CalculatePeriods(Taxes.Borrowed, 12);
 
         results.ShouldAllBe(result => result.DeductibleInterest == default(Amount));
@@ -85,9 +85,9 @@ public class InterestDeductionTests
     }
 
     [Theory]
-    [InlineData(RepaymentType.Annuity)]
-    [InlineData(RepaymentType.Linear)]
-    public void Annuity_and_linear_parts_are_deductible_for_360_months_unless_set(RepaymentType repaymentType)
+    [InlineData(MortgageRepaymentType.Annuity)]
+    [InlineData(MortgageRepaymentType.Linear)]
+    public void Annuity_and_linear_parts_are_deductible_for_360_months_unless_set(MortgageRepaymentType repaymentType)
     {
         var results = new MortgageCalculator(
                 Mortgages.Options(repaymentType, 0.048m, termInMonths: 480).TaxedWith(Taxes.Flat(0.4m)))
@@ -117,7 +117,7 @@ public class InterestDeductionTests
     public void No_interest_deduction_months_make_nothing_deductible()
     {
         var results = new MortgageCalculator(
-                Mortgages.Options(RepaymentType.Annuity, 0.048m).TaxedWith(Taxes.Flat(0.4m)) with
+                Mortgages.Options(MortgageRepaymentType.Annuity, 0.048m).TaxedWith(Taxes.Flat(0.4m)) with
                 {
                     InterestDeductionMonths = 0,
                 })
@@ -131,8 +131,8 @@ public class InterestDeductionTests
     public void Every_part_has_its_own_interest_deduction_months()
     {
         // The main annuity part is deductible; the interest-only part, €500 of interest a month, only when set.
-        var interestOnly = Mortgages.Part(100_000m, RepaymentType.InterestOnly, 0.06m);
-        var options = Mortgages.Options(RepaymentType.Annuity, 0.048m, additionalParts: [interestOnly])
+        var interestOnly = Mortgages.Part(100_000m, MortgageRepaymentType.InterestOnly, 0.06m);
+        var options = Mortgages.Options(MortgageRepaymentType.Annuity, 0.048m, additionalParts: [interestOnly])
             .TaxedWith(Taxes.Flat(0.4m));
 
         var results = new MortgageCalculator(options).CalculatePeriods(300_000m, 12);

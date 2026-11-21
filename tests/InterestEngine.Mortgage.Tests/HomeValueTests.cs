@@ -155,7 +155,7 @@ public class HomeValueTests
     [Fact]
     public void The_home_value_stays_once_the_mortgage_is_paid_off()
     {
-        var options = Mortgages.Options(RepaymentType.Linear, 0.06m, termInMonths: 12) with
+        var options = Mortgages.Options(MortgageRepaymentType.Linear, 0.06m, termInMonths: 12) with
         {
             HomeValue = Value,
             HomeValueIndexation = new Indexation { AnnualIncrease = 0.03m },
@@ -221,7 +221,7 @@ public class HomeValueTests
     /// <param name="homeValue">The home value in the first year; none unless set.</param>
     /// <param name="indexation">How the home value changes; inflation unless set.</param>
     private static MortgageOptions InterestOnly(decimal homeValue = 0m, Indexation? indexation = null) =>
-        Mortgages.Options(RepaymentType.InterestOnly, 0.06m) with
+        Mortgages.Options(MortgageRepaymentType.InterestOnly, 0.06m) with
         {
             HomeValue = homeValue,
             HomeValueIndexation = indexation ?? Indexation.Inflation,

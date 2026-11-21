@@ -1,5 +1,6 @@
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
+using InterestEngine.Loan;
 using InterestEngine.Mortgage;
 using InterestEngine.Pension;
 using InterestEngine.Tax;
@@ -150,7 +151,7 @@ public sealed partial class PlanCalculator
     /// <summary>The money of one month of a calculation, as it moves.</summary>
     private sealed class Month
     {
-        public Month(int number, decimal openingIndex, decimal[] balances, int pensions, int mortgages)
+        public Month(int number, decimal openingIndex, decimal[] balances, int pensions, int loans, int mortgages)
         {
             Number = number;
             OpeningIndex = openingIndex;
@@ -159,6 +160,7 @@ public sealed partial class PlanCalculator
             Withdrawals = new decimal[balances.Length];
             PotTaxes = new decimal[balances.Length];
             PensionDeposits = new decimal[pensions];
+            LoanResults = new LoanPeriodResult[loans];
             MortgageResults = new MortgagePeriodResult?[mortgages];
             Borrowed = new decimal[mortgages];
             TakenOut = new bool[mortgages];
@@ -182,6 +184,9 @@ public sealed partial class PlanCalculator
         /// <summary>What went into every pension.</summary>
         public decimal[] PensionDeposits { get; }
 
+        /// <summary>The month of every loan, set when the loans work out their payments.</summary>
+        public LoanPeriodResult[] LoanResults { get; }
+
         /// <summary>The month of every mortgage that runs.</summary>
         public MortgagePeriodResult?[] MortgageResults { get; }
 
@@ -191,7 +196,7 @@ public sealed partial class PlanCalculator
         /// <summary>Whether a purchase took a mortgage out this month.</summary>
         public bool[] TakenOut { get; }
 
-        /// <summary>The payments of the mortgages, due at the end of the month.</summary>
+        /// <summary>The payments of the mortgages and the loans, due at the end of the month.</summary>
         public decimal Payments { get; set; }
 
         /// <summary>The income of the month.</summary>
@@ -292,6 +297,7 @@ public sealed partial class PlanCalculator
         private readonly IInterestSimulation<PensionPeriodResult>[] _pensions;
         private readonly List<decimal>[] _pensionContributions;
         private readonly PensionYear[] _pensionYears;
+        private readonly IInterestSimulation<LoanPeriodResult>[] _loans;
         private readonly IInterestSimulation<MortgagePeriodResult>?[] _mortgages;
         private readonly bool[] _homesOwned;
         private readonly int?[] _reachedIn;
@@ -346,6 +352,15 @@ public sealed partial class PlanCalculator
                     .StartSimulation(startingBalance, year => contributions[year - 1]);
                 _pensionYears[index] = new PensionYear { Value = startingBalance };
                 netWorth += startingBalance;
+            }
+
+            // The loans are owed from the first month.
+            _loans = new IInterestSimulation<LoanPeriodResult>[calculator._loans.Length];
+            for (var index = 0; index < _loans.Length; index++)
+            {
+                var principal = calculator._loans[index].Principal;
+                _loans[index] = calculator._loanEngines[index].StartSimulation(principal);
+                netWorth -= principal;
             }
 
             // The homes owned from the start, and their mortgages, are there from the first month.
@@ -404,6 +419,7 @@ public sealed partial class PlanCalculator
                     _pots,
                     pot => pot.Results.Count > 0 ? pot.Results[^1].ClosingBalance.Nominal : 0m),
                 _pensions.Length,
+                _loans.Length,
                 _mortgages.Length);
             if (previous is null)
             {
@@ -424,6 +440,7 @@ public sealed partial class PlanCalculator
             }
 
             PayMortgages(month, position, inflation);
+            PayLoans(month, position, inflation);
             Move(month, passedInAtStart, firstOfYear);
             if (firstOfYear)
             {
@@ -688,10 +705,26 @@ public sealed partial class PlanCalculator
             }
         }
 
+        /// <summary>Every loan works out the month, with its payment due at the end, at its rate placed at the position.</summary>
+        private void PayLoans(Month month, decimal position, decimal inflation)
+        {
+            var calculator = _calculator;
+            for (var index = 0; index < _loans.Length; index++)
+            {
+                var result = _loans[index].Next(new PeriodInput
+                {
+                    InterestRate = Rate.Fixed(Place(calculator._loans[index].Options.AnnualInterestRate, position)),
+                    InflationRate = Rate.Fixed(inflation),
+                });
+                month.LoanResults[index] = result;
+                month.Payments += result.Payment.Nominal;
+            }
+        }
+
         /// <summary>
         /// Moves the money of the start of a month: income and spending, the adjustments passed in for the start and the
-        /// repayments go through cash; the withdrawals refill what it can't pay, the mortgage payments set aside; then the
-        /// savings and the contributions take their turns.
+        /// repayments go through cash; the withdrawals refill what it can't pay, the payments of the mortgages and the loans
+        /// set aside; then the savings and the contributions take their turns.
         /// </summary>
         private void Move(Month month, decimal passedInAtStart, bool firstOfYear)
         {
@@ -753,7 +786,7 @@ public sealed partial class PlanCalculator
                 month.CashMove -= paid;
             }
 
-            // What cash can't pay, with the mortgage payments due at the end set aside, the withdrawals refill to zero.
+            // What cash can't pay, with the payments due at the end set aside, the withdrawals refill to zero.
             foreach (var pot in calculator._withdrawals)
             {
                 var shortfall = month.Payments - month.Cash;
@@ -789,8 +822,9 @@ public sealed partial class PlanCalculator
         }
 
         /// <summary>
-        /// A saving takes its turn: cash gives its share of what it holds above the reserve, with the mortgage payments set
-        /// aside, up to what the rule wants; the pots the rule pays from give the rest, as far as they hold it.
+        /// A saving takes its turn: cash gives its share of what it holds above the reserve, with the payments of the
+        /// mortgages and the loans set aside, up to what the rule wants; the pots the rule pays from give the rest, as far as
+        /// they hold it.
         /// </summary>
         private void Save(Month month, Saving saving)
         {
@@ -828,8 +862,8 @@ public sealed partial class PlanCalculator
 
         /// <summary>
         /// A contribution takes its turn, in the first month of a year in its window that is one of its pension's
-        /// accumulation years: cash gives what it holds above the reserve, with the mortgage payments set aside, up to the
-        /// yearly amount; the pots the rule pays from give the rest, as far as they hold it.
+        /// accumulation years: cash gives what it holds above the reserve, with the payments of the mortgages and the loans
+        /// set aside, up to the yearly amount; the pots the rule pays from give the rest, as far as they hold it.
         /// </summary>
         private void Contribute(Month month, Contributing contributing)
         {
@@ -1063,6 +1097,10 @@ public sealed partial class PlanCalculator
                         };
                         adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
                         break;
+                    case AccountKind.Loan:
+                        account = LoanAccountResult(month, previous, slot, index, closingIndex);
+                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        break;
                     default:
                         account = MortgageAccountResult(month, previous, slot, index, closingIndex);
                         adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
@@ -1118,6 +1156,29 @@ public sealed partial class PlanCalculator
                 Milestones = month.Reached.Count > 0 ? new ReachedMilestones(month.Reached) : ReachedMilestones.None,
                 Taxes = Deflate(month.CashTaxes + month.PotTaxes.Sum() + cash.Tax.Nominal, closingIndex),
                 IncomeTax = month.IncomeTax?.Deflated(closingIndex),
+            };
+        }
+
+        /// <summary>
+        /// The month of a loan as the plan sees it: a debt below zero, owed from the start, into which its payment goes.
+        /// </summary>
+        private PlanAccountResult LoanAccountResult(
+            Month month,
+            PlanPeriodResult? previous,
+            int slot,
+            int index,
+            decimal closingIndex)
+        {
+            var result = month.LoanResults[index];
+            return new PlanAccountResult
+            {
+                Account = _calculator._loans[index],
+                OpeningBalance = previous?.Accounts[slot].ClosingBalance ?? Start(-result.OpeningBalance.Nominal),
+                Deposits = Deflate(result.Payment.Nominal, closingIndex),
+                Withdrawals = default,
+                Interest = Deflate(-result.Interest.Nominal, closingIndex),
+                ClosingBalance = Deflate(-result.ClosingBalance.Nominal, closingIndex),
+                EngineResult = result,
             };
         }
 

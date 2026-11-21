@@ -8,11 +8,11 @@ public class TaxConsistencyTests
     private const decimal Borrowed = 250_000m;
     private const int Months = 120;
 
-    public static TheoryData<RepaymentType, bool> Runs => Grid.Of(Enum.GetValues<RepaymentType>(), [false, true]);
+    public static TheoryData<MortgageRepaymentType, bool> Runs => Grid.Of(Enum.GetValues<MortgageRepaymentType>(), [false, true]);
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void CalculateFinal_equals_the_last_result_of_CalculatePeriods(RepaymentType repaymentType, bool withAdditionalPart)
+    public void CalculateFinal_equals_the_last_result_of_CalculatePeriods(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var calculator = new MortgageCalculator(Options(repaymentType, withAdditionalPart));
 
@@ -21,7 +21,7 @@ public class TaxConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void A_step_by_step_simulation_equals_CalculatePeriods(RepaymentType repaymentType, bool withAdditionalPart)
+    public void A_step_by_step_simulation_equals_CalculatePeriods(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var calculator = new MortgageCalculator(Options(repaymentType, withAdditionalPart));
         var simulation = calculator.StartSimulation(Borrowed);
@@ -36,7 +36,7 @@ public class TaxConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void Every_month_adds_up(RepaymentType repaymentType, bool withAdditionalPart)
+    public void Every_month_adds_up(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var results = new MortgageCalculator(Options(repaymentType, withAdditionalPart)).CalculatePeriods(Borrowed, Months);
 
@@ -67,7 +67,7 @@ public class TaxConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void Only_the_last_month_of_a_tax_year_settles_the_income_tax(RepaymentType repaymentType, bool withAdditionalPart)
+    public void Only_the_last_month_of_a_tax_year_settles_the_income_tax(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var results = new MortgageCalculator(Options(repaymentType, withAdditionalPart)).CalculatePeriods(Borrowed, Months);
 
@@ -92,7 +92,7 @@ public class TaxConsistencyTests
     [Theory]
     [MemberData(nameof(Runs))]
     public void The_deductible_interest_is_the_interest_of_the_parts_within_their_deduction_months(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         bool withAdditionalPart)
     {
         // Unless set, the main part is deductible for 360 months unless it is interest-only; the additional part is set
@@ -101,7 +101,7 @@ public class TaxConsistencyTests
 
         foreach (var result in results)
         {
-            var main = repaymentType == RepaymentType.InterestOnly ? 0m : result.Parts[0].Interest.Nominal;
+            var main = repaymentType == MortgageRepaymentType.InterestOnly ? 0m : result.Parts[0].Interest.Nominal;
             var additional = withAdditionalPart ? result.Parts[1].Interest.Nominal : 0m;
             result.DeductibleInterest.Nominal.ShouldBeApproximately(main + additional, Borrowed);
         }
@@ -109,7 +109,7 @@ public class TaxConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void The_tax_figures_are_deflated_at_the_end_of_their_month(RepaymentType repaymentType, bool withAdditionalPart)
+    public void The_tax_figures_are_deflated_at_the_end_of_their_month(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         var results = new MortgageCalculator(Options(repaymentType, withAdditionalPart)).CalculatePeriods(Borrowed, Months);
 
@@ -126,7 +126,7 @@ public class TaxConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void The_imputed_rent_is_charged_on_the_home_value_reported(RepaymentType repaymentType, bool withAdditionalPart)
+    public void The_imputed_rent_is_charged_on_the_home_value_reported(MortgageRepaymentType repaymentType, bool withAdditionalPart)
     {
         // The Dutch imputed rent is 0.35 % of a home value below €1,350,000.
         var results = new MortgageCalculator(Options(repaymentType, withAdditionalPart)).CalculatePeriods(Borrowed, Months);
@@ -140,7 +140,7 @@ public class TaxConsistencyTests
     [Fact]
     public void A_scenario_is_taxed_like_a_calculator_with_its_rates()
     {
-        var options = Options(RepaymentType.Annuity, withAdditionalPart: true);
+        var options = Options(MortgageRepaymentType.Annuity, withAdditionalPart: true);
         var scenarios = Mortgages.Scenarios(Ranged(options));
 
         // The minimum scenario has the lowest follow-up rate and the highest inflation.
@@ -158,7 +158,7 @@ public class TaxConsistencyTests
     public void Every_scenario_indexes_the_home_value_with_its_own_inflation()
     {
         // The imputed rent of 2027 is 0.35 % of the €350,000 home value raised by the inflation of 2026.
-        var result = Mortgages.Scenarios(Ranged(Options(RepaymentType.Annuity, withAdditionalPart: false)))
+        var result = Mortgages.Scenarios(Ranged(Options(MortgageRepaymentType.Annuity, withAdditionalPart: false)))
             .CalculateFinal(Borrowed, 24);
 
         result.Minimum.ImputedRent.Nominal.ShouldBeApproximately(1_274m);
@@ -171,7 +171,7 @@ public class TaxConsistencyTests
     /// earns €60,000 until 2031 and has €25,000 from the state pension age in 2032. The additional part is interest-only
     /// and set to be deductible.
     /// </summary>
-    private static MortgageOptions Options(RepaymentType repaymentType, bool withAdditionalPart) =>
+    private static MortgageOptions Options(MortgageRepaymentType repaymentType, bool withAdditionalPart) =>
         Mortgages.Options(
             repaymentType,
             0.045m,
@@ -180,7 +180,7 @@ public class TaxConsistencyTests
             followUpAnnualInterestRate: 0.06m,
             annualInflationRate: 0.02m,
             additionalParts: withAdditionalPart
-                ? [Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m, termInMonths: 60) with { InterestDeductionMonths = 360 }]
+                ? [Mortgages.Part(50_000m, MortgageRepaymentType.InterestOnly, 0.05m, termInMonths: 60) with { InterestDeductionMonths = 360 }]
                 : null) with
         {
             HomeValue = 350_000m,

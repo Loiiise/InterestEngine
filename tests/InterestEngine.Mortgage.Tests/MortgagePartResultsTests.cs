@@ -1,3 +1,5 @@
+using InterestEngine.Loan;
+
 namespace InterestEngine.Mortgage.Tests;
 
 public class MortgagePartResultsTests
@@ -31,7 +33,7 @@ public class MortgagePartResultsTests
     [Fact]
     public void Copies_the_parts()
     {
-        List<MortgagePartPeriodResult> source = [Part(1_000m)];
+        List<LoanPeriodResult> source = [Part(1_000m)];
         var parts = new MortgagePartResults(source);
 
         source.Add(Part(2_000m));
@@ -75,6 +77,6 @@ public class MortgagePartResultsTests
         first.ShouldBe(second);
     }
 
-    private static MortgagePartPeriodResult Part(decimal balance) =>
+    private static LoanPeriodResult Part(decimal balance) =>
         new(TestResults.Create(1, balance)) { Payment = new Amount(balance / 100m, balance / 100m) };
 }

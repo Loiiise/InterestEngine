@@ -4,8 +4,8 @@ namespace InterestEngine.Mortgage.Tests;
 // path draws the follow-up rate first and then the inflation, but only for a rate that is a range.
 public class ScenarioTests
 {
-    public static TheoryData<RepaymentType, int> OrderingRuns => Grid.Of(
-        Enum.GetValues<RepaymentType>(),
+    public static TheoryData<MortgageRepaymentType, int> OrderingRuns => Grid.Of(
+        Enum.GetValues<MortgageRepaymentType>(),
         [1, 12, 60]);
 
     [Fact]
@@ -52,7 +52,7 @@ public class ScenarioTests
     [Theory]
     [MemberData(nameof(OrderingRuns))]
     public void The_minimum_is_the_cheapest_and_the_maximum_the_most_expensive(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int fixedRatePeriod)
     {
         var options = new MortgageOptions
@@ -79,7 +79,7 @@ public class ScenarioTests
     {
         var options = new MortgageOptions
         {
-            RepaymentType = RepaymentType.Linear,
+            RepaymentType = MortgageRepaymentType.Linear,
             AnnualInterestRate = 0.06m,
             TermInMonths = 12,
             FixedRatePeriodInMonths = 3,
@@ -99,7 +99,7 @@ public class ScenarioTests
     {
         var options = new MortgageOptions
         {
-            RepaymentType = RepaymentType.Annuity,
+            RepaymentType = MortgageRepaymentType.Annuity,
             AnnualInterestRate = 0.06m,
             TermInMonths = 3,
             FollowUpAnnualInterestRate = Rate.Range(0.12m, 0.24m),
@@ -120,13 +120,13 @@ public class ScenarioTests
     {
         var calculator = new ScenarioMortgageCalculator(
             Mortgages.Options(
-                RepaymentType.Annuity,
+                MortgageRepaymentType.Annuity,
                 0.04m,
                 termInMonths: 48,
                 fixedRatePeriodInMonths: 12,
                 followUpAnnualInterestRate: 0.05m,
                 annualInflationRate: 0.02m,
-                additionalParts: [Mortgages.Part(20_000m, RepaymentType.InterestOnly, 0.045m, termInMonths: 24)]),
+                additionalParts: [Mortgages.Part(20_000m, MortgageRepaymentType.InterestOnly, 0.045m, termInMonths: 24)]),
             new StubRandomSource(0.6m),
             new RandomScenarioOptions { Runs = 1, Movement = RateMovement.Independent });
 
@@ -156,7 +156,7 @@ public class ScenarioTests
         {
             AdditionalParts =
             [
-                Mortgages.Part(600m, RepaymentType.Annuity, 0.24m, termInMonths: 12, fixedRatePeriodInMonths: 2),
+                Mortgages.Part(600m, MortgageRepaymentType.Annuity, 0.24m, termInMonths: 12, fixedRatePeriodInMonths: 2),
             ],
         };
         var calculator = new ScenarioMortgageCalculator(
@@ -175,7 +175,7 @@ public class ScenarioTests
     [Fact]
     public void Extra_repayments_apply_to_every_scenario()
     {
-        var simulation = Mortgages.Scenarios(RangedOptions() with { RepaymentType = RepaymentType.Linear })
+        var simulation = Mortgages.Scenarios(RangedOptions() with { RepaymentType = MortgageRepaymentType.Linear })
             .StartSimulation(1_200m);
 
         simulation.Adjust(-600m);
@@ -202,7 +202,7 @@ public class ScenarioTests
     private static MortgageOptions RangedOptions() =>
         new()
         {
-            RepaymentType = RepaymentType.InterestOnly,
+            RepaymentType = MortgageRepaymentType.InterestOnly,
             AnnualInterestRate = 0.12m,
             TermInMonths = 12,
             FixedRatePeriodInMonths = 6,

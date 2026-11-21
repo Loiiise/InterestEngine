@@ -6,7 +6,7 @@ public class InflationTests
     [Fact]
     public void Without_inflation_real_amounts_equal_nominal_ones()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0.048m, termInMonths: 24)
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.048m, termInMonths: 24)
             .CalculatePeriods(100_000m, 24);
 
         foreach (var result in results)
@@ -27,7 +27,7 @@ public class InflationTests
     {
         // With 1 % inflation a month the price index is 1.01^t at the end of month t.
         var results = Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 0.12m,
                 termInMonths: 12,
                 annualInflationRate: Mortgages.OnePercentAMonth)
@@ -47,7 +47,7 @@ public class InflationTests
     [Fact]
     public void Monthly_inflation_compounds_to_the_annual_inflation()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0.04m, annualInflationRate: 0.02m)
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.04m, annualInflationRate: 0.02m)
             .CalculatePeriods(100_000m, 24);
 
         results[11].PriceIndex.ShouldBeApproximately(1.02m);
@@ -57,7 +57,7 @@ public class InflationTests
     [Fact]
     public void The_real_cost_is_the_amount_of_every_month_deflated()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0.048m, annualInflationRate: Mortgages.OnePercentAMonth)
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.048m, annualInflationRate: Mortgages.OnePercentAMonth)
             .CalculatePeriods(200_000m, 360);
 
         var final = results[^1];
@@ -73,9 +73,9 @@ public class InflationTests
     [Fact]
     public void Higher_inflation_lowers_the_real_cost_but_not_the_nominal_cost()
     {
-        var low = Mortgages.Calculator(RepaymentType.Annuity, 0.04m, annualInflationRate: 0.01m)
+        var low = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.04m, annualInflationRate: 0.01m)
             .CalculateFinal(300_000m, 360);
-        var high = Mortgages.Calculator(RepaymentType.Annuity, 0.04m, annualInflationRate: 0.03m)
+        var high = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.04m, annualInflationRate: 0.03m)
             .CalculateFinal(300_000m, 360);
 
         high.TotalInterest.Nominal.ShouldBe(low.TotalInterest.Nominal);
@@ -88,7 +88,7 @@ public class InflationTests
     public void The_real_interest_rate_follows_the_Fisher_equation()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.Linear,
+                MortgageRepaymentType.Linear,
                 0.06m,
                 termInMonths: 12,
                 annualInflationRate: Mortgages.OnePercentAMonth)

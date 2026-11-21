@@ -5,7 +5,7 @@ namespace InterestEngine.Plan.Tests;
 public class MortgageTests
 {
     private static readonly MortgageAccount Linear =
-        Plans.Mortgage("Hypotheek", 12_000m, RepaymentType.Linear, termInMonths: 12);
+        Plans.Mortgage("Hypotheek", 12_000m, MortgageRepaymentType.Linear, termInMonths: 12);
 
     [Fact]
     public void In_the_plan_a_mortgage_is_a_debt()

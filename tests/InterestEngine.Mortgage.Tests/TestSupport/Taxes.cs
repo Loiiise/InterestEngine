@@ -17,7 +17,7 @@ internal static class Taxes
     /// charges €1,000 of deductible interest every month, €12,000 a year.
     /// </summary>
     public static MortgageOptions InterestOnly(int termInMonths = 360) =>
-        Mortgages.Options(RepaymentType.InterestOnly, 0.06m, termInMonths) with { InterestDeductionMonths = 360 };
+        Mortgages.Options(MortgageRepaymentType.InterestOnly, 0.06m, termInMonths) with { InterestDeductionMonths = 360 };
 
     /// <summary>An income tax of one rate, without credits.</summary>
     public static IncomeTax FlatIncomeTax(decimal rate) => new() { Brackets = Brackets.Flat(rate) };

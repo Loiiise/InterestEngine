@@ -29,8 +29,8 @@ public sealed record PlanOptions
     public CashFlow CashFlow { get; init; } = new();
 
     /// <summary>
-    /// The accounts besides cash, each with a name of its own: pots of savings, investments and loans, and pensions. The
-    /// mortgages belong to their homes instead. None unless set.
+    /// The accounts besides cash, each with a name of its own: pots of savings, investments and loans, loans with a term
+    /// or a fixed payment of their own, and pensions. The mortgages belong to their homes instead. None unless set.
     /// </summary>
     public IReadOnlyList<PlanAccount> Accounts { get; init; } = [];
 

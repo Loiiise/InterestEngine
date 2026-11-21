@@ -7,15 +7,15 @@ public class ConsistencyTests
     private const decimal Borrowed = 250_000m;
     private const int Months = 120;
 
-    public static TheoryData<RepaymentType, int?, bool> Runs => Grid.Of<RepaymentType, int?, bool>(
-        Enum.GetValues<RepaymentType>(),
+    public static TheoryData<MortgageRepaymentType, int?, bool> Runs => Grid.Of<MortgageRepaymentType, int?, bool>(
+        Enum.GetValues<MortgageRepaymentType>(),
         [null, 12],
         [false, true]);
 
     [Theory]
     [MemberData(nameof(Runs))]
     public void CalculateFinal_equals_the_last_result_of_CalculatePeriods(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart)
     {
@@ -27,7 +27,7 @@ public class ConsistencyTests
     [Theory]
     [MemberData(nameof(Runs))]
     public void A_step_by_step_simulation_equals_CalculatePeriods(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart)
     {
@@ -46,7 +46,7 @@ public class ConsistencyTests
     [Theory]
     [MemberData(nameof(Runs))]
     public void Every_month_follows_from_the_previous_one(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart)
     {
@@ -84,7 +84,7 @@ public class ConsistencyTests
     [Theory]
     [MemberData(nameof(Runs))]
     public void The_home_value_moves_once_a_year_and_the_equity_follows_from_it(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart)
     {
@@ -114,7 +114,7 @@ public class ConsistencyTests
     [Fact]
     public void The_calculator_can_be_reused()
     {
-        var calculator = Calculator(RepaymentType.Annuity, 12, withAdditionalPart: true);
+        var calculator = Calculator(MortgageRepaymentType.Annuity, 12, withAdditionalPart: true);
 
         calculator.CalculatePeriods(Borrowed, 24).ShouldBe(calculator.CalculatePeriods(Borrowed, 24));
     }
@@ -122,7 +122,7 @@ public class ConsistencyTests
     [Fact]
     public void Simulations_of_the_same_calculator_are_independent()
     {
-        var calculator = Calculator(RepaymentType.Linear, 12, withAdditionalPart: true);
+        var calculator = Calculator(MortgageRepaymentType.Linear, 12, withAdditionalPart: true);
         var first = calculator.StartSimulation(Borrowed);
         var second = calculator.StartSimulation(Borrowed);
 
@@ -136,13 +136,13 @@ public class ConsistencyTests
     }
 
     private static MortgageCalculator Calculator(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart) =>
         new(Options(repaymentType, fixedRatePeriod, withAdditionalPart));
 
     private static MortgageOptions Options(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart) =>
         Mortgages.Options(
@@ -153,7 +153,7 @@ public class ConsistencyTests
             followUpAnnualInterestRate: 0.06m,
             annualInflationRate: 0.02m,
             additionalParts: withAdditionalPart
-                ? [Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m, termInMonths: 60, fixedRatePeriodInMonths: 24)]
+                ? [Mortgages.Part(50_000m, MortgageRepaymentType.InterestOnly, 0.05m, termInMonths: 60, fixedRatePeriodInMonths: 24)]
                 : null);
 
     /// <summary>The inflation over a year of the calculation, from the price index at its end and at its start.</summary>

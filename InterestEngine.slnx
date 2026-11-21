@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/InterestEngine.CompoundInterest/InterestEngine.CompoundInterest.csproj" />
     <Project Path="src/InterestEngine.Core/InterestEngine.Core.csproj" />
+    <Project Path="src/InterestEngine.Loan/InterestEngine.Loan.csproj" />
     <Project Path="src/InterestEngine.Mortgage/InterestEngine.Mortgage.csproj" />
     <Project Path="src/InterestEngine.Pension/InterestEngine.Pension.csproj" />
     <Project Path="src/InterestEngine.Plan/InterestEngine.Plan.csproj" />
@@ -10,6 +11,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/InterestEngine.CompoundInterest.Tests/InterestEngine.CompoundInterest.Tests.csproj" />
     <Project Path="tests/InterestEngine.Core.Tests/InterestEngine.Core.Tests.csproj" />
+    <Project Path="tests/InterestEngine.Loan.Tests/InterestEngine.Loan.Tests.csproj" />
     <Project Path="tests/InterestEngine.Mortgage.Tests/InterestEngine.Mortgage.Tests.csproj" />
     <Project Path="tests/InterestEngine.Pension.Tests/InterestEngine.Pension.Tests.csproj" />
     <Project Path="tests/InterestEngine.Plan.Tests/InterestEngine.Plan.Tests.csproj" />

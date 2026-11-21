@@ -47,13 +47,13 @@ public class RatePathTests
     {
         var selector = new RecordingRateSelector();
         var options = Mortgages.Options(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 0.06m,
                 termInMonths: 12,
                 fixedRatePeriodInMonths: 1,
                 additionalParts:
                 [
-                    Mortgages.Part(1_000m, RepaymentType.InterestOnly, 0.48m, termInMonths: 12, fixedRatePeriodInMonths: 1),
+                    Mortgages.Part(1_000m, MortgageRepaymentType.InterestOnly, 0.48m, termInMonths: 12, fixedRatePeriodInMonths: 1),
                 ])
             with
             {
@@ -70,7 +70,7 @@ public class RatePathTests
 
     private static MortgageOptions TwoParts() =>
         Mortgages.Options(
-            RepaymentType.Annuity,
+            MortgageRepaymentType.Annuity,
             0.04m,
-            additionalParts: [Mortgages.Part(100_000m, RepaymentType.InterestOnly, 0.05m)]);
+            additionalParts: [Mortgages.Part(100_000m, MortgageRepaymentType.InterestOnly, 0.05m)]);
 }

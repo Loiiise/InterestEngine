@@ -259,7 +259,7 @@ public class HomePurchaseTests
     [Fact]
     public void A_mortgage_counts_its_months_from_the_purchase()
     {
-        var bank = Plans.Mortgage("Bank", repaymentType: RepaymentType.Linear, termInMonths: 12);
+        var bank = Plans.Mortgage("Bank", repaymentType: MortgageRepaymentType.Linear, termInMonths: 12);
         var purchase = Purchase with { Home = Plans.Home("Huis", 100_000m, bank) };
 
         var results = Run(Options(purchase), months: 16);

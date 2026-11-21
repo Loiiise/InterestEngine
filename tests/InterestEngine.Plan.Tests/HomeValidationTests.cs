@@ -74,7 +74,7 @@ public class HomeValidationTests
     public void Rejects_a_mortgage_with_an_undefined_repayment_type() =>
         RejectOwnedMortgage<ArgumentOutOfRangeException>(OwnedMortgage() with
         {
-            Options = OwnedMortgage().Options with { RepaymentType = (RepaymentType)42 },
+            Options = OwnedMortgage().Options with { RepaymentType = (MortgageRepaymentType)42 },
         });
 
     [Fact]

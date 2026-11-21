@@ -11,7 +11,7 @@ public class InterestOnlyTests
     [Fact]
     public void Pays_only_interest_until_the_last_month_repays_everything()
     {
-        var results = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 12)
+        var results = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 12)
             .CalculatePeriods(1_200m, 12);
 
         results.Take(11).Select(r => r.Payment.Nominal).ShouldAllBe(payment => payment == 12m);
@@ -29,7 +29,7 @@ public class InterestOnlyTests
     [MemberData(nameof(Loans))]
     public void The_debt_stays_the_same_until_the_last_month(decimal principal, decimal annualRate, int months)
     {
-        var results = Mortgages.Calculator(RepaymentType.InterestOnly, annualRate, months)
+        var results = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, annualRate, months)
             .CalculatePeriods(principal, months);
 
         results.Take(months - 1).Select(r => r.ClosingBalance.Nominal).ShouldAllBe(debt => debt == principal);
@@ -40,7 +40,7 @@ public class InterestOnlyTests
     [MemberData(nameof(Loans))]
     public void The_last_month_repays_the_whole_amount_borrowed(decimal principal, decimal annualRate, int months)
     {
-        var result = Mortgages.Calculator(RepaymentType.InterestOnly, annualRate, months)
+        var result = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, annualRate, months)
             .CalculateFinal(principal, months);
 
         result.Repayment.Nominal.ShouldBeApproximately(principal);
@@ -54,7 +54,7 @@ public class InterestOnlyTests
         decimal annualRate,
         int months)
     {
-        var result = Mortgages.Calculator(RepaymentType.InterestOnly, annualRate, months)
+        var result = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, annualRate, months)
             .CalculateFinal(principal, months);
 
         result.TotalInterest.Nominal.ShouldBeApproximately(principal * annualRate / 12m * months, principal);
