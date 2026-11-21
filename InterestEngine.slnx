@@ -4,6 +4,7 @@
     <Project Path="src/InterestEngine.Core/InterestEngine.Core.csproj" />
     <Project Path="src/InterestEngine.Mortgage/InterestEngine.Mortgage.csproj" />
     <Project Path="src/InterestEngine.Pension/InterestEngine.Pension.csproj" />
+    <Project Path="src/InterestEngine.Plan/InterestEngine.Plan.csproj" />
     <Project Path="src/InterestEngine.Tax/InterestEngine.Tax.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -11,6 +12,7 @@
     <Project Path="tests/InterestEngine.Core.Tests/InterestEngine.Core.Tests.csproj" />
     <Project Path="tests/InterestEngine.Mortgage.Tests/InterestEngine.Mortgage.Tests.csproj" />
     <Project Path="tests/InterestEngine.Pension.Tests/InterestEngine.Pension.Tests.csproj" />
+    <Project Path="tests/InterestEngine.Plan.Tests/InterestEngine.Plan.Tests.csproj" />
     <Project Path="tests/InterestEngine.Tax.Tests/InterestEngine.Tax.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,32 @@
+using InterestEngine.CompoundInterest;
+using InterestEngine.Core;
+
+namespace InterestEngine.Plan;
+
+/// <summary>
+/// A pot of a plan, run on a <see cref="CompoundInterestCalculator"/>: savings or investments, or a loan when it holds
+/// less than nothing.
+/// </summary>
+/// <remarks>
+/// <para>
+/// The plan decides every deposit and withdrawal, so the pot makes no contributions of its own, and it shares the plan's
+/// inflation. Its options set its rate, fixed or a range, and how that rate turns into a monthly one.
+/// </para>
+/// <para>
+/// A loan is a pot that starts below zero: it is charged interest on what it owes, and every deposit pays part of it off. A
+/// <see cref="Repay"/> makes such a deposit every month until the loan is paid off. The plan never withdraws from a pot
+/// below zero.
+/// </para>
+/// </remarks>
+public sealed record PotAccount : PlanAccount<CompoundInterestPeriodResult>
+{
+    /// <summary>
+    /// The pot's settings: its rate, fixed or a range, and its interest rate convention. It must be monthly
+    /// (<see cref="Period.Month"/>), leave its contribution, contribution increase and contribution inflation linkage at 0,
+    /// and leave its inflation and taxation unset.
+    /// </summary>
+    public required CompoundInterestOptions Options { get; init; }
+
+    /// <summary>What the pot holds at the start of the plan; below zero for a loan. 0 unless set.</summary>
+    public decimal StartingBalance { get; init; }
+}
