@@ -88,12 +88,16 @@ public sealed record MortgageOptions
     public Taxation? Taxation { get; init; }
 
     /// <summary>
-    /// The value of the home in the first year of the calculation (WOZ-waarde), on which the imputed rent of
-    /// <see cref="Taxation"/> is charged; it follows <see cref="HomeValueIndexation"/> after that. It must be 0 or more;
-    /// 0 unless set.
+    /// The value of the home in the first year of the calculation; it follows <see cref="HomeValueIndexation"/> after
+    /// that. Every month reports it, taxed or not, as <see cref="MortgagePeriodResult.HomeValue"/>, with the equity above
+    /// the debt as <see cref="MortgagePeriodResult.Equity"/>. A taxed mortgage also charges the imputed rent of
+    /// <see cref="Taxation"/> on it, so it is both the market value and the WOZ-waarde. It must be 0 or more; 0 unless set.
     /// </summary>
     public decimal HomeValue { get; init; }
 
-    /// <summary>How <see cref="HomeValue"/> changes from year to year. <see cref="Indexation.Inflation"/> unless set.</summary>
+    /// <summary>
+    /// How <see cref="HomeValue"/> changes at the start of every year after the first, with the inflation of the year
+    /// before. <see cref="Indexation.Inflation"/> unless set.
+    /// </summary>
     public Indexation HomeValueIndexation { get; init; } = Indexation.Inflation;
 }

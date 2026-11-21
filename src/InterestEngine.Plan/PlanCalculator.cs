@@ -107,11 +107,11 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// In <paramref name="options"/>: the cash options, the cash flow, a list or an item in it is <see langword="null"/>;
     /// an item of the cash flow has no name, start or end, or has a real target and another indexation than inflation; an
     /// account, a home or a milestone has no name, or shares it with another of its kind; a pot, a mortgage or a pension
-    /// has no options, makes contributions of its own, or has an inflation or a taxation of its own, or a pot isn't
-    /// monthly; a mortgage is one of the accounts, belongs to no home or to two, or a mortgage of a home owned from the
-    /// start has no principal; the mortgages of a purchase don't leave exactly one to borrow the rest, borrow more than
-    /// the price leaves, or a purchase without mortgages doesn't pay the whole price; there are two own homes, or a home
-    /// is both owned and bought; a rule, a milestone, <see cref="Save.PaidFrom"/> or
+    /// has no options, makes contributions of its own, or has an inflation or a taxation of its own, a mortgage has a home
+    /// value of its own, or a pot isn't monthly; a mortgage is one of the accounts, belongs to no home or to two, or a
+    /// mortgage of a home owned from the start has no principal; the mortgages of a purchase don't leave exactly one to
+    /// borrow the rest, borrow more than the price leaves, or a purchase without mortgages doesn't pay the whole price;
+    /// there are two own homes, or a home is both owned and bought; a rule, a milestone, <see cref="Save.PaidFrom"/> or
     /// <see cref="PlanOptions.Withdrawals"/> names an account that isn't one of the accounts, or names one twice; a
     /// <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target; a purchase with own
     /// funds has no pots to pay them from; a window or milestone waits for a milestone that isn't one of the milestones,

@@ -37,12 +37,18 @@ namespace InterestEngine.Mortgage;
 /// payments after it are recalculated, so an extra repayment lowers them and keeps the end of the term.
 /// </para>
 /// <para>
+/// Every month reports the home value and the equity above the debt, taxed or not. The home value is
+/// <see cref="MortgageOptions.HomeValue"/> in the first year and follows <see cref="MortgageOptions.HomeValueIndexation"/>
+/// at the start of every later year, with the inflation of the year before, so every scenario and random run values the
+/// home its own way.
+/// </para>
+/// <para>
 /// The interest of every part within its interest deduction months is deductible, and every month reports it, taxed or
 /// not. With a <see cref="MortgageOptions.Taxation"/>, the owner's income tax is settled in the last month of every tax
 /// year: the deductible interest of the year
 /// and the imputed rent on the home value of the year change the income tax on the owner's own income, under the rules
-/// of the calendar year, and that change is the tax benefit of the year. The home value, the incomes and the tax amounts
-/// follow their indexation with the inflation of the calculation, so every scenario and random run is taxed its own way.
+/// of the calendar year, and that change is the tax benefit of the year. The incomes and the tax amounts follow their
+/// indexation with the inflation of the calculation, so every scenario and random run is taxed its own way.
 /// </para>
 /// </remarks>
 public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
@@ -107,9 +113,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 convention)),
         ];
         _additionalPrincipal = _parts.Sum(part => part.Principal ?? 0m);
-        _tax = options.Taxation is { } taxation
-            ? new HomeOwnerTax(taxation, options.HomeValue, options.HomeValueIndexation)
-            : null;
+        _tax = options.Taxation is { } taxation ? new HomeOwnerTax(taxation) : null;
     }
 
     /// <summary>The configuration.</summary>
@@ -403,6 +407,18 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         };
     }
 
+    /// <summary>
+    /// Adds the home to the result of a month: its value, and the equity, the value minus the debt at the end of the
+    /// month, both deflated by the price index at the end of the month.
+    /// </summary>
+    /// <param name="result">The result of the month without the home.</param>
+    /// <param name="homeValue">The home value of the month.</param>
+    private static MortgagePeriodResult WithHome(MortgagePeriodResult result, decimal homeValue)
+    {
+        var value = Deflate(homeValue, result.PriceIndex);
+        return result with { HomeValue = value, Equity = Subtract(value, result.ClosingBalance) };
+    }
+
     private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
 
     private static Amount Add(Amount first, Amount second) =>
@@ -441,7 +457,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
 
     /// <summary>
     /// Holds the state of one step-by-step calculation: one rate path for all parts, a simulation and the current rate of
-    /// every part, and the tax year of a taxed mortgage. The calculator itself stays stateless.
+    /// every part, how far the home value has grown, and the tax year of a taxed mortgage. The calculator itself stays
+    /// stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<MortgagePeriodResult>
     {
@@ -451,6 +468,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         private readonly decimal[] _rates;
         private readonly List<MortgagePeriodResult> _results = [];
         private decimal _pendingAdjustment;
+        private decimal _homeValueIndex = 1m;
         private HomeOwnerTax.TaxYear? _taxYear;
 
         public Simulation(MortgageCalculator calculator, decimal mainPrincipal)
@@ -505,13 +523,23 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 debts[index] = parts[index].OpeningBalance.Nominal + adjustmentAtStart;
             }
 
-            var (taxYear, deductibleInterest, settlement) = Tax(parts, month);
-            var result = WithTaxes(
-                Combine(parts, debts),
-                _results.Count > 0 ? _results[^1] : null,
-                deductibleInterest,
-                settlement);
+            // The home value follows its indexation at the start of every year after the first, taxed or not, the same
+            // way a home of a plan does, so both come out the same.
+            var homeValueIndex = month > 1 && Period.Month.IsFirstPeriodOfYear(month)
+                ? _homeValueIndex * options.HomeValueIndexation.Factor(_results.PreviousYearInflationRate(Period.Month))
+                : _homeValueIndex;
+            var homeValue = options.HomeValue * homeValueIndex;
+
+            var (taxYear, deductibleInterest, settlement) = Tax(parts, month, homeValue);
+            var result = WithHome(
+                WithTaxes(
+                    Combine(parts, debts),
+                    _results.Count > 0 ? _results[^1] : null,
+                    deductibleInterest,
+                    settlement),
+                homeValue);
             _results.Add(result);
+            _homeValueIndex = homeValueIndex;
             _taxYear = taxYear;
             _pendingAdjustment = 0m;
             return result;
@@ -523,9 +551,11 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         /// </summary>
         /// <param name="parts">The results of the parts in the month.</param>
         /// <param name="month">The number of the month, starting at 1.</param>
+        /// <param name="homeValue">The home value of the month, on which the imputed rent of its year is charged.</param>
         private (HomeOwnerTax.TaxYear? Year, Amount DeductibleInterest, HomeOwnerTax.Settlement Settlement) Tax(
             MortgagePartPeriodResult[] parts,
-            int month)
+            int month,
+            decimal homeValue)
         {
             // Reported taxed or not, so a calculation that settles the income tax itself can use it.
             var deductibleInterest = DeductibleInterest(parts, month);
@@ -541,7 +571,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
             }
 
             year = year with { DeductibleInterest = year.DeductibleInterest + deductibleInterest.Nominal };
-            var settlement = Period.Month.IsLastPeriodOfYear(month) ? tax.Settle(year) : default;
+            var settlement = Period.Month.IsLastPeriodOfYear(month) ? tax.Settle(year, homeValue) : default;
             return (year, deductibleInterest, settlement);
         }
 
