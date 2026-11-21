@@ -2,10 +2,13 @@ using InterestEngine.Core;
 
 namespace InterestEngine.Plan;
 
-/// <summary>An account of a plan besides cash, such as savings, investments or a loan: a <see cref="PotAccount"/>.</summary>
+/// <summary>
+/// An account of a plan besides cash: a <see cref="PotAccount"/> of savings, investments or a loan, a
+/// <see cref="PensionAccount"/>, or the <see cref="MortgageAccount"/> of a home.
+/// </summary>
 /// <remarks>
-/// Every account runs on the engine of its kind, and its name tells it apart in the plan and in the results. A plan can
-/// hold any number of accounts of every kind.
+/// Every account runs on the engine of its kind, and its name tells it apart in the plan and in the results: no two
+/// accounts share one, mortgages included. A plan can hold any number of accounts of every kind.
 /// </remarks>
 public abstract record PlanAccount
 {

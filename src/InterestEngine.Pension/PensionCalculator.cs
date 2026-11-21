@@ -128,6 +128,30 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         return new Simulation(this, startingAmount);
     }
 
+    /// <summary>
+    /// Starts a step-by-step calculation whose contributions come from the caller, such as a plan that decides them year by
+    /// year: every accumulation year contributes what <paramref name="contributions"/> gives for it, instead of the
+    /// contribution the options plan. A contribution from the caller is taxed like a planned one, and the alternative
+    /// takes it minus its refund.
+    /// </summary>
+    /// <param name="startingAmount">The capital both routes start with.</param>
+    /// <param name="contributions">
+    /// The contribution of an accumulation year, by the number of the year, starting at 1. It is asked once, when the
+    /// year is calculated, before anything else, and isn't asked in the payout years. It must be 0 or more.
+    /// </param>
+    /// <remarks>
+    /// The options' <see cref="PensionOptions.Contribution"/>, <see cref="PensionOptions.AnnualContributionIncrease"/>
+    /// and <see cref="PensionOptions.ContributionInflationLinkage"/> are ignored. A contribution below 0 makes
+    /// <see cref="IInterestSimulation{TResult}.Next"/> throw an <see cref="ArgumentOutOfRangeException"/> and leaves the
+    /// simulation as it was.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="contributions"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="startingAmount"/> is negative.</exception>
+    public IInterestSimulation<PensionPeriodResult> StartSimulation(
+        decimal startingAmount,
+        Func<int, decimal> contributions) =>
+        throw new NotImplementedException();
+
     /// <summary>Checks the options.</summary>
     private static void Validate(PensionOptions options, IRateSelector? rateSelector)
     {

@@ -8,6 +8,11 @@ public sealed partial class PlanCalculator
     private static void Validate(PlanOptions options, IRateSelector? rateSelector)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (options.Homes is not { Count: 0 } || options.Milestones is not { Count: 0 })
+        {
+            throw new NotImplementedException();
+        }
+
         if (options.Cash is null)
         {
             throw new ArgumentException("The cash options are null.", OptionsName);
@@ -149,6 +154,11 @@ public sealed partial class PlanCalculator
                 throw new ArgumentException($"Two accounts are named \"{account.Name}\".", OptionsName);
             }
 
+            if (account is PensionAccount or MortgageAccount)
+            {
+                throw new NotImplementedException();
+            }
+
             if (account is not PotAccount pot)
             {
                 throw new ArgumentException(
@@ -210,6 +220,8 @@ public sealed partial class PlanCalculator
                 case Repay repay:
                     ValidateRepay(repay, pots);
                     break;
+                case ContributeToPension:
+                    throw new NotImplementedException();
                 default:
                     throw new ArgumentException("A rule is of a kind the plan doesn't know.", OptionsName);
             }

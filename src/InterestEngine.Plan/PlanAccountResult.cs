@@ -4,10 +4,16 @@ namespace InterestEngine.Plan;
 
 /// <summary>One month of one account of a plan, as the plan sees it.</summary>
 /// <remarks>
-/// The balances are what the account adds to the household's net worth: what a pot holds, below zero for a loan. The
-/// deposits and withdrawals are those the plan made, at the start of the month. Every real value uses the plan's price
-/// index: the deposits and withdrawals the one at the start of the month, the interest and the closing balance the one at
-/// its end.
+/// <para>
+/// The balances are what the account adds to the household's net worth: what a pot or a pension holds, and below zero
+/// what a loan or a mortgage owes. Between the year ends of a pension they are what it held plus the return of the months
+/// so far.
+/// </para>
+/// <para>
+/// The deposits and withdrawals are the money that went in and came out: the plan's at the start of the month, and the
+/// payments of a mortgage and the payout of a pension at its end. Every real value uses the plan's price index at the
+/// moment the money moved; the interest and the closing balance use the one at the end of the month.
+/// </para>
 /// </remarks>
 public sealed record PlanAccountResult
 {
@@ -17,16 +23,18 @@ public sealed record PlanAccountResult
     /// <summary>The balance at the start of the month: the closing balance of the month before.</summary>
     public required Amount OpeningBalance { get; init; }
 
-    /// <summary>What the plan put into the account this month: savings and repayments.</summary>
+    /// <summary>
+    /// What went into the account this month: savings, repayments, contributions, and the payments of a mortgage.
+    /// </summary>
     public required Amount Deposits { get; init; }
 
     /// <summary>
-    /// What the plan took out of the account this month, as a positive amount: to refill cash, or for a
-    /// <see cref="Save.PaidFrom"/>.
+    /// What came out of the account this month, as a positive amount: to refill cash, for a <see cref="Save.PaidFrom"/>
+    /// or a purchase's own funds, the payout of a pension, and what a mortgage borrowed when its home was bought.
     /// </summary>
     public required Amount Withdrawals { get; init; }
 
-    /// <summary>The interest the account earned this month, or was charged when below zero.</summary>
+    /// <summary>The interest or return the account earned this month; below zero for the interest charged on a debt.</summary>
     public required Amount Interest { get; init; }
 
     /// <summary>
@@ -35,6 +43,9 @@ public sealed record PlanAccountResult
     /// </summary>
     public required Amount ClosingBalance { get; init; }
 
-    /// <summary>The result the account's engine reported this month, or <see langword="null"/> when it didn't run.</summary>
+    /// <summary>
+    /// The result the account's engine reported this month, or <see langword="null"/> when it didn't run: for a mortgage
+    /// before its home is bought, and for a pension outside the last month of a year.
+    /// </summary>
     public PeriodResult? EngineResult { get; init; }
 }

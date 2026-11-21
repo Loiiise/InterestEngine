@@ -44,4 +44,18 @@ public class MomentTests
     [Fact]
     public void Accepts_the_last_year_whose_first_month_fits() =>
         Moment.Year(178_956_971).ShouldBe(Moment.Month(2_147_483_641));
+
+    [Fact]
+    public void Moments_at_the_same_milestone_are_equal()
+    {
+        var goal = new Goal { Name = "Spaardoel", Accounts = [], Amount = 1_000m };
+
+        Moment.At(goal).ShouldBe(Moment.At(goal));
+        Moment.At(goal).ShouldNotBe(Moment.At(goal with { Name = "Ander doel" }));
+        Moment.At(goal).ShouldNotBe(Moment.Start);
+        Moment.At(goal).ShouldNotBe(Moment.Never);
+    }
+
+    [Fact]
+    public void A_moment_at_a_milestone_requires_one() => Should.Throw<ArgumentNullException>(() => Moment.At(null!));
 }

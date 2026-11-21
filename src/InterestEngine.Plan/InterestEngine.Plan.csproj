@@ -7,6 +7,8 @@
   <ItemGroup>
     <ProjectReference Include="..\InterestEngine.CompoundInterest\InterestEngine.CompoundInterest.csproj" />
     <ProjectReference Include="..\InterestEngine.Core\InterestEngine.Core.csproj" />
+    <ProjectReference Include="..\InterestEngine.Mortgage\InterestEngine.Mortgage.csproj" />
+    <ProjectReference Include="..\InterestEngine.Pension\InterestEngine.Pension.csproj" />
     <ProjectReference Include="..\InterestEngine.Tax\InterestEngine.Tax.csproj" />
   </ItemGroup>
 

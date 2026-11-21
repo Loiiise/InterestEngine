@@ -1,8 +1,8 @@
 namespace InterestEngine.Plan;
 
 /// <summary>
-/// A rule that moves money from cash into an account in every month of its window: a <see cref="Save"/> or a
-/// <see cref="Repay"/>.
+/// A rule that moves money from cash into an account in its window: a <see cref="Save"/>, a <see cref="Repay"/> or a
+/// <see cref="ContributeToPension"/>.
 /// </summary>
 public abstract record AllocationRule
 {

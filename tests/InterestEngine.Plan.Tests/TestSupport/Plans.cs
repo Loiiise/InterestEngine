@@ -59,6 +59,55 @@ internal static class Plans
     public static CashFlow LivingCosts(decimal monthlyAmount) =>
         new() { LivingCosts = Item("Levensonderhoud", monthlyAmount) };
 
+    /// <summary>
+    /// A mortgage at a nominal rate, the way lenders charge it, so 6 % a year is exactly 0.5 % a month: interest-only over
+    /// 30 years unless set.
+    /// </summary>
+    public static MortgageAccount Mortgage(
+        string name,
+        decimal? principal = null,
+        RepaymentType repaymentType = RepaymentType.InterestOnly,
+        decimal annualInterestRate = 0.06m,
+        int termInMonths = 360) =>
+        new()
+        {
+            Name = name,
+            Principal = principal,
+            Options = new MortgageOptions
+            {
+                RepaymentType = repaymentType,
+                AnnualInterestRate = annualInterestRate,
+                TermInMonths = termInMonths,
+            },
+        };
+
+    /// <summary>A pension with a fixed annual return.</summary>
+    public static PensionAccount Pension(
+        string name,
+        decimal annualInterestRate,
+        int accumulationYears,
+        int payoutYears,
+        decimal startingBalance = 0m) =>
+        new()
+        {
+            Name = name,
+            StartingBalance = startingBalance,
+            Options = new PensionOptions
+            {
+                AnnualInterestRate = Rate.Fixed(annualInterestRate),
+                AccumulationYears = accumulationYears,
+                PayoutYears = payoutYears,
+            },
+        };
+
+    /// <summary>An own home that keeps its value, with its mortgages.</summary>
+    public static Home Home(string name, decimal value, params MortgageAccount[] mortgages) =>
+        new() { Name = name, Value = value, ValueIndexation = Indexation.None, Mortgages = mortgages };
+
+    /// <summary>The month a milestone was reached in, or <see langword="null"/> when it never was.</summary>
+    public static int? MonthReached(IEnumerable<PlanPeriodResult> results, Milestone milestone) =>
+        results.FirstOrDefault(result => result.Milestones.Contains(milestone))?.PeriodNumber;
+
     /// <summary>The monthly rate an account gets from an annual effective rate.</summary>
     public static decimal Monthly(decimal annualRate) =>
         AnnualRates.ToPeriodRate(annualRate, Period.Month, AnnualRateConvention.Effective);

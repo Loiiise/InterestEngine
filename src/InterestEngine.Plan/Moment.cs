@@ -2,10 +2,13 @@ namespace InterestEngine.Plan;
 
 /// <summary>
 /// The start of a month of a plan, when something starts or stops applying: <see cref="Start"/>, a month or a year of the
-/// plan, or <see cref="Never"/>. A window from one moment until another includes the month of the first and stops before
-/// the month of the second.
+/// plan, the month a milestone is reached, or <see cref="Never"/>. A window from one moment until another includes the
+/// month of the first and stops before the month of the second.
 /// </summary>
-/// <remarks>Two moments are equal when they are the start of the same month, or when both are <see cref="Never"/>.</remarks>
+/// <remarks>
+/// Two moments are equal when they are the start of the same month, when they are at the same milestone, or when both are
+/// <see cref="Never"/>.
+/// </remarks>
 public abstract record Moment
 {
     /// <summary>The last year whose first month is still an <see cref="int"/>.</summary>
@@ -48,6 +51,14 @@ public abstract record Moment
     }
 
     /// <summary>
+    /// The start of the month in which a milestone is reached: a moment that never comes in a scenario or random run that
+    /// never reaches it.
+    /// </summary>
+    /// <param name="milestone">The milestone, one of <see cref="PlanOptions.Milestones"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="milestone"/> is <see langword="null"/>.</exception>
+    public static Moment At(Milestone milestone) => new MilestoneMoment(milestone);
+
+    /// <summary>
     /// Whether a month falls in the window from one moment until another: from the month of the first, up to but not
     /// including the month of the second.
     /// </summary>
@@ -68,5 +79,12 @@ public abstract record Moment
     private sealed record NeverMoment : Moment
     {
         internal override int? MonthNumber => null;
+    }
+
+    /// <summary>The start of the month in which a milestone is reached.</summary>
+    /// <param name="Milestone">The milestone.</param>
+    private sealed record MilestoneMoment(Milestone Milestone) : Moment
+    {
+        internal override int? MonthNumber => throw new NotImplementedException();
     }
 }

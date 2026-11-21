@@ -11,7 +11,9 @@ public sealed record CashFlow
     /// </summary>
     public IReadOnlyList<CashFlowItem> Income { get; init; } = [];
 
-    /// <summary>The rent (huur), paid in every month of its window. None unless set.</summary>
+    /// <summary>
+    /// The rent (huur), paid in every month of its window in which the household owns no own home. None unless set.
+    /// </summary>
     public CashFlowItem? Rent { get; init; }
 
     /// <summary>

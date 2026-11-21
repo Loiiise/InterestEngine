@@ -16,6 +16,8 @@
     <Using Include="InterestEngine.CompoundInterest" />
     <Using Include="InterestEngine.Core" />
     <Using Include="InterestEngine.Core.Tests.TestSupport" />
+    <Using Include="InterestEngine.Mortgage" />
+    <Using Include="InterestEngine.Pension" />
     <Using Include="InterestEngine.Plan.Tests.TestSupport" />
     <Using Include="InterestEngine.Tax" />
     <Using Include="Shouldly" />

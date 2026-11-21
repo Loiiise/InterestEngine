@@ -1,32 +1,41 @@
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
+using InterestEngine.Mortgage;
+using InterestEngine.Pension;
 
 namespace InterestEngine.Plan;
 
 /// <summary>
-/// Calculates a household's money month by month: what comes in and goes out, a cash account, and accounts such as
-/// savings, investments and loans, with rules that decide where the money goes. It follows one scenario; use
-/// <see cref="ScenarioPlanCalculator"/> when a rate is a range.
+/// Calculates a household's money month by month: what comes in and goes out, a cash account, accounts such as savings,
+/// investments, loans and pensions, and homes with their mortgages, with milestones and rules that decide where the money
+/// goes. It follows one scenario; use <see cref="ScenarioPlanCalculator"/> when a rate is a range.
 /// </summary>
 /// <remarks>
 /// <para>
 /// Every account runs on the engine of its kind, and so does cash: a <see cref="PotAccount"/> on a
-/// <see cref="CompoundInterestCalculator"/>. The engines keep their own schedules; every deposit and withdrawal is the
-/// plan's. Every month the plan picks the rates once, from one rate path: the inflation, which every account shares, and a
-/// position from 0 to 1 at which it places the annual rate range of every account, so their rates move together. Each
-/// account gets its rate and the inflation as fixed annual rates, and turns them into monthly ones its own way.
+/// <see cref="CompoundInterestCalculator"/>, a <see cref="MortgageAccount"/> on a <see cref="MortgageCalculator"/> and a
+/// <see cref="PensionAccount"/> on a <see cref="PensionCalculator"/>. The engines keep their own schedules, such as the
+/// payments of a mortgage and the payouts of a pension; every other deposit and withdrawal is the plan's. Every month the
+/// plan picks the rates once, from one rate path: the inflation, which every account shares, and a position from 0 to 1 at
+/// which it places the annual rate range of every account, so their rates move together. Each account gets its rate and
+/// the inflation as fixed annual rates, and turns them into rates for its own periods in its own way.
 /// </para>
 /// <para>A month goes in this order:</para>
 /// <list type="number">
 /// <item>At the start of every year after the first, every amount follows its indexation with the inflation of the year
-/// before: the items of the cash flow, the reserve and the amounts of the rules.</item>
-/// <item>The income comes in and the spending goes out of cash, and so do the repayments of every <see cref="Repay"/>.
-/// What cash can't pay, the <see cref="PlanOptions.Withdrawals"/> refill, in order; anything still missing takes cash below
-/// zero.</item>
-/// <item>Every <see cref="Save"/> takes its turn, in order, from what cash holds above its reserve and from its
-/// <see cref="Save.PaidFrom"/> pots.</item>
-/// <item>Cash and every account calculate the month. All the money above moves at the start of the month, so it earns, or
-/// misses, the month's interest.</item>
+/// before: the items of the cash flow, the reserve, the amounts of the rules and the goals, and the values of the
+/// homes.</item>
+/// <item>The milestones are checked, in order. A <see cref="HomePurchase"/> that is reached pays its own funds from its
+/// pots, takes out the mortgages of its home, and adds the home.</item>
+/// <item>Every mortgage works out its payment of the month, due at its end.</item>
+/// <item>The income comes in and the spending goes out of cash, and so do the repayments of every <see cref="Repay"/>;
+/// the mortgage payments are set aside. What cash can't pay, the <see cref="PlanOptions.Withdrawals"/> refill, in order;
+/// anything still missing takes cash below zero.</item>
+/// <item>Every <see cref="Save"/>, and in the first month of a year every <see cref="ContributeToPension"/>, takes its
+/// turn, in order, from what cash holds above its reserve and from its pots to pay from.</item>
+/// <item>Cash, every pot and every mortgage calculate the month, and in the last month of a year every pension its year.
+/// The plan's money moves at the start of the month, so it earns, or misses, the month's interest; the payments of the
+/// mortgages and the payouts of the pensions move at its end.</item>
 /// </list>
 /// <para>
 /// The starting amount of a calculation is what cash holds at the start; every account starts with its own balance. The
@@ -65,19 +74,26 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// In <paramref name="options"/>, the reserve, an amount of the cash flow, or an amount or target of a
-    /// <see cref="Save"/> is negative; a real target, or the amount of its item, is not positive, or it takes fewer than
-    /// one year; a share is not above 0 and at most 1; a repayment is not positive; or the options of a pot have a value
-    /// that is not defined.
+    /// In <paramref name="options"/>, the reserve, an amount of the cash flow, an amount or target of a
+    /// <see cref="Save"/>, the yearly amount of a <see cref="ContributeToPension"/>, the amount of a <see cref="Goal"/>, the
+    /// value or yearly cost share of a home, the costs share of a purchase, or the starting balance of a pension is
+    /// negative; a real target, or the amount of its item, is not positive, or it takes fewer than one year; a share is not
+    /// above 0 and at most 1; a down payment share is not from 0 to 1; a repayment or the principal of a mortgage is not
+    /// positive; or the options of a pot, a mortgage or a pension have a value out of range.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>: the cash options, the cash flow, a list or an item in it is <see langword="null"/>;
     /// an item of the cash flow has no name, start or end, or has a real target and another indexation than inflation; an
-    /// account has no name, or shares it with another; a pot has no options, isn't monthly, makes contributions of its
-    /// own, or has an inflation or a taxation of its own; a rule has no start, end or account; a rule,
-    /// <see cref="Save.PaidFrom"/> or <see cref="PlanOptions.Withdrawals"/> names a pot that isn't one of the accounts, or
-    /// names one twice; a <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target;
-    /// or a rate is a range and no <paramref name="rateSelector"/> is given.
+    /// account, a home or a milestone has no name, or shares it with another of its kind; a pot, a mortgage or a pension
+    /// has no options, makes contributions of its own, or has an inflation or a taxation of its own, or a pot isn't
+    /// monthly; a mortgage is one of the accounts, belongs to no home or to two, or a mortgage of a home owned from the
+    /// start has no principal; the mortgages of a purchase don't leave exactly one to borrow the rest, borrow more than
+    /// the price leaves, or a purchase without mortgages doesn't pay the whole price; there are two own homes, or a home
+    /// is both owned and bought; a rule, a milestone, <see cref="Save.PaidFrom"/> or
+    /// <see cref="PlanOptions.Withdrawals"/> names an account that isn't one of the accounts, or names one twice; a
+    /// <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target; a purchase with own
+    /// funds has no pots to pay them from; a window or milestone waits for a milestone that isn't one of the milestones,
+    /// or a milestone for one that isn't before it; or a rate is a range and no <paramref name="rateSelector"/> is given.
     /// </exception>
     public PlanCalculator(PlanOptions options, IRateSelector? rateSelector = null)
     {
