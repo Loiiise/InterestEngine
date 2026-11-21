@@ -60,10 +60,22 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private readonly CompoundInterestCalculator _cash;
     private readonly PotAccount[] _pots;
     private readonly CompoundInterestCalculator[] _potEngines;
-    private readonly bool _potRateIsRange;
+    private readonly PensionAccount[] _pensions;
+    private readonly PensionCalculator[] _pensionEngines;
+    private readonly HomeSlot[] _homes;
+    private readonly MortgageAccount[] _mortgages;
+    private readonly MortgageCalculator[] _mortgageEngines;
+    private readonly Milestone[] _milestones;
+    private readonly Dictionary<Milestone, int> _milestoneIndexes;
+    private readonly int[] _milestoneHomes;
+    private readonly int[][] _milestonePots;
+    private readonly AccountSlot[] _accounts;
+    private readonly bool _rateIsRange;
     private readonly Item[] _items;
     private readonly Repayment[] _repayments;
     private readonly Saving[] _savings;
+    private readonly Contributing[] _contributions;
+    private readonly Turn[] _turns;
     private readonly int[] _withdrawals;
 
     /// <summary>Creates the calculator.</summary>
@@ -105,31 +117,103 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         _cash = new CompoundInterestCalculator(
             new CompoundInterestOptions { Period = Period.Month, AnnualInterestRate = options.Cash.AnnualInterestRate },
             FixedRates.Instance);
-        _pots = [.. options.Accounts.Cast<PotAccount>()];
+        _pots = [.. options.Accounts.OfType<PotAccount>()];
         _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(pot.Options, FixedRates.Instance));
-        _potRateIsRange = Array.Exists(_pots, pot => pot.Options.AnnualInterestRate.IsRange);
+        _pensions = [.. options.Accounts.OfType<PensionAccount>()];
+        _pensionEngines = Array.ConvertAll(
+            _pensions,
+            pension => new PensionCalculator(pension.Options, FixedRates.Instance));
+
+        // The homes owned from the start come first, then those bought, in the order of the milestones; their mortgages
+        // follow in the same order.
+        _milestones = [.. options.Milestones];
+        _milestoneIndexes = new Dictionary<Milestone, int>();
+        _milestoneHomes = new int[_milestones.Length];
+        _milestonePots = new int[_milestones.Length][];
+        List<HomeSlot> homes = [];
+        List<MortgageAccount> mortgages = [];
+        foreach (var home in options.Homes)
+        {
+            homes.Add(HomeSlot.Of(home, isBought: false, mortgages));
+        }
+
+        for (var index = 0; index < _milestones.Length; index++)
+        {
+            _milestoneIndexes[_milestones[index]] = index;
+            _milestoneHomes[index] = -1;
+            if (_milestones[index] is HomePurchase purchase)
+            {
+                _milestoneHomes[index] = homes.Count;
+                homes.Add(HomeSlot.Of(purchase.Home, isBought: true, mortgages));
+                _milestonePots[index] = [.. purchase.PaidFrom.Select(IndexOf)];
+            }
+            else
+            {
+                _milestonePots[index] = [.. ((Goal)_milestones[index]).Accounts.Select(IndexOf)];
+            }
+        }
+
+        _homes = [.. homes];
+        _mortgages = [.. mortgages];
+        _mortgageEngines = Array.ConvertAll(
+            _mortgages,
+            mortgage => new MortgageCalculator(mortgage.Options, FixedRates.Instance));
+
+        // The results follow the order of the accounts, with the mortgages after them.
+        _accounts =
+        [
+            .. options.Accounts.Select(account => account is PensionAccount pension
+                ? new AccountSlot(AccountKind.Pension, Array.IndexOf(_pensions, pension))
+                : new AccountSlot(AccountKind.Pot, IndexOf((PotAccount)account))),
+            .. Enumerable.Range(0, _mortgages.Length).Select(index => new AccountSlot(AccountKind.Mortgage, index)),
+        ];
+        _rateIsRange = Array.Exists(_pots, pot => pot.Options.AnnualInterestRate.IsRange)
+            || Array.Exists(_pensions, pension => pension.Options.AnnualInterestRate.IsRange)
+            || Array.Exists(_mortgages, mortgage => mortgage.Options.FollowUpAnnualInterestRate is { IsRange: true });
 
         var cashFlow = options.CashFlow;
-        List<Item> items = [.. cashFlow.Income.Select(item => Item.Of(item, isIncome: true))];
+        List<Item> items = [.. cashFlow.Income.Select(item => Item.Of(item, ItemKind.Income))];
         if (cashFlow.Rent is { } rent)
         {
-            items.Add(Item.Of(rent, isIncome: false));
+            items.Add(Item.Of(rent, ItemKind.Rent));
         }
 
         if (cashFlow.LivingCosts is { } livingCosts)
         {
-            items.Add(Item.Of(livingCosts, isIncome: false));
+            items.Add(Item.Of(livingCosts, ItemKind.Expense));
         }
 
-        items.AddRange(cashFlow.OtherExpenses.Select(item => Item.Of(item, isIncome: false)));
+        items.AddRange(cashFlow.OtherExpenses.Select(item => Item.Of(item, ItemKind.Expense)));
         _items = [.. items];
 
+        // The repayments are paid with the spending; the savings and the contributions take their turns in order.
         _repayments = [.. options.Allocation.OfType<Repay>().Select(rule => new Repayment(rule, IndexOf(rule.Account)))];
-        _savings =
-        [
-            .. options.Allocation.OfType<Save>()
-                .Select(rule => new Saving(rule, IndexOf(rule.Account), [.. rule.PaidFrom.Select(IndexOf)])),
-        ];
+        List<Saving> savings = [];
+        List<Contributing> contributions = [];
+        List<Turn> turns = [];
+        foreach (var rule in options.Allocation)
+        {
+            if (rule is Save save)
+            {
+                var saving = new Saving(save, IndexOf(save.Account), [.. save.PaidFrom.Select(IndexOf)], savings.Count);
+                savings.Add(saving);
+                turns.Add(saving);
+            }
+            else if (rule is ContributeToPension contribute)
+            {
+                var contributing = new Contributing(
+                    contribute,
+                    Array.IndexOf(_pensions, contribute.Account),
+                    [.. contribute.PaidFrom.Select(IndexOf)],
+                    contributions.Count);
+                contributions.Add(contributing);
+                turns.Add(contributing);
+            }
+        }
+
+        _savings = [.. savings];
+        _contributions = [.. contributions];
+        _turns = [.. turns];
         _withdrawals = [.. options.Withdrawals.Select(IndexOf)];
     }
 
@@ -169,6 +253,9 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
 
     private static Amount Add(Amount first, Amount second) =>
         new(first.Nominal + second.Nominal, first.Real + second.Real);
+
+    private static Amount Subtract(Amount first, Amount second) =>
+        new(first.Nominal - second.Nominal, first.Real - second.Real);
 
     /// <summary>The positive root of a positive value, by Newton's method in decimal.</summary>
     private static decimal Root(decimal value, int degree)
@@ -213,21 +300,58 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <summary>The index of a pot among the plan's accounts; an equal copy of a pot finds it too.</summary>
     private int IndexOf(PotAccount pot) => Array.IndexOf(_pots, pot);
 
+    /// <summary>The kind of an account, which says where its engine and its figures are.</summary>
+    private enum AccountKind
+    {
+        Pot,
+        Pension,
+        Mortgage,
+    }
+
+    /// <summary>What an item of the cash flow is.</summary>
+    private enum ItemKind
+    {
+        Income,
+        Rent,
+        Expense,
+    }
+
+    /// <summary>An account in the order of the results: its kind, and its index among the accounts of that kind.</summary>
+    /// <param name="Kind">The kind of the account.</param>
+    /// <param name="Index">Its index among the accounts of its kind.</param>
+    private readonly record struct AccountSlot(AccountKind Kind, int Index);
+
     /// <summary>An item of the cash flow as the calculator runs it.</summary>
     /// <param name="Source">The item.</param>
-    /// <param name="IsIncome">Whether it comes in, rather than goes out.</param>
-    /// <param name="StartYear">
-    /// The year of the plan the item starts in, or <see langword="null"/> when it never starts.
-    /// </param>
+    /// <param name="Kind">Whether it is income, rent or another expense.</param>
     /// <param name="Growth">The real rise at every raise towards a real target; 0 without one.</param>
-    private sealed record Item(CashFlowItem Source, bool IsIncome, int? StartYear, decimal Growth)
+    private sealed record Item(CashFlowItem Source, ItemKind Kind, decimal Growth)
     {
-        public static Item Of(CashFlowItem source, bool isIncome) =>
+        public static Item Of(CashFlowItem source, ItemKind kind) =>
             new(
                 source,
-                isIncome,
-                source.From.MonthNumber is { } month ? Period.Month.YearOf(month) : null,
+                kind,
                 source.RealTarget is { } target ? Root(target.MonthlyAmount / source.MonthlyAmount, target.Years) - 1m : 0m);
+    }
+
+    /// <summary>A home as the calculator runs it.</summary>
+    /// <param name="Home">The home.</param>
+    /// <param name="IsBought">Whether a purchase buys it, rather than the household owning it from the start.</param>
+    /// <param name="Mortgages">The indexes of its mortgages among the plan's mortgages.</param>
+    private sealed record HomeSlot(Home Home, bool IsBought, int[] Mortgages)
+    {
+        /// <summary>The home, with its mortgages added to the plan's.</summary>
+        public static HomeSlot Of(Home home, bool isBought, List<MortgageAccount> mortgages)
+        {
+            var indexes = new int[home.Mortgages.Count];
+            for (var index = 0; index < indexes.Length; index++)
+            {
+                indexes[index] = mortgages.Count;
+                mortgages.Add(home.Mortgages[index]);
+            }
+
+            return new HomeSlot(home, isBought, indexes);
+        }
     }
 
     /// <summary>A <see cref="Repay"/> as the calculator runs it.</summary>
@@ -235,11 +359,22 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <param name="Pot">The index of the loan among the pots.</param>
     private sealed record Repayment(Repay Rule, int Pot);
 
+    /// <summary>A rule that takes its turn among the others, in their order: a saving or a contribution.</summary>
+    private abstract record Turn;
+
     /// <summary>A <see cref="Save"/> as the calculator runs it.</summary>
     /// <param name="Rule">The rule.</param>
     /// <param name="Pot">The index of the pot it saves into.</param>
     /// <param name="PaidFrom">The indexes of the pots it pays from, in order.</param>
-    private sealed record Saving(Save Rule, int Pot, int[] PaidFrom);
+    /// <param name="Index">Its index among the savings.</param>
+    private sealed record Saving(Save Rule, int Pot, int[] PaidFrom, int Index) : Turn;
+
+    /// <summary>A <see cref="ContributeToPension"/> as the calculator runs it.</summary>
+    /// <param name="Rule">The rule.</param>
+    /// <param name="Pension">The index of the pension it contributes to.</param>
+    /// <param name="PaidFrom">The indexes of the pots it pays from, in order.</param>
+    /// <param name="Index">Its index among the contributions.</param>
+    private sealed record Contributing(ContributeToPension Rule, int Pension, int[] PaidFrom, int Index) : Turn;
 
     /// <summary>The rate selector of the engines, and of a plan without one: it accepts fixed rates only.</summary>
     private sealed class FixedRates : IRateSelector, IRatePath

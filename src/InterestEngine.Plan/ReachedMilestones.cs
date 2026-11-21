@@ -16,7 +16,15 @@ public sealed class ReachedMilestones : IReadOnlyList<Milestone>, IEquatable<Rea
     /// <exception cref="ArgumentException"><paramref name="milestones"/> contains <see langword="null"/>.</exception>
     public ReachedMilestones(IEnumerable<Milestone> milestones)
     {
-        _milestones = [.. milestones];
+        ArgumentNullException.ThrowIfNull(milestones);
+
+        Milestone[] copy = [.. milestones];
+        if (Array.Exists(copy, milestone => milestone is null))
+        {
+            throw new ArgumentException("A milestone is null.", nameof(milestones));
+        }
+
+        _milestones = copy;
     }
 
     /// <summary>No milestones.</summary>

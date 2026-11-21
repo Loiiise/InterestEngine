@@ -26,8 +26,8 @@ public abstract record Moment
     /// </summary>
     public static Moment Never { get; } = new NeverMoment();
 
-    /// <summary>The month of the plan this moment is the start of, or <see langword="null"/> when it never comes.</summary>
-    internal abstract int? MonthNumber { get; }
+    /// <summary>The milestone this moment waits for, or <see langword="null"/> when it waits for none.</summary>
+    internal virtual Milestone? Milestone => null;
 
     /// <summary>The start of a month of the plan.</summary>
     /// <param name="month">The month, starting at 1.</param>
@@ -56,7 +56,11 @@ public abstract record Moment
     /// </summary>
     /// <param name="milestone">The milestone, one of <see cref="PlanOptions.Milestones"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="milestone"/> is <see langword="null"/>.</exception>
-    public static Moment At(Milestone milestone) => new MilestoneMoment(milestone);
+    public static Moment At(Milestone milestone)
+    {
+        ArgumentNullException.ThrowIfNull(milestone);
+        return new MilestoneMoment(milestone);
+    }
 
     /// <summary>
     /// Whether a month falls in the window from one moment until another: from the month of the first, up to but not
@@ -65,26 +69,38 @@ public abstract record Moment
     /// <param name="from">The first month of the window.</param>
     /// <param name="until">The month the window stops in.</param>
     /// <param name="month">The month, starting at 1.</param>
-    internal static bool Contains(Moment from, Moment until, int month) =>
-        from.MonthNumber is { } first && month >= first && (until.MonthNumber is not { } end || month < end);
+    /// <param name="reachedIn">The month a milestone was reached in so far, or <see langword="null"/>.</param>
+    internal static bool Contains(Moment from, Moment until, int month, Func<Milestone, int?> reachedIn) =>
+        from.MonthIn(reachedIn) is { } first
+        && month >= first
+        && (until.MonthIn(reachedIn) is not { } end || month < end);
+
+    /// <summary>
+    /// The month of the plan this moment is the start of, as far as a calculation has got: <see langword="null"/> when it
+    /// never comes, or waits for a milestone that hasn't been reached yet.
+    /// </summary>
+    /// <param name="reachedIn">The month a milestone was reached in so far, or <see langword="null"/>.</param>
+    internal abstract int? MonthIn(Func<Milestone, int?> reachedIn);
 
     /// <summary>The start of a month of the plan.</summary>
     /// <param name="Number">The month, starting at 1.</param>
     private sealed record MonthMoment(int Number) : Moment
     {
-        internal override int? MonthNumber => Number;
+        internal override int? MonthIn(Func<Milestone, int?> reachedIn) => Number;
     }
 
     /// <summary>A moment that never comes.</summary>
     private sealed record NeverMoment : Moment
     {
-        internal override int? MonthNumber => null;
+        internal override int? MonthIn(Func<Milestone, int?> reachedIn) => null;
     }
 
     /// <summary>The start of the month in which a milestone is reached.</summary>
-    /// <param name="Milestone">The milestone.</param>
-    private sealed record MilestoneMoment(Milestone Milestone) : Moment
+    /// <param name="Reached">The milestone.</param>
+    private sealed record MilestoneMoment(Milestone Reached) : Moment
     {
-        internal override int? MonthNumber => throw new NotImplementedException();
+        internal override Milestone? Milestone => Reached;
+
+        internal override int? MonthIn(Func<Milestone, int?> reachedIn) => reachedIn(Reached);
     }
 }

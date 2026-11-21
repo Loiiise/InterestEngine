@@ -1,13 +1,18 @@
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
+using InterestEngine.Mortgage;
+using InterestEngine.Pension;
 
 namespace InterestEngine.Plan;
 
 public sealed partial class PlanCalculator
 {
+    private static Amount Start(decimal amount) => new(amount, amount);
+
     /// <summary>
     /// The amounts of one year of a calculation, in money of that year: every item of the cash flow, the repayments, the
-    /// amounts and targets of the savings, and the reserve.
+    /// amounts and targets of the savings, the contributions, the amounts of the goals, how far the homes have grown in
+    /// value, and the reserve.
     /// </summary>
     private sealed class Amounts
     {
@@ -25,6 +30,9 @@ public sealed partial class PlanCalculator
             Repayments = Array.ConvertAll(calculator._repayments, repayment => repayment.Rule.MonthlyAmount);
             SaveAmounts = Array.ConvertAll(calculator._savings, saving => saving.Rule.MonthlyAmount ?? 0m);
             SaveTargets = Array.ConvertAll(calculator._savings, saving => saving.Rule.Target ?? 0m);
+            Contributions = Array.ConvertAll(calculator._contributions, contributing => contributing.Rule.YearlyAmount);
+            GoalAmounts = Array.ConvertAll(calculator._milestones, milestone => milestone is Goal goal ? goal.Amount : 0m);
+            HomeIndexes = Array.ConvertAll(calculator._homes, _ => 1m);
             Reserve = calculator.Options.Cash.Reserve;
         }
 
@@ -40,13 +48,26 @@ public sealed partial class PlanCalculator
         /// <summary>The target of every <see cref="Save"/> that has one.</summary>
         public decimal[] SaveTargets { get; }
 
+        /// <summary>The yearly amount of every <see cref="ContributeToPension"/>.</summary>
+        public decimal[] Contributions { get; }
+
+        /// <summary>The amount of every <see cref="Goal"/>, by the index of its milestone.</summary>
+        public decimal[] GoalAmounts { get; }
+
+        /// <summary>How far the value of every home has grown since the first year.</summary>
+        public decimal[] HomeIndexes { get; }
+
         /// <summary>The reserve of cash.</summary>
         public decimal Reserve { get; private set; }
+
+        /// <summary>The value of a home this year: its value in money of the first year, grown by its indexation.</summary>
+        public decimal HomeValue(int home) => _calculator._homes[home].Home.Value * HomeIndexes[home];
 
         /// <summary>Raises every amount at the start of a year after the first, with the inflation of the year before.</summary>
         /// <param name="year">The year that starts, 2 or later.</param>
         /// <param name="inflationRate">The inflation of the year before.</param>
-        public void StartYear(int year, decimal inflationRate)
+        /// <param name="reachedIn">The month a milestone was reached in so far, which an item may start at.</param>
+        public void StartYear(int year, decimal inflationRate, Func<Milestone, int?> reachedIn)
         {
             _inflationIndex *= 1m + inflationRate;
             for (var index = 0; index < Items.Length; index++)
@@ -60,7 +81,9 @@ public sealed partial class PlanCalculator
 
                 // Every year after the item starts, until the target is reached, the real amount rises; the last raise
                 // lands on the target itself. The item follows inflation in full, from the first year on.
-                if (item.StartYear < year && _raises[index] < target.Years)
+                if (item.Source.From.MonthIn(reachedIn) is { } first
+                    && Period.Month.YearOf(first) < year
+                    && _raises[index] < target.Years)
                 {
                     _raises[index]++;
                     _realAmounts[index] = _raises[index] == target.Years
@@ -83,13 +106,129 @@ public sealed partial class PlanCalculator
                 SaveTargets[index] *= factor;
             }
 
+            for (var index = 0; index < Contributions.Length; index++)
+            {
+                Contributions[index] *= _calculator._contributions[index].Rule.AmountIndexation.Factor(inflationRate);
+            }
+
+            for (var index = 0; index < GoalAmounts.Length; index++)
+            {
+                if (_calculator._milestones[index] is Goal goal)
+                {
+                    GoalAmounts[index] *= goal.AmountIndexation.Factor(inflationRate);
+                }
+            }
+
+            for (var index = 0; index < HomeIndexes.Length; index++)
+            {
+                HomeIndexes[index] *= _calculator._homes[index].Home.ValueIndexation.Factor(inflationRate);
+            }
+
             Reserve *= _calculator.Options.Cash.ReserveIndexation.Factor(inflationRate);
         }
     }
 
+    /// <summary>A pension in the year it is in: what it holds now, and the return of the year's months so far.</summary>
+    private sealed class PensionYear
+    {
+        /// <summary>What the pension holds now: between year ends, what it held plus the return of the months so far.</summary>
+        public decimal Value { get; set; }
+
+        /// <summary>The return of the year's months so far, compounded: 1 plus the return.</summary>
+        public decimal Growth { get; set; } = 1m;
+
+        /// <summary>The annual return of the first month of the year.</summary>
+        public decimal FirstRate { get; set; }
+
+        /// <summary>Whether every month of the year so far had the return of its first month.</summary>
+        public bool RateStayed { get; set; } = true;
+    }
+
+    /// <summary>The money of one month of a calculation, as it moves.</summary>
+    private sealed class Month
+    {
+        public Month(int number, decimal openingIndex, decimal[] balances, int pensions, int mortgages)
+        {
+            Number = number;
+            OpeningIndex = openingIndex;
+            Balances = balances;
+            Deposits = new decimal[balances.Length];
+            Withdrawals = new decimal[balances.Length];
+            PensionDeposits = new decimal[pensions];
+            MortgageResults = new MortgagePeriodResult?[mortgages];
+            Borrowed = new decimal[mortgages];
+            TakenOut = new bool[mortgages];
+        }
+
+        /// <summary>The number of the month, starting at 1.</summary>
+        public int Number { get; }
+
+        /// <summary>The price index at the start of the month.</summary>
+        public decimal OpeningIndex { get; }
+
+        /// <summary>What every pot holds at this moment of the start of the month.</summary>
+        public decimal[] Balances { get; }
+
+        /// <summary>What went into every pot.</summary>
+        public decimal[] Deposits { get; }
+
+        /// <summary>What came out of every pot.</summary>
+        public decimal[] Withdrawals { get; }
+
+        /// <summary>What went into every pension.</summary>
+        public decimal[] PensionDeposits { get; }
+
+        /// <summary>The month of every mortgage that runs.</summary>
+        public MortgagePeriodResult?[] MortgageResults { get; }
+
+        /// <summary>What every mortgage taken out this month borrowed.</summary>
+        public decimal[] Borrowed { get; }
+
+        /// <summary>Whether a purchase took a mortgage out this month.</summary>
+        public bool[] TakenOut { get; }
+
+        /// <summary>The payments of the mortgages, due at the end of the month.</summary>
+        public decimal Payments { get; set; }
+
+        /// <summary>The income of the month.</summary>
+        public decimal Income { get; set; }
+
+        /// <summary>The spending of the month, the costs of buying a home included.</summary>
+        public decimal Expenses { get; set; }
+
+        /// <summary>What cash holds at this moment of the start of the month.</summary>
+        public decimal Cash { get; set; }
+
+        /// <summary>What came into cash at the start of the month, net: the adjustment its engine gets then.</summary>
+        public decimal CashMove { get; set; }
+
+        /// <summary>The price of the homes bought this month.</summary>
+        public decimal HomesBought { get; set; }
+
+        /// <summary>The change in value of the homes owned since before this month.</summary>
+        public decimal HomeGrowth { get; set; }
+
+        /// <summary>The milestones reached this month.</summary>
+        public List<Milestone> Reached { get; } = [];
+    }
+
+    /// <summary>The month of a pension.</summary>
+    /// <param name="Deposits">The contribution, at the start of the month.</param>
+    /// <param name="Payout">The payout, at its end.</param>
+    /// <param name="Interest">The return of the month.</param>
+    /// <param name="Closing">What the pension holds at the end of the month.</param>
+    /// <param name="Engine">The year the pension calculated, in the last month of a year.</param>
+    private readonly record struct PensionMonth(
+        decimal Deposits,
+        decimal Payout,
+        decimal Interest,
+        decimal Closing,
+        PensionPeriodResult? Engine);
+
     /// <summary>
-    /// Holds the state of one step-by-step calculation: one rate path, a simulation of cash and of every pot, the amounts
-    /// of the year, and the adjustments passed in. The calculator itself stays stateless.
+    /// Holds the state of one step-by-step calculation: one rate path, a simulation of cash and of every account, the
+    /// milestones reached, the homes owned, the amounts of the year, and the adjustments passed in. The calculator itself
+    /// stays stateless.
     /// </summary>
     private sealed class Simulation : IInterestSimulation<PlanPeriodResult>
     {
@@ -99,9 +238,19 @@ public sealed partial class PlanCalculator
         private readonly IRatePath _ratePath;
         private readonly IInterestSimulation<CompoundInterestPeriodResult> _cash;
         private readonly IInterestSimulation<CompoundInterestPeriodResult>[] _pots;
+        private readonly IInterestSimulation<PensionPeriodResult>[] _pensions;
+        private readonly List<decimal>[] _pensionContributions;
+        private readonly PensionYear[] _pensionYears;
+        private readonly IInterestSimulation<MortgagePeriodResult>?[] _mortgages;
+        private readonly bool[] _homesOwned;
+        private readonly int?[] _reachedIn;
+        private readonly Func<Milestone, int?> _reached;
         private readonly Amounts _amounts;
         private readonly List<PlanPeriodResult> _results = [];
         private decimal _pendingAdjustment;
+        private decimal _yearOpeningIndex = 1m;
+        private decimal _yearInflation;
+        private bool _inflationStayed = true;
 
         public Simulation(PlanCalculator calculator, decimal startingAmount)
         {
@@ -109,9 +258,12 @@ public sealed partial class PlanCalculator
             _startingAmount = startingAmount;
             _ratePath = calculator._rateSelector.StartPath(Period.Month);
             _cash = calculator._cash.StartSimulation(startingAmount);
-            _pots = new IInterestSimulation<CompoundInterestPeriodResult>[calculator._pots.Length];
+            _amounts = new Amounts(calculator);
+            _reachedIn = new int?[calculator._milestones.Length];
+            _reached = milestone => _reachedIn[_calculator._milestoneIndexes[milestone]];
 
             var netWorth = startingAmount;
+            _pots = new IInterestSimulation<CompoundInterestPeriodResult>[calculator._pots.Length];
             for (var index = 0; index < _pots.Length; index++)
             {
                 var startingBalance = calculator._pots[index].StartingBalance;
@@ -119,8 +271,43 @@ public sealed partial class PlanCalculator
                 netWorth += startingBalance;
             }
 
+            // A pension asks for the contribution of a year when it calculates the year, at its end.
+            _pensions = new IInterestSimulation<PensionPeriodResult>[calculator._pensions.Length];
+            _pensionContributions = new List<decimal>[_pensions.Length];
+            _pensionYears = new PensionYear[_pensions.Length];
+            for (var index = 0; index < _pensions.Length; index++)
+            {
+                var startingBalance = calculator._pensions[index].StartingBalance;
+                var contributions = new List<decimal>();
+                _pensionContributions[index] = contributions;
+                _pensions[index] = calculator._pensionEngines[index]
+                    .StartSimulation(startingBalance, year => contributions[year - 1]);
+                _pensionYears[index] = new PensionYear { Value = startingBalance };
+                netWorth += startingBalance;
+            }
+
+            // The homes owned from the start, and their mortgages, are there from the first month.
+            _mortgages = new IInterestSimulation<MortgagePeriodResult>?[calculator._mortgages.Length];
+            _homesOwned = new bool[calculator._homes.Length];
+            for (var home = 0; home < _homesOwned.Length; home++)
+            {
+                var slot = calculator._homes[home];
+                if (slot.IsBought)
+                {
+                    continue;
+                }
+
+                _homesOwned[home] = true;
+                netWorth += slot.Home.Value;
+                foreach (var mortgage in slot.Mortgages)
+                {
+                    var principal = calculator._mortgages[mortgage].Principal ?? 0m;
+                    _mortgages[mortgage] = calculator._mortgageEngines[mortgage].StartSimulation(principal);
+                    netWorth -= principal;
+                }
+            }
+
             _startingNetWorth = netWorth;
-            _amounts = new Amounts(calculator);
         }
 
         public int PeriodsCompleted => _results.Count;
@@ -134,76 +321,563 @@ public sealed partial class PlanCalculator
             // The path picks first, so a rate it rejects leaves the simulation as it was. It is asked for a position
             // only when an account's rate is a range, so fixed rates draw no random numbers.
             var calculator = _calculator;
-            var cashRate = input?.InterestRate ?? calculator.Options.Cash.AnnualInterestRate;
+            var options = calculator.Options;
+            var cashRate = input?.InterestRate ?? options.Cash.AnnualInterestRate;
             var (position, inflation) = _ratePath.Next(
-                cashRate.IsRange || calculator._potRateIsRange ? Positions : default,
-                input?.InflationRate ?? calculator.Options.AnnualInflationRate ?? default);
+                cashRate.IsRange || calculator._rateIsRange ? Positions : default,
+                input?.InflationRate ?? options.AnnualInflationRate ?? default);
 
-            var month = _results.Count + 1;
-            if (month > 1 && Period.Month.IsFirstPeriodOfYear(month))
+            var previous = _results.Count > 0 ? _results[^1] : null;
+            var month = new Month(
+                _results.Count + 1,
+                previous?.PriceIndex ?? 1m,
+                Array.ConvertAll(
+                    _pots,
+                    pot => pot.Results.Count > 0 ? pot.Results[^1].ClosingBalance.Nominal : 0m),
+                _pensions.Length,
+                _mortgages.Length);
+            if (previous is null)
             {
-                _amounts.StartYear(Period.Month.YearOf(month), _results.PreviousYearInflationRate(Period.Month));
+                for (var index = 0; index < _pots.Length; index++)
+                {
+                    month.Balances[index] = calculator._pots[index].StartingBalance;
+                }
             }
 
-            var moves = Move(month, input?.AdjustmentAtStart ?? 0m);
+            var firstOfYear = Period.Month.IsFirstPeriodOfYear(month.Number);
+            StartMonth(month, firstOfYear, inflation);
 
-            // Cash and every pot calculate the month, each at its own rate placed at the position, all at the inflation.
-            var previous = _results.Count > 0 ? _results[^1] : null;
-            var openingIndex = previous?.PriceIndex ?? 1m;
+            var passedInAtStart = _pendingAdjustment + (input?.AdjustmentAtStart ?? 0m);
+            ReachMilestones(month);
+            PayMortgages(month, position, inflation);
+            Move(month, passedInAtStart, firstOfYear);
+            if (firstOfYear)
+            {
+                // A pension keeps the contribution of its year until it calculates the year, at the year's end.
+                for (var index = 0; index < _pensions.Length; index++)
+                {
+                    _pensionContributions[index].Add(month.PensionDeposits[index]);
+                }
+            }
+
+            // Every pot, every pension and cash calculate the month, each at its own rate placed at the position.
             var annualInflation = Rate.Fixed(inflation);
+            var pots = new CompoundInterestPeriodResult[_pots.Length];
+            for (var index = 0; index < _pots.Length; index++)
+            {
+                pots[index] = _pots[index].Next(new PeriodInput
+                {
+                    InterestRate = Rate.Fixed(Place(calculator._pots[index].Options.AnnualInterestRate, position)),
+                    InflationRate = annualInflation,
+                    AdjustmentAtStart = month.Deposits[index] - month.Withdrawals[index],
+                });
+            }
+
+            var closingIndex = month.OpeningIndex
+                * (1m + AnnualRates.ToPeriodRate(inflation, Period.Month, AnnualRateConvention.Effective));
+            var pensions = new PensionMonth[_pensions.Length];
+            var payouts = 0m;
+            for (var index = 0; index < _pensions.Length; index++)
+            {
+                pensions[index] = GrowPension(index, month, position, closingIndex);
+                payouts += pensions[index].Payout;
+            }
+
             var cash = _cash.Next(new PeriodInput
             {
                 InterestRate = Rate.Fixed(Place(cashRate, position)),
                 InflationRate = annualInflation,
-                AdjustmentAtStart = moves.Cash,
-                AdjustmentAtEnd = input?.AdjustmentAtEnd ?? 0m,
+                AdjustmentAtStart = month.CashMove,
+                AdjustmentAtEnd = (input?.AdjustmentAtEnd ?? 0m) - month.Payments + payouts,
             });
 
-            var accounts = new PlanAccountResult[_pots.Length];
+            var result = Report(month, previous, cash, pots, pensions, passedInAtStart);
+            _results.Add(result);
+            _pendingAdjustment = 0m;
+            return result;
+        }
+
+        /// <summary>
+        /// At the start of a year every amount follows its indexation, and the homes owned change in value; and the year's
+        /// inflation starts to be watched, for the pensions.
+        /// </summary>
+        private void StartMonth(Month month, bool firstOfYear, decimal inflation)
+        {
+            if (!firstOfYear)
+            {
+                _inflationStayed &= inflation == _yearInflation;
+                return;
+            }
+
+            if (month.Number > 1)
+            {
+                var valuesBefore = Array.ConvertAll(_homesOwned, _ => 0m);
+                for (var home = 0; home < valuesBefore.Length; home++)
+                {
+                    valuesBefore[home] = _amounts.HomeValue(home);
+                }
+
+                _amounts.StartYear(
+                    Period.Month.YearOf(month.Number),
+                    _results.PreviousYearInflationRate(Period.Month),
+                    _reached);
+                for (var home = 0; home < valuesBefore.Length; home++)
+                {
+                    if (_homesOwned[home])
+                    {
+                        month.HomeGrowth += _amounts.HomeValue(home) - valuesBefore[home];
+                    }
+                }
+            }
+
+            _yearOpeningIndex = month.OpeningIndex;
+            _yearInflation = inflation;
+            _inflationStayed = true;
+        }
+
+        /// <summary>
+        /// Checks the milestones, in order, on what the pots hold at this moment. A purchase that is reached buys its home.
+        /// </summary>
+        private void ReachMilestones(Month month)
+        {
+            var calculator = _calculator;
+            for (var index = 0; index < calculator._milestones.Length; index++)
+            {
+                var milestone = calculator._milestones[index];
+                if (_reachedIn[index] is not null
+                    || milestone.NotBefore.MonthIn(_reached) is not { } first
+                    || month.Number < first)
+                {
+                    continue;
+                }
+
+                var pots = calculator._milestonePots[index];
+                if (milestone is HomePurchase purchase)
+                {
+                    // Only what the pots hold can pay the own funds.
+                    var home = calculator._milestoneHomes[index];
+                    var price = _amounts.HomeValue(home);
+                    var ownFunds = price * (purchase.DownPaymentShare + purchase.CostsShare);
+                    if (pots.Sum(pot => Math.Max(0m, month.Balances[pot])) < ownFunds)
+                    {
+                        continue;
+                    }
+
+                    Buy(month, purchase, home, price, ownFunds, pots);
+                }
+                else if (pots.Sum(pot => month.Balances[pot]) < _amounts.GoalAmounts[index])
+                {
+                    continue;
+                }
+
+                _reachedIn[index] = month.Number;
+                month.Reached.Add(milestone);
+            }
+        }
+
+        /// <summary>
+        /// Buys a home: its pots pay the own funds, in order; the down payment goes into the home, the costs are spent; and
+        /// its mortgages borrow the rest of the price.
+        /// </summary>
+        private void Buy(Month month, HomePurchase purchase, int home, decimal price, decimal ownFunds, int[] paidFrom)
+        {
+            var calculator = _calculator;
+            var missing = ownFunds;
+            foreach (var pot in paidFrom)
+            {
+                if (missing <= 0m)
+                {
+                    break;
+                }
+
+                if (month.Balances[pot] <= 0m)
+                {
+                    continue;
+                }
+
+                var taken = Math.Min(missing, month.Balances[pot]);
+                month.Balances[pot] -= taken;
+                month.Withdrawals[pot] += taken;
+                missing -= taken;
+            }
+
+            month.Expenses += price * purchase.CostsShare;
+            month.HomesBought += price;
+            _homesOwned[home] = true;
+
+            // A mortgage with a principal borrows it, grown with the value of the home; the one without, what is left.
+            var rest = price * (1m - purchase.DownPaymentShare);
+            int? restMortgage = null;
+            foreach (var mortgage in calculator._homes[home].Mortgages)
+            {
+                if (calculator._mortgages[mortgage].Principal is not { } principal)
+                {
+                    restMortgage = mortgage;
+                    continue;
+                }
+
+                var borrowed = principal * _amounts.HomeIndexes[home];
+                TakeOut(month, mortgage, borrowed);
+                rest -= borrowed;
+            }
+
+            if (restMortgage is { } last)
+            {
+                TakeOut(month, last, Math.Max(0m, rest));
+            }
+        }
+
+        /// <summary>Takes out a mortgage for a home bought this month: its months count from now.</summary>
+        private void TakeOut(Month month, int mortgage, decimal borrowed)
+        {
+            _mortgages[mortgage] = _calculator._mortgageEngines[mortgage].StartSimulation(borrowed);
+            month.Borrowed[mortgage] = borrowed;
+            month.TakenOut[mortgage] = true;
+        }
+
+        /// <summary>Every mortgage that runs works out the month, with its payment due at the end.</summary>
+        private void PayMortgages(Month month, decimal position, decimal inflation)
+        {
+            var calculator = _calculator;
+            for (var index = 0; index < _mortgages.Length; index++)
+            {
+                if (_mortgages[index] is not { } mortgage)
+                {
+                    continue;
+                }
+
+                // Without a follow-up rate a mortgage fixes its parts again at their agreed rates.
+                var followUp = calculator._mortgages[index].Options.FollowUpAnnualInterestRate;
+                var result = mortgage.Next(new PeriodInput
+                {
+                    InterestRate = followUp is { } rate ? Rate.Fixed(Place(rate, position)) : null,
+                    InflationRate = Rate.Fixed(inflation),
+                });
+                month.MortgageResults[index] = result;
+                month.Payments += result.Payment.Nominal;
+            }
+        }
+
+        /// <summary>
+        /// Moves the money of the start of a month: income and spending, the adjustments passed in for the start and the
+        /// repayments go through cash; the withdrawals refill what it can't pay, the mortgage payments set aside; then the
+        /// savings and the contributions take their turns.
+        /// </summary>
+        private void Move(Month month, decimal passedInAtStart, bool firstOfYear)
+        {
+            var calculator = _calculator;
+
+            // Owning the home the household lives in stops the rent, and every home owned costs a share of its value.
+            var ownHome = false;
+            var runningCosts = 0m;
+            for (var home = 0; home < _homesOwned.Length; home++)
+            {
+                if (_homesOwned[home])
+                {
+                    var slot = calculator._homes[home];
+                    ownHome |= slot.Home.IsOwnHome;
+                    runningCosts += slot.Home.YearlyCostShare * _amounts.HomeValue(home) / 12m;
+                }
+            }
+
+            var income = 0m;
+            var expenses = runningCosts;
+            for (var index = 0; index < calculator._items.Length; index++)
+            {
+                var item = calculator._items[index];
+                if (!Moment.Contains(item.Source.From, item.Source.Until, month.Number, _reached)
+                    || (item.Kind == ItemKind.Rent && ownHome))
+                {
+                    continue;
+                }
+
+                if (item.Kind == ItemKind.Income)
+                {
+                    income += _amounts.Items[index];
+                }
+                else
+                {
+                    expenses += _amounts.Items[index];
+                }
+            }
+
+            month.Income = income;
+            month.Expenses += expenses;
+            month.CashMove = passedInAtStart + income - expenses;
+            month.Cash = (_cash.Results.Count > 0 ? _cash.Results[^1].ClosingBalance.Nominal : _startingAmount)
+                + month.CashMove;
+
+            // Repayments are paid like the spending, but never more than a loan owes.
+            for (var index = 0; index < calculator._repayments.Length; index++)
+            {
+                var (rule, pot) = calculator._repayments[index];
+                if (!Moment.Contains(rule.From, rule.Until, month.Number, _reached) || month.Balances[pot] >= 0m)
+                {
+                    continue;
+                }
+
+                var paid = Math.Min(_amounts.Repayments[index], -month.Balances[pot]);
+                month.Balances[pot] += paid;
+                month.Deposits[pot] += paid;
+                month.Cash -= paid;
+                month.CashMove -= paid;
+            }
+
+            // What cash can't pay, with the mortgage payments due at the end set aside, the withdrawals refill to zero.
+            foreach (var pot in calculator._withdrawals)
+            {
+                var shortfall = month.Payments - month.Cash;
+                if (shortfall <= 0m)
+                {
+                    break;
+                }
+
+                if (month.Balances[pot] <= 0m)
+                {
+                    continue;
+                }
+
+                var taken = Math.Min(month.Balances[pot], shortfall);
+                month.Balances[pot] -= taken;
+                month.Withdrawals[pot] += taken;
+                month.Cash += taken;
+                month.CashMove += taken;
+            }
+
+            foreach (var turn in calculator._turns)
+            {
+                switch (turn)
+                {
+                    case Saving saving:
+                        Save(month, saving);
+                        break;
+                    case Contributing contributing when firstOfYear:
+                        Contribute(month, contributing);
+                        break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A saving takes its turn: cash gives its share of what it holds above the reserve, with the mortgage payments set
+        /// aside, up to what the rule wants; the pots the rule pays from give the rest, as far as they hold it.
+        /// </summary>
+        private void Save(Month month, Saving saving)
+        {
+            var (rule, pot, paidFrom, index) = saving;
+            if (!Moment.Contains(rule.From, rule.Until, month.Number, _reached))
+            {
+                return;
+            }
+
+            decimal? wish = rule.MonthlyAmount is null ? null : _amounts.SaveAmounts[index];
+            if (rule.Target is not null)
+            {
+                var room = Math.Max(0m, _amounts.SaveTargets[index] - month.Balances[pot]);
+                wish = wish is { } most ? Math.Min(most, room) : room;
+            }
+
+            var fromCash = rule.Share * Math.Max(0m, month.Cash - month.Payments - _amounts.Reserve);
+            if (wish is { } limit)
+            {
+                fromCash = Math.Min(fromCash, limit);
+            }
+
+            month.Balances[pot] += fromCash;
+            month.Deposits[pot] += fromCash;
+            month.Cash -= fromCash;
+            month.CashMove -= fromCash;
+
+            if (wish is { } wanted)
+            {
+                var given = TakeFrom(month, paidFrom, wanted - fromCash);
+                month.Balances[pot] += given;
+                month.Deposits[pot] += given;
+            }
+        }
+
+        /// <summary>
+        /// A contribution takes its turn, in the first month of a year in its window that is one of its pension's
+        /// accumulation years: cash gives what it holds above the reserve, with the mortgage payments set aside, up to the
+        /// yearly amount; the pots the rule pays from give the rest, as far as they hold it.
+        /// </summary>
+        private void Contribute(Month month, Contributing contributing)
+        {
+            var (rule, pension, paidFrom, index) = contributing;
+            if (!Moment.Contains(rule.From, rule.Until, month.Number, _reached)
+                || Period.Month.YearOf(month.Number) > _calculator._pensions[pension].Options.AccumulationYears)
+            {
+                return;
+            }
+
+            var wanted = _amounts.Contributions[index];
+            var fromCash = Math.Min(wanted, Math.Max(0m, month.Cash - month.Payments - _amounts.Reserve));
+            month.Cash -= fromCash;
+            month.CashMove -= fromCash;
+            month.PensionDeposits[pension] += fromCash + TakeFrom(month, paidFrom, wanted - fromCash);
+        }
+
+        /// <summary>Takes up to an amount from pots, in order, each as far as it holds it, and returns what they gave.</summary>
+        private static decimal TakeFrom(Month month, int[] pots, decimal amount)
+        {
+            var given = 0m;
+            foreach (var pot in pots)
+            {
+                var missing = amount - given;
+                if (missing <= 0m)
+                {
+                    break;
+                }
+
+                if (month.Balances[pot] <= 0m)
+                {
+                    continue;
+                }
+
+                var taken = Math.Min(missing, month.Balances[pot]);
+                month.Balances[pot] -= taken;
+                month.Withdrawals[pot] += taken;
+                given += taken;
+            }
+
+            return given;
+        }
+
+        /// <summary>
+        /// A pension grows by the month's return, and in the last month of a year calculates the year: with the return and
+        /// the inflation of the year's months compounded, which is the annual rate itself while it stayed the same all year.
+        /// </summary>
+        private PensionMonth GrowPension(int index, Month month, decimal position, decimal closingIndex)
+        {
+            var year = _pensionYears[index];
+            var annualRate = Place(_calculator._pensions[index].Options.AnnualInterestRate, position);
+            var monthlyRate = AnnualRates.ToPeriodRate(annualRate, Period.Month, AnnualRateConvention.Effective);
+            if (Period.Month.IsFirstPeriodOfYear(month.Number))
+            {
+                year.Growth = 1m;
+                year.FirstRate = annualRate;
+                year.RateStayed = true;
+            }
+            else
+            {
+                year.RateStayed &= annualRate == year.FirstRate;
+            }
+
+            year.Growth *= 1m + monthlyRate;
+            var deposits = month.PensionDeposits[index];
+            var balance = year.Value + deposits;
+            var interest = balance * monthlyRate;
+            var closing = balance + interest;
+            var payout = 0m;
+            PensionPeriodResult? engine = null;
+            if (Period.Month.IsLastPeriodOfYear(month.Number))
+            {
+                var yearRate = year.RateStayed ? year.FirstRate : year.Growth - 1m;
+                var yearInflation = _inflationStayed ? _yearInflation : closingIndex / _yearOpeningIndex - 1m;
+                engine = _pensions[index].Next(new PeriodInput
+                {
+                    InterestRate = Rate.Fixed(yearRate),
+                    InflationRate = Rate.Fixed(yearInflation),
+                });
+                payout = engine.Payout.Nominal;
+                closing = engine.ClosingBalance.Nominal;
+                interest = closing + payout - balance;
+            }
+
+            year.Value = closing;
+            return new PensionMonth(deposits, payout, interest, closing, engine);
+        }
+
+        /// <summary>The result of a month: every account, the homes, and the household's net worth.</summary>
+        private PlanPeriodResult Report(
+            Month month,
+            PlanPeriodResult? previous,
+            CompoundInterestPeriodResult cash,
+            CompoundInterestPeriodResult[] pots,
+            PensionMonth[] pensions,
+            decimal passedInAtStart)
+        {
+            var calculator = _calculator;
+            var openingIndex = month.OpeningIndex;
+            var closingIndex = cash.PriceIndex;
             var adjustment = cash.Adjustment;
             var interest = cash.Interest;
             var closing = cash.ClosingBalance;
-            var atStart = moves.Cash;
-            for (var index = 0; index < _pots.Length; index++)
+            var accounts = new PlanAccountResult[calculator._accounts.Length];
+            for (var slot = 0; slot < accounts.Length; slot++)
             {
-                var deposits = moves.Deposits[index];
-                var withdrawals = moves.Withdrawals[index];
-                var pot = _pots[index].Next(new PeriodInput
+                var (kind, index) = calculator._accounts[slot];
+                PlanAccountResult account;
+                switch (kind)
                 {
-                    InterestRate = Rate.Fixed(Place(calculator._pots[index].Options.AnnualInterestRate, position)),
-                    InflationRate = annualInflation,
-                    AdjustmentAtStart = deposits - withdrawals,
-                });
+                    case AccountKind.Pot:
+                        var pot = pots[index];
+                        account = new PlanAccountResult
+                        {
+                            Account = calculator._pots[index],
+                            OpeningBalance = pot.OpeningBalance,
+                            Deposits = Deflate(month.Deposits[index], openingIndex),
+                            Withdrawals = Deflate(month.Withdrawals[index], openingIndex),
+                            Interest = pot.Interest,
+                            ClosingBalance = pot.ClosingBalance,
+                            EngineResult = pot,
+                        };
+                        adjustment = Add(adjustment, pot.Adjustment);
+                        break;
+                    case AccountKind.Pension:
+                        var pension = pensions[index];
+                        account = new PlanAccountResult
+                        {
+                            Account = calculator._pensions[index],
+                            OpeningBalance = previous?.Accounts[slot].ClosingBalance
+                                ?? Start(calculator._pensions[index].StartingBalance),
+                            Deposits = Deflate(pension.Deposits, openingIndex),
+                            Withdrawals = Deflate(pension.Payout, closingIndex),
+                            Interest = Deflate(pension.Interest, closingIndex),
+                            ClosingBalance = Deflate(pension.Closing, closingIndex),
+                            EngineResult = pension.Engine,
+                        };
+                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        break;
+                    default:
+                        account = MortgageAccountResult(month, previous, slot, index, closingIndex);
+                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        break;
+                }
 
-                accounts[index] = new PlanAccountResult
-                {
-                    Account = calculator._pots[index],
-                    OpeningBalance = pot.OpeningBalance,
-                    Deposits = Deflate(deposits, openingIndex),
-                    Withdrawals = Deflate(withdrawals, openingIndex),
-                    Interest = pot.Interest,
-                    ClosingBalance = pot.ClosingBalance,
-                    EngineResult = pot,
-                };
-                adjustment = Add(adjustment, pot.Adjustment);
-                interest = Add(interest, pot.Interest);
-                closing = Add(closing, pot.ClosingBalance);
-                atStart += deposits - withdrawals;
+                accounts[slot] = account;
+                interest = Add(interest, account.Interest);
+                closing = Add(closing, account.ClosingBalance);
             }
 
+            // The homes: what came in by buying them, their change in value, and what they are worth now.
+            var homeValue = 0m;
+            for (var home = 0; home < _homesOwned.Length; home++)
+            {
+                if (_homesOwned[home])
+                {
+                    homeValue += _amounts.HomeValue(home);
+                }
+            }
+
+            var homes = Deflate(homeValue, closingIndex);
+            adjustment = Add(adjustment, Deflate(month.HomesBought, openingIndex));
+            interest = Add(interest, Deflate(month.HomeGrowth, closingIndex));
+            closing = Add(closing, homes);
+
             // The return is earned on the opening net worth and what came in at the start of the month; the money moved
-            // between cash and the pots adds up to nothing.
-            var opening = previous?.ClosingBalance ?? new Amount(_startingNetWorth, _startingNetWorth);
-            var earnedOn = opening.Nominal + atStart;
+            // between the accounts, and into a home, adds up to nothing but the costs of buying it.
+            var opening = previous?.ClosingBalance ?? Start(_startingNetWorth);
+            var earnedOn = opening.Nominal + month.Income - month.Expenses + passedInAtStart;
             var interestRate = earnedOn > 0m ? interest.Nominal / earnedOn : 0m;
-            var result = new PlanPeriodResult(
+            return new PlanPeriodResult(
                 new PeriodResult
                 {
-                    PeriodNumber = month,
+                    PeriodNumber = month.Number,
                     InterestRate = interestRate,
                     InflationRate = cash.InflationRate,
                     RealInterestRate = (1m + interestRate) / (1m + cash.InflationRate) - 1m,
-                    PriceIndex = cash.PriceIndex,
+                    PriceIndex = closingIndex,
                     OpeningBalance = opening,
                     Adjustment = adjustment,
                     Interest = interest,
@@ -214,166 +888,51 @@ public sealed partial class PlanCalculator
                 cash,
                 new PlanAccountResults(accounts))
             {
-                Income = Deflate(moves.Income, openingIndex),
-                Expenses = Deflate(moves.Expenses, openingIndex),
+                Income = Deflate(month.Income, openingIndex),
+                Expenses = Deflate(month.Expenses, openingIndex),
+                HomeValue = homes,
+                Milestones = month.Reached.Count > 0 ? new ReachedMilestones(month.Reached) : ReachedMilestones.None,
             };
-
-            _results.Add(result);
-            _pendingAdjustment = 0m;
-            return result;
         }
 
         /// <summary>
-        /// Moves the money of the start of a month: income and spending, the adjustments passed in for the start and the
-        /// repayments go through cash; the withdrawals refill what it can't pay; then the savings take their turns.
+        /// The month of a mortgage as the plan sees it: a debt below zero, into which its payment goes and out of which
+        /// what it borrowed came. Before its home is the plan's, it has nothing.
         /// </summary>
-        /// <param name="month">The month, starting at 1.</param>
-        /// <param name="adjustmentAtStart">The adjustment passed in for the start of the month.</param>
-        private Moves Move(int month, decimal adjustmentAtStart)
+        private PlanAccountResult MortgageAccountResult(
+            Month month,
+            PlanPeriodResult? previous,
+            int slot,
+            int index,
+            decimal closingIndex)
         {
-            var calculator = _calculator;
-
-            // What every pot holds at each step of the start of the month, and what moved in and out of it.
-            var balances = new decimal[_pots.Length];
-            for (var index = 0; index < balances.Length; index++)
+            var account = _calculator._mortgages[index];
+            if (month.MortgageResults[index] is not { } result)
             {
-                balances[index] = _pots[index].Results.Count > 0
-                    ? _pots[index].Results[^1].ClosingBalance.Nominal
-                    : calculator._pots[index].StartingBalance;
+                return new PlanAccountResult
+                {
+                    Account = account,
+                    OpeningBalance = default,
+                    Deposits = default,
+                    Withdrawals = default,
+                    Interest = default,
+                    ClosingBalance = default,
+                };
             }
 
-            var deposits = new decimal[_pots.Length];
-            var withdrawals = new decimal[_pots.Length];
-
-            var income = 0m;
-            var expenses = 0m;
-            for (var index = 0; index < calculator._items.Length; index++)
+            var opening = month.TakenOut[index]
+                ? default
+                : previous?.Accounts[slot].ClosingBalance ?? Start(-result.OpeningBalance.Nominal);
+            return new PlanAccountResult
             {
-                var item = calculator._items[index];
-                if (!Moment.Contains(item.Source.From, item.Source.Until, month))
-                {
-                    continue;
-                }
-
-                if (item.IsIncome)
-                {
-                    income += _amounts.Items[index];
-                }
-                else
-                {
-                    expenses += _amounts.Items[index];
-                }
-            }
-
-            // The move of cash is what goes to its engine; its balance is what the rules look at. Both change alike.
-            var cashMove = _pendingAdjustment + adjustmentAtStart + income - expenses;
-            var cash = (_cash.Results.Count > 0 ? _cash.Results[^1].ClosingBalance.Nominal : _startingAmount) + cashMove;
-
-            // Repayments are paid like the spending, but never more than a loan owes.
-            for (var index = 0; index < calculator._repayments.Length; index++)
-            {
-                var (rule, pot) = calculator._repayments[index];
-                if (!Moment.Contains(rule.From, rule.Until, month) || balances[pot] >= 0m)
-                {
-                    continue;
-                }
-
-                var paid = Math.Min(_amounts.Repayments[index], -balances[pot]);
-                balances[pot] += paid;
-                deposits[pot] += paid;
-                cash -= paid;
-                cashMove -= paid;
-            }
-
-            // What cash can't pay, the withdrawals refill to zero, in order, each as far as it holds anything.
-            foreach (var pot in calculator._withdrawals)
-            {
-                if (cash >= 0m)
-                {
-                    break;
-                }
-
-                if (balances[pot] <= 0m)
-                {
-                    continue;
-                }
-
-                var taken = Math.Min(balances[pot], -cash);
-                balances[pot] -= taken;
-                withdrawals[pot] += taken;
-                cash += taken;
-                cashMove += taken;
-            }
-
-            // The savings take their turns: cash gives its share of what it holds above the reserve, up to what the rule
-            // wants, and the pots the rule pays from give the rest, as far as they hold it.
-            for (var index = 0; index < calculator._savings.Length; index++)
-            {
-                var (rule, pot, paidFrom) = calculator._savings[index];
-                if (!Moment.Contains(rule.From, rule.Until, month))
-                {
-                    continue;
-                }
-
-                decimal? wish = rule.MonthlyAmount is null ? null : _amounts.SaveAmounts[index];
-                if (rule.Target is not null)
-                {
-                    var room = Math.Max(0m, _amounts.SaveTargets[index] - balances[pot]);
-                    wish = wish is { } most ? Math.Min(most, room) : room;
-                }
-
-                var fromCash = rule.Share * Math.Max(0m, cash - _amounts.Reserve);
-                if (wish is { } limit)
-                {
-                    fromCash = Math.Min(fromCash, limit);
-                }
-
-                balances[pot] += fromCash;
-                deposits[pot] += fromCash;
-                cash -= fromCash;
-                cashMove -= fromCash;
-
-                if (wish is not { } wanted)
-                {
-                    continue;
-                }
-
-                var missing = wanted - fromCash;
-                foreach (var source in paidFrom)
-                {
-                    if (missing <= 0m)
-                    {
-                        break;
-                    }
-
-                    if (balances[source] <= 0m)
-                    {
-                        continue;
-                    }
-
-                    var taken = Math.Min(missing, balances[source]);
-                    balances[source] -= taken;
-                    withdrawals[source] += taken;
-                    balances[pot] += taken;
-                    deposits[pot] += taken;
-                    missing -= taken;
-                }
-            }
-
-            return new Moves(income, expenses, cashMove, deposits, withdrawals);
+                Account = account,
+                OpeningBalance = opening,
+                Deposits = Deflate(result.Payment.Nominal, closingIndex),
+                Withdrawals = Deflate(month.Borrowed[index], month.OpeningIndex),
+                Interest = Deflate(-result.Interest.Nominal, closingIndex),
+                ClosingBalance = Deflate(-result.ClosingBalance.Nominal, closingIndex),
+                EngineResult = result,
+            };
         }
     }
-
-    /// <summary>The money of the start of a month.</summary>
-    /// <param name="Income">The income that came in.</param>
-    /// <param name="Expenses">The spending that went out.</param>
-    /// <param name="Cash">What came into cash, net: the adjustment its engine gets at the start of the month.</param>
-    /// <param name="Deposits">What went into every pot, by its index.</param>
-    /// <param name="Withdrawals">What came out of every pot, by its index.</param>
-    private readonly record struct Moves(
-        decimal Income,
-        decimal Expenses,
-        decimal Cash,
-        decimal[] Deposits,
-        decimal[] Withdrawals);
 }
