@@ -5,17 +5,17 @@ public class CostExampleTests
 {
     private const decimal HalfACent = 0.005m;
 
-    public static TheoryData<RepaymentType, decimal, decimal, decimal, decimal, decimal> Costs => new()
+    public static TheoryData<MortgageRepaymentType, decimal, decimal, decimal, decimal, decimal> Costs => new()
     {
-        { RepaymentType.Annuity, 1_432.25m, 215_608.52m, 175_298.64m, 515_608.52m, 388_442.66m },
-        { RepaymentType.Linear, 1_833.33m, 180_500.00m, 149_331.18m, 480_500.00m, 375_341.41m },
-        { RepaymentType.InterestOnly, 1_000.00m, 360_000.00m, 271_212.27m, 660_000.00m, 436_833.53m },
+        { MortgageRepaymentType.Annuity, 1_432.25m, 215_608.52m, 175_298.64m, 515_608.52m, 388_442.66m },
+        { MortgageRepaymentType.Linear, 1_833.33m, 180_500.00m, 149_331.18m, 480_500.00m, 375_341.41m },
+        { MortgageRepaymentType.InterestOnly, 1_000.00m, 360_000.00m, 271_212.27m, 660_000.00m, 436_833.53m },
     };
 
     [Theory]
     [MemberData(nameof(Costs))]
     public void A_mortgage_of_300_000_at_4_percent_for_30_years_costs(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal firstPayment,
         decimal interest,
         decimal realInterest,

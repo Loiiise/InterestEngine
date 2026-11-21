@@ -11,7 +11,7 @@ public sealed record MortgagePart
     public required decimal Principal { get; init; }
 
     /// <summary>How this part is paid off.</summary>
-    public required RepaymentType RepaymentType { get; init; }
+    public required MortgageRepaymentType RepaymentType { get; init; }
 
     /// <summary>
     /// The interest per year agreed for this part, as a fraction. It applies for the first fixed-rate period and must

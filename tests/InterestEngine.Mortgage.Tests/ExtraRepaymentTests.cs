@@ -7,7 +7,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void An_extra_repayment_lowers_the_annuity_payment_and_keeps_the_end_of_the_term()
     {
-        var simulation = Mortgages.Calculator(RepaymentType.Annuity, 0.12m, termInMonths: 24).StartSimulation(12_000m);
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.12m, termInMonths: 24).StartSimulation(12_000m);
         simulation.Run(6);
 
         simulation.Adjust(-3_000m);
@@ -29,7 +29,7 @@ public class ExtraRepaymentTests
     public void An_extra_repayment_lowers_the_linear_repayment_and_keeps_the_end_of_the_term()
     {
         // 600 is left after 6 months; repaying 300 more leaves 300 for the last 6 months: 50 a month.
-        var simulation = Mortgages.Calculator(RepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
         simulation.Run(6);
 
         simulation.Adjust(-300m);
@@ -46,7 +46,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void An_extra_repayment_lowers_the_interest_of_an_interest_only_part()
     {
-        var simulation = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 12)
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 12)
             .StartSimulation(1_200m);
         simulation.Run(2);
 
@@ -61,7 +61,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void An_extra_repayment_at_the_end_of_a_month_counts_from_the_next_month()
     {
-        var calculator = Mortgages.Calculator(RepaymentType.Linear, 0.12m, termInMonths: 12);
+        var calculator = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.12m, termInMonths: 12);
         var inputs = Enumerable.Range(1, 7)
             .Select(month => new PeriodInput { AdjustmentAtEnd = month == 6 ? -300m : 0m })
             .ToList();
@@ -79,7 +79,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void Extra_borrowing_raises_the_payments()
     {
-        var simulation = Mortgages.Calculator(RepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
         simulation.Run(6);
 
         simulation.Adjust(600m);
@@ -93,7 +93,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void Adjustments_passed_in_add_up()
     {
-        var simulation = Mortgages.Calculator(RepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.Linear, 0.12m, termInMonths: 12).StartSimulation(1_200m);
 
         simulation.Adjust(-100m);
         simulation.Adjust(-200m);
@@ -108,10 +108,10 @@ public class ExtraRepaymentTests
     public void Adjustments_passed_in_go_to_the_main_part()
     {
         var calculator = Mortgages.Calculator(
-            RepaymentType.Linear,
+            MortgageRepaymentType.Linear,
             0.12m,
             termInMonths: 12,
-            additionalParts: [Mortgages.Part(1_200m, RepaymentType.Linear, 0.12m, termInMonths: 12)]);
+            additionalParts: [Mortgages.Part(1_200m, MortgageRepaymentType.Linear, 0.12m, termInMonths: 12)]);
         var simulation = calculator.StartSimulation(2_400m);
 
         simulation.Adjust(-600m);
@@ -128,7 +128,7 @@ public class ExtraRepaymentTests
     public void Repaying_more_than_is_owed_leaves_the_main_part_overpaid_without_payments()
     {
         // At 0 % the amount overpaid earns nothing.
-        var simulation = Mortgages.Calculator(RepaymentType.Linear, 0m, termInMonths: 10).StartSimulation(1_000m);
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.Linear, 0m, termInMonths: 10).StartSimulation(1_000m);
 
         simulation.Adjust(-1_500m);
         var results = simulation.Run(12);
@@ -140,7 +140,7 @@ public class ExtraRepaymentTests
     [Fact]
     public void Borrowing_after_the_term_is_repaid_in_the_same_month()
     {
-        var simulation = Mortgages.Calculator(RepaymentType.InterestOnly, 0.12m, termInMonths: 12)
+        var simulation = Mortgages.Calculator(MortgageRepaymentType.InterestOnly, 0.12m, termInMonths: 12)
             .StartSimulation(1_000m);
         simulation.Run(12);
 

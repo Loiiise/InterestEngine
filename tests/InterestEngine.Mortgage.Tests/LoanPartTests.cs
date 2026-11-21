@@ -19,13 +19,13 @@ public class LoanPartTests
     public void The_additional_parts_follow_the_main_part_in_their_order()
     {
         var calculator = Mortgages.Calculator(
-            RepaymentType.Annuity,
+            MortgageRepaymentType.Annuity,
             0.04m,
             additionalParts:
             [
-                Mortgages.Part(10_000m, RepaymentType.Linear, 0.05m),
-                Mortgages.Part(20_000m, RepaymentType.InterestOnly, 0.06m),
-                Mortgages.Part(30_000m, RepaymentType.Annuity, 0.07m),
+                Mortgages.Part(10_000m, MortgageRepaymentType.Linear, 0.05m),
+                Mortgages.Part(20_000m, MortgageRepaymentType.InterestOnly, 0.06m),
+                Mortgages.Part(30_000m, MortgageRepaymentType.Annuity, 0.07m),
             ]);
 
         calculator.CalculateFinal(100_000m, 1).Parts.Select(p => p.OpeningBalance.Nominal)
@@ -36,7 +36,7 @@ public class LoanPartTests
     public void A_mortgage_of_one_part_has_the_figures_of_that_part()
     {
         var results = Mortgages.Calculator(
-                RepaymentType.Annuity,
+                MortgageRepaymentType.Annuity,
                 0.048m,
                 termInMonths: 24,
                 fixedRatePeriodInMonths: 12,
@@ -69,14 +69,14 @@ public class LoanPartTests
     {
         var mortgage = Mortgage().CalculatePeriods(350_000m, 360);
         var main = Mortgages.Calculator(
-                RepaymentType.Annuity,
+                MortgageRepaymentType.Annuity,
                 0.048m,
                 fixedRatePeriodInMonths: 120,
                 followUpAnnualInterestRate: 0.06m,
                 annualInflationRate: 0.02m)
             .CalculatePeriods(250_000m, 360);
         var additional = Mortgages.Calculator(
-                RepaymentType.InterestOnly,
+                MortgageRepaymentType.InterestOnly,
                 0.036m,
                 termInMonths: 240,
                 fixedRatePeriodInMonths: 60,
@@ -124,10 +124,10 @@ public class LoanPartTests
     {
         // 300,000 at 1 % a month and 100,000 at 2 %.
         var calculator = Mortgages.Calculator(
-            RepaymentType.InterestOnly,
+            MortgageRepaymentType.InterestOnly,
             0.12m,
             termInMonths: 12,
-            additionalParts: [Mortgages.Part(100_000m, RepaymentType.InterestOnly, 0.24m, termInMonths: 12)]);
+            additionalParts: [Mortgages.Part(100_000m, MortgageRepaymentType.InterestOnly, 0.24m, termInMonths: 12)]);
 
         var result = calculator.CalculateFinal(400_000m, 1);
 
@@ -139,10 +139,10 @@ public class LoanPartTests
     public void Once_a_part_is_repaid_the_interest_rate_is_that_of_the_parts_still_owing()
     {
         var calculator = Mortgages.Calculator(
-            RepaymentType.Linear,
+            MortgageRepaymentType.Linear,
             0.12m,
             termInMonths: 24,
-            additionalParts: [Mortgages.Part(100_000m, RepaymentType.Linear, 0.24m, termInMonths: 12)]);
+            additionalParts: [Mortgages.Part(100_000m, MortgageRepaymentType.Linear, 0.24m, termInMonths: 12)]);
 
         var results = calculator.CalculatePeriods(400_000m, 24);
 
@@ -154,10 +154,10 @@ public class LoanPartTests
     public void Once_nothing_is_owed_the_interest_rate_is_that_of_the_main_part()
     {
         var calculator = Mortgages.Calculator(
-            RepaymentType.Linear,
+            MortgageRepaymentType.Linear,
             0.12m,
             termInMonths: 12,
-            additionalParts: [Mortgages.Part(100_000m, RepaymentType.Linear, 0.24m, termInMonths: 12)]);
+            additionalParts: [Mortgages.Part(100_000m, MortgageRepaymentType.Linear, 0.24m, termInMonths: 12)]);
 
         var results = calculator.CalculatePeriods(400_000m, 15);
 
@@ -183,14 +183,14 @@ public class LoanPartTests
     {
         // The main part is fixed for 2 months and the additional part for 3, and both at 2 % a month after that.
         var calculator = Mortgages.Calculator(
-            RepaymentType.InterestOnly,
+            MortgageRepaymentType.InterestOnly,
             0.12m,
             termInMonths: 12,
             fixedRatePeriodInMonths: 2,
             followUpAnnualInterestRate: 0.24m,
             additionalParts:
             [
-                Mortgages.Part(1_000m, RepaymentType.InterestOnly, 0.36m, termInMonths: 12, fixedRatePeriodInMonths: 3),
+                Mortgages.Part(1_000m, MortgageRepaymentType.InterestOnly, 0.36m, termInMonths: 12, fixedRatePeriodInMonths: 3),
             ]);
 
         var results = calculator.CalculatePeriods(2_000m, 5);
@@ -203,10 +203,10 @@ public class LoanPartTests
     public void A_main_part_of_nothing_owes_and_pays_nothing()
     {
         var calculator = Mortgages.Calculator(
-            RepaymentType.Annuity,
+            MortgageRepaymentType.Annuity,
             0.12m,
             termInMonths: 12,
-            additionalParts: [Mortgages.Part(1_200m, RepaymentType.Linear, 0.24m, termInMonths: 12)]);
+            additionalParts: [Mortgages.Part(1_200m, MortgageRepaymentType.Linear, 0.24m, termInMonths: 12)]);
 
         foreach (var result in calculator.CalculatePeriods(1_200m, 12))
         {
@@ -220,9 +220,9 @@ public class LoanPartTests
     [Fact]
     public void An_additional_part_without_a_term_runs_30_years()
     {
-        var part = new MortgagePart { Principal = 360_000m, RepaymentType = RepaymentType.Linear, AnnualInterestRate = 0m };
+        var part = new MortgagePart { Principal = 360_000m, RepaymentType = MortgageRepaymentType.Linear, AnnualInterestRate = 0m };
         var calculator = new MortgageCalculator(
-            Mortgages.Options(RepaymentType.Linear, 0m, termInMonths: 12) with { AdditionalParts = [part] });
+            Mortgages.Options(MortgageRepaymentType.Linear, 0m, termInMonths: 12) with { AdditionalParts = [part] });
 
         var results = calculator.CalculatePeriods(360_000m, 360);
 
@@ -232,7 +232,7 @@ public class LoanPartTests
 
     private static MortgageCalculator Mortgage() =>
         Mortgages.Calculator(
-            RepaymentType.Annuity,
+            MortgageRepaymentType.Annuity,
             0.048m,
             fixedRatePeriodInMonths: 120,
             followUpAnnualInterestRate: 0.06m,
@@ -241,7 +241,7 @@ public class LoanPartTests
             [
                 Mortgages.Part(
                     100_000m,
-                    RepaymentType.InterestOnly,
+                    MortgageRepaymentType.InterestOnly,
                     0.036m,
                     termInMonths: 240,
                     fixedRatePeriodInMonths: 60),

@@ -48,7 +48,7 @@ public static class AnnualRates
         var root = (decimal)Math.Pow((double)value, 1.0 / degree);
         for (var step = 0; step < MaximumRootSteps; step++)
         {
-            var next = ((degree - 1) * root + value / Power(root, degree - 1)) / degree;
+            var next = ((degree - 1) * root + value / DecimalPower.Of(root, degree - 1)) / degree;
             if (next == root)
             {
                 break;
@@ -58,25 +58,5 @@ public static class AnnualRates
         }
 
         return root;
-    }
-
-    /// <summary>Raises a value to a positive whole power by repeated squaring.</summary>
-    private static decimal Power(decimal value, int exponent)
-    {
-        var result = 1m;
-        for (var factor = value; exponent > 0; exponent >>= 1)
-        {
-            if ((exponent & 1) == 1)
-            {
-                result *= factor;
-            }
-
-            if (exponent > 1)
-            {
-                factor *= factor;
-            }
-        }
-
-        return result;
     }
 }

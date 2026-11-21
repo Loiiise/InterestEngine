@@ -213,49 +213,8 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
     {
         // Counted from the first payout year, so a long accumulation can't overflow it.
         var yearsLeft = Options.PayoutYears - (year - Options.AccumulationYears) + 1;
-        return yearsLeft <= 1 ? left : Math.Clamp(Annuity(balance, rate, yearsLeft), 0m, left);
-    }
-
-    /// <summary>
-    /// The equal payouts that empty a pot in the years left at a constant return: B·r / (1 - (1 + r)^-m), or B / m at
-    /// 0 %.
-    /// </summary>
-    private static decimal Annuity(decimal balance, decimal rate, int years)
-    {
-        if (rate == 0m)
-        {
-            return balance / years;
-        }
-
-        // Raising whichever of 1 + r and 1 / (1 + r) is below 1 keeps the power at or below 1, so a long payout or an
-        // extreme return can't overflow it.
-        if (rate > 0m)
-        {
-            return balance * rate / (1m - Power(1m / (1m + rate), years));
-        }
-
-        var growth = Power(1m + rate, years);
-        return balance * rate * growth / (growth - 1m);
-    }
-
-    /// <summary>Raises a value to a whole power of 0 or more by repeated squaring.</summary>
-    private static decimal Power(decimal value, int exponent)
-    {
-        var result = 1m;
-        for (var factor = value; exponent > 0; exponent >>= 1)
-        {
-            if ((exponent & 1) == 1)
-            {
-                result *= factor;
-            }
-
-            if (exponent > 1)
-            {
-                factor *= factor;
-            }
-        }
-
-        return result;
+        // The equal payouts that empty the pot in the years left at a constant return.
+        return yearsLeft <= 1 ? left : Math.Clamp(Annuity.Payment(balance, rate, yearsLeft), 0m, left);
     }
 
     private static Amount Add(Amount? total, Amount amount) =>

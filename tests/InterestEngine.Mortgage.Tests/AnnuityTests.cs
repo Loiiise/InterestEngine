@@ -14,7 +14,7 @@ public class AnnuityTests
     {
         var payment = Oracle.AnnuityPayment(principal, annualRate / 12m, months);
 
-        var results = Mortgages.Calculator(RepaymentType.Annuity, annualRate, months).CalculatePeriods(principal, months);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, annualRate, months).CalculatePeriods(principal, months);
 
         foreach (var result in results)
         {
@@ -29,7 +29,7 @@ public class AnnuityTests
         decimal annualRate,
         int months)
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, annualRate, months).CalculatePeriods(principal, months);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, annualRate, months).CalculatePeriods(principal, months);
 
         for (var month = 1; month <= months; month++)
         {
@@ -48,7 +48,7 @@ public class AnnuityTests
     {
         var interest = MortgageOracle.AnnuityTotalInterest(principal, annualRate / 12m, months);
 
-        var result = Mortgages.Calculator(RepaymentType.Annuity, annualRate, months).CalculateFinal(principal, months);
+        var result = Mortgages.Calculator(MortgageRepaymentType.Annuity, annualRate, months).CalculateFinal(principal, months);
 
         var scale = principal + interest;
         result.TotalInterest.Nominal.ShouldBeApproximately(interest, scale);
@@ -59,13 +59,13 @@ public class AnnuityTests
     [Theory]
     [MemberData(nameof(Annuities))]
     public void Nothing_is_owed_after_the_last_payment(decimal principal, decimal annualRate, int months) =>
-        Mortgages.Calculator(RepaymentType.Annuity, annualRate, months).CalculateFinal(principal, months)
+        Mortgages.Calculator(MortgageRepaymentType.Annuity, annualRate, months).CalculateFinal(principal, months)
             .ClosingBalance.Nominal.ShouldBe(0m);
 
     [Fact]
     public void The_interest_falls_and_the_repayment_rises_every_month()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0.048m).CalculatePeriods(250_000m, 360);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.048m).CalculatePeriods(250_000m, 360);
 
         for (var month = 1; month < results.Count; month++)
         {
@@ -77,7 +77,7 @@ public class AnnuityTests
     [Fact]
     public void A_payment_is_its_interest_plus_its_repayment()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0.12m).CalculatePeriods(300_000m, 360);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0.12m).CalculatePeriods(300_000m, 360);
 
         results[0].Interest.Nominal.ShouldBe(3_000m);
         foreach (var result in results)
@@ -89,7 +89,7 @@ public class AnnuityTests
     [Fact]
     public void Without_interest_the_payment_spreads_the_amount_borrowed_over_the_term()
     {
-        var results = Mortgages.Calculator(RepaymentType.Annuity, 0m, termInMonths: 12).CalculatePeriods(1_200m, 12);
+        var results = Mortgages.Calculator(MortgageRepaymentType.Annuity, 0m, termInMonths: 12).CalculatePeriods(1_200m, 12);
 
         results.Select(r => r.Payment.Nominal).ShouldAllBe(payment => payment == 100m);
         results.Select(r => r.Interest.Nominal).ShouldAllBe(interest => interest == 0m);

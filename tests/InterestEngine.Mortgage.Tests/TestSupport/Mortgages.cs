@@ -17,7 +17,7 @@ internal static class Mortgages
     public const decimal TwoPercentAMonth = 0.268241794562545318301696m;
 
     public static MortgageOptions Options(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths = 360,
         int? fixedRatePeriodInMonths = null,
@@ -38,7 +38,7 @@ internal static class Mortgages
         };
 
     public static MortgageCalculator Calculator(
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths = 360,
         int? fixedRatePeriodInMonths = null,
@@ -58,7 +58,7 @@ internal static class Mortgages
 
     public static MortgagePart Part(
         decimal principal,
-        RepaymentType repaymentType,
+        MortgageRepaymentType repaymentType,
         decimal annualInterestRate,
         int termInMonths = 360,
         int? fixedRatePeriodInMonths = null) =>
