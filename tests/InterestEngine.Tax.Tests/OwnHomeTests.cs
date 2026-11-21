@@ -7,6 +7,8 @@ public class OwnHomeTests
 {
     private static readonly IncomeTax TwoRates = new() { Brackets = [new(0m, 0.3m), new(50_000m, 0.5m)] };
 
+    public static TheoryData<int> MonthsOutOfRange => [-1, 13, int.MinValue, int.MaxValue];
+
     [Fact]
     public void Own_home_rules_charge_and_cap_nothing_unless_set()
     {
@@ -186,4 +188,62 @@ public class OwnHomeTests
                 Dutch2026.OwnHome,
                 index: 1.1m)
             .Tax.ShouldBeApproximately(1.1m * 6_200.03892m);
+
+    [Fact]
+    public void The_imputed_rent_counts_for_the_months_the_home_was_the_own_home()
+    {
+        var result = TwoRates.Calculate(
+            new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m, OwnHomeMonths = 6 },
+            new OwnHomeTax { ImputedRent = Brackets.Flat(0.0035m) });
+
+        result.ImputedRent.ShouldBe(700m);
+        result.TaxableIncome.ShouldBe(40_700m);
+        result.Tax.ShouldBe(12_210m);
+    }
+
+    [Fact]
+    public void Twelve_months_count_the_whole_year() =>
+        TwoRates.Calculate(
+                new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m, OwnHomeMonths = 12 },
+                new OwnHomeTax { ImputedRent = Brackets.Flat(0.0035m) })
+            .ShouldBe(TwoRates.Calculate(
+                new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m },
+                new OwnHomeTax { ImputedRent = Brackets.Flat(0.0035m) }));
+
+    [Fact]
+    public void Without_months_as_the_own_home_there_is_no_imputed_rent_but_the_interest_is_still_deducted()
+    {
+        var result = TwoRates.Calculate(
+            new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m, DeductibleInterest = 5_000m, OwnHomeMonths = 0 },
+            new OwnHomeTax { ImputedRent = Brackets.Flat(0.0035m) });
+
+        result.ImputedRent.ShouldBe(0m);
+        result.OwnHomeIncome.ShouldBe(-5_000m);
+    }
+
+    [Fact]
+    public void The_brackets_of_the_imputed_rent_apply_to_the_whole_value_before_the_months_count() =>
+        TwoRates.Calculate(
+                new IncomeTaxItems { HomeValue = 2_000_000m, OwnHomeMonths = 6 },
+                new OwnHomeTax { ImputedRent = Dutch2026.ImputedRent })
+            .ImputedRent.ShouldBe(10_000m);
+
+    [Fact]
+    public void The_excess_deduction_works_on_the_imputed_rent_of_the_months()
+    {
+        var result = TwoRates.Calculate(
+            new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m, DeductibleInterest = 200m, OwnHomeMonths = 6 },
+            Dutch2026.OwnHome);
+
+        result.ImputedRent.ShouldBe(700m);
+        result.ExcessImputedRentDeduction.ShouldBe(359.335m);
+        result.OwnHomeIncome.ShouldBe(140.665m);
+    }
+
+    [Theory]
+    [MemberData(nameof(MonthsOutOfRange))]
+    public void Rejects_months_as_the_own_home_outside_0_to_12(int months) =>
+        Should.Throw<ArgumentOutOfRangeException>(() => TwoRates.Calculate(
+            new IncomeTaxItems { OwnIncome = 40_000m, HomeValue = 400_000m, OwnHomeMonths = months },
+            new OwnHomeTax { ImputedRent = Brackets.Flat(0.0035m) }));
 }

@@ -1,3 +1,5 @@
+using InterestEngine.Tax;
+
 namespace InterestEngine.Plan;
 
 /// <summary>
@@ -26,4 +28,12 @@ public sealed record CashFlow
     /// Any other spending, such as childcare or a car; those that apply in a month add up. None unless set.
     /// </summary>
     public IReadOnlyList<CashFlowItem> OtherExpenses { get; init; } = [];
+
+    /// <summary>
+    /// Whether the net own income of <see cref="PlanOptions.Taxation"/> comes in too, every month as one more income: a
+    /// twelfth of the year's incomes of <see cref="Taxation.Income"/>, minus the income tax on them alone. It needs a
+    /// taxation. <see langword="false"/> (the default) when <see cref="Income"/> holds the income after tax, and the
+    /// incomes of the taxation only decide the rate at which the plan's items are taxed.
+    /// </summary>
+    public bool NetIncomeFromTaxation { get; init; }
 }

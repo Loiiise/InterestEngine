@@ -10,7 +10,8 @@ namespace InterestEngine.Plan;
 /// A home counts towards net worth at its value, which follows <see cref="ValueIndexation"/> at the start of every year
 /// after the first; the change in its value counts as return. While the home is owned it costs
 /// <see cref="YearlyCostShare"/> of its value a year, paid monthly. An own home, the one the household lives in, stops the
-/// rent; a plan can have one at most, as homes can't be sold yet.
+/// rent; a plan can have one at most, as homes can't be sold yet. In a taxed plan the own home counts in the income tax,
+/// with its imputed rent and the deductible interest of its mortgages; another home pays the taxes on real estate.
 /// </remarks>
 public sealed record Home
 {

@@ -24,6 +24,8 @@ public sealed record PensionAccount : PlanAccount<PensionPeriodResult>
     /// <summary>
     /// The pension's settings: its return, fixed or a range, and its accumulation and payout years. It must leave its
     /// contribution, contribution increase and contribution inflation linkage at 0, and its inflation and taxation unset.
+    /// In a taxed plan its contributions are deducted and its payouts taxed in the plan's income tax, together with every
+    /// other pension's.
     /// </summary>
     public required PensionOptions Options { get; init; }
 

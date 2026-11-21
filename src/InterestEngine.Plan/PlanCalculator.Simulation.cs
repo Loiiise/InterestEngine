@@ -30,7 +30,9 @@ public sealed partial class PlanCalculator
             Repayments = Array.ConvertAll(calculator._repayments, repayment => repayment.Rule.MonthlyAmount);
             SaveAmounts = Array.ConvertAll(calculator._savings, saving => saving.Rule.MonthlyAmount ?? 0m);
             SaveTargets = Array.ConvertAll(calculator._savings, saving => saving.Rule.Target ?? 0m);
-            Contributions = Array.ConvertAll(calculator._contributions, contributing => contributing.Rule.YearlyAmount);
+            Contributions = Array.ConvertAll(
+                calculator._contributions,
+                contributing => contributing.Rule.YearlyAmount ?? 0m);
             GoalAmounts = Array.ConvertAll(calculator._milestones, milestone => milestone is Goal goal ? goal.Amount : 0m);
             HomeIndexes = Array.ConvertAll(calculator._homes, _ => 1m);
             Reserve = calculator.Options.Cash.Reserve;

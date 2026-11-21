@@ -1,0 +1,120 @@
+namespace InterestEngine.Plan.Tests;
+
+// A taxed plan is checked when the calculator is created: its taxation, the options that need one, and the asset classes it
+// taxes. Every test changes one thing in a plan that takes its net income from the taxation, taxes cash and savings, and
+// contributes the most that can be deducted to a pension.
+public class PlanTaxValidationTests
+{
+    private static readonly PotAccount Savings = Plans.Pot("Sparen", startingBalance: 5_000m).Taxed(AssetClass.Savings);
+    private static readonly PensionAccount Pension =
+        Plans.Pension("Lijfrente", 0.05m, accumulationYears: 20, payoutYears: 15);
+
+    private static readonly TaxSystem System = PlanTaxes.Flat(0.4m) with
+    {
+        PensionDeductionLimit = _ => 4_000m,
+        Savings = [PlanTaxes.Wealth(0.01m)],
+    };
+
+    [Fact]
+    public void A_plan_is_untaxed_unless_set()
+    {
+        new PlanOptions().Taxation.ShouldBeNull();
+        new CashOptions().AssetClass.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Accepts_a_taxed_plan() => Should.NotThrow(() => new PlanCalculator(Full()));
+
+    [Fact]
+    public void Accepts_a_taxed_plan_through_the_scenario_calculator() =>
+        Should.NotThrow(() => new ScenarioPlanCalculator(Full()));
+
+    [Fact]
+    public void Rejects_a_taxation_with_a_start_year_below_1() =>
+        Reject<ArgumentOutOfRangeException>(Full() with { Taxation = PlanTaxes.Of(System) with { StartYear = 0 } });
+
+    [Fact]
+    public void Rejects_a_taxation_with_a_negative_income() =>
+        Reject<ArgumentOutOfRangeException>(Full() with { Taxation = PlanTaxes.Of(System, income: -1m) });
+
+    [Fact]
+    public void Rejects_a_taxation_without_a_system() =>
+        Reject<ArgumentException>(Full() with { Taxation = PlanTaxes.Of(System) with { System = null! } });
+
+    [Fact]
+    public void Rejects_a_taxation_with_an_invalid_system() =>
+        Reject<ArgumentException>(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with
+            {
+                IncomeTax = [PlanTaxes.FlatIncomeTax(0.4m), PlanTaxes.FlatIncomeTax(0.3m)],
+            }),
+        });
+
+    [Fact]
+    public void Rejects_net_income_from_a_taxation_the_plan_does_not_have() =>
+        Reject<ArgumentException>(new PlanOptions { CashFlow = new CashFlow { NetIncomeFromTaxation = true } });
+
+    [Fact]
+    public void Rejects_a_contribution_without_an_amount_in_an_untaxed_plan() =>
+        Reject<ArgumentException>(new PlanOptions { Accounts = [Pension], Allocation = [PlanTaxes.MaxOut(Pension)] });
+
+    [Fact]
+    public void Rejects_a_contribution_without_an_amount_under_a_system_without_a_deduction_limit() =>
+        Reject<ArgumentException>(Full() with { Taxation = PlanTaxes.Of(System with { PensionDeductionLimit = null }) });
+
+    [Fact]
+    public void Accepts_contributions_with_an_amount_under_a_system_without_a_deduction_limit() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with { PensionDeductionLimit = null }),
+            Allocation = [PlanTaxes.Contribute(Pension, 1_000m)],
+        }));
+
+    [Fact]
+    public void Rejects_cash_with_an_asset_class_that_is_not_defined() =>
+        Reject<ArgumentOutOfRangeException>(Full() with { Cash = new CashOptions { AssetClass = (AssetClass)99 } });
+
+    [Fact]
+    public void Rejects_a_pot_with_an_asset_class_that_is_not_defined() =>
+        Reject<ArgumentOutOfRangeException>(Full() with
+        {
+            Accounts = [Savings, Pension, Plans.Pot("Beleggen").Taxed((AssetClass)99)],
+        });
+
+    [Fact]
+    public void An_untaxed_plan_ignores_asset_classes() =>
+        Should.NotThrow(() => new PlanCalculator(new PlanOptions
+        {
+            Cash = new CashOptions { AssetClass = (AssetClass)99 },
+            Accounts = [Plans.Pot("Beleggen").Taxed((AssetClass)99)],
+        }));
+
+    [Fact]
+    public void Rejects_a_pot_with_a_taxation_of_its_own_in_a_taxed_plan()
+    {
+        var pot = Plans.Pot("Beleggen").Taxed(AssetClass.Investments);
+
+        Reject<ArgumentException>(Full() with
+        {
+            Accounts = [Savings, Pension, pot with { Options = pot.Options with { Taxation = PlanTaxes.Of(System) } }],
+        });
+    }
+
+    /// <summary>
+    /// A valid taxed plan: its net income from the taxation, cash and savings taxed, and the most that can be deducted
+    /// contributed to a pension.
+    /// </summary>
+    private static PlanOptions Full() => new()
+    {
+        Taxation = PlanTaxes.Of(System),
+        Cash = new CashOptions { AssetClass = AssetClass.Savings },
+        CashFlow = new CashFlow { NetIncomeFromTaxation = true },
+        Accounts = [Savings, Pension],
+        Allocation = [PlanTaxes.MaxOut(Pension)],
+    };
+
+    private static void Reject<TException>(PlanOptions options)
+        where TException : Exception =>
+        Should.Throw<TException>(() => new PlanCalculator(options));
+}

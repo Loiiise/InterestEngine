@@ -43,8 +43,16 @@ public sealed record IncomeTax : IYearRange
     /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
     /// </list>
     /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <see cref="IncomeTaxItems.OwnHomeMonths"/> of <paramref name="items"/> is less than 0 or more than 12.
+    /// </exception>
     public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
     {
+        if (items.OwnHomeMonths is not null)
+        {
+            throw new NotImplementedException();
+        }
+
         var imputedRent = 0m;
         var excessImputedRentDeduction = 0m;
         var ownHomeIncome = 0m;

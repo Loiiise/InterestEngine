@@ -628,7 +628,7 @@ public sealed partial class PlanCalculator
                 OptionsName);
         }
 
-        if (contribution.YearlyAmount < 0m)
+        if (contribution.YearlyAmount is < 0m)
         {
             throw new ArgumentOutOfRangeException(
                 OptionsName,

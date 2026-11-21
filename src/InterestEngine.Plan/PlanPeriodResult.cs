@@ -12,8 +12,8 @@ namespace InterestEngine.Plan;
 /// <para>
 /// The figures are those of the household's net worth (vermogen): cash, every pot and pension and the value of the homes,
 /// minus what the loans and mortgages owe. <see cref="PeriodResult.Adjustment"/> is the money that came in from outside,
-/// net: <see cref="Income"/> minus <see cref="Expenses"/>, plus the adjustments passed in. Money moved between cash and the
-/// accounts doesn't change it, and neither does buying a home, apart from its costs. <see cref="PeriodResult.Interest"/>
+/// net: <see cref="Income"/> minus <see cref="Expenses"/> minus <see cref="Taxes"/>, plus the adjustments passed in. Money
+/// moved between cash and the accounts doesn't change it, and neither does buying a home, apart from its costs. <see cref="PeriodResult.Interest"/>
 /// is the return of everything together: the interest of cash and the pots, the return of the pensions and the change in
 /// the value of the homes, minus the interest charged on loans, mortgages and cash below zero.
 /// </para>
@@ -63,6 +63,19 @@ public sealed record PlanPeriodResult : PeriodResult
 
     /// <summary>The milestones reached this month, in the order of <see cref="PlanOptions.Milestones"/>.</summary>
     public ReachedMilestones Milestones { get; init; } = ReachedMilestones.None;
+
+    /// <summary>
+    /// The taxes paid this month, as a positive amount, and below zero for a refund: in the last month of a year, what the
+    /// plan's items change in the income tax (<see cref="PlanIncomeTax.Settlement"/>), and the taxes on capital of the
+    /// pots, cash and the homes. 0 in every other month and in an untaxed plan. Deflated at the end of the month.
+    /// </summary>
+    public Amount Taxes { get; init; }
+
+    /// <summary>
+    /// The income tax of the year, in its last month: the one calculation of the own income with everything the plan adds
+    /// to it and deducts from it. <see langword="null"/> in every other month and in an untaxed plan.
+    /// </summary>
+    public PlanIncomeTax? IncomeTax { get; init; }
 
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>

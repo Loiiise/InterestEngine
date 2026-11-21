@@ -39,9 +39,16 @@ public sealed record PlanAccountResult
 
     /// <summary>
     /// The balance at the end of the month: the opening balance, plus the deposits, minus the withdrawals, plus the
-    /// interest.
+    /// interest, minus the tax.
     /// </summary>
     public required Amount ClosingBalance { get; init; }
+
+    /// <summary>
+    /// The tax paid from the account this month, at the end of a year: the taxes on what a taxed pot holds. A tax on the
+    /// gains a pot's withdrawals realized is paid from cash instead. 0 for every other account and month. Deflated at the
+    /// end of the month.
+    /// </summary>
+    public Amount Tax { get; init; }
 
     /// <summary>
     /// The result the account's engine reported this month, or <see langword="null"/> when it didn't run: for a mortgage

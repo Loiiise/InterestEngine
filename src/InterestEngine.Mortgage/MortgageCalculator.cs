@@ -37,8 +37,9 @@ namespace InterestEngine.Mortgage;
 /// payments after it are recalculated, so an extra repayment lowers them and keeps the end of the term.
 /// </para>
 /// <para>
-/// With a <see cref="MortgageOptions.Taxation"/>, the owner's income tax is settled in the last month of every tax year.
-/// The interest of every part within its interest deduction months is deductible. The deductible interest of the year
+/// The interest of every part within its interest deduction months is deductible, and every month reports it, taxed or
+/// not. With a <see cref="MortgageOptions.Taxation"/>, the owner's income tax is settled in the last month of every tax
+/// year: the deductible interest of the year
 /// and the imputed rent on the home value of the year change the income tax on the owner's own income, under the rules
 /// of the calendar year, and that change is the tax benefit of the year. The home value, the incomes and the tax amounts
 /// follow their indexation with the inflation of the calculation, so every scenario and random run is taxed its own way.

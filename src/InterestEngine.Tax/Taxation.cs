@@ -17,7 +17,8 @@ namespace InterestEngine.Tax;
 /// and give the capital taxes twice the allowance. Every engine also works out its taxes on its own, against the own
 /// income alone, so the taxes of one person's engines aren't combined: a mortgage and a pension in the same year don't
 /// share the brackets their deductions fall in, and every pot has the whole allowance of a capital tax and its own
-/// losses.
+/// losses. A calculation of several engines together can settle their income tax in one go instead, from the same
+/// <see cref="TaxYear"/>.
 /// </para>
 /// </remarks>
 public sealed record Taxation
@@ -59,6 +60,33 @@ public sealed record Taxation
     /// <summary>Whether the person is at the state pension age in a calendar year.</summary>
     /// <param name="year">The calendar year.</param>
     public bool AtStatePensionAge(int year) => StatePensionYear is { } statePensionYear && year >= statePensionYear;
+
+    /// <summary>
+    /// The first tax year of a calculation: year 1, in calendar year <see cref="StartYear"/>, with every amount as given
+    /// and its own income standing in for last year's.
+    /// </summary>
+    /// <remarks>
+    /// It works out the deduction limit of the year with <see cref="TaxSystem.PensionDeductionLimit"/>, so an exception
+    /// that formula throws comes through. Check the taxation with <see cref="Validate"/> first.
+    /// </remarks>
+    public TaxYear FirstTaxYear() => throw new NotImplementedException();
+
+    /// <summary>
+    /// The tax year after another: the tax amounts follow <see cref="TaxSystem.AmountsIndexation"/> and every income its
+    /// own <see cref="Income.Indexation"/> with the inflation of the year before, and the own income of that year becomes
+    /// last year's.
+    /// </summary>
+    /// <param name="year">The year before, one of this taxation's.</param>
+    /// <param name="inflationRate">The inflation over <paramref name="year"/>.</param>
+    /// <remarks>
+    /// It works out the deduction limit of the year with <see cref="TaxSystem.PensionDeductionLimit"/>, so an exception
+    /// that formula throws comes through.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="year"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="year"/> has another number of incomes than this taxation, so it isn't one of its years.
+    /// </exception>
+    public TaxYear NextTaxYear(TaxYear year, decimal inflationRate) => throw new NotImplementedException();
 
     /// <summary>Checks the taxation and its <see cref="System"/>.</summary>
     /// <param name="paramName">The name of the parameter the taxation came in, for the exceptions.</param>

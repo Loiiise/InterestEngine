@@ -23,7 +23,9 @@ public sealed record PotAccount : PlanAccount<CompoundInterestPeriodResult>
     /// <summary>
     /// The pot's settings: its rate, fixed or a range, and its interest rate convention. It must be monthly
     /// (<see cref="Period.Month"/>), leave its contribution, contribution increase and contribution inflation linkage at 0,
-    /// and leave its inflation and taxation unset.
+    /// and leave its inflation and taxation unset. In a taxed plan its <see cref="CompoundInterestOptions.AssetClass"/>
+    /// decides the taxes on capital of <see cref="PlanOptions.Taxation"/> it pays; without one, as for a loan, it is
+    /// untaxed.
     /// </summary>
     public required CompoundInterestOptions Options { get; init; }
 

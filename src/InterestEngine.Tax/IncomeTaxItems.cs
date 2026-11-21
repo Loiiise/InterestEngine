@@ -21,6 +21,13 @@ public readonly record struct IncomeTaxItems
     /// <summary>The value of the own home, on which <see cref="OwnHomeTax.ImputedRent"/> is charged.</summary>
     public decimal HomeValue { get; init; }
 
+    /// <summary>
+    /// The months of the year in which the home was the own home, from 0 to 12: the imputed rent on
+    /// <see cref="HomeValue"/> counts for that part of the year (naar tijdsgelang). <see langword="null"/> (the default)
+    /// counts the whole year.
+    /// </summary>
+    public int? OwnHomeMonths { get; init; }
+
     /// <summary>The interest on the debt for the own home that is deductible this year.</summary>
     public decimal DeductibleInterest { get; init; }
 }

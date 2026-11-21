@@ -22,7 +22,9 @@ namespace InterestEngine.Plan;
 public sealed record MortgageAccount : PlanAccount<MortgagePeriodResult>
 {
     /// <summary>
-    /// The mortgage's settings: its loan parts, rates and terms. It must leave its inflation and taxation unset.
+    /// The mortgage's settings: its loan parts, rates and terms. It must leave its inflation and taxation unset. In a taxed
+    /// plan the interest within its deduction months is deducted from the income when its home is the own home; its home
+    /// value is ignored, as the home's value counts.
     /// </summary>
     public required MortgageOptions Options { get; init; }
 

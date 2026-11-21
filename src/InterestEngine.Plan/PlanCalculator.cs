@@ -2,6 +2,7 @@ using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
 using InterestEngine.Mortgage;
 using InterestEngine.Pension;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Plan;
 
@@ -24,11 +25,12 @@ namespace InterestEngine.Plan;
 /// <list type="number">
 /// <item>At the start of every year after the first, every amount follows its indexation with the inflation of the year
 /// before: the items of the cash flow, the reserve, the amounts of the rules and the goals, and the values of the
-/// homes.</item>
+/// homes. In a taxed plan the tax year moves on with them.</item>
 /// <item>The milestones are checked, in order. A <see cref="HomePurchase"/> that is reached pays its own funds from its
 /// pots, takes out the mortgages of its home, and adds the home.</item>
 /// <item>Every mortgage works out its payment of the month, due at its end.</item>
-/// <item>The income comes in and the spending goes out of cash, and so do the repayments of every <see cref="Repay"/>;
+/// <item>The income comes in, with the net own income of the taxation when the cash flow asks for it, and the spending
+/// goes out of cash, and so do the repayments of every <see cref="Repay"/>;
 /// the mortgage payments are set aside. What cash can't pay, the <see cref="PlanOptions.Withdrawals"/> refill, in order;
 /// anything still missing takes cash below zero.</item>
 /// <item>Every <see cref="Save"/>, and in the first month of a year every <see cref="ContributeToPension"/>, takes its
@@ -36,6 +38,9 @@ namespace InterestEngine.Plan;
 /// <item>Cash, every pot and every mortgage calculate the month, and in the last month of a year every pension its year.
 /// The plan's money moves at the start of the month, so it earns, or misses, the month's interest; the payments of the
 /// mortgages and the payouts of the pensions move at its end.</item>
+/// <item>In a taxed plan, at the end of the last month of a year, the taxed pots and cash pay their taxes on capital,
+/// and cash pays, or gets back, what the plan's items change in the year's income tax, the taxes on the homes that
+/// aren't the own home, and the taxes on the gains the pots' withdrawals realized.</item>
 /// </list>
 /// <para>
 /// The starting amount of a calculation is what cash holds at the start; every account starts with its own balance. The
@@ -91,7 +96,8 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// value or yearly cost share of a home, the costs share of a purchase, or the starting balance of a pension is
     /// negative; a real target, or the amount of its item, is not positive, or it takes fewer than one year; a share is not
     /// above 0 and at most 1; a down payment share is not from 0 to 1; a repayment or the principal of a mortgage is not
-    /// positive; or the options of a pot, a mortgage or a pension have a value out of range.
+    /// positive; the options of a pot, a mortgage or a pension have a value out of range; a value of the taxation is out of
+    /// range; or a taxed plan gives cash or a pot an asset class that isn't a defined value.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>: the cash options, the cash flow, a list or an item in it is <see langword="null"/>;
@@ -105,11 +111,21 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <see cref="PlanOptions.Withdrawals"/> names an account that isn't one of the accounts, or names one twice; a
     /// <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target; a purchase with own
     /// funds has no pots to pay them from; a window or milestone waits for a milestone that isn't one of the milestones,
-    /// or a milestone for one that isn't before it; or a rate is a range and no <paramref name="rateSelector"/> is given.
+    /// or a milestone for one that isn't before it; the taxation is invalid (see <see cref="Taxation.Validate"/>); the
+    /// cash flow takes the net income of a taxation the plan doesn't have; a <see cref="ContributeToPension"/> without an
+    /// amount has no taxation whose system has a deduction limit; or a rate is a range and no
+    /// <paramref name="rateSelector"/> is given.
     /// </exception>
     public PlanCalculator(PlanOptions options, IRateSelector? rateSelector = null)
     {
         Validate(options, rateSelector);
+        if (options.Taxation is not null
+            || options.CashFlow.NetIncomeFromTaxation
+            || options.Allocation.Any(rule => rule is ContributeToPension { YearlyAmount: null }))
+        {
+            throw new NotImplementedException();
+        }
+
         Options = options;
         _rateSelector = rateSelector ?? FixedRates.Instance;
 
