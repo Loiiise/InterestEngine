@@ -64,6 +64,13 @@ public class HomeValidationTests
         });
 
     [Fact]
+    public void Rejects_a_mortgage_with_a_home_value_of_its_own() =>
+        RejectOwnedMortgage<ArgumentException>(OwnedMortgage() with
+        {
+            Options = OwnedMortgage().Options with { HomeValue = 200_000m },
+        });
+
+    [Fact]
     public void Rejects_a_mortgage_with_an_undefined_repayment_type() =>
         RejectOwnedMortgage<ArgumentOutOfRangeException>(OwnedMortgage() with
         {

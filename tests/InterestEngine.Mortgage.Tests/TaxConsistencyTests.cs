@@ -124,6 +124,19 @@ public class TaxConsistencyTests
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Runs))]
+    public void The_imputed_rent_is_charged_on_the_home_value_reported(RepaymentType repaymentType, bool withAdditionalPart)
+    {
+        // The Dutch imputed rent is 0.35 % of a home value below €1,350,000.
+        var results = new MortgageCalculator(Options(repaymentType, withAdditionalPart)).CalculatePeriods(Borrowed, Months);
+
+        foreach (var result in results.Where(result => Period.Month.IsLastPeriodOfYear(result.PeriodNumber)))
+        {
+            result.ImputedRent.Nominal.ShouldBeApproximately(0.0035m * result.HomeValue.Nominal);
+        }
+    }
+
     [Fact]
     public void A_scenario_is_taxed_like_a_calculator_with_its_rates()
     {

@@ -81,6 +81,36 @@ public class ConsistencyTests
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Runs))]
+    public void The_home_value_moves_once_a_year_and_the_equity_follows_from_it(
+        RepaymentType repaymentType,
+        int? fixedRatePeriod,
+        bool withAdditionalPart)
+    {
+        // The home value rises by 1 % a year and half the inflation of the year before.
+        const decimal homeValue = 350_000m;
+        var options = Options(repaymentType, fixedRatePeriod, withAdditionalPart) with
+        {
+            HomeValue = homeValue,
+            HomeValueIndexation = new Indexation { AnnualIncrease = 0.01m, InflationLinkage = 0.5m },
+        };
+
+        var results = new MortgageCalculator(options).CalculatePeriods(Borrowed, Months);
+
+        for (var index = 0; index < results.Count; index++)
+        {
+            var result = results[index];
+            var expected = index == 0 ? homeValue
+                : index % 12 == 0 ? results[index - 1].HomeValue.Nominal * 1.01m * (1m + 0.5m * InflationOfYear(results, index / 12))
+                : results[index - 1].HomeValue.Nominal;
+            result.HomeValue.Nominal.ShouldBeApproximately(expected);
+            result.HomeValue.Real.ShouldBeApproximately(result.HomeValue.Nominal / result.PriceIndex);
+            result.Equity.Nominal.ShouldBeApproximately(result.HomeValue.Nominal - result.ClosingBalance.Nominal, homeValue);
+            result.Equity.Real.ShouldBeApproximately(result.HomeValue.Real - result.ClosingBalance.Real, homeValue);
+        }
+    }
+
     [Fact]
     public void The_calculator_can_be_reused()
     {
@@ -109,7 +139,13 @@ public class ConsistencyTests
         RepaymentType repaymentType,
         int? fixedRatePeriod,
         bool withAdditionalPart) =>
-        Mortgages.Calculator(
+        new(Options(repaymentType, fixedRatePeriod, withAdditionalPart));
+
+    private static MortgageOptions Options(
+        RepaymentType repaymentType,
+        int? fixedRatePeriod,
+        bool withAdditionalPart) =>
+        Mortgages.Options(
             repaymentType,
             0.045m,
             termInMonths: 96,
@@ -119,4 +155,10 @@ public class ConsistencyTests
             additionalParts: withAdditionalPart
                 ? [Mortgages.Part(50_000m, RepaymentType.InterestOnly, 0.05m, termInMonths: 60, fixedRatePeriodInMonths: 24)]
                 : null);
+
+    /// <summary>The inflation over a year of the calculation, from the price index at its end and at its start.</summary>
+    /// <param name="results">The results of at least that year.</param>
+    /// <param name="year">The year, from 1.</param>
+    private static decimal InflationOfYear(IReadOnlyList<MortgagePeriodResult> results, int year) =>
+        results[year * 12 - 1].PriceIndex / (year == 1 ? 1m : results[(year - 1) * 12 - 1].PriceIndex) - 1m;
 }
