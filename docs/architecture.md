@@ -1,0 +1,220 @@
+# Architecture
+
+How the projects fit together, and the patterns every engine follows. Read [README.md](README.md) first for the
+vocabulary.
+
+## Layers
+
+```
+Core  ←  Tax  ←  CompoundInterest, Mortgage, Pension  ←  Plan
+```
+
+- **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
+  period is calculated, and how scenarios and random runs work.
+- **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3). It depends only on Core
+  (for `Indexation`).
+- **The engines** (compound interest, mortgage, pension) each calculate one financial product and use Tax for their
+  own tax treatment.
+- **Plan** runs several engines together for one household.
+
+Nothing depends on Plan, and the engines don't depend on each other.
+
+## The engine contract
+
+Every engine implements `IInterestEngine<TResult>` (Core):
+
+```csharp
+Period Period { get; }
+TResult CalculateFinal(decimal startingAmount, int periods);
+TResult CalculateFinal(decimal startingAmount, IReadOnlyList<PeriodInput> periods);
+IReadOnlyList<TResult> CalculatePeriods(decimal startingAmount, int periods);
+IReadOnlyList<TResult> CalculatePeriods(decimal startingAmount, IReadOnlyList<PeriodInput> periods);
+IInterestSimulation<TResult> StartSimulation(decimal startingAmount);
+```
+
+`StartSimulation` returns an `IInterestSimulation<TResult>`: a step-by-step calculation with `Next(PeriodInput?)`,
+`Adjust(decimal)`, `Results` and `PeriodsCompleted`. The batch methods simply run a fresh simulation
+(`SimulationExtensions.Run`), so a step-by-step run and `CalculatePeriods` always give identical results; tests check
+this for every engine.
+
+A `PeriodInput` can, for one period:
+
+- override the interest rate and the inflation, as fixed rates or ranges;
+- add a deposit or withdrawal at the start of the period (`AdjustmentAtStart`) or at its end (`AdjustmentAtEnd`).
+
+`Adjust` adds to the start of the next period and accumulates.
+
+What the starting amount means differs per engine:
+
+| Engine | Starting amount |
+|---|---|
+| Pot | its balance |
+| Mortgage | the amount borrowed |
+| Pension | the capital both routes start with |
+| Plan | the cash at the start |
+
+## One scenario or four
+
+Each engine has two calculators:
+
+- **`…Calculator`** follows *one* scenario and returns `TResult : PeriodResult`. It takes an optional `IRateSelector`.
+  Without one it accepts fixed rates only and throws for a range.
+- **`Scenario…Calculator`** derives from `ScenarioInterestEngine<TResult>`, which takes a factory
+  `selector => new …Calculator(options, selector)`. It builds four engines, each with a `ScenarioRateSelector`, and
+  runs them in lock-step. Each period returns a `ScenarioResult<TResult>` with `Minimum`, `Maximum`, `Average` and
+  `RandomRuns` (`Random` is run 0, to illustrate a single path).
+  - The random engine runs every random run as a separate simulation of the same engine instance.
+  - The random runs take turns on one random source in a fixed order, so the same seed and number of runs reproduce
+    the same results.
+
+A percentile of one figure in one period comes from `RandomRuns.Distribution(r => …)`. A line through the 10th
+percentile of every period is a band, not a path: the runs at the 10th percentile differ from period to period.
+
+## Rate selection
+
+An `IRateSelector` starts one `IRatePath` per simulation (`StartPath(period)`). The path's `Next(interestRate,
+inflationRate)` is called once per period and returns the concrete `PeriodRates`. Whatever carries over between periods
+(where a random rate currently is) lives in the path, so it never leaks between calculations.
+
+| Selector / path | Picks |
+|---|---|
+| `FixedRateSelector` (internal, the default) | fixed rates; throws for a range |
+| `ScenarioRateSelector`, `Minimum` | lowest interest, highest inflation |
+| `ScenarioRateSelector`, `Maximum` | highest interest, lowest inflation |
+| `ScenarioRateSelector`, `Average` | midpoints |
+| `ScenarioRateSelector`, `Random`, `RateMovement.Independent` | fresh uniform values every period |
+| `ScenarioRateSelector`, `Random`, any other `RateMovement` (default: correlation 0.7, persistence 0.8 a year) | values that move together and slowly; every period's value is still uniform over its range |
+| `AnnualRateSelector` | wraps another selector: picks the *annual* value first, then converts it to a rate per period |
+
+Picking before converting keeps the meaning of an annual range: 0–10 % a year averages 5 % a year.
+
+**A path picks first.** Every engine asks its path for the rates before it changes anything, and a path that rejects a
+rate is left as it was. So a `Next` that throws, for a range without a selector, leaves the simulation untouched.
+
+## Writing a simple engine: `InterestEngineBase<TResult>`
+
+A one-balance engine derives from `InterestEngineBase<TResult>` (Core), which runs the periods, picks the rates and
+works out the real values. It has two hooks:
+
+- `GetScheduledAdjustment(PeriodContext context)`: the engine's own deposits or payments for the period, at its start
+  and end, on top of those passed in. The context holds what is known before calculating:
+  - the period number and the opening balance;
+  - the period's interest and inflation rates;
+  - the inflation of the year before (`PreviousYearInflationRate`);
+  - the adjustments passed in;
+  - the previous result.
+- `CreateResult(PeriodResult result, PeriodContext context, PeriodAdjustment scheduled)`: turns the calculated figures
+  into the engine's own result record.
+
+The period itself is always calculated the same way:
+
+```
+balance before interest = opening + adjustments at start (passed in + scheduled)
+interest                = balance before interest × period rate
+closing                 = balance before interest + interest + adjustments at end
+price index             = previous index × (1 + period inflation)
+```
+
+The internal engines are built this way:
+
+- `CompoundInterestCalculator` (the pot), and `StandardInterestEngine` (Core's plain engine);
+- `MortgagePartCalculator`, one loan part;
+- `PotCalculator`, one route of a pension.
+
+Anything an engine must remember across periods is carried *in its results*, read back through `context.Previous`, not
+in the engine:
+- `CompoundInterestPeriodResult.PlannedContribution`, the basis of next year's raise;
+- `TaxPosition`, the state of the capital taxes.
+
+## Engines built from engines
+
+Three engines combine several inner engines. They implement `IInterestEngine<TResult>` directly, with a simulation of
+their own:
+
+| Engine | Inner engines |
+|---|---|
+| `MortgageCalculator` | one `MortgagePartCalculator` per loan part |
+| `PensionCalculator` | two `PotCalculator`s: the pension pot and the alternative |
+| `PlanCalculator` | cash and every pot (`CompoundInterestCalculator`), every mortgage (`MortgageCalculator`), every pension (`PensionCalculator`) |
+
+They share one pattern, which keeps every inner engine in the same market:
+
+1. The outer simulation starts **one** rate path.
+2. Every period it asks that path **once** for the rates.
+3. It hands them to each inner engine as **fixed** rates in a `PeriodInput`.
+4. The inner engines are built with a selector that accepts fixed rates only, so they never draw random numbers of
+   their own.
+
+As a result every loan part, both pension routes and every account of a plan see the same inflation, also in a random
+run. A combined engine with one inner engine reproduces the standalone engine exactly, same seed included. The plan has
+several rate ranges (savings, investments, mortgage follow-up rate, pension return), so its path picks one *position*
+from 0 to 1 and places every range at it: all rates move together, as one market factor.
+
+An outer engine that runs its own loop works out the inflation of the year before from its own results with
+`PeriodResultExtensions.PreviousYearInflationRate(results, period)`. It's the same figure `InterestEngineBase` puts in
+`PeriodContext`.
+
+## Stateless calculators, stateful simulations
+
+A calculator holds only its checked settings, and every calculation's state lives in its simulation. This is what
+lets `ScenarioInterestEngine` run 1,000 random runs on one engine instance, and lets callers reuse a calculator
+freely. A simulation is not thread-safe; a calculator can be shared.
+
+## Results and money
+
+- Every result derives from `PeriodResult` and adds its own figures. The specialized record's constructor
+  takes the calculated `PeriodResult` (`[SetsRequiredMembers]`).
+- Money is an `Amount(Nominal, Real)`, deflated at the moment it moves (start or end of the period).
+- Results compare by value, nested collections included, so tests can compare whole runs with `ShouldBe`.
+- Every result carries running totals (`TotalAdjustments`, `TotalInterest`, and per engine `TotalPayments`,
+  `TotalTax` …).
+- Every result of every period of every run is kept. 1,000 runs of 360 months is about 100 MB of plain
+  `PeriodResult`s; a plan with several accounts holds several times that.
+
+## Taxes across the projects
+
+The **Tax** project defines the rules and the calculations; it keeps no state.
+
+- `TaxSystem` holds one country's rules over calendar years.
+- `Taxation` describes one taxpayer.
+- `TaxYear` is the bookkeeping of one year: how far amounts and incomes have grown, the own income, and the rules that
+  apply.
+- `CapitalTaxPosition` is the state of the capital taxes on one pot: cost basis, losses carried forward, the figures of
+  the year.
+
+Each **engine** owns its tax step and settles it once a year, at the end of the last period of every calculation year:
+
+| Engine | Tax step | What it does |
+|---|---|---|
+| `CompoundInterestCalculator` | capital taxes (box 3) of its asset class | carries a `CapitalTaxPosition` in its results |
+| `MortgageCalculator` | `HomeOwnerTax` (internal) | the interest deduction and the imputed rent, against the owner's own income |
+| `PensionCalculator` | `PensionTax` (internal) | deducts contributions, taxes payouts, and taxes the alternative in box 3 |
+| `PlanCalculator` | one joint income tax per year for all its pensions and its own home; box 3 per pot | gives the pots its taxation, so their engines settle box 3 themselves |
+
+Engines calculated on their own each tax against the own income alone, so two engines don't share brackets; the plan's
+joint calculation is the exception. Tax amounts are in money of the first year of the calculation and grow with
+`TaxSystem.AmountsIndexation`, using the calculation's own inflation, so every scenario is taxed its own way. See
+[tax.md](tax.md).
+
+## Validation and exceptions
+
+Every constructor validates all of its options up front and throws:
+
+- `ArgumentNullException` for a missing argument;
+- `ArgumentOutOfRangeException` for a value out of range (a negative amount, a share above 1, an undefined enum
+  value);
+- `ArgumentException` for an invalid combination (a range without a selector, a rule naming an account that isn't in
+  the plan).
+
+After construction, `Next` throws only when a path rejects a rate passed in, or when the pension's contribution callback
+returns a negative amount. Either way the simulation is left as it was.
+
+## Determinism
+
+- **Seeded runs.** `SystemRandomSource(seed)` gives reproducible runs; without a seed they're unpredictable.
+- **Fixed rates draw nothing** under the independent movement, so adding a fixed-rate account doesn't change the
+  random draws of the others.
+- **Moving paths keep drawing.** A path under a moving `RateMovement` draws both shocks every period, so its hidden
+  positions keep moving even under fixed rates.
+- **Same seed, same markets.** Two plans with the same seed see the same markets, so strategies can be compared run by
+  run.

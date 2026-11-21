@@ -1,0 +1,158 @@
+# InterestEngine.Core
+
+The foundation every engine builds on: what an engine is, how rates and periods work, how scenarios and random runs are
+calculated, and a base class for one-balance engines. It has no dependencies and knows nothing about money products or
+taxes. Read [architecture.md](architecture.md) for how the pieces fit together; this page is the tour of the types.
+
+## Engines and simulations
+
+| Type | What it is |
+|---|---|
+| `IInterestEngine<TResult>` | An engine: `Period`, `CalculateFinal`, `CalculatePeriods` (by a number of periods or one `PeriodInput` per period), `StartSimulation`. |
+| `IInterestSimulation<TResult>` | One step-by-step calculation: `Next(PeriodInput?)`, `Adjust(decimal)`, `Results`, `PeriodsCompleted`. Not thread-safe. |
+| `SimulationExtensions.Run` | Runs a simulation for *n* periods or over a list of inputs; the batch methods of every engine use it. |
+| `PeriodInput` | Changes for one period: `InterestRate` and `InflationRate` overrides (each a `Rate?`), `AdjustmentAtStart`, `AdjustmentAtEnd`. |
+| `InterestEngineBase<TResult>` | Base class for one-balance engines: picks rates, schedules adjustments, calculates the period, deflates. See below. |
+| `StandardInterestEngine` | The plain engine on `InterestEngineOptions` (`Period`, `InterestRate` and `InflationRate`, both per period): it schedules nothing and returns `PeriodResult`. |
+| `ScenarioInterestEngine<TResult>` | Runs an engine for all four scenarios and every random run. See below. |
+| `ScenarioInterestEngine` | The scenario engine for `StandardInterestEngine`. |
+
+`Adjust(amount)` deposits (positive) or withdraws (negative) at the start of the next period and adds up over several
+calls; in a scenario simulation it applies to every scenario and every run.
+
+## Results
+
+`PeriodResult` is the outcome of one period in one scenario. It is a record with value equality, and every engine's
+result derives from it.
+
+| Property | Meaning |
+|---|---|
+| `PeriodNumber` | From 1. |
+| `InterestRate`, `InflationRate` | The rates *per period* that were applied. |
+| `RealInterestRate` | (1 + interest) / (1 + inflation) − 1 (Fisher). |
+| `PriceIndex` | Product of (1 + inflation) up to the end of this period; 1 at the start of the calculation. |
+| `OpeningBalance`, `Adjustment`, `Interest`, `ClosingBalance` | Opening + adjustment + interest = closing, nominal. |
+| `TotalAdjustments`, `TotalInterest` | Running sums up to and including this period. |
+
+`Amount(Nominal, Real)` is a money figure in money of the moment, and divided by the price index of that moment. Money
+moved at the start of a period is deflated by the index at the start; interest, money at the end and balances by the
+index at the end. So real values don't add up exactly.
+
+## Periods and rates
+
+- **`Period`**: `Year` or `Month`. `PeriodExtensions` gives:
+  - `PeriodsPerYear()`, which is 1 or 12;
+  - `YearOf(periodNumber)`, the calculation year, from 1, counted from the first period;
+  - `IsFirstPeriodOfYear(n)` and `IsLastPeriodOfYear(n)`.
+- **`Rate`**: a fraction, fixed or a range.
+  - `Rate.Fixed(r)` and `Rate.Range(min, max)`;
+  - `IsRange`, `Minimum`, `Maximum`;
+  - every rate must be above −100 %, and `default(Rate)` is fixed 0 %.
+- **`AnnualRateConvention`**: how an annual rate becomes a rate per period.
+  - `Effective`: twelve months compound to exactly the annual rate. A month gets (1 + annual)^(1/12) − 1, worked out
+    in decimal by Newton's method.
+  - `Nominal`: annual / 12, the way mortgage interest is charged.
+- **`AnnualRates.ToPeriodRate(annual, period, convention)`**: the conversion itself.
+
+## Rate selection and scenarios
+
+| Type | What it does |
+|---|---|
+| `IRateSelector` | `StartPath(period)` starts one `IRatePath` per simulation. |
+| `IRatePath` | `Next(interestRate, inflationRate)` picks the `PeriodRates` of the next period; called once per period. A path that rejects a rate throws `ArgumentException` and stays as it was. |
+| `ScenarioRateSelector(scenario, randomSource?, movement?)` | Picks the way one `Scenario` does. A fixed rate is returned as it is. |
+| `AnnualRateSelector(rateSelector?, interestRateConvention)` | Picks the *annual* value with another selector, then converts it: interest by the convention, inflation always effective. Every public engine with annual options uses one inside. |
+| `Scenario` | `Minimum` (lowest interest with highest inflation), `Maximum` (the reverse), `Average` (midpoints), `Random`. |
+| `RateMovement` | How the random rates move. See below. |
+| `RandomScenarioOptions` | `Runs` (1,000 by default) and `Movement` (`RateMovement.Default`). |
+| `IRandomSource`, `SystemRandomSource(seed?)` | Random fractions in [0, 1). A seed makes the runs reproducible. |
+
+**`RateMovement`** sets how the rates of `Random` move:
+
+- `RateMovement.Independent`: fresh uniform values every period, which carry nothing over.
+- `RateMovement.Default`: correlation 0.7 and persistence 0.8.
+  - **Correlation** (−1 to 1): how strongly interest follows inflation.
+  - **Persistence** (0 to 1, per year): how much of a rate's distance from the middle of its range is left a year
+    later. At 0.8 a distance halves in about 3 years. It is per year, so monthly and yearly engines behave alike.
+
+  The moving path keeps a hidden standard-normal position per rate and places the rate in its range by the normal
+  CDF, so every period's value is still uniform over the range. Whatever the movement, a range means the same; only
+  how values depend on each other and on earlier periods changes.
+
+About the scenarios:
+
+- `Minimum` and `Maximum` are about rates, not outcomes: they take the least and the most favourable rate in *every*
+  period, so they usually lie far outside the random runs.
+- With contributions linked to inflation the nominal order can flip, because `Minimum` raises contributions the most;
+  the real order always holds.
+
+## Scenario engines, random runs and statistics
+
+`ScenarioInterestEngine<TResult>(createEngine, randomSource?, randomOptions?)`:
+
+- calls `createEngine(selector)` once per scenario, each time with that scenario's `ScenarioRateSelector`;
+- runs `Minimum`, `Maximum` and `Average` once, and the random engine once per run, all in lock-step;
+- passes every `Adjust` and `PeriodInput` to all of them;
+- lets the random runs take turns on one random source in a fixed order, so a seeded source reproduces the results.
+
+Each period gives a `ScenarioResult<TResult>`:
+
+| Member | Meaning |
+|---|---|
+| `Minimum`, `Maximum`, `Average` | The results of those scenarios. |
+| `RandomRuns` | A `RandomRuns<TResult>`: the result of every run, in order, with value equality. |
+| `Random` | Run 0, one path to illustrate; not a statistic. |
+| indexer `[Scenario]` | Gives the result of a scenario; `Random` gives run 0. |
+
+`RandomRuns<TResult>.Distribution(r => figure)` gives a `Distribution` over the runs:
+
+- `Values` (sorted), `Count`, `Lowest`, `Highest`, `Mean`, `Median`;
+- `Percentile(p)`, interpolated linearly as Excel's `PERCENTILE.INC` does.
+
+## Building an engine on `InterestEngineBase<TResult>`
+
+```csharp
+public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selector = null)
+    : InterestEngineBase<MyResult>(options, selector)
+{
+    protected override PeriodAdjustment GetScheduledAdjustment(PeriodContext context) =>
+        new(AtStart: 100m, AtEnd: 0m);   // e.g. deposit 100 at the start of every period
+
+    protected override MyResult CreateResult(PeriodResult result, PeriodContext context, PeriodAdjustment scheduled) =>
+        new MyResult(result) { /* figures of your own */ };
+}
+```
+
+- The constructor rejects a range when no selector is given (`FixedRateSelector.RangeMessage`).
+- `GetScheduledAdjustment` is called once per period, after the rates are picked and before anything is calculated.
+  Its `PeriodContext` gives:
+  - `PeriodNumber` and `OpeningBalance`;
+  - the period's `InterestRate` and `InflationRate`;
+  - `PreviousYearInflationRate`, the same for every period of a year and 0 in the first year;
+  - `PassedInAdjustment`: the `Adjust` calls plus the `PeriodInput` adjustments;
+  - `Previous`, the previous result.
+- `CreateResult` receives the calculated `PeriodResult`, the same context, and what was scheduled.
+- State that must survive to the next period belongs in your result, readable through `context.Previous`.
+
+## Helpers
+
+| Type | What it does |
+|---|---|
+| `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
+| `PeriodResultExtensions.PreviousYearInflationRate(results, period)` | The inflation over the year before the next period, from a list of results: the index at the start of this year divided by the index at the start of the previous year, minus 1. Engines with their own loop use it. |
+| `PeriodAdjustment(AtStart, AtEnd)` | Deposits or withdrawals at the start and end of a period. |
+| `PeriodRates(InterestRate, InflationRate)` | The rates a path picked. |
+
+## Where to look in the code
+
+`src/InterestEngine.Core/`:
+
+| File | What's in it |
+|---|---|
+| `InterestEngineBase.cs` | The period calculation and the simulation. |
+| `ScenarioInterestEngine.cs` | The scenario engine and the plain `ScenarioInterestEngine`. |
+| `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. |
+| `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
+
+The tests in `tests/InterestEngine.Core.Tests` include closed-form checks, Monte Carlo checks of the random paths, and
+`TestSupport/Oracle.cs`.
