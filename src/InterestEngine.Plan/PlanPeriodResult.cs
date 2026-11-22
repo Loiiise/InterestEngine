@@ -67,8 +67,9 @@ public sealed record PlanPeriodResult : PeriodResult
     /// <summary>
     /// The taxes paid this month, as a positive amount, and below zero for a refund: in the last month of a year, what
     /// the plan's items change in the income tax (<see cref="PlanIncomeTax.Settlement"/>, the fiscal partner's
-    /// included), and the taxes on capital of the pots, cash and the homes. 0 in every other month and in an untaxed
-    /// plan. Deflated at the end of the month.
+    /// included), the household's taxes on capital (<see cref="PlanCapitalTax.Tax"/>), and the taxes on the gains the pots'
+    /// withdrawals realized. All of it is paid from cash. 0 in every other month and in an untaxed plan. Deflated at the
+    /// end of the month.
     /// </summary>
     public Amount Taxes { get; init; }
 
@@ -85,6 +86,12 @@ public sealed record PlanPeriodResult : PeriodResult
     /// a plan without a partner.
     /// </summary>
     public PlanIncomeTax? PartnerIncomeTax { get; init; }
+
+    /// <summary>
+    /// The household's taxes on capital (box 3) for the year, in its last month: one calculation of everything it holds,
+    /// minus its debts, settled from cash. <see langword="null"/> in every other month and in an untaxed plan.
+    /// </summary>
+    public PlanCapitalTax? CapitalTax { get; init; }
 
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>

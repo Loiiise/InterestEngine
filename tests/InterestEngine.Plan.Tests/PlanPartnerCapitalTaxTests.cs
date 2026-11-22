@@ -1,9 +1,9 @@
 namespace InterestEngine.Plan.Tests;
 
 // With a fiscal partner, the taxes on capital are those of the household's capital split equally between the partners, each
-// with their own allowance and brackets: every amount of the capital taxes counts twice, the allowance, the brackets and the
-// loss threshold. That holds for the pots, cash and the homes that aren't the own home. A tax of 1 % on wealth keeps the
-// hand-checked values round.
+// with their own allowance and brackets: every amount of the capital taxes counts twice, the allowance, the brackets, the
+// loss threshold and the debt threshold. That holds for the pots, cash and the homes that aren't the own home, and their
+// debts. A tax of 1 % on wealth keeps the hand-checked values round.
 public class PlanPartnerCapitalTaxTests
 {
     private static readonly TaxSystem WealthAbove50000 =
@@ -15,9 +15,9 @@ public class PlanPartnerCapitalTaxTests
         var savings = Plans.Pot("Sparen", startingBalance: 150_000m).Taxed(AssetClass.Savings);
 
         Calculate(Single(WealthAbove50000) with { Accounts = [savings] }, 0m, 12)[11]
-            .Accounts[savings].Tax.Nominal.ShouldBe(1_000m);
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(1_000m);
         Calculate(Partners(WealthAbove50000) with { Accounts = [savings] }, 0m, 12)[11]
-            .Accounts[savings].Tax.Nominal.ShouldBe(500m);
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(500m);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class PlanPartnerCapitalTaxTests
 
         // 200,000 at 1 % and 100,000 at 2 %, where one taxpayer pays 1 % on 100,000 and 2 % on 200,000.
         Calculate(Partners(system) with { Accounts = [savings] }, 0m, 12)[11]
-            .Accounts[savings].Tax.Nominal.ShouldBe(4_000m);
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(4_000m);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class PlanPartnerCapitalTaxTests
 
         // A deemed return of 1 % on 200,000 and 5 % on 100,000: 7,000, taxed at 50 %.
         Calculate(Partners(system) with { Accounts = [savings] }, 0m, 12)[11]
-            .Accounts[savings].Tax.Nominal.ShouldBe(3_500m);
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(3_500m);
     }
 
     [Fact]
@@ -77,8 +77,25 @@ public class PlanPartnerCapitalTaxTests
 
         var result = Calculate(Partners(system) with { Accounts = [investments] }, 0m, 12)[11];
 
-        result.Of(investments).ShouldNotBeNull().TaxPosition.ShouldNotBeNull()
-            .LossesCarriedForward[0].ShouldBeApproximately(200m, 1_000m);
+        result.CapitalTax.ShouldNotBeNull().LossesCarriedForward.Nominal.ShouldBeApproximately(200m, 1_000m);
+    }
+
+    // Debts of 20,000 above a threshold of 5,000 for one taxpayer, and of 10,000 for two.
+    [Fact]
+    public void With_a_partner_the_debt_threshold_is_twice_as_high()
+    {
+        var savings = Plans.Pot("Sparen", startingBalance: 100_000m).Taxed(AssetClass.Savings);
+        var loan = Plans.Pot("Lening", startingBalance: -20_000m);
+        var system = new TaxSystem
+        {
+            Savings = [PlanTaxes.Wealth(0.01m)],
+            Debts = [new DebtDeduction { Threshold = 5_000m }],
+        };
+
+        Calculate(Single(system) with { Accounts = [savings, loan] }, 0m, 12)[11]
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(850m);
+        Calculate(Partners(system) with { Accounts = [savings, loan] }, 0m, 12)[11]
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(900m);
     }
 
     [Fact]
@@ -89,7 +106,7 @@ public class PlanPartnerCapitalTaxTests
             150_000m,
             12)[11];
 
-        result.Cash.Tax.Nominal.ShouldBe(500m);
+        result.CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(500m);
         result.Taxes.Nominal.ShouldBe(500m);
     }
 
@@ -109,7 +126,7 @@ public class PlanPartnerCapitalTaxTests
         var system = new TaxSystem { Savings = [PlanTaxes.Wealth(0.01m)] };
 
         Calculate(Partners(system) with { Accounts = [savings] }, 0m, 12)[11]
-            .Accounts[savings].Tax.Nominal.ShouldBe(1_000m);
+            .CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBe(1_000m);
     }
 
     public static TheoryData<AssetClass, decimal> Pots =>
@@ -139,8 +156,8 @@ public class PlanPartnerCapitalTaxTests
 
         for (var month = 12; month <= 72; month += 12)
         {
-            together[month - 1].Of(household).ShouldNotBeNull().Tax.Nominal.ShouldBeApproximately(
-                2m * alone[month - 1].Of(half).ShouldNotBeNull().Tax.Nominal,
+            together[month - 1].CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBeApproximately(
+                2m * alone[month - 1].CapitalTax.ShouldNotBeNull().Tax.Nominal,
                 10_000_000m);
         }
     }

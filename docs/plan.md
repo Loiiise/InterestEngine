@@ -32,7 +32,7 @@ var investments = new PotAccount
     Name = "Beleggingen",
     Options = new() { Period = Period.Month, AnnualInterestRate = Rate.Range(-0.02m, 0.10m), AssetClass = AssetClass.Investments },
 };
-var carLoan = new LoanAccount                                   // an annuity over 48 months; loans are untaxed
+var carLoan = new LoanAccount                                   // an annuity over 48 months; a debt in box 3
 {
     Name = "Autolening", Principal = 15_000m,
     Options = new() { Period = Period.Month, AnnualInterestRate = Rate.Fixed(0.07m), TermInPeriods = 48 },
@@ -151,7 +151,8 @@ Windows (`From`/`Until` of items and rules) include the month of `From` and stop
   - The plan never withdraws from a pot below zero.
   - A loan pot has no term or payment of its own: a `Repay` rule pays it off. A loan with a term or a fixed payment is
     a `LoanAccount`.
-  - Its `Options.AssetClass` decides its box 3 in a taxed plan; without one (a loan, say) it is untaxed.
+  - In a taxed plan its `Options.AssetClass` makes it one of the household's holdings in box 3. Without one it is
+    untaxed, and a box 3 debt in a year it starts below zero, as a loan pot does.
 - **`LoanAccount`** (`Options`: `LoanOptions`; `Principal`): a loan with a term or a fixed payment of its own, such as
   a personal loan, a car loan or a revolving credit (see [loan.md](loan.md)).
   - Its options must be monthly and leave the inflation unset.
@@ -160,7 +161,7 @@ Windows (`From`/`Until` of items and rules) include the month of `From` and stop
   - Its payment is handled like a mortgage's: set aside before any optional rule, paid from cash at the end of the
     month, and covered by `Withdrawals`.
   - Its rate, fixed or a range, is placed at the plan's market position like every rate.
-  - It is untaxed, as box 3 doesn't count debts yet.
+  - In a taxed plan it is a box 3 debt; its interest isn't deductible in the income tax.
   - A loan taken out during the plan isn't covered: no milestone borrows.
 - **`PensionAccount`** (`Options`: `PensionOptions`; `StartingBalance`): a lijfrente running from plan year 1, so its
   accumulation and payout years are plan years. A plan can hold several. `HeldByPartner` makes it the fiscal partner's
@@ -293,22 +294,29 @@ fiscal partners adds the partner's calculation (see Fiscal partners below).
 
   What that changes in the tax on the own income alone (the settlement) is paid from cash, or refunded into it.
   Mortgages of other homes aren't deductible.
-- **Taxes on capital (box 3).**
-  - **Pots.** Each pot with an asset class gets the plan's taxation in its engine and pays the taxes of its class
-    itself: those on what it holds come from the pot at the year end, and those on realized gains come from cash.
-  - **Cash** with an asset class pays only the taxes on what it holds, because moving money out of cash isn't a sale.
-  - **Homes.** A home that isn't the own home pays the real estate taxes from cash, from the first 1 January it is
-    owned; its mortgages don't lower them.
-  - **Loans** pay nothing and lower nothing: box 3 doesn't count debts yet, and their interest isn't deductible.
+- **Taxes on capital (box 3).** One calculation a year for the household (`TaxSystem.CapitalTaxOn`, see
+  [tax.md](tax.md)), with one allowance and one tariff, paid from cash. It is reported in `PlanPeriodResult.CapitalTax`.
+  - **Holdings.** Every pot and cash with an asset class, and every home that isn't the own home, from the first
+    1 January it is owned. Each counts with what it held on 1 January and its return of the year: its interest, or for a
+    home its change in value. Money the plan moves in and out isn't a return. Cash calculates December after the taxes,
+    as it pays them, so the plan works out cash's December interest beforehand the way its engine does.
+  - **Debts.** The loans, the pots without an asset class that start the year below zero, and the mortgages of the homes
+    that aren't the own home, with what they owe on 1 January and the interest charged during the year. How much of it
+    counts is up to the system's debt rules: the Dutch preset counts the debts above €3,800 until 2028, and from 2029 the
+    interest on all of them. A mortgage taken out during a year counts from the next 1 January, and its interest at once.
+    The own home's mortgages count in the income tax instead.
+  - **Losses** carried forward are the household's, from year to year.
+  - **Realized gains.** Each pot's engine keeps only the taxes on the gains its withdrawals realize; the plan pays them
+    from cash. Cash pays none, because moving money out of cash isn't a sale.
+  - **No account pays from itself**, so a pot emptied during a year counts with what it held on 1 January, and cash pays.
 - **The engines run untaxed.** The pension and mortgage engines inside the plan run untaxed: `Of(pension).TaxRefund`
   and `Of(mortgage).TaxBenefit` stay 0, though `Of(mortgage).DeductibleInterest` is filled. The joint figures are in
-  `PlanPeriodResult.IncomeTax`.
+  `PlanPeriodResult.IncomeTax` and `PlanPeriodResult.CapitalTax`.
 
 Left out:
-- every pot, cash and every home has its own allowance, where box 3 has one for all together (with a partner, each
-  has twice its own);
-- debts don't lower box 3;
-- a pot emptied during a year still owes box 3 on what it held, which can take it slightly below zero;
+- the parts of the own home's mortgages that aren't deductible, which box 3 counts as debts;
+- cash below zero as a debt;
+- under the bill, the realized gain on real estate keeps an allowance of its own, and debts don't lower it;
 - refunds come at the year end, not monthly through a provisional assessment.
 
 ### Fiscal partners
@@ -341,10 +349,10 @@ var options = new PlanOptions
     earner: under the Dutch rules a partner whose general tax credit still phases out can gain more from the
     deduction, and once the Wet Hillen is gone the imputed rent of a paid-off home costs less at the lower rate.
   - Each partner's settlement is paid from cash, or refunded into it.
-- **Box 3, every amount doubled.** Pots, cash and homes that aren't the own home are taxed with every amount of the
-  capital taxes twice as high: the allowance, the brackets of the tariff and of a deemed return, and the loss
-  threshold. That is exactly the tax of half the capital for each partner, and because the rates only rise with the
-  amount, half each is the split that leaves the least tax.
+- **Box 3, every amount doubled.** The household's box 3 is calculated with every amount of the capital taxes twice as
+  high: the allowance, the brackets of the tariff and of a deemed return, the loss threshold and the debt threshold.
+  That is exactly the tax of half the capital and half the debts for each partner, and because the rates only rise
+  with the amount, half each is the split that leaves the least tax.
 - **Net income.** With `NetIncomeFromTaxation` both partners' net incomes come in.
 
 Left out: splitting the own home between the partners, and tax credits one partner passes on to the other.
@@ -364,16 +372,18 @@ Left out: splitting the own home between the partners, and tax credits one partn
 | `Accounts` | A `PlanAccountResults`: every account in the order of `PlanOptions.Accounts`, then the mortgages (homes owned from the start, then purchases in milestone order). Index it by account. |
 | `HomeValue` | Every home owned at the end of the month. |
 | `Milestones` | A `ReachedMilestones`: those reached this month. |
-| `Taxes` | All taxes of the month, refunds below zero: in month 12 the settlement (both partners') plus box 3 of pots, cash and homes. |
+| `Taxes` | All taxes of the month, refunds below zero, all paid from cash: in month 12 the settlement (both partners'), the household's box 3, and the pots' taxes on realized gains. |
 | `IncomeTax` | A `PlanIncomeTax` in month 12 of a taxed plan, `null` otherwise. It holds `OwnIncome`, `DeductedContributions`, `TaxablePayouts`, `ImputedRent`, `DeductibleInterest`, `ExcessImputedRentDeduction`, `TaxableIncome`, `Tax`, `TaxOnOwnIncome` and `Settlement`. With a fiscal partner, the first taxpayer's. |
 | `PartnerIncomeTax` | The fiscal partner's `PlanIncomeTax` in month 12, `null` otherwise and without a partner. The own-home figures are filled in the years the partner takes the own home. |
+| `CapitalTax` | A `PlanCapitalTax` in month 12 of a taxed plan, `null` otherwise: the household's box 3, also with a fiscal partner. It holds `Capital` and `Debts` (on 1 January, the debts before any threshold), `DebtInterest` and `Return` (of the year), `TaxableAmount`, `Tax` and `LossesCarriedForward`. |
 | `Of(account)` | The account engine's own typed result: every month for pots and loans, from the purchase for mortgages, month 12 for pensions, `null` otherwise. A mortgage's own result has no home value: `HomeValue` 0 and `Equity` minus the debt. |
 
 **`PlanAccountResult`** is one account as the plan sees it. Mortgages and loans count below zero. Its fields are
-`Account`, `OpeningBalance`, `Deposits`, `Withdrawals`, `Interest`, `ClosingBalance`, `Tax` (what a pot paid from
-itself) and `EngineResult`, with:
+`Account`, `OpeningBalance`, `Deposits`, `Withdrawals`, `Interest`, `ClosingBalance` and `EngineResult`, with:
 
-> opening + deposits − withdrawals + interest − tax = closing.
+> opening + deposits − withdrawals + interest = closing.
+
+No account pays a tax from itself: the plan pays every tax from cash.
 
 - A mortgage's `Withdrawals` are what it borrowed, and its `Deposits` its payments.
 - A loan's `Deposits` are its payments, and its `Withdrawals` are 0: it starts at minus its principal.
@@ -399,6 +409,8 @@ Beyond each account's own options:
 - **Rules.** A `Save` with `PaidFrom` has an amount or a target.
 - **Taxes.**
   - The taxation is valid.
+  - Its rules on holdings that apply in the same year agree across the asset classes, as box 3 shares one allowance and
+    one tariff: one per class, differing only in their deemed return. Rules on realized gains aren't checked.
   - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit.
   - Asset classes are defined values (checked only in a taxed plan).
   - A fiscal partner needs a taxation, is a valid taxation, and has the same system and start year; two systems are
@@ -426,15 +438,15 @@ Beyond each account's own options:
 
 | File | What's in it |
 |---|---|
-| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, loans, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, `CashTaxation`, and `ForPartners`, the doubled capital taxes of fiscal partners. |
+| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, loans, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, `GainsTaxation`, the taxes on realized gains a pot's engine keeps, and `ForPartners`, the doubled capital taxes of fiscal partners. |
 | `PlanCalculator.Validation.cs` | Every check, in the order the exceptions are documented. |
-| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`, `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct` (per taxpayer), `GrowPension`, `SettleYear` (one calculation per taxpayer and the choice of the own home) and `Report`. |
+| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`/`StartCapitalYear` (the box 3 figures on 1 January), `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct` (per taxpayer), `GrowPension`, `SettleYear` (one income tax per taxpayer, the choice of the own home, and `CapitalTaxOf`, the household's box 3) and `Report`. |
 | `Moment.cs` | Moments and windows. |
 | `PlanAccountResults.cs`, `ReachedMilestones.cs` | Collections with value equality. |
 
 The tests in `tests/InterestEngine.Plan.Tests` cover:
 - one area per file: cash flow, saving, repaying, withdrawals, milestones, homes, purchases, mortgages, loans, pensions,
-  the three tax areas (income tax, capital taxes, max out), net income, validation, and fiscal partners (income tax,
+  the tax areas (income tax, capital taxes and their debts, max out), net income, validation, and fiscal partners (income tax,
   pensions, capital taxes, validation);
 - parity with the standalone engines;
 - generated consistency suites (`FullPlanConsistencyTests`, `TaxedPlanConsistencyTests`, `PartnerPlanConsistencyTests`).

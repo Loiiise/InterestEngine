@@ -261,6 +261,59 @@ public class TaxSystemValidationTests
             Investments = [ValidRule(taxBase) with { LossThreshold = 500m }],
         }.Validate());
 
+    [Fact]
+    public void A_system_with_debt_rules_is_valid() =>
+        Should.NotThrow(() => (Dutch2026.System with
+        {
+            Debts = [Dutch2026.Box3Debts with { UntilYear = 2028 }, Dutch2026.Debts2029 with { FromYear = 2029 }],
+        }).Validate());
+
+    [Fact]
+    public void Accepts_a_debt_rule_without_threshold_or_deemed_return() =>
+        Should.NotThrow(() => new TaxSystem { Debts = [new DebtDeduction()] }.Validate());
+
+    [Fact]
+    public void Rejects_a_missing_debt_list_or_rule()
+    {
+        Should.Throw<ArgumentException>(() => new TaxSystem { Debts = null! }.Validate());
+        Should.Throw<ArgumentException>(() => new TaxSystem { Debts = [null!] }.Validate());
+    }
+
+    [Fact]
+    public void Rejects_debt_rules_that_overlap() =>
+        Should.Throw<ArgumentException>(() => new TaxSystem
+        {
+            Debts = [Dutch2026.Box3Debts with { UntilYear = 2028 }, Dutch2026.Debts2029 with { FromYear = 2028 }],
+        }.Validate());
+
+    [Fact]
+    public void Rejects_a_debt_rule_whose_years_are_wrong()
+    {
+        Should.Throw<ArgumentException>(() => new TaxSystem
+        {
+            Debts = [Dutch2026.Box3Debts with { FromYear = 2028, UntilYear = 2027 }],
+        }.Validate());
+        Should.Throw<ArgumentOutOfRangeException>(() => new TaxSystem
+        {
+            Debts = [Dutch2026.Box3Debts with { FromYear = 0 }],
+        }.Validate());
+    }
+
+    [Fact]
+    public void Rejects_a_negative_debt_threshold() =>
+        Should.Throw<ArgumentOutOfRangeException>(() => new TaxSystem
+            {
+                Debts = [Dutch2026.Box3Debts with { Threshold = -1m }],
+            }.Validate("options"))
+            .ParamName.ShouldBe("options");
+
+    [Fact]
+    public void Rejects_a_negative_deemed_return_on_debts() =>
+        Should.Throw<ArgumentOutOfRangeException>(() => new TaxSystem
+        {
+            Debts = [Dutch2026.Box3Debts with { DeemedReturn = -0.01m }],
+        }.Validate());
+
     [Theory]
     [MemberData(nameof(Bases))]
     public void The_valid_rules_of_these_tests_are_valid(CapitalTaxBase taxBase) =>

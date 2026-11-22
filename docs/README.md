@@ -22,7 +22,7 @@ stop. The pages name the files to open when you do need the code.
 | [loan.md](loan.md) | `InterestEngine.Loan`: a loan with a term or a fixed payment, such as a personal loan or a revolving credit. |
 | [mortgage.md](mortgage.md) | `InterestEngine.Mortgage`: a Dutch mortgage built from loans, with fixed-rate periods, the home value and the mortgage interest deduction. |
 | [pension.md](pension.md) | `InterestEngine.Pension`: a lijfrente next to investing the same money elsewhere, with its tax treatment. |
-| [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3, and the Dutch preset. |
+| [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3 and the debts that lower it, and the Dutch preset. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
 
 ## The solution
@@ -153,10 +153,6 @@ Once a feature is implemented, ask the maintainer whether the pages in `docs/` t
 
 ## Not covered (yet)
 
-A web interface, and these follow-up issues of the plan:
-
-- one box 3 allowance shared by all pots;
-- selling a home;
-- debts in box 3.
+A web interface, and one follow-up issue of the plan: selling a home.
 
 Each page lists what its part leaves out.
