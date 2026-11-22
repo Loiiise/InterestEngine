@@ -179,6 +179,7 @@ public sealed class LoanCalculator : InterestEngineBase<LoanPeriodResult>
             Period = options.Period,
             InterestRate = options.AnnualInterestRate,
             InflationRate = options.AnnualInflationRate,
+            Currency = options.Currency,
         };
     }
 

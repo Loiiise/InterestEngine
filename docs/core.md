@@ -13,7 +13,7 @@ taxes. Read [architecture.md](architecture.md) for how the pieces fit together; 
 | `SimulationExtensions.Run` | Runs a simulation for *n* periods or over a list of inputs; the batch methods of every engine use it. |
 | `PeriodInput` | Changes for one period: `InterestRate` and `InflationRate` overrides (each a `Rate?`), `AdjustmentAtStart`, `AdjustmentAtEnd`. |
 | `InterestEngineBase<TResult>` | Base class for one-balance engines: picks rates, schedules adjustments, calculates the period, deflates. See below. |
-| `StandardInterestEngine` | The plain engine on `InterestEngineOptions` (`Period`, `InterestRate` and `InflationRate`, both per period): it schedules nothing and returns `PeriodResult`. |
+| `StandardInterestEngine` | The plain engine on `InterestEngineOptions` (`Period`, `InterestRate` and `InflationRate`, both per period, and `Currency`): it schedules nothing and returns `PeriodResult`. |
 | `ScenarioInterestEngine<TResult>` | Runs an engine for all four scenarios and every random run. See below. |
 | `ScenarioInterestEngine` | The scenario engine for `StandardInterestEngine`. |
 
@@ -29,6 +29,7 @@ Summaries below). It is a record with value equality, and every engine's result 
 |---|---|
 | `PeriodNumber` | From 1; for a summary, the last period it covers. |
 | `PeriodCount`, `FirstPeriodNumber` | How many periods the result covers (1 for every engine's result) and the first of them. |
+| `Currency` | The currency of every amount in the result: that of the engine that calculated it. Required. |
 | `InterestRate`, `InflationRate` | The rates *per period* that were applied; for a summary, compounded over its periods. |
 | `RealInterestRate` | (1 + interest) / (1 + inflation) − 1 (Fisher). |
 | `PriceIndex` | Product of (1 + inflation) up to the end of this period; 1 at the start of the calculation. |
@@ -53,6 +54,7 @@ type that covers them all, as if they were one longer period. It works for every
 | `InterestRate`, `InflationRate` | Compounded, Π(1 + rate) − 1: the rate over the whole span, not per year. A year of months at 5 % a year gives 5 %; thirty years give about 332 %. |
 | `RealInterestRate` | Worked out from the compounded rates by Fisher. |
 | `PeriodNumber`, `PeriodCount`, `FirstPeriodNumber` | The last period, the number of periods, the first. |
+| `Currency` | The first period's. |
 
 - Opening + adjustment + interest = closing still holds, and in a summary from period 1 on every summed figure equals
   the last period's running total.
@@ -178,12 +180,15 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
   - `Previous`, the previous result.
 - `CreateResult` receives the calculated `PeriodResult`, the same context, and what was scheduled.
 - State that must survive to the next period belongs in your result, readable through `context.Previous`.
+- The result's `Currency` comes from the options' `Currency`. An engine that builds a `PeriodResult` itself sets it,
+  as it is required.
 - Override `Combine` in your result too, so its results can be summarized (see Summaries).
 
 ## Helpers
 
 | Type | What it does |
 |---|---|
+| `Currency` | The currency an engine calculates in; only `EUR` so far. Every engine's options have a `Currency` (`EUR` unless set) and every result carries it. Converting and comparing currencies, and checking that a currency is a defined value, are left out. |
 | `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
 | `Annuity.Payment(balance, rate, periods)` | The level payment at the end of every period that pays off a balance in a number of periods at a rate per period. It can't overflow for long terms or extreme rates, and at 0 %, or a rate too small to matter, it splits the balance evenly. The loan (so every mortgage part too) and the pension pot use it. |
 | `PeriodResultExtensions.Summarize(results)` | One result for the results of consecutive periods, or one scenario result for consecutive scenario results; see Summaries. |

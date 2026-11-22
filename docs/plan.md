@@ -449,6 +449,10 @@ Beyond each account's own options:
 
 - **The plan owns the money.** Engines keep their own schedules (mortgage payments, pension payouts), but the plan makes
   every other deposit and withdrawal. Accounts with contributions of their own are rejected.
+- **One currency per plan.** The plan calculates in `PlanOptions.Currency` (`EUR` unless set): its cash, its own
+  result and the holdings of the household's box 3 are in it. Each account's engine calculates in the currency of the
+  account's own options. Checking that it is the plan's, and accounts in other currencies, wait for currency
+  conversion; with `EUR` the only currency, they can't differ.
 - **Rules are plain data**, with no callbacks, so a web form can build a plan.
 - **One market factor** for all rate ranges. Separate correlations per account would need a Core change.
 - **Commitments come before choices.** Spending, repayments, and mortgage and loan payments are paid before any

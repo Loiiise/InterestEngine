@@ -89,4 +89,7 @@ public sealed record PensionOptions
     /// <see cref="AssetClass.Investments"/> unless set.
     /// </summary>
     public AssetClass AlternativeAssetClass { get; init; } = AssetClass.Investments;
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

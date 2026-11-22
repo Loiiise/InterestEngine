@@ -20,4 +20,7 @@ public sealed record InterestEngineOptions
     /// <see cref="PeriodInput"/> overrides it. <see langword="null"/> means 0 %.
     /// </summary>
     public Rate? InflationRate { get; init; }
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

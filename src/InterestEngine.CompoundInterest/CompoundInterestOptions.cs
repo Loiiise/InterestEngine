@@ -75,4 +75,7 @@ public sealed record CompoundInterestOptions
     /// is taxed, and ignored when it isn't.
     /// </summary>
     public AssetClass? AssetClass { get; init; }
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

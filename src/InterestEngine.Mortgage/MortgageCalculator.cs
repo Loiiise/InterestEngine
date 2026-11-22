@@ -107,7 +107,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 options.TermInMonths,
                 options.FixedRatePeriodInMonths,
                 options.InterestDeductionMonths,
-                convention),
+                convention,
+                options.Currency),
             .. options.AdditionalParts.Select(part => CreatePart(
                 part.Principal,
                 part.RepaymentType,
@@ -115,7 +116,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 part.TermInMonths,
                 part.FixedRatePeriodInMonths,
                 part.InterestDeductionMonths,
-                convention)),
+                convention,
+                options.Currency)),
         ];
         _additionalPrincipal = _parts.Sum(part => part.Principal ?? 0m);
         _tax = options.Taxation is { } taxation ? new HomeOwnerTax(taxation) : null;
@@ -308,7 +310,8 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         int termInMonths,
         int? fixedRatePeriodInMonths,
         int? interestDeductionMonths,
-        AnnualRateConvention convention) =>
+        AnnualRateConvention convention,
+        Currency currency) =>
         new(
             new LoanCalculator(new LoanOptions
             {
@@ -317,6 +320,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
                 InterestRateConvention = convention,
                 RepaymentType = ToLoanRepaymentType(repaymentType),
                 TermInPeriods = termInMonths,
+                Currency = currency,
             }),
             principal,
             annualInterestRate,
@@ -338,12 +342,13 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <param name="debts">The debt of every part before interest.</param>
     private static MortgagePeriodResult Combine(LoanPeriodResult[] parts, decimal[] debts)
     {
-        // Every part shares the inflation, so the inflation and the price index are those of the main part.
+        // Every part shares the inflation and the currency, so they and the price index are those of the main part.
         var main = parts[0];
         var interestRate = AverageRate(parts, debts);
         var figures = new PeriodResult
         {
             PeriodNumber = main.PeriodNumber,
+            Currency = main.Currency,
             InterestRate = interestRate,
             InflationRate = main.InflationRate,
             RealInterestRate = (1m + interestRate) / (1m + main.InflationRate) - 1m,

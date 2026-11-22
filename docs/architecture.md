@@ -159,6 +159,10 @@ run. A combined engine with one inner engine reproduces the standalone engine ex
 several rate ranges (savings, investments, mortgage follow-up rate, pension return), so its path picks one *position*
 from 0 to 1 and places every range at it: all rates move together, as one market factor.
 
+The currency goes the same way, as one engine calculates in one currency: the mortgage gives its own to every loan part,
+the pension to both pots, and the plan to its cash. A plan's accounts keep the currency of their own options, which the
+plan doesn't check yet; with `EUR` the only currency, they can't differ.
+
 An outer engine that runs its own loop works out the inflation of the year before from its own results with
 `PeriodResultExtensions.PreviousYearInflationRate(results, period)`. It's the same figure `InterestEngineBase` puts in
 `PeriodContext`.
@@ -174,6 +178,10 @@ freely. A simulation is not thread-safe; a calculator can be shared.
 - Every result derives from `PeriodResult` and adds its own figures. The specialized record's constructor
   takes the calculated `PeriodResult` (`[SetsRequiredMembers]`).
 - Money is an `Amount(Nominal, Real)`, deflated at the moment it moves (start or end of the period).
+- **Currency.** An engine calculates in one `Currency`, set on its options (`EUR` unless set). `PeriodResult.Currency`
+  says which, for every amount in the result, so an `Amount` has none of its own. It is `required`, so an engine that
+  builds a `PeriodResult` itself can't forget it; `InterestEngineBase` copies it from its options. A summary keeps it.
+  Nothing converts or compares currencies yet.
 - Results compare by value, nested collections included, so tests can compare whole runs with `ShouldBe`.
 - Every result carries running totals (`TotalAdjustments`, `TotalInterest`, and per engine `TotalPayments`,
   `TotalTax` …).
@@ -218,6 +226,9 @@ Engines calculated on their own each tax against the own income alone, so two en
 joint calculation is the exception. Tax amounts are in money of the first year of the calculation and grow with
 `TaxSystem.AmountsIndexation`, using the calculation's own inflation, so every scenario is taxed its own way. See
 [tax.md](tax.md).
+
+What an engine hands to a tax calculation says its currency: an `Income` and a `CapitalHolding` each have a `Currency`
+(`EUR` unless set). The amounts of a `TaxSystem` have none: they are in euros, as the Dutch preset is.
 
 ## Validation and exceptions
 

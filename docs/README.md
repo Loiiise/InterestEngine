@@ -65,6 +65,10 @@ These words mean the same thing in every project.
   the **price index** at the moment the money moves: money at the start of a period uses the index at its start,
   everything else the index at its end. Real values therefore don't add up exactly; the gap is purchasing power lost to
   inflation.
+- **Currency.** Every engine calculates in one currency, the `Currency` on its options: `EUR` unless set, and the
+  only one so far. Every amount it takes and returns is in it, and every result says which it is
+  (`PeriodResult.Currency`), so an `Amount` carries no currency of its own. Engines built from engines hand their
+  currency to the engines inside them.
 - **Adjustments.** Deposits (positive) and withdrawals (negative) from outside: `simulation.Adjust(amount)` or a
   `PeriodInput` with `AdjustmentAtStart` / `AdjustmentAtEnd`. Money at the start of a period earns that period's
   interest; money at the end doesn't.
@@ -161,6 +165,7 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 ## Not covered (yet)
 
-A web interface, and one follow-up issue of the plan: selling a home.
+A web interface; one follow-up issue of the plan: selling a home; and converting money between currencies, or between
+the money of different years beyond the real values every result already has.
 
 Each page lists what its part leaves out.

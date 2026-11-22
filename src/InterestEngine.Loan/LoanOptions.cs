@@ -49,4 +49,7 @@ public sealed record LoanOptions
     /// which work their payment out from the debt and the term.
     /// </summary>
     public decimal? Payment { get; init; }
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

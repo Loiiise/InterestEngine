@@ -28,6 +28,7 @@ yearly. The plan uses it for every pot and for cash.
 | `ContributionInflationLinkage` | 0 to 1: the share of last year's inflation the contribution follows. |
 | `Taxation` | A `Taxation` to pay box 3; `null` leaves the pot untaxed. |
 | `AssetClass` | `Savings`, `Investments` or `RealEstate`: which capital taxes of the system apply. Required when taxed, ignored otherwise. |
+| `Currency` | The currency of every amount, which every result carries; `EUR` unless set. |
 
 ## How a period goes
 

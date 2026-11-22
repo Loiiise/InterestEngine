@@ -1,3 +1,5 @@
+using InterestEngine.Core;
+
 namespace InterestEngine.Tax;
 
 /// <summary>One holding of a taxpayer in <see cref="CapitalTaxItems"/>: what it holds, and its figures of the year.</summary>
@@ -7,4 +9,8 @@ namespace InterestEngine.Tax;
 /// <see cref="CapitalTaxYear.Return"/>. <see cref="CapitalTaxYear.RealizedGain"/> isn't used, as the taxes on realized
 /// gains stay with each holding.
 /// </param>
-public readonly record struct CapitalHolding(AssetClass AssetClass, CapitalTaxYear Year);
+public readonly record struct CapitalHolding(AssetClass AssetClass, CapitalTaxYear Year)
+{
+    /// <summary>The currency of the figures in <see cref="Year"/>. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
+}

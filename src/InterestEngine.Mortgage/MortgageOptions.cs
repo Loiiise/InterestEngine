@@ -100,4 +100,7 @@ public sealed record MortgageOptions
     /// before. <see cref="Indexation.Inflation"/> unless set.
     /// </summary>
     public Indexation HomeValueIndexation { get; init; } = Indexation.Inflation;
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }
