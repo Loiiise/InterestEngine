@@ -78,6 +78,11 @@ These words mean the same thing in every project.
 - **Results.** Every period returns an immutable record derived from `PeriodResult`, with value equality. A result
   carries opening balance, adjustment, interest and closing balance (opening + adjustment + interest = closing), the
   rates and price index of the period, and running totals.
+- **Summaries.** `results.Summarize()` turns the results of consecutive periods into one result of the same type, as one
+  longer period: money that moves is summed, balances and running totals come from the first or the last period, and
+  the rates are compounded over the whole span, not per year. It works for every engine, and for scenario results run
+  by run, so a distribution over a summary is one over whole runs. `months.Chunk(12).Select(year => year.Summarize())`
+  gives the years.
 - **Validation.** Every calculator checks its options in its constructor and throws `ArgumentNullException`,
   `ArgumentOutOfRangeException` or `ArgumentException`, as the XML docs of each constructor list in full.
 
@@ -103,6 +108,9 @@ var results = new ScenarioCompoundInterestCalculator(options, new SystemRandomSo
 var last = results[^1];
 var median = last.RandomRuns.Distribution(result => result.ClosingBalance.Real).Median;
 var worstCase = last.Minimum.ClosingBalance.Real;   // every month at 2 % with 3 % inflation
+
+var whole = results.Summarize();                     // the 360 months as one result, run by run
+var medianInterest = whole.RandomRuns.Distribution(result => result.Interest.Real).Median;
 ```
 
 Every engine works the same way: build the options, pick a calculator, and call `CalculatePeriods`, `CalculateFinal`
@@ -149,7 +157,7 @@ dotnet test --project tests/InterestEngine.Plan.Tests
 2. The new types with `NotImplementedException` stubs, and a test suite that fails on the new paths only.
 3. The implementation, without changing the tests.
 
-Once a feature is implemented, ask the maintainer whether the pages in `docs/` that describe it should be updated.
+Once a feature is implemented, the pages in `docs/` that describe it are updated on the same branch.
 
 ## Not covered (yet)
 

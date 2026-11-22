@@ -74,6 +74,11 @@ carried from period to period in each result's `TaxPosition`. See [tax.md](tax.m
 
 The contribution figures are deflated at the moment the contribution is due: the start or the end of the period.
 
+In a summary of several periods (`Summarize`, see [core.md](core.md)), `Contribution`, `Shortfall`,
+`PlannedContribution` and `Tax` are summed, and `TotalTax`, `DeferredTax` and `TaxPosition` are the last period's. Twelve
+monthly results summarize to the year: at 5 % a year the summary's `InterestRate` is 5 %, and without contributions it
+equals the result of a yearly pot.
+
 ## Example
 
 ```csharp
@@ -96,4 +101,5 @@ var taxPaid = years[^1].TotalTax.Nominal;
 | Location | What's there |
 |---|---|
 | `CompoundInterestCalculator.cs` | Everything, in its private `Taxed` method: how a taxed period unfolds, step by step (adjustments passed in, contribution, interest, holdings tax, end adjustments, gains tax). |
+| `CompoundInterestPeriodResult.cs` | The result, and how its figures combine in a summary. |
 | `tests/InterestEngine.CompoundInterest.Tests` | Holdings taxes, realized-gain taxes, withdrawals, linkage, and an oracle in `TestSupport`. |

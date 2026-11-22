@@ -132,6 +132,15 @@ charged, and `Adjustment` is the adjustments passed in minus the payment.
 `InterestRate` is the parts' monthly rates averaged by the debt each had before interest. Amounts paid at the end of
 the month, the home value and the equity are deflated at its end.
 
+In a summary of several months (`Summarize`, see [core.md](core.md)):
+- the payments, `DeductibleInterest`, `ImputedRent`, `ExcessImputedRentDeduction`, `TaxBenefit` and `NetPayment` are
+  summed;
+- the running totals, `HomeValue` and `Equity` are the last month's;
+- every loan part is summarized as a loan.
+
+The tax figures only show when the span holds the last month of a tax year. The `InterestRate` is compounded over the
+months: what one euro of debt cost over the whole span.
+
 ## Example
 
 ```csharp
@@ -157,5 +166,6 @@ var equityAfterTenYears = months[119].Average.Equity.Real;
 |---|---|
 | `MortgageCalculator.cs` | The monthly loop, the parts and their rates, the home value, and the tax step. |
 | `InterestEngine.Loan/LoanCalculator.cs` | The payment of one part (see [loan.md](loan.md)). |
+| `MortgagePeriodResult.cs` | The result, and how its figures and parts combine in a summary. |
 | `HomeOwnerTax.cs` | The yearly settlement; internal, built on `TaxYear`. It gets the home value from the monthly loop. |
 | `tests/InterestEngine.Mortgage.Tests` | Includes `CostExampleTests` (worked cost examples), `HomeValueTests` (the home value on its own, untaxed), `LoanParityTests` (every part equals the standalone loan it describes) and an oracle in `TestSupport`. |

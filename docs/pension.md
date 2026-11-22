@@ -100,6 +100,10 @@ Left out:
 
 Contributions are deflated at the start of the year; payouts and taxes at its end.
 
+In a summary of several years (`Summarize`, see [core.md](core.md)), the contributions, payouts and their tax figures
+are summed, the running totals and `Advantage` are the last year's, the `Alternative` is summarized the same way, and
+the return is compounded over the years.
+
 ## Example
 
 ```csharp
@@ -125,4 +129,5 @@ var advantageAtTheEnd = years[^1].RandomRuns.Distribution(r => r.Advantage.Real)
 | `PensionCalculator.cs` | The yearly loop over both routes, and the tax step. |
 | `PotCalculator.cs` | One route's contributions, payouts (an annuity from Core's `Annuity.Payment`, as the loan uses) and the alternative's capital taxes. |
 | `PensionTax.cs` | The deduction and payout tax; internal, built on `TaxYear`. |
+| `PensionPeriodResult.cs`, `PotPeriodResult.cs` | The results, and how their figures combine in a summary. |
 | `tests/InterestEngine.Pension.Tests` | Includes an oracle in `TestSupport`. |

@@ -177,6 +177,16 @@ freely. A simulation is not thread-safe; a calculator can be shared.
 - Results compare by value, nested collections included, so tests can compare whole runs with `ShouldBe`.
 - Every result carries running totals (`TotalAdjustments`, `TotalInterest`, and per engine `TotalPayments`,
   `TotalTax` …).
+- **Summaries.** `PeriodResultExtensions.Summarize` folds the results of consecutive periods into one result of the
+  same type, as one longer period. The rules live with the figures:
+  - `PeriodResult` has a protected virtual `Combine(next)` for the base figures, and every result record overrides it
+    for its own: `new X(base.Combine(next)) { … }`.
+  - Nested results (loan parts, the pension's alternative, the plan's cash and accounts) combine through `Summarize`
+    again.
+  - There's no reflection, because a name can't tell a flow from a figure of a moment: `HomeValue`, `Equity`,
+    `DeferredTax` and `Advantage` are amounts that must not be summed.
+  - `PeriodCount` and `FirstPeriodNumber` say which periods a result covers, so summaries of summaries are checked to
+    follow on. A derived result that doesn't override `Combine` can't be summarized.
 - Every result of every period of every run is kept. 1,000 runs of 360 months is about 100 MB of plain
   `PeriodResult`s; a plan with several accounts holds several times that.
 
