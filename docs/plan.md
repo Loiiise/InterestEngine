@@ -8,7 +8,7 @@ A household plan, month by month: one household's money moves over time across s
 - an income and spending pattern;
 - **milestones** such as a savings goal or buying a home;
 - **rules** that decide where the money goes;
-- optionally the household's **taxes**.
+- optionally the household's **taxes**, for one taxpayer or for two **fiscal partners**.
 
 It reports the household's net worth and every account, in every scenario and random run.
 
@@ -113,7 +113,7 @@ The **starting amount** of a calculation is the cash at the start.
 | `Rent` | Paid only in months without an own home. |
 | `LivingCosts` | Always paid: food, energy, insurance (*kosten van levensonderhoud*). |
 | `OtherExpenses` | A list of other spending. |
-| `NetIncomeFromTaxation` | When true, a twelfth of the year's gross `Taxation.Income`, minus the income tax on it alone, comes in every month as one more income. |
+| `NetIncomeFromTaxation` | When true, a twelfth of the year's gross `Taxation.Income`, minus the income tax on it alone, comes in every month as one more income; with a fiscal partner, the partner's net income too. |
 
 Each **`CashFlowItem`**:
 - has a `MonthlyAmount` in money of year 1;
@@ -163,7 +163,8 @@ Windows (`From`/`Until` of items and rules) include the month of `From` and stop
   - It is untaxed, as box 3 doesn't count debts yet.
   - A loan taken out during the plan isn't covered: no milestone borrows.
 - **`PensionAccount`** (`Options`: `PensionOptions`; `StartingBalance`): a lijfrente running from plan year 1, so its
-  accumulation and payout years are plan years. A plan can hold several.
+  accumulation and payout years are plan years. A plan can hold several. `HeldByPartner` makes it the fiscal partner's
+  (see Taxes below).
 
 The plan decides every deposit and withdrawal and shares its inflation and taxation with the accounts. So an account's
 options must leave its own contributions at 0, and its inflation and taxation unset.
@@ -221,8 +222,9 @@ month's result lists it in `Milestones`.
 - **`ContributeToPension`** (`Account`; `YearlyAmount`; `AmountIndexation`; `PaidFrom`) is optional too.
   - In the **first month of every plan year** in its window that is one of the pension's accumulation years, it
     contributes from cash above the reserve, then from `PaidFrom`.
-  - Without a `YearlyAmount` it **maxes out**: it contributes the year's deduction limit minus what earlier
-    contributions that year took of it. That needs a taxation with a `PensionDeductionLimit`.
+  - Without a `YearlyAmount` it **maxes out**: it contributes the year's deduction limit of the pension's holder minus
+    what earlier contributions that year, to that holder's pensions, took of it. That needs a taxation with a
+    `PensionDeductionLimit`.
   - A window starting mid-year first contributes the next January.
 - **`Withdrawals`** (pots, in order) refill cash *to zero* when spending, repayments, and mortgage and loan payments take
   it below zero. Each pot gives what it holds; a pot below zero gives nothing. What's still missing takes cash below zero.
@@ -235,7 +237,7 @@ The optional rules (`Save` and `ContributeToPension`) take their turns in list o
    the year before:
    - cash flow items (and real targets), the reserve, the rules' amounts and targets;
    - goals, home values (the change counts as return);
-   - in a taxed plan the tax year moves on too, and the year's net own income is worked out.
+   - in a taxed plan the tax year moves on too (each partner's), and the year's net own income is worked out.
 2. **Milestones** are checked in order; a purchase buys its home and takes out its mortgages.
 3. **Mortgages and loans** work out their payment, due at the end of the month.
 4. **Money in and out.**
@@ -277,7 +279,8 @@ The pension engine is yearly; the plan steps it at the end of every plan year:
 ## Taxes
 
 With `PlanOptions.Taxation`, the plan pays the household's taxes. They are settled at the end of every plan year
-(`Taxation.StartYear` is the calendar year of plan year 1).
+(`Taxation.StartYear` is the calendar year of plan year 1). This section describes one taxpayer; a household of two
+fiscal partners adds the partner's calculation (see Fiscal partners below).
 
 - **Income tax (box 1).** One calculation a year, so everything shares the brackets. It covers:
   - the own income (`Taxation.Income`);
@@ -302,11 +305,49 @@ With `PlanOptions.Taxation`, the plan pays the household's taxes. They are settl
   `PlanPeriodResult.IncomeTax`.
 
 Left out:
-- every pot, cash and every home has its own allowance, where box 3 has one for all together;
+- every pot, cash and every home has its own allowance, where box 3 has one for all together (with a partner, each
+  has twice its own);
 - debts don't lower box 3;
 - a pot emptied during a year still owes box 3 on what it held, which can take it slightly below zero;
-- refunds come at the year end, not monthly through a provisional assessment;
-- fiscal partners.
+- refunds come at the year end, not monthly through a provisional assessment.
+
+### Fiscal partners
+
+`PlanOptions.FiscalPartner` is a second `Taxation`: the partner's own incomes, state pension year and pension accrual,
+under the same system and from the same start year as `PlanOptions.Taxation`. The money stays the household's: one
+cash account, one set of rules and milestones. Only the taxes change.
+
+```csharp
+var options = new PlanOptions
+{
+    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 70_000m }] },
+    FiscalPartner = new Taxation
+    {
+        System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 30_000m }], StatePensionYear = 2045,
+    },
+    Accounts = [pension, partnerPension],                       // partnerPension has HeldByPartner = true
+    Allocation = [new ContributeToPension { Account = pension }, new ContributeToPension { Account = partnerPension }],
+    // …
+};
+```
+
+- **Box 1, one calculation per partner.** Each partner is taxed on their own income, in their own brackets, at their
+  own state pension age.
+  - **Pensions.** A pension is the first taxpayer's unless `HeldByPartner` is set. Its contributions are deducted, and
+    its payouts taxed, in its holder's calculation. Each partner has a deduction limit of their own, worked out from
+    their own income and pension accrual, and shared only by their own pensions; max out fills the holder's limit.
+  - **The own home.** Its imputed rent and deductible interest go to one partner every year: the one with whom the two
+    calculations together come out lowest, and the first taxpayer when it is the same. That isn't always the higher
+    earner: under the Dutch rules a partner whose general tax credit still phases out can gain more from the
+    deduction, and once the Wet Hillen is gone the imputed rent of a paid-off home costs less at the lower rate.
+  - Each partner's settlement is paid from cash, or refunded into it.
+- **Box 3, every amount doubled.** Pots, cash and homes that aren't the own home are taxed with every amount of the
+  capital taxes twice as high: the allowance, the brackets of the tariff and of a deemed return, and the loss
+  threshold. That is exactly the tax of half the capital for each partner, and because the rates only rise with the
+  amount, half each is the split that leaves the least tax.
+- **Net income.** With `NetIncomeFromTaxation` both partners' net incomes come in.
+
+Left out: splitting the own home between the partners, and tax credits one partner passes on to the other.
 
 ## Results
 
@@ -323,8 +364,9 @@ Left out:
 | `Accounts` | A `PlanAccountResults`: every account in the order of `PlanOptions.Accounts`, then the mortgages (homes owned from the start, then purchases in milestone order). Index it by account. |
 | `HomeValue` | Every home owned at the end of the month. |
 | `Milestones` | A `ReachedMilestones`: those reached this month. |
-| `Taxes` | All taxes of the month, refunds below zero: in month 12 the settlement plus box 3 of pots, cash and homes. |
-| `IncomeTax` | A `PlanIncomeTax` in month 12 of a taxed plan, `null` otherwise. It holds `OwnIncome`, `DeductedContributions`, `TaxablePayouts`, `ImputedRent`, `DeductibleInterest`, `ExcessImputedRentDeduction`, `TaxableIncome`, `Tax`, `TaxOnOwnIncome` and `Settlement`. |
+| `Taxes` | All taxes of the month, refunds below zero: in month 12 the settlement (both partners') plus box 3 of pots, cash and homes. |
+| `IncomeTax` | A `PlanIncomeTax` in month 12 of a taxed plan, `null` otherwise. It holds `OwnIncome`, `DeductedContributions`, `TaxablePayouts`, `ImputedRent`, `DeductibleInterest`, `ExcessImputedRentDeduction`, `TaxableIncome`, `Tax`, `TaxOnOwnIncome` and `Settlement`. With a fiscal partner, the first taxpayer's. |
+| `PartnerIncomeTax` | The fiscal partner's `PlanIncomeTax` in month 12, `null` otherwise and without a partner. The own-home figures are filled in the years the partner takes the own home. |
 | `Of(account)` | The account engine's own typed result: every month for pots and loans, from the purchase for mortgages, month 12 for pensions, `null` otherwise. A mortgage's own result has no home value: `HomeValue` 0 and `Equity` minus the debt. |
 
 **`PlanAccountResult`** is one account as the plan sees it. Mortgages and loans count below zero. Its fields are
@@ -359,6 +401,9 @@ Beyond each account's own options:
   - The taxation is valid.
   - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit.
   - Asset classes are defined values (checked only in a taxed plan).
+  - A fiscal partner needs a taxation, is a valid taxation, and has the same system and start year; two systems are
+    the same when their rules are equal.
+  - A pension held by the partner needs a partner.
 - **Ranges.** A range needs a rate selector, or `ScenarioPlanCalculator`; a loan's rate counts too.
 
 `PlanCalculator`'s constructor documents every exception.
@@ -381,16 +426,17 @@ Beyond each account's own options:
 
 | File | What's in it |
 |---|---|
-| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, loans, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, and `CashTaxation`. |
+| `PlanCalculator.cs` | The constructor turns the options into slots and engines: pots, loans, pensions, homes and their mortgages in result order, cash-flow items, rules and turns. Also the private records, `CashTaxation`, and `ForPartners`, the doubled capital taxes of fiscal partners. |
 | `PlanCalculator.Validation.cs` | Every check, in the order the exceptions are documented. |
-| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`, `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct`, `GrowPension`, `SettleYear` and `Report`. |
+| `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`, `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct` (per taxpayer), `GrowPension`, `SettleYear` (one calculation per taxpayer and the choice of the own home) and `Report`. |
 | `Moment.cs` | Moments and windows. |
 | `PlanAccountResults.cs`, `ReachedMilestones.cs` | Collections with value equality. |
 
 The tests in `tests/InterestEngine.Plan.Tests` cover:
 - one area per file: cash flow, saving, repaying, withdrawals, milestones, homes, purchases, mortgages, loans, pensions,
-  the three tax areas (income tax, capital taxes, max out), net income, validation;
+  the three tax areas (income tax, capital taxes, max out), net income, validation, and fiscal partners (income tax,
+  pensions, capital taxes, validation);
 - parity with the standalone engines;
-- generated consistency suites (`FullPlanConsistencyTests`, `TaxedPlanConsistencyTests`).
+- generated consistency suites (`FullPlanConsistencyTests`, `TaxedPlanConsistencyTests`, `PartnerPlanConsistencyTests`).
 
 Shorthands are in `TestSupport/Plans.cs` and `TestSupport/PlanTaxes.cs`.
