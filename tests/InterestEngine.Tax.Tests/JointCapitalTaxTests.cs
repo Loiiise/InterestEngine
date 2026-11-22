@@ -210,13 +210,13 @@ public class JointCapitalTaxTests
             .ShouldBe(new CapitalTaxResult(0m, 0m, 0m));
 
     // The debts are below the threshold, so they don't lower the capital, but their interest still lowers the actual
-    // return, which is then lower than the deemed 520.2304.
+    // return: 800 − 300 is lower than the deemed 520.2304, where 800 alone isn't.
     [Fact]
     public void With_counter_evidence_the_interest_on_every_debt_lowers_the_actual_return() =>
         Box3In2026.CapitalTaxOn(
                 Year,
-                Items(Holding(AssetClass.Savings, 100_000m, actualReturn: 1_000m)) with { Debts = 3_000m, DebtInterest = 300m })
-            .ShouldBe(new CapitalTaxResult(TaxableAmount: 700m, Tax: 252m, LossesCarriedForward: 0m));
+                Items(Holding(AssetClass.Savings, 100_000m, actualReturn: 800m)) with { Debts = 3_000m, DebtInterest = 300m })
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 500m, Tax: 180m, LossesCarriedForward: 0m));
 
     [Fact]
     public void From_2029_the_interest_on_debts_lowers_the_actual_return() =>
