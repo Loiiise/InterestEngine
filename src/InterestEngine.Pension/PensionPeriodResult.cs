@@ -92,4 +92,37 @@ public sealed record PensionPeriodResult : PeriodResult
     /// advantage is what the tax treatment of the pension is worth.
     /// </summary>
     public Amount Advantage { get; init; }
+
+    /// <summary>
+    /// Combines this result with the result of the year right after it, as
+    /// <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/> does: the figures of every period
+    /// result combine as <see cref="PeriodResult"/> describes, with the returns compounded over both years. Of the
+    /// pension's own figures, <see cref="Contribution"/>, <see cref="Payout"/>, <see cref="DeductedContribution"/>,
+    /// <see cref="TaxRefund"/>, <see cref="NetContribution"/>, <see cref="PayoutTax"/> and <see cref="NetPayout"/> are
+    /// summed; the running totals and <see cref="Advantage"/> are <paramref name="next"/>'s; and the
+    /// <see cref="Alternative"/> is combined the same way.
+    /// </summary>
+    /// <param name="next">The result of the year right after the ones this result covers.</param>
+    /// <returns>A result that covers the years of both.</returns>
+    protected override PensionPeriodResult Combine(PeriodResult next)
+    {
+        var later = (PensionPeriodResult)next;
+        var alternative = new[] { Alternative, later.Alternative }.Summarize();
+        return new PensionPeriodResult(base.Combine(next), alternative)
+        {
+            Contribution = Contribution + later.Contribution,
+            Payout = Payout + later.Payout,
+            TotalContributions = later.TotalContributions,
+            TotalPayouts = later.TotalPayouts,
+            DeductedContribution = DeductedContribution + later.DeductedContribution,
+            TaxRefund = TaxRefund + later.TaxRefund,
+            NetContribution = NetContribution + later.NetContribution,
+            PayoutTax = PayoutTax + later.PayoutTax,
+            NetPayout = NetPayout + later.NetPayout,
+            TotalTaxRefunds = later.TotalTaxRefunds,
+            TotalPayoutTax = later.TotalPayoutTax,
+            TotalNetPayouts = later.TotalNetPayouts,
+            Advantage = later.Advantage,
+        };
+    }
 }

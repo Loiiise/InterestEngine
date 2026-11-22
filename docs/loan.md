@@ -76,6 +76,10 @@ The **starting amount is the amount borrowed**. Zero or less owes nothing, so no
 The payment and the repayment are deflated by the price index at the end of the period. `TotalInterest` of the last
 period is the cost of the credit.
 
+In a summary of several periods (`Summarize`, see [core.md](core.md)), `Payment` and `Repayment` are summed and the
+running totals are the last period's, so a summary of the whole term repays what was borrowed. Its `InterestRate` is
+compounded: a year of a monthly loan at a nominal 12 % shows 12.68 %, what the credit cost over that year.
+
 ## Checked when the calculator is created
 
 - `ArgumentNullException`: the options are missing.
@@ -114,4 +118,5 @@ var cost = months[^1].TotalInterest.Nominal;        // the cost of the credit; m
 |---|---|
 | `LoanCalculator.cs` | The checks, the payment of every period, and the results. |
 | `InterestEngine.Core/Annuity.cs` | The annuity payment, shared with the pension pot. |
+| `LoanPeriodResult.cs` | The result, and how its figures combine in a summary. |
 | `tests/InterestEngine.Loan.Tests` | Every repayment type, the term, extra repayments, variable rates, inflation, the conventions, the scenarios, validation, a consistency grid, and a closed-form `LoanOracle` in `TestSupport`. |

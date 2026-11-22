@@ -86,6 +86,8 @@ var options = new PlanOptions
 var months = new ScenarioPlanCalculator(options).CalculatePeriods(startingAmount: 10_000m, periods: 40 * 12);
 var boughtIn = months.Select(m => m.Average).FirstOrDefault(r => r.Milestones.Contains(house))?.PeriodNumber;
 var netWorthP10 = months[^1].RandomRuns.Distribution(r => r.ClosingBalance.Real).Percentile(10m);
+var years = months.Chunk(12).Select(year => year.Summarize()).ToList();                  // forty yearly results
+var totalTaxes = months.Summarize().RandomRuns.Distribution(r => r.Taxes.Real).Median;   // over whole runs
 ```
 
 ## The building blocks
@@ -390,6 +392,29 @@ No account pays a tax from itself: the plan pays every tax from cash.
 - A pension's `Withdrawals` are its payouts.
 - Before its purchase, a mortgage reports zeros.
 
+### Summaries
+
+`months.Summarize()` gives one `PlanPeriodResult` for any run of consecutive months; on the results of
+`ScenarioPlanCalculator` it gives one per scenario and random run (see [core.md](core.md)). Net worth combines like
+every result. Of the plan's own figures:
+
+- `Income`, `Expenses` and `Taxes` are summed, and `HomeValue` is the last month's.
+- `Cash` is summarized as a pot.
+- Every account is summarized on its own: the first opening balance, the last closing balance, and the deposits,
+  withdrawals and interest summed, so opening + deposits − withdrawals + interest = closing still holds.
+- An account's `EngineResult`, and so `Of(account)`, is the summary of the engine results reported in the months covered,
+  or `null` when there are none.
+  - A pension's covers the plan years whose month 12 is among them: months 7–18 give year 1.
+  - A mortgage's starts at its purchase.
+- `Milestones` lists every milestone reached in the months covered, in order.
+- `IncomeTax` and `PartnerIncomeTax` are summed figure by figure over the year ends among them, and are `null` without
+  one.
+- `CapitalTax` combines over the same year ends: `Capital` and `Debts` are the first year's, as they are positions on
+  1 January, `LossesCarriedForward` is the last year's, and the interest, return, taxable amount and tax are summed.
+- `InterestRate` is the monthly return on net worth compounded. A month in which net worth wasn't positive has rate 0,
+  so it counts as a month without growth.
+- Months of different plans, with other accounts, are rejected.
+
 ## Checked when the calculator is created
 
 Beyond each account's own options:
@@ -443,11 +468,12 @@ Beyond each account's own options:
 | `PlanCalculator.Simulation.cs` | `Amounts`, the year's indexed amounts and real targets. `Month`, the money of one month as it moves. `Simulation`: `Next` and, in month order, `StartMonth`/`StartTaxYear`/`StartCapitalYear` (the box 3 figures on 1 January), `ReachMilestones`/`Buy`, `PayMortgages`/`PayLoans`, `Move` (spending, repayments, withdrawals, turns), `Save`, `Contribute`/`Deduct` (per taxpayer), `GrowPension`, `SettleYear` (one income tax per taxpayer, the choice of the own home, and `CapitalTaxOf`, the household's box 3) and `Report`. |
 | `Moment.cs` | Moments and windows. |
 | `PlanAccountResults.cs`, `ReachedMilestones.cs` | Collections with value equality. |
+| `PlanPeriodResult.cs`, `PlanAccountResult.cs`, `PlanIncomeTax.cs`, `PlanCapitalTax.cs` | The results, and how they combine in a summary of several months (`Combine`). |
 
 The tests in `tests/InterestEngine.Plan.Tests` cover:
 - one area per file: cash flow, saving, repaying, withdrawals, milestones, homes, purchases, mortgages, loans, pensions,
-  the tax areas (income tax, capital taxes and their debts, max out), net income, validation, and fiscal partners (income tax,
-  pensions, capital taxes, validation);
+  the tax areas (income tax, capital taxes and their debts, max out), net income, validation, fiscal partners (income tax,
+  pensions, capital taxes, validation), and summaries (`SummaryTests`);
 - parity with the standalone engines;
 - generated consistency suites (`FullPlanConsistencyTests`, `TaxedPlanConsistencyTests`, `PartnerPlanConsistencyTests`).
 

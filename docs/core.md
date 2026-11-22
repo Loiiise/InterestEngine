@@ -22,13 +22,14 @@ calls; in a scenario simulation it applies to every scenario and every run.
 
 ## Results
 
-`PeriodResult` is the outcome of one period in one scenario. It is a record with value equality, and every engine's
-result derives from it.
+`PeriodResult` is the outcome of one period in one scenario, or a summary of several consecutive periods (see
+Summaries below). It is a record with value equality, and every engine's result derives from it.
 
 | Property | Meaning |
 |---|---|
-| `PeriodNumber` | From 1. |
-| `InterestRate`, `InflationRate` | The rates *per period* that were applied. |
+| `PeriodNumber` | From 1; for a summary, the last period it covers. |
+| `PeriodCount`, `FirstPeriodNumber` | How many periods the result covers (1 for every engine's result) and the first of them. |
+| `InterestRate`, `InflationRate` | The rates *per period* that were applied; for a summary, compounded over its periods. |
 | `RealInterestRate` | (1 + interest) / (1 + inflation) − 1 (Fisher). |
 | `PriceIndex` | Product of (1 + inflation) up to the end of this period; 1 at the start of the calculation. |
 | `OpeningBalance`, `Adjustment`, `Interest`, `ClosingBalance` | Opening + adjustment + interest = closing, nominal. |
@@ -36,7 +37,50 @@ result derives from it.
 
 `Amount(Nominal, Real)` is a money figure in money of the moment, and divided by the price index of that moment. Money
 moved at the start of a period is deflated by the index at the start; interest, money at the end and balances by the
-index at the end. So real values don't add up exactly.
+index at the end. So real values don't add up exactly. Amounts add and subtract (`+`, `−`) nominal to nominal and real
+to real, the way running totals add up.
+
+## Summaries
+
+`results.Summarize()` (`PeriodResultExtensions`) turns the results of consecutive periods into one result of the same
+type that covers them all, as if they were one longer period. It works for every engine.
+
+| Figure | In a summary |
+|---|---|
+| `OpeningBalance` | The first period's. |
+| `Adjustment`, `Interest`, and every other amount that moves in a period (contributions, payments, taxes, incomes …) | Summed, nominal and real alike. |
+| `ClosingBalance`, `PriceIndex`, the running totals, and every other figure of a moment (a home value, a deferred tax …) | The last period's. |
+| `InterestRate`, `InflationRate` | Compounded, Π(1 + rate) − 1: the rate over the whole span, not per year. A year of months at 5 % a year gives 5 %; thirty years give about 332 %. |
+| `RealInterestRate` | Worked out from the compounded rates by Fisher. |
+| `PeriodNumber`, `PeriodCount`, `FirstPeriodNumber` | The last period, the number of periods, the first. |
+
+- Opening + adjustment + interest = closing still holds, and in a summary from period 1 on every summed figure equals
+  the last period's running total.
+- The interest rate is *time-weighted*: what one unit that stayed in all along grew by, whenever money came in or went
+  out. It isn't the return on the money put in (a money-weighted return).
+- The results may be summaries themselves, so summarizing the years gives the same as summarizing the months.
+  `months.Chunk(12).Select(year => year.Summarize())` gives the years. A single result is its own summary.
+- `Summarize` throws `ArgumentException` for no results, a null, results of different types, or periods that don't
+  follow on (the random runs of one period, for example), and `NotSupportedException` for a derived result that doesn't
+  combine its own figures.
+- On a list of `ScenarioResult<TResult>`, `Summarize()` summarizes every scenario and every random run along its own
+  path. A distribution over the summary's runs is one over whole runs, which the distributions of separate periods
+  can't give:
+  `whole.RandomRuns.Distribution(r => r.Interest.Real).Median` is the median interest of a whole run.
+- A summary is a report, not meant to be handed back to an engine.
+
+Each result record says how its own figures combine, because a name can't tell a flow from a figure of a moment. It
+overrides the protected `Combine(next)`, starting from the base figures:
+
+```csharp
+protected override MyResult Combine(PeriodResult next)
+{
+    var later = (MyResult)next;
+    return new MyResult(base.Combine(next)) { Fee = Fee + later.Fee, Level = later.Level };
+}
+```
+
+Left out: annualized rates ("x % a year") and a money-weighted return.
 
 ## Periods and rates
 
@@ -134,6 +178,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
   - `Previous`, the previous result.
 - `CreateResult` receives the calculated `PeriodResult`, the same context, and what was scheduled.
 - State that must survive to the next period belongs in your result, readable through `context.Previous`.
+- Override `Combine` in your result too, so its results can be summarized (see Summaries).
 
 ## Helpers
 
@@ -141,6 +186,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 |---|---|
 | `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
 | `Annuity.Payment(balance, rate, periods)` | The level payment at the end of every period that pays off a balance in a number of periods at a rate per period. It can't overflow for long terms or extreme rates, and at 0 %, or a rate too small to matter, it splits the balance evenly. The loan (so every mortgage part too) and the pension pot use it. |
+| `PeriodResultExtensions.Summarize(results)` | One result for the results of consecutive periods, or one scenario result for consecutive scenario results; see Summaries. |
 | `PeriodResultExtensions.PreviousYearInflationRate(results, period)` | The inflation over the year before the next period, from a list of results: the index at the start of this year divided by the index at the start of the previous year, minus 1. Engines with their own loop use it. |
 | `PeriodAdjustment(AtStart, AtEnd)` | Deposits or withdrawals at the start and end of a period. |
 | `PeriodRates(InterestRate, InflationRate)` | The rates a path picked. |
@@ -152,10 +198,12 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | File | What's in it |
 |---|---|
 | `InterestEngineBase.cs` | The period calculation and the simulation. |
+| `PeriodResult.cs`, `PeriodResultExtensions.cs` | The result, how its figures combine (`Combine`), and `Summarize`. |
 | `ScenarioInterestEngine.cs` | The scenario engine and the plain `ScenarioInterestEngine`. |
 | `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. |
 | `Annuity.cs` | The annuity payment; the power it takes is shared with `AnnualRates` (internal `DecimalPower`). |
 | `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
 
 The tests in `tests/InterestEngine.Core.Tests` include closed-form checks, Monte Carlo checks of the random paths, and
-`TestSupport/Oracle.cs`.
+`TestSupport/Oracle.cs`. `TestSupport/Summaries.cs`, shared with every engine's tests, checks summaries against a table
+of how every money figure combines.

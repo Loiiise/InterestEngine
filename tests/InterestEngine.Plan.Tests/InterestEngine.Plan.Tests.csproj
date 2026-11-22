@@ -31,6 +31,7 @@
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Grid.cs" Link="TestSupport\Shared\Grid.cs" />
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\RecordingRateSelector.cs" Link="TestSupport\Shared\RecordingRateSelector.cs" />
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\StubRandomSource.cs" Link="TestSupport\Shared\StubRandomSource.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Summaries.cs" Link="TestSupport\Shared\Summaries.cs" />
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\TestResults.cs" Link="TestSupport\Shared\TestResults.cs" />
   </ItemGroup>
 

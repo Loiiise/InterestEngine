@@ -48,4 +48,28 @@ public sealed record PlanCapitalTax
 
     /// <summary>The losses carried forward to the next year, which a tax on the actual return offsets after its allowance.</summary>
     public Amount LossesCarriedForward { get; init; }
+
+    /// <summary>
+    /// Combines the capital taxes of two consecutive spans of months, for a summary: the capital and the debts are the
+    /// earlier one's, as they are positions on its first 1 January, the losses carried forward the later one's, and the
+    /// interest, the return, the taxable amount and the tax are summed.
+    /// </summary>
+    /// <param name="earlier">The capital tax of the earlier span, or <see langword="null"/> when it has no year end.</param>
+    /// <param name="later">The capital tax of the later span, or <see langword="null"/> when it has no year end.</param>
+    /// <returns>The capital tax of both spans, or <see langword="null"/> when neither has one.</returns>
+    internal static PlanCapitalTax? Combine(PlanCapitalTax? earlier, PlanCapitalTax? later) => (earlier, later) switch
+    {
+        ({ } first, { } second) => new PlanCapitalTax
+        {
+            Capital = first.Capital,
+            Debts = first.Debts,
+            DebtInterest = first.DebtInterest + second.DebtInterest,
+            Return = first.Return + second.Return,
+            TaxableAmount = first.TaxableAmount + second.TaxableAmount,
+            Tax = first.Tax + second.Tax,
+            LossesCarriedForward = second.LossesCarriedForward,
+        },
+        (null, _) => later,
+        _ => earlier,
+    };
 }

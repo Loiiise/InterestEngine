@@ -48,4 +48,27 @@ public sealed record PlanAccountResult
     /// before its home is bought, and for a pension outside the last month of a year.
     /// </summary>
     public PeriodResult? EngineResult { get; init; }
+
+    /// <summary>
+    /// Combines this result with the account's result of the month right after it, for a summary of several months: the
+    /// opening balance is this one's, the closing balance the next one's, the money that moved is summed, and the engine
+    /// results are summarized, leaving out the months the engine didn't run.
+    /// </summary>
+    /// <param name="next">The account's result of the month right after the ones this result covers.</param>
+    /// <returns>A result of the account that covers the months of both.</returns>
+    internal PlanAccountResult Combine(PlanAccountResult next) => new()
+    {
+        Account = Account,
+        OpeningBalance = OpeningBalance,
+        Deposits = Deposits + next.Deposits,
+        Withdrawals = Withdrawals + next.Withdrawals,
+        Interest = Interest + next.Interest,
+        ClosingBalance = next.ClosingBalance,
+        EngineResult = (EngineResult, next.EngineResult) switch
+        {
+            ({ } earlier, { } later) => new[] { earlier, later }.Summarize(),
+            (null, var later) => later,
+            (var earlier, null) => earlier,
+        },
+    };
 }
