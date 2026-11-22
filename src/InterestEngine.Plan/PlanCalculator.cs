@@ -31,7 +31,7 @@ namespace InterestEngine.Plan;
 /// <item>The milestones are checked, in order. A <see cref="HomePurchase"/> that is reached pays its own funds from its
 /// pots, takes out the mortgages of its home, and adds the home.</item>
 /// <item>Every mortgage and every loan works out its payment of the month, due at its end.</item>
-/// <item>The income comes in, with the net own income of the taxation when the cash flow asks for it, and the spending
+/// <item>The income comes in, with the net own income of the taxations when the cash flow asks for it, and the spending
 /// goes out of cash, and so do the repayments of every <see cref="Repay"/>;
 /// the payments of the mortgages and the loans are set aside. What cash can't pay, the
 /// <see cref="PlanOptions.Withdrawals"/> refill, in order; anything still missing takes cash below zero.</item>
@@ -41,8 +41,8 @@ namespace InterestEngine.Plan;
 /// pension its year. The plan's money moves at the start of the month, so it earns, or misses, the month's interest; the
 /// payments of the mortgages and the loans and the payouts of the pensions move at its end.</item>
 /// <item>In a taxed plan, at the end of the last month of a year, the taxed pots and cash pay their taxes on capital,
-/// and cash pays, or gets back, what the plan's items change in the year's income tax, the taxes on the homes that
-/// aren't the own home, and the taxes on the gains the pots' withdrawals realized.</item>
+/// and cash pays, or gets back, what the plan's items change in the year's income tax of each partner, the taxes on the
+/// homes that aren't the own home, and the taxes on the gains the pots' withdrawals realized.</item>
 /// </list>
 /// <para>
 /// The starting amount of a calculation is what cash holds at the start; every account starts with its own balance. The
@@ -60,6 +60,14 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         "A rate is a range. Pass a rate selector to follow one scenario, or use a ScenarioPlanCalculator to calculate "
         + "all four.";
 
+    /// <summary>
+    /// The taxpayer of <see cref="PlanOptions.Taxation"/>, who holds a pension unless the partner does.
+    /// </summary>
+    private const int First = 0;
+
+    /// <summary>The taxpayer of <see cref="PlanOptions.FiscalPartner"/>.</summary>
+    private const int Partner = 1;
+
     /// <summary>What the path is asked for when a rate is a range: a position anywhere from 0 to 1.</summary>
     private static readonly Rate Positions = Rate.Range(0m, 1m);
 
@@ -69,6 +77,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private readonly CompoundInterestCalculator[] _potEngines;
     private readonly PensionAccount[] _pensions;
     private readonly PensionCalculator[] _pensionEngines;
+    private readonly int[] _pensionHolders;
     private readonly LoanAccount[] _loans;
     private readonly LoanCalculator[] _loanEngines;
     private readonly HomeSlot[] _homes;
@@ -105,7 +114,8 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// negative; a real target, or the amount of its item, is not positive, or it takes fewer than one year; a share is not
     /// above 0 and at most 1; a down payment share is not from 0 to 1; a repayment or the principal of a mortgage or a loan
     /// is not positive; the options of a pot, a loan, a mortgage or a pension have a value out of range; a value of the
-    /// taxation is out of range; or a taxed plan gives cash or a pot an asset class that isn't a defined value.
+    /// taxation or of the partner's is out of range; or a taxed plan gives cash or a pot an asset class that isn't a
+    /// defined value.
     /// </exception>
     /// <exception cref="ArgumentException">
     /// In <paramref name="options"/>: the cash options, the cash flow, a list or an item in it is <see langword="null"/>;
@@ -121,50 +131,51 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     /// <see cref="Save"/> pays from the pot it saves into, or from pots without an amount or a target; a purchase with own
     /// funds has no pots to pay them from; a window or milestone waits for a milestone that isn't one of the milestones,
     /// or a milestone for one that isn't before it; the taxation is invalid (see <see cref="Taxation.Validate"/>); the
-    /// cash flow takes the net income of a taxation the plan doesn't have; a <see cref="ContributeToPension"/> without an
+    /// plan has a fiscal partner but no taxation, the partner's taxation is invalid, or it has another system or start
+    /// year than the plan's; a pension is held by a fiscal partner the plan doesn't have; the cash flow takes the net
+    /// income of a taxation the plan doesn't have; a <see cref="ContributeToPension"/> without an
     /// amount has no taxation whose system has a deduction limit; or a rate is a range and no
     /// <paramref name="rateSelector"/> is given.
     /// </exception>
     public PlanCalculator(PlanOptions options, IRateSelector? rateSelector = null)
     {
         Validate(options, rateSelector);
-
-        // Fiscal partners (#24) are not implemented yet.
-        if (options.FiscalPartner is not null || options.Accounts.OfType<PensionAccount>().Any(pension => pension.HeldByPartner))
-        {
-            throw new NotImplementedException("Fiscal partners are not implemented yet.");
-        }
-
         Options = options;
         _rateSelector = rateSelector ?? FixedRateSelector.Instance;
 
         // The engines take the rates the plan picks, always fixed, so they never draw rates of their own. In a taxed plan,
-        // cash and every pot with an asset class pay the taxes on capital of their class like pots of their own.
-        var taxation = options.Taxation;
-        var cashClass = taxation is null ? null : options.Cash.AssetClass;
+        // cash and every pot with an asset class pay the taxes on capital of their class like pots of their own; with a
+        // fiscal partner, as half of the capital for each partner.
+        var capitalTaxation = options.Taxation is { } planTaxation && options.FiscalPartner is not null
+            ? ForPartners(planTaxation)
+            : options.Taxation;
+        var cashClass = capitalTaxation is null ? null : options.Cash.AssetClass;
         _cash = new CompoundInterestCalculator(
             new CompoundInterestOptions
             {
                 Period = Period.Month,
                 AnnualInterestRate = options.Cash.AnnualInterestRate,
-                Taxation = cashClass is { } assetClass ? CashTaxation(taxation!, assetClass) : null,
+                Taxation = cashClass is { } assetClass ? CashTaxation(capitalTaxation!, assetClass) : null,
                 AssetClass = cashClass,
             },
             FixedRateSelector.Instance);
         _pots = [.. options.Accounts.OfType<PotAccount>()];
         _potTaxes = Array.ConvertAll(
             _pots,
-            pot => taxation is not null && pot.Options.AssetClass is { } assetClass
-                ? taxation.System.CapitalTaxes(assetClass)
+            pot => capitalTaxation is not null && pot.Options.AssetClass is { } assetClass
+                ? capitalTaxation.System.CapitalTaxes(assetClass)
                 : []);
         _potEngines = Array.ConvertAll(_pots, pot => new CompoundInterestCalculator(
-            taxation is not null && pot.Options.AssetClass is not null ? pot.Options with { Taxation = taxation } : pot.Options,
+            capitalTaxation is not null && pot.Options.AssetClass is not null
+                ? pot.Options with { Taxation = capitalTaxation }
+                : pot.Options,
             FixedRateSelector.Instance));
-        _realEstateTaxes = taxation?.System.RealEstate ?? [];
+        _realEstateTaxes = capitalTaxation?.System.RealEstate ?? [];
         _pensions = [.. options.Accounts.OfType<PensionAccount>()];
         _pensionEngines = Array.ConvertAll(
             _pensions,
             pension => new PensionCalculator(pension.Options, FixedRateSelector.Instance));
+        _pensionHolders = Array.ConvertAll(_pensions, pension => pension.HeldByPartner ? Partner : First);
 
         // A loan's engine checks the rest of its options; a range is placed by the plan, so the engine gets fixed rates.
         _loans = [.. options.Accounts.OfType<LoanAccount>()];
@@ -335,6 +346,42 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
                 AssetClass.Savings => system with { Savings = OnHoldings(system.Savings) },
                 AssetClass.Investments => system with { Investments = OnHoldings(system.Investments) },
                 _ => system with { RealEstate = OnHoldings(system.RealEstate) },
+            },
+        };
+    }
+
+    /// <summary>
+    /// The taxation the capital of fiscal partners is taxed under: the plan's, with every amount of the taxes on
+    /// capital twice as high. That is the tax of half the capital for each partner, with their own allowance and
+    /// brackets, as every amount and every figure of a year scales with the capital; and as the rates rise with the
+    /// amount, an equal split is the one that leaves the least tax.
+    /// </summary>
+    private static Taxation ForPartners(Taxation taxation)
+    {
+        static decimal Twice(decimal amount) => amount > decimal.MaxValue / 2m ? decimal.MaxValue : amount * 2m;
+
+        static Brackets Wider(Brackets brackets) =>
+            new(brackets.Select(bracket => bracket with { From = Twice(bracket.From) }));
+
+        static IReadOnlyList<CapitalTax> Doubled(IReadOnlyList<CapitalTax> rules) =>
+        [
+            .. rules.Select(rule => rule with
+            {
+                Allowance = Twice(rule.Allowance),
+                LossThreshold = Twice(rule.LossThreshold),
+                DeemedReturn = Wider(rule.DeemedReturn),
+                Brackets = Wider(rule.Brackets),
+            }),
+        ];
+
+        var system = taxation.System;
+        return taxation with
+        {
+            System = system with
+            {
+                Savings = Doubled(system.Savings),
+                Investments = Doubled(system.Investments),
+                RealEstate = Doubled(system.RealEstate),
             },
         };
     }

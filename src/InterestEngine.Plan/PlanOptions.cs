@@ -68,11 +68,12 @@ public sealed record PlanOptions
     /// <para>
     /// The income tax (box 1) is one calculation a year, so everything in it shares the brackets: the own income of
     /// <see cref="Taxation.Income"/>, minus the deductible part of the year's contributions to every pension, plus the
-    /// part of their payouts that doesn't pay back contributions that weren't deducted (saldomethode), with the own home's
-    /// imputed rent for the months it was owned and the deductible interest of its mortgages. What that changes in the
-    /// income tax on the own income alone is paid from cash, or refunded into it, at the end of the year. The pensions
-    /// share one deduction limit, used in the order the contributions are made, and a pension's starting balance counts as
-    /// deducted.
+    /// part of their payouts that doesn't pay back contributions that weren't deducted (saldomethode), with the own
+    /// home's imputed rent for the months it was owned and the deductible interest of its mortgages. What that changes
+    /// in the income tax on the own income alone is paid from cash, or refunded into it, at the end of the year. The
+    /// pensions share one deduction limit, used in the order the contributions are made, and a pension's starting
+    /// balance counts as deducted. With a <see cref="FiscalPartner"/> there are two such calculations, one for each
+    /// partner, each with their own pensions and deduction limit, and the own home goes to one of them.
     /// </para>
     /// <para>
     /// The taxes on capital (box 3) are those of each pot on its own. A pot with an asset class
@@ -91,8 +92,7 @@ public sealed record PlanOptions
     /// Left out: every pot, cash and every home has an allowance of its own, where box 3 has one for all of them together;
     /// debts don't lower a tax on capital, and the interest on the mortgages of a home that isn't the own home isn't
     /// deducted; a pot emptied during a year pays the taxes on what it held from what is left, which can take it below
-    /// zero; the taxes are settled at the end of the year, not month by month through a provisional assessment; and fiscal
-    /// partners, as in <see cref="Taxation"/>.
+    /// zero; and the taxes are settled at the end of the year, not month by month through a provisional assessment.
     /// </para>
     /// </remarks>
     public Taxation? Taxation { get; init; }

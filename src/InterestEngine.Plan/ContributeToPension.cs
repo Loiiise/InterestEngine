@@ -19,10 +19,11 @@ public sealed record ContributeToPension : AllocationRule
     public required PensionAccount Account { get; init; }
 
     /// <summary>
-    /// The contribution every year, in money of the first year: it follows <see cref="AmountIndexation"/>. It must be 0 or
-    /// more. <see langword="null"/> (the default) contributes the most that can be deducted (max out): the year's
-    /// <see cref="TaxYear.PensionDeductionLimit"/> under the plan's taxation, minus what the contributions made before it
-    /// in the year, to any pension, took of it. That needs a taxation whose system has a
+    /// The contribution every year, in money of the first year: it follows <see cref="AmountIndexation"/>. It must be 0
+    /// or more. <see langword="null"/> (the default) contributes the most that can be deducted (max out): the year's
+    /// <see cref="TaxYear.PensionDeductionLimit"/> of the pension's holder
+    /// (<see cref="PensionAccount.HeldByPartner"/>), minus what the contributions made before it in the year, to any
+    /// pension of that holder, took of it. That needs a taxation whose system has a
     /// <see cref="TaxSystem.PensionDeductionLimit"/>.
     /// </summary>
     public decimal? YearlyAmount { get; init; }

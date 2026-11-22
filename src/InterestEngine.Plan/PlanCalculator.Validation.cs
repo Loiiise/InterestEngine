@@ -22,6 +22,7 @@ public sealed partial class PlanCalculator
         // An untaxed plan ignores the asset classes, as an untaxed pot does.
         var taxation = options.Taxation;
         taxation?.Validate(OptionsName);
+        ValidatePartner(options.FiscalPartner, taxation);
         if (taxation is not null && options.Cash.AssetClass is { } cashClass && !Enum.IsDefined(cashClass))
         {
             throw new ArgumentOutOfRangeException(OptionsName, cashClass, "The asset class of cash is not a defined value.");
@@ -39,6 +40,13 @@ public sealed partial class PlanCalculator
         // Every account has a name of its own, mortgages included.
         var names = new HashSet<string>(StringComparer.Ordinal);
         var (pots, pensions, loans) = ValidateAccounts(options.Accounts, names);
+        if (options.FiscalPartner is null && Array.Find(pensions, pension => pension.HeldByPartner) is { } held)
+        {
+            throw new ArgumentException(
+                $"The pension \"{held.Name}\" is the fiscal partner's, but the plan has no fiscal partner.",
+                OptionsName);
+        }
+
         if (taxation is not null)
         {
             foreach (var pot in pots)
@@ -76,6 +84,38 @@ public sealed partial class PlanCalculator
                 || mortgages.Exists(mortgage => mortgage.Options.FollowUpAnnualInterestRate is { IsRange: true })))
         {
             throw new ArgumentException(RangeMessage, OptionsName);
+        }
+    }
+
+    /// <summary>
+    /// Checks the fiscal partner, if there is one: a valid taxation, next to the plan's, under the same system and from
+    /// the same calendar year, as the partners file their taxes for the same years under the same rules.
+    /// </summary>
+    private static void ValidatePartner(Taxation? partner, Taxation? taxation)
+    {
+        if (partner is null)
+        {
+            return;
+        }
+
+        if (taxation is null)
+        {
+            throw new ArgumentException("The plan has a fiscal partner, but no taxation.", OptionsName);
+        }
+
+        partner.Validate(OptionsName);
+        if (!Equals(partner.System, taxation.System))
+        {
+            throw new ArgumentException(
+                "The fiscal partner is taxed under another system than the plan's taxation.",
+                OptionsName);
+        }
+
+        if (partner.StartYear != taxation.StartYear)
+        {
+            throw new ArgumentException(
+                "The fiscal partner's taxation starts in another year than the plan's.",
+                OptionsName);
         }
     }
 

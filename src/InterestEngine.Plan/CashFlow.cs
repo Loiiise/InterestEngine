@@ -31,9 +31,10 @@ public sealed record CashFlow
 
     /// <summary>
     /// Whether the net own income of <see cref="PlanOptions.Taxation"/> comes in too, every month as one more income: a
-    /// twelfth of the year's incomes of <see cref="Taxation.Income"/>, minus the income tax on them alone. It needs a
-    /// taxation. <see langword="false"/> (the default) when <see cref="Income"/> holds the income after tax, and the
-    /// incomes of the taxation only decide the rate at which the plan's items are taxed.
+    /// twelfth of the year's incomes of <see cref="Taxation.Income"/>, minus the income tax on them alone; with a
+    /// <see cref="PlanOptions.FiscalPartner"/>, the partner's net own income as well. It needs a taxation.
+    /// <see langword="false"/> (the default) when <see cref="Income"/> holds the income after tax, and the incomes of
+    /// the taxation only decide the rate at which the plan's items are taxed.
     /// </summary>
     public bool NetIncomeFromTaxation { get; init; }
 }

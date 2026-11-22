@@ -231,9 +231,12 @@ public sealed partial class PlanCalculator
 
         /// <summary>The income tax of the year, in its last month.</summary>
         public YearIncomeTax? IncomeTax { get; set; }
+
+        /// <summary>The fiscal partner's income tax of the year, in its last month.</summary>
+        public YearIncomeTax? PartnerIncomeTax { get; set; }
     }
 
-    /// <summary>The income tax of a year of the plan, in money of that year.</summary>
+    /// <summary>The income tax of one taxpayer for a year of the plan, in money of that year.</summary>
     /// <param name="OwnIncome">The own income of the year.</param>
     /// <param name="DeductedContributions">The part of the year's contributions that is deducted.</param>
     /// <param name="TaxablePayouts">The part of the year's payouts that is taxed as income.</param>
@@ -311,10 +314,13 @@ public sealed partial class PlanCalculator
         private decimal _yearInflation;
         private bool _inflationStayed = true;
         private TaxYear? _taxYear;
+        private TaxYear? _partnerTaxYear;
         private decimal _netIncome;
-        private decimal _yearContributions;
-        private decimal _yearDeducted;
-        private decimal _yearTaxablePayouts;
+
+        // The figures of the year so far for each taxpayer: the first, and the fiscal partner.
+        private readonly decimal[] _yearContributions = new decimal[2];
+        private readonly decimal[] _yearDeducted = new decimal[2];
+        private readonly decimal[] _yearTaxablePayouts = new decimal[2];
         private decimal _yearDeductibleInterest;
         private int _ownHomeMonths;
 
@@ -536,27 +542,31 @@ public sealed partial class PlanCalculator
         }
 
         /// <summary>
-        /// Starts a tax year: it moves on with the inflation of the year before and its figures start again; a month's
-        /// net own income is a twelfth of the year's after the income tax on it alone; and every home that pays the taxes
-        /// on real estate starts its year at what it was worth before the year's change in value, which is its return.
+        /// Starts a tax year, the fiscal partner's too: it moves on with the inflation of the year before and its
+        /// figures start again; a month's net own income is a twelfth of the year's own incomes after the income tax on
+        /// each alone; and every home that pays the taxes on real estate starts its year at what it was worth before
+        /// the year's change in value, which is its return.
         /// </summary>
         private void StartTaxYear(Taxation taxation, decimal previousYearInflation, decimal[] valuesBefore)
         {
             var first = _taxYear is null;
-            var taxYear = _taxYear is { } year
-                ? taxation.NextTaxYear(year, previousYearInflation)
-                : taxation.FirstTaxYear();
+            var taxYear = NextTaxYear(taxation, _taxYear, previousYearInflation);
             _taxYear = taxYear;
-            _yearContributions = 0m;
-            _yearDeducted = 0m;
-            _yearTaxablePayouts = 0m;
+            if (_calculator.Options.FiscalPartner is { } partner)
+            {
+                _partnerTaxYear = NextTaxYear(partner, _partnerTaxYear, previousYearInflation);
+            }
+
+            Array.Clear(_yearContributions);
+            Array.Clear(_yearDeducted);
+            Array.Clear(_yearTaxablePayouts);
             _yearDeductibleInterest = 0m;
             _ownHomeMonths = 0;
 
             if (_calculator.Options.CashFlow.NetIncomeFromTaxation)
             {
-                var ownIncome = taxYear.OwnIncome;
-                _netIncome = (ownIncome - taxYear.IncomeTaxOn(new IncomeTaxItems { OwnIncome = ownIncome }).Tax) / 12m;
+                var partnerNetIncome = _partnerTaxYear is { } partnerYear ? NetOwnIncome(partnerYear) : 0m;
+                _netIncome = (NetOwnIncome(taxYear) + partnerNetIncome) / 12m;
             }
 
             var indexFactor = first ? 1m : taxation.System.AmountsIndexation.Factor(previousYearInflation);
@@ -568,6 +578,17 @@ public sealed partial class PlanCalculator
                 }
             }
         }
+
+        /// <summary>The tax year of a taxation after another, or its first.</summary>
+        private static TaxYear NextTaxYear(Taxation taxation, TaxYear? year, decimal previousYearInflation) =>
+            year is null ? taxation.FirstTaxYear() : taxation.NextTaxYear(year, previousYearInflation);
+
+        /// <summary>The own income of a tax year after the income tax on it alone.</summary>
+        private static decimal NetOwnIncome(TaxYear year) =>
+            year.OwnIncome - year.IncomeTaxOn(new IncomeTaxItems { OwnIncome = year.OwnIncome }).Tax;
+
+        /// <summary>The tax year of a taxpayer: the first's, or the fiscal partner's.</summary>
+        private TaxYear TaxYearOf(int taxpayer) => taxpayer == Partner ? _partnerTaxYear! : _taxYear!;
 
         /// <summary>
         /// Checks the milestones, in order, on what the pots hold at this moment. A purchase that is reached buys its home.
@@ -874,31 +895,33 @@ public sealed partial class PlanCalculator
                 return;
             }
 
-            // Without an amount it contributes what the year's deduction limit has left.
+            // Without an amount it contributes what the year's deduction limit of the pension's holder has left.
+            var holder = _calculator._pensionHolders[pension];
             var wanted = rule.YearlyAmount is null
-                ? Math.Max(0m, _taxYear!.PensionDeductionLimit!.Value - _yearDeducted)
+                ? Math.Max(0m, TaxYearOf(holder).PensionDeductionLimit!.Value - _yearDeducted[holder])
                 : _amounts.Contributions[index];
             var fromCash = Math.Min(wanted, Math.Max(0m, month.Cash - month.Payments - _amounts.Reserve));
             month.Cash -= fromCash;
             month.CashMove -= fromCash;
             var contribution = fromCash + TakeFrom(month, paidFrom, wanted - fromCash);
             month.PensionDeposits[pension] += contribution;
-            if (_taxYear is { } taxYear && contribution > 0m)
+            if (_taxYear is not null && contribution > 0m)
             {
-                Deduct(taxYear, pension, contribution);
+                Deduct(holder, pension, contribution);
             }
         }
 
         /// <summary>
-        /// Deducts a contribution: what it adds to the deductible contributions of the year, which every pension shares in
-        /// the order they are made. The rest comes back tax-free with the payouts of its pension.
+        /// Deducts a contribution: what it adds to the deductible contributions of the year of the pension's holder,
+        /// whose pensions share that holder's deduction limit in the order the contributions are made. The rest comes
+        /// back tax-free with the payouts of its pension.
         /// </summary>
-        private void Deduct(TaxYear taxYear, int pension, decimal contribution)
+        private void Deduct(int holder, int pension, decimal contribution)
         {
-            _yearContributions += contribution;
-            var deductible = taxYear.DeductibleContributions(_yearContributions);
-            _notDeducted[pension] += contribution - (deductible - _yearDeducted);
-            _yearDeducted = deductible;
+            _yearContributions[holder] += contribution;
+            var deductible = TaxYearOf(holder).DeductibleContributions(_yearContributions[holder]);
+            _notDeducted[pension] += contribution - (deductible - _yearDeducted[holder]);
+            _yearDeducted[holder] = deductible;
         }
 
         /// <summary>Takes up to an amount from pots, in order, each as far as it holds it, and returns what they gave.</summary>
@@ -972,7 +995,7 @@ public sealed partial class PlanCalculator
                 {
                     var taxFree = Math.Min(payout, _notDeducted[index]);
                     _notDeducted[index] -= taxFree;
-                    _yearTaxablePayouts += payout - taxFree;
+                    _yearTaxablePayouts[_calculator._pensionHolders[index]] += payout - taxFree;
                 }
             }
 
@@ -984,7 +1007,7 @@ public sealed partial class PlanCalculator
         /// Settles the taxes of a year at the end of its last month. The taxed pots have paid their taxes on capital, of
         /// which those on the gains their withdrawals realized come from cash; the homes that aren't the own home pay the
         /// taxes on real estate from cash; and cash pays, or gets back, what the plan's items change in the income tax on
-        /// the own income.
+        /// the own income of each taxpayer.
         /// </summary>
         private void SettleYear(Month month, TaxYear taxYear, CompoundInterestPeriodResult[] pots)
         {
@@ -1023,27 +1046,74 @@ public sealed partial class PlanCalculator
                 }
             }
 
-            // One calculation of the own income with every item of the plan, against the own income alone.
-            var ownIncome = taxYear.OwnIncome;
-            var withItems = taxYear.IncomeTaxOn(new IncomeTaxItems
+            // One calculation per taxpayer of their own income with their items of the plan, against their own income
+            // alone. Each has the contributions to and the payouts of their own pensions; the own home goes to one of
+            // them.
+            var first = OwnItems(First, taxYear);
+            var firstWithHome = WithOwnHome(first);
+            var firstTaxWithHome = taxYear.IncomeTaxOn(firstWithHome);
+            if (_partnerTaxYear is not { } partnerYear)
             {
-                OwnIncome = ownIncome,
-                Additions = _yearTaxablePayouts,
-                Deductions = _yearDeducted,
-                HomeValue = _ownHomeMonths > 0 ? _amounts.HomeValue(calculator._ownHome) : 0m,
-                DeductibleInterest = _yearDeductibleInterest,
-                OwnHomeMonths = _ownHomeMonths,
-            });
-            var incomeTax = new YearIncomeTax(
-                ownIncome,
-                _yearDeducted,
-                _yearTaxablePayouts,
-                _yearDeductibleInterest,
-                withItems,
-                taxYear.IncomeTaxOn(new IncomeTaxItems { OwnIncome = ownIncome }).Tax);
-            month.IncomeTax = incomeTax;
-            month.CashTaxes += incomeTax.Settlement;
+                month.IncomeTax = IncomeTaxOf(taxYear, firstWithHome, firstTaxWithHome);
+            }
+            else
+            {
+                // The own home goes to the partner with whom the income tax of both together is lowest, and to the
+                // first when it is the same.
+                var partner = OwnItems(Partner, partnerYear);
+                var partnerWithHome = WithOwnHome(partner);
+                var firstTax = taxYear.IncomeTaxOn(first);
+                var partnerTax = partnerYear.IncomeTaxOn(partner);
+                var partnerTaxWithHome = partnerYear.IncomeTaxOn(partnerWithHome);
+                if (firstTaxWithHome.Tax + partnerTax.Tax <= firstTax.Tax + partnerTaxWithHome.Tax)
+                {
+                    month.IncomeTax = IncomeTaxOf(taxYear, firstWithHome, firstTaxWithHome);
+                    month.PartnerIncomeTax = IncomeTaxOf(partnerYear, partner, partnerTax);
+                }
+                else
+                {
+                    month.IncomeTax = IncomeTaxOf(taxYear, first, firstTax);
+                    month.PartnerIncomeTax = IncomeTaxOf(partnerYear, partnerWithHome, partnerTaxWithHome);
+                }
+
+                month.CashTaxes += month.PartnerIncomeTax.Value.Settlement;
+            }
+
+            month.CashTaxes += month.IncomeTax.Value.Settlement;
         }
+
+        /// <summary>
+        /// A taxpayer's own items of a year: the own income, the deducted contributions to their pensions and the
+        /// taxable part of their payouts.
+        /// </summary>
+        private IncomeTaxItems OwnItems(int taxpayer, TaxYear year) => new()
+        {
+            OwnIncome = year.OwnIncome,
+            Additions = _yearTaxablePayouts[taxpayer],
+            Deductions = _yearDeducted[taxpayer],
+        };
+
+        /// <summary>
+        /// Items with the own home of the year: its imputed rent for the months it was owned, and the deductible
+        /// interest of its mortgages.
+        /// </summary>
+        private IncomeTaxItems WithOwnHome(IncomeTaxItems items) => items with
+        {
+            HomeValue = _ownHomeMonths > 0 ? _amounts.HomeValue(_calculator._ownHome) : 0m,
+            DeductibleInterest = _yearDeductibleInterest,
+            OwnHomeMonths = _ownHomeMonths,
+        };
+
+        /// <summary>
+        /// A taxpayer's income tax of a year, with the tax on their items and on their own income alone.
+        /// </summary>
+        private static YearIncomeTax IncomeTaxOf(TaxYear year, IncomeTaxItems items, IncomeTaxResult withItems) => new(
+            items.OwnIncome,
+            items.Deductions,
+            items.Additions,
+            items.DeductibleInterest,
+            withItems,
+            year.IncomeTaxOn(new IncomeTaxItems { OwnIncome = items.OwnIncome }).Tax);
 
         /// <summary>The result of a month: every account, the homes, and the household's net worth.</summary>
         private PlanPeriodResult Report(
@@ -1156,6 +1226,7 @@ public sealed partial class PlanCalculator
                 Milestones = month.Reached.Count > 0 ? new ReachedMilestones(month.Reached) : ReachedMilestones.None,
                 Taxes = Deflate(month.CashTaxes + month.PotTaxes.Sum() + cash.Tax.Nominal, closingIndex),
                 IncomeTax = month.IncomeTax?.Deflated(closingIndex),
+                PartnerIncomeTax = month.PartnerIncomeTax?.Deflated(closingIndex),
             };
         }
 
