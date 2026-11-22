@@ -1,5 +1,6 @@
 using InterestEngine.Core;
 using InterestEngine.Loan;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Plan;
 
@@ -17,7 +18,9 @@ namespace InterestEngine.Plan;
 /// </para>
 /// <para>
 /// In the plan a loan is a debt: its balances count below zero, its payments are deposits that pay it off, and its
-/// interest counts against the return. It is untaxed, as box 3 doesn't count debts yet. A loan without a payment of its
+/// interest counts against the return. In a taxed plan it is a debt in the household's taxes on capital (box 3): what it
+/// owes on 1 January and the interest charged during the year count against the holdings, as far as the system's
+/// <see cref="TaxSystem.Debts"/> say; its interest isn't deductible in the income tax. A loan without a payment of its
 /// own, which a <see cref="Repay"/> pays off, is a <see cref="PotAccount"/> below zero instead.
 /// </para>
 /// </remarks>

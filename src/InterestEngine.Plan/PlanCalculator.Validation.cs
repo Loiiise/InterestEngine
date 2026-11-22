@@ -22,6 +22,11 @@ public sealed partial class PlanCalculator
         // An untaxed plan ignores the asset classes, as an untaxed pot does.
         var taxation = options.Taxation;
         taxation?.Validate(OptionsName);
+        if (taxation is not null)
+        {
+            ValidateJointCapitalTaxes(taxation.System);
+        }
+
         ValidatePartner(options.FiscalPartner, taxation);
         if (taxation is not null && options.Cash.AssetClass is { } cashClass && !Enum.IsDefined(cashClass))
         {
@@ -84,6 +89,53 @@ public sealed partial class PlanCalculator
                 || mortgages.Exists(mortgage => mortgage.Options.FollowUpAnnualInterestRate is { IsRange: true })))
         {
             throw new ArgumentException(RangeMessage, OptionsName);
+        }
+    }
+
+    /// <summary>
+    /// Checks that the rules on holdings of the asset classes can tax the household's holdings together, as box 3 does with
+    /// one allowance and one tariff: in every year at most one per class, and differing only in their deemed return. The
+    /// taxes on realized gains stay with each pot, so they aren't checked.
+    /// </summary>
+    private static void ValidateJointCapitalTaxes(TaxSystem system)
+    {
+        var rules = Enum.GetValues<AssetClass>()
+            .SelectMany(assetClass => system.CapitalTaxes(assetClass)
+                .Where(rule => rule.Base != CapitalTaxBase.RealizedGain)
+                .Select(rule => (Class: assetClass, Rule: rule)))
+            .ToArray();
+        for (var first = 0; first < rules.Length; first++)
+        {
+            for (var second = first + 1; second < rules.Length; second++)
+            {
+                var (firstClass, firstRule) = rules[first];
+                var (secondClass, secondRule) = rules[second];
+                if ((firstRule.FromYear ?? int.MinValue) > (secondRule.UntilYear ?? int.MaxValue)
+                    || (secondRule.FromYear ?? int.MinValue) > (firstRule.UntilYear ?? int.MaxValue))
+                {
+                    continue;
+                }
+
+                if (firstClass == secondClass)
+                {
+                    throw new ArgumentException(
+                        $"Two taxes on what {firstClass} holds apply in the same year, where the household's holdings are taxed together with one per asset class.",
+                        OptionsName);
+                }
+
+                var alike = secondRule with
+                {
+                    FromYear = firstRule.FromYear,
+                    UntilYear = firstRule.UntilYear,
+                    DeemedReturn = firstRule.DeemedReturn,
+                };
+                if (alike != firstRule)
+                {
+                    throw new ArgumentException(
+                        $"The taxes on what {firstClass} and {secondClass} hold differ in more than their deemed return in a year they both apply in, where the household's holdings are taxed together with one allowance and one tariff.",
+                        OptionsName);
+                }
+            }
         }
     }
 

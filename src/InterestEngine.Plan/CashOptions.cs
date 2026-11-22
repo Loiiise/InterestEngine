@@ -25,9 +25,10 @@ public sealed record CashOptions
     public Indexation ReserveIndexation { get; init; } = Indexation.Inflation;
 
     /// <summary>
-    /// What cash counts as when the plan is taxed, which decides the taxes on capital of <see cref="PlanOptions.Taxation"/>
-    /// it pays: those on what it holds, from cash, at the end of every year. Moving money out of cash isn't a sale, so it
-    /// pays no tax on realized gains. <see langword="null"/> (the default) leaves cash untaxed; an untaxed plan ignores it.
+    /// What cash counts as when the plan is taxed: with an asset class it is one of the household's holdings in the taxes on
+    /// capital of <see cref="PlanOptions.Taxation"/>, with what it holds on 1 January and its interest during the year.
+    /// Moving money out of cash isn't a sale, so it pays no tax on realized gains. <see langword="null"/> (the default)
+    /// leaves cash untaxed; an untaxed plan ignores it.
     /// </summary>
     public AssetClass? AssetClass { get; init; }
 }
