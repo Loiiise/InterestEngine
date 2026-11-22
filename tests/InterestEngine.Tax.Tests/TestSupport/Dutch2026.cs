@@ -91,6 +91,15 @@ internal static class Dutch2026
     /// <summary>The same bill's tax on the realized gain on real estate.</summary>
     public static CapitalTax CapitalGains2029 => ActualReturn2029 with { Base = CapitalTaxBase.RealizedGain };
 
+    /// <summary>
+    /// Debts in box 3 in 2026: the debts above €3,800 (the schuldendrempel) count against the capital, with a deemed
+    /// return of 2.70 %.
+    /// </summary>
+    public static DebtDeduction Box3Debts => new() { Threshold = 3_800m, DeemedReturn = 0.027m };
+
+    /// <summary>Debts under the bill from 2029: the interest on every debt lowers the actual return, without a threshold.</summary>
+    public static DebtDeduction Debts2029 => new();
+
     /// <summary>A system with every 2026 rule, open-ended.</summary>
     public static TaxSystem System => new()
     {
