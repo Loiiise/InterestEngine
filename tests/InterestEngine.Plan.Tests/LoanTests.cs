@@ -21,7 +21,6 @@ public class LoanTests
         account.Withdrawals.ShouldBe(default(Amount));
         account.Interest.ShouldBe(new Amount(-120m, -120m));
         account.ClosingBalance.ShouldBe(new Amount(-11_000m, -11_000m));
-        account.Tax.ShouldBe(default(Amount));
     }
 
     [Fact]
@@ -170,7 +169,7 @@ public class LoanTests
 
         var result = Run(options, months: 12)[11];
 
-        result.Accounts[Linear].Tax.ShouldBe(default(Amount));
+        result.CapitalTax.ShouldNotBeNull().Tax.ShouldBe(default(Amount));
         result.IncomeTaxOf().DeductibleInterest.ShouldBe(default(Amount));
     }
 
@@ -197,7 +196,7 @@ public class LoanTests
         {
             var account = result.Accounts[loan];
             (account.OpeningBalance.Nominal + account.Deposits.Nominal - account.Withdrawals.Nominal
-                    + account.Interest.Nominal - account.Tax.Nominal)
+                    + account.Interest.Nominal)
                 .ShouldBeApproximately(account.ClosingBalance.Nominal, 12_000m);
             result.ClosingBalance.Nominal.ShouldBeApproximately(
                 result.OpeningBalance.Nominal + result.Adjustment.Nominal + result.Interest.Nominal,

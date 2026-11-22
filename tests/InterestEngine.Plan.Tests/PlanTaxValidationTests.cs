@@ -90,6 +90,44 @@ public class PlanTaxValidationTests
             Accounts = [Plans.Pot("Beleggen").Taxed((AssetClass)99)],
         }));
 
+    // Box 3 taxes the household's holdings together, with one allowance and one tariff, so the rules on holdings that
+    // apply in the same year may differ in their deemed return alone.
+    [Fact]
+    public void Rejects_rules_on_holdings_that_differ_across_the_asset_classes() =>
+        Reject<ArgumentException>(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with { Investments = [PlanTaxes.Wealth(0.02m)] }),
+        });
+
+    [Fact]
+    public void Rejects_two_rules_on_holdings_of_one_asset_class_in_the_same_year() =>
+        Reject<ArgumentException>(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with { Savings = [PlanTaxes.Wealth(0.01m), PlanTaxes.Wealth(0.01m)] }),
+        });
+
+    [Fact]
+    public void Accepts_rules_on_holdings_that_apply_in_different_years() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with
+            {
+                Savings = [PlanTaxes.Wealth(0.01m) with { UntilYear = 2028 }],
+                Investments = [PlanTaxes.ActualReturn(0.3m) with { FromYear = 2029 }],
+            }),
+        }));
+
+    [Fact]
+    public void Accepts_a_rule_on_realized_gains_beside_the_rules_on_holdings() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with { RealEstate = [PlanTaxes.RealizedGain(0.3m)] }),
+        }));
+
+    [Fact]
+    public void Accepts_the_dutch_taxes() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with { Taxation = PlanTaxes.Of(TaxSystem.Netherlands) }));
+
     [Fact]
     public void Rejects_a_pot_with_a_taxation_of_its_own_in_a_taxed_plan()
     {

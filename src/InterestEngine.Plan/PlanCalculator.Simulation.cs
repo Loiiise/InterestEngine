@@ -1147,7 +1147,6 @@ public sealed partial class PlanCalculator
                             Withdrawals = Deflate(month.Withdrawals[index], openingIndex),
                             Interest = pot.Interest,
                             ClosingBalance = pot.ClosingBalance,
-                            Tax = Deflate(month.PotTaxes[index], closingIndex),
                             EngineResult = pot,
                         };
                         adjustment = Add(adjustment, pot.Adjustment);

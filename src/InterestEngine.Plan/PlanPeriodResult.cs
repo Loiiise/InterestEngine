@@ -86,6 +86,12 @@ public sealed record PlanPeriodResult : PeriodResult
     /// </summary>
     public PlanIncomeTax? PartnerIncomeTax { get; init; }
 
+    /// <summary>
+    /// The household's taxes on capital (box 3) for the year, in its last month: one calculation of everything it holds,
+    /// minus its debts, settled from cash. <see langword="null"/> in every other month and in an untaxed plan.
+    /// </summary>
+    public PlanCapitalTax? CapitalTax { get; init; }
+
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>
     /// <param name="account">The account.</param>
