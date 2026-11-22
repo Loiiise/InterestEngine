@@ -4,7 +4,7 @@ namespace InterestEngine.Tax;
 
 /// <summary>
 /// The taxes of one country over time: an income tax, the rules for the own home, the taxes on capital per kind of
-/// asset, the deductible part of a pension contribution, and how the amounts follow prices.
+/// asset and how debts lower them, the deductible part of a pension contribution, and how the amounts follow prices.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,8 +21,7 @@ namespace InterestEngine.Tax;
 /// <see cref="PensionDeductionLimit"/> and the same <see cref="AmountsIndexation"/>, also when they were built apart.
 /// </para>
 /// <para>
-/// Left out: debts, which lower a tax on capital such as box 3; losses carried back to earlier years, and losses that
-/// expire; rounding to whole euros, as a tax authority does; and other taxes, such as a transfer tax when a home is
+/// Left out: losses carried back to earlier years, and losses that expire; rounding to whole euros, as a tax authority does; and other taxes, such as a transfer tax when a home is
 /// bought (overdrachtsbelasting), local taxes on property (OZB, waterschapsbelasting), the income-related health
 /// insurance contribution on pension payouts (Zvw), a dividend tax that is set off against the income tax, and gift and
 /// inheritance taxes.
@@ -104,7 +103,7 @@ public sealed partial record TaxSystem
     /// <summary>How debts lower the taxes on capital in a calendar year: the rule of <see cref="Debts"/> that applies.</summary>
     /// <param name="year">The calendar year.</param>
     /// <returns>The rule, or <see langword="null"/> when none applies and debts don't count.</returns>
-    public DebtDeduction? DebtsIn(int year) => throw new NotImplementedException();
+    public DebtDeduction? DebtsIn(int year) => Debts.FirstOrDefault(rule => rule.AppliesIn(year));
 
     /// <summary>The taxes on a kind of asset: <see cref="Savings"/>, <see cref="Investments"/> or <see cref="RealEstate"/>.</summary>
     /// <param name="assetClass">The kind of asset.</param>
@@ -167,8 +166,140 @@ public sealed partial record TaxSystem
     /// <exception cref="InvalidOperationException">
     /// The rules on holdings that apply in the year don't agree across the classes, or a class has more than one.
     /// </exception>
-    public CapitalTaxResult CapitalTaxOn(int year, CapitalTaxItems items, decimal index = 1m) =>
-        throw new NotImplementedException();
+    public CapitalTaxResult CapitalTaxOn(int year, CapitalTaxItems items, decimal index = 1m)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (items.Holdings is null)
+        {
+            throw new ArgumentNullException(nameof(items), "The holdings are null.");
+        }
+
+        Validation.NotNegative(items.Debts, "The debts", nameof(items));
+        Validation.NotNegative(items.LossesCarriedForward, "The losses carried forward", nameof(items));
+        foreach (var holding in items.Holdings)
+        {
+            if (!Enum.IsDefined(holding.AssetClass))
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(items),
+                    holding.AssetClass,
+                    "The asset class of a holding is not a defined value.");
+            }
+        }
+
+        var rules = HoldingsRulesIn(year);
+        if (Array.Find(rules, candidate => candidate is not null) is not { } rule)
+        {
+            return new CapitalTaxResult(0m, 0m, items.LossesCarriedForward);
+        }
+
+        // Only the debts above the threshold count against the capital, but the interest on all of them lowers the
+        // return; without a rule for the year neither counts.
+        var debtRule = DebtsIn(year);
+        var debts = debtRule is null ? 0m : Math.Max(0m, items.Debts - debtRule.Threshold * index);
+        var interest = debtRule is null ? 0m : items.DebtInterest;
+
+        // A holding counts only when its class has a rule on holdings this year, such as real estate before the bill.
+        var capital = new decimal[Classes.Length];
+        var totalReturn = 0m;
+        foreach (var holding in items.Holdings)
+        {
+            var assetClass = Array.IndexOf(Classes, holding.AssetClass);
+            if (rules[assetClass] is not null)
+            {
+                capital[assetClass] += holding.Year.OpeningBalance;
+                totalReturn += holding.Year.Return;
+            }
+        }
+
+        var netCapital = capital.Sum() - debts;
+        var losses = items.LossesCarriedForward;
+        switch (rule.Base)
+        {
+            case CapitalTaxBase.Wealth:
+                return rule.Calculate(new CapitalTaxYear { OpeningBalance = netCapital }, losses, index);
+
+            case CapitalTaxBase.ActualReturn:
+                return rule.Calculate(new CapitalTaxYear { Return = totalReturn - interest }, losses, index);
+
+            default:
+            {
+                // The allowance is spread over the capital net of the debts, so every class and the debts count for the
+                // share of it that is above the allowance. Multiplying before dividing keeps one holding's figures exact.
+                var deemed = 0m;
+                var allowance = rule.Allowance * index;
+                if (netCapital > allowance)
+                {
+                    var aboveAllowance = netCapital - allowance;
+                    for (var assetClass = 0; assetClass < Classes.Length; assetClass++)
+                    {
+                        if (rules[assetClass] is { } classRule)
+                        {
+                            deemed += classRule.DeemedReturn.Apply(capital[assetClass] * aboveAllowance / netCapital, index);
+                        }
+                    }
+
+                    var debtsDeemedReturn = debtRule?.DeemedReturn ?? 0m;
+                    deemed = Math.Max(0m, deemed - debtsDeemedReturn * debts * aboveAllowance / netCapital);
+                }
+
+                var taxable = rule.CounterEvidence ? Math.Min(deemed, Math.Max(0m, totalReturn - interest)) : deemed;
+                return new CapitalTaxResult(taxable, rule.Brackets.Apply(taxable, index), losses);
+            }
+        }
+    }
+
+    /// <summary>The asset classes, in the order <see cref="HoldingsRulesIn"/> gives their rules.</summary>
+    private static readonly AssetClass[] Classes = Enum.GetValues<AssetClass>();
+
+    /// <summary>
+    /// The rule on holdings of every asset class that applies in a calendar year, <see langword="null"/> for a class
+    /// without one, after checking that they can tax the holdings together.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// A class has more than one such rule, or two classes' rules differ in more than their deemed return.
+    /// </exception>
+    private CapitalTax?[] HoldingsRulesIn(int year)
+    {
+        var rules = new CapitalTax?[Classes.Length];
+        for (var assetClass = 0; assetClass < Classes.Length; assetClass++)
+        {
+            foreach (var rule in CapitalTaxes(Classes[assetClass]))
+            {
+                if (!rule.IsOnHoldings || !rule.AppliesIn(year))
+                {
+                    continue;
+                }
+
+                if (rules[assetClass] is not null)
+                {
+                    throw new InvalidOperationException(
+                        $"The taxes on {Classes[assetClass]} have more than one rule on holdings in {year}, so they can't be taxed together.");
+                }
+
+                rules[assetClass] = rule;
+            }
+        }
+
+        // Box 3 has one allowance and one tariff, so the rules may differ only in the deemed return of each class.
+        CapitalTax? first = null;
+        foreach (var rule in rules)
+        {
+            if (rule is null)
+            {
+                continue;
+            }
+
+            first ??= rule;
+            if (rule with { FromYear = first.FromYear, UntilYear = first.UntilYear, DeemedReturn = first.DeemedReturn } != first)
+            {
+                throw new InvalidOperationException(
+                    $"The rules on holdings of the asset classes differ in {year} in more than their deemed return, so they can't be taxed together.");
+            }
+        }
+
+        return rules;
+    }
 
     /// <inheritdoc />
     public bool Equals(TaxSystem? other) =>
@@ -180,6 +311,7 @@ public sealed partial record TaxSystem
                 && SameRules(Savings, other.Savings)
                 && SameRules(Investments, other.Investments)
                 && SameRules(RealEstate, other.RealEstate)
+                && SameRules(Debts, other.Debts)
                 && Equals(PensionDeductionLimit, other.PensionDeductionLimit)
                 && Equals(AmountsIndexation, other.AmountsIndexation)));
 
@@ -193,6 +325,7 @@ public sealed partial record TaxSystem
         AddRules(ref hash, Savings);
         AddRules(ref hash, Investments);
         AddRules(ref hash, RealEstate);
+        AddRules(ref hash, Debts);
         hash.Add(PensionDeductionLimit);
         hash.Add(AmountsIndexation);
         return hash.ToHashCode();
@@ -217,14 +350,14 @@ public sealed partial record TaxSystem
     /// <summary>Checks every rule of the system.</summary>
     /// <param name="paramName">The name of the parameter the system came in, for the exceptions.</param>
     /// <exception cref="ArgumentException">
-    /// A list or a rule in it is <see langword="null"/>; a rule's first year is after its last; two income tax rules, or
-    /// two own-home rules, apply in the same year; or a capital tax has a setting its base doesn't use, or lacks the
-    /// deemed return its base needs.
+    /// A list or a rule in it is <see langword="null"/>; a rule's first year is after its last; two income tax rules, two
+    /// own-home rules or two debt rules apply in the same year; or a capital tax has a setting its base doesn't use, or
+    /// lacks the deemed return its base needs.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// A year is less than 1; a tariff rate is not from 0 to 1; a deemed return or imputed rent rate is negative; an
-    /// allowance, loss threshold or credit amount is negative; a share or maximum rate of the own-home rules is not from
-    /// 0 to 1; or a credit basis or capital tax base is not a defined value.
+    /// allowance, loss threshold, debt threshold or credit amount is negative; a share or maximum rate of the own-home
+    /// rules is not from 0 to 1; or a credit basis or capital tax base is not a defined value.
     /// </exception>
     public void Validate(string? paramName = null)
     {
@@ -249,10 +382,15 @@ public sealed partial record TaxSystem
         ValidateCapitalTaxes(Investments, "taxes on investments", paramName);
         ValidateCapitalTaxes(RealEstate, "taxes on real estate", paramName);
 
-        if (Debts is null || Debts.Count > 0)
+        var debts = Validation.Items(Debts, "debt rules", paramName);
+        foreach (var rule in debts)
         {
-            throw new NotImplementedException();
+            Validation.Years(rule, "a debt rule", paramName);
+            Validation.NotNegative(rule.Threshold, "The threshold of a debt rule", paramName);
+            Validation.NotNegative(rule.DeemedReturn, "The deemed return on debts", paramName);
         }
+
+        Validation.NoOverlap(debts, "debt rules", paramName);
     }
 
     /// <summary>Checks a timeline of income tax rules.</summary>
