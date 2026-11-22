@@ -73,5 +73,18 @@ public sealed record CompoundInterestPeriodResult : PeriodResult
     /// </summary>
     /// <param name="next">The result of the period right after the ones this result covers.</param>
     /// <returns>A result that covers the periods of both.</returns>
-    protected override CompoundInterestPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override CompoundInterestPeriodResult Combine(PeriodResult next)
+    {
+        var later = (CompoundInterestPeriodResult)next;
+        return new CompoundInterestPeriodResult(base.Combine(next))
+        {
+            Contribution = Contribution + later.Contribution,
+            Shortfall = Shortfall + later.Shortfall,
+            PlannedContribution = PlannedContribution + later.PlannedContribution,
+            Tax = Tax + later.Tax,
+            TotalTax = later.TotalTax,
+            DeferredTax = later.DeferredTax,
+            TaxPosition = later.TaxPosition,
+        };
+    }
 }

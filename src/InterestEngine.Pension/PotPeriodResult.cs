@@ -79,5 +79,21 @@ public sealed record PotPeriodResult : PeriodResult
     /// </summary>
     /// <param name="next">The result of the year right after the ones this result covers.</param>
     /// <returns>A result that covers the years of both.</returns>
-    protected override PotPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override PotPeriodResult Combine(PeriodResult next)
+    {
+        var later = (PotPeriodResult)next;
+        return new PotPeriodResult(base.Combine(next))
+        {
+            Contribution = Contribution + later.Contribution,
+            Payout = Payout + later.Payout,
+            TotalContributions = later.TotalContributions,
+            TotalPayouts = later.TotalPayouts,
+            Tax = Tax + later.Tax,
+            TotalTax = later.TotalTax,
+            NetPayout = NetPayout + later.NetPayout,
+            TotalNetPayouts = later.TotalNetPayouts,
+            DeferredTax = later.DeferredTax,
+            TaxPosition = later.TaxPosition,
+        };
+    }
 }

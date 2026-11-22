@@ -78,8 +78,51 @@ public static class PeriodResultExtensions
     /// The type of the results derives from <see cref="PeriodResult"/> without combining its own figures.
     /// </exception>
     public static TResult Summarize<TResult>(this IEnumerable<TResult> results)
-        where TResult : PeriodResult =>
-        throw new NotImplementedException();
+        where TResult : PeriodResult
+    {
+        ArgumentNullException.ThrowIfNull(results);
+
+        using var enumerator = results.GetEnumerator();
+        if (!enumerator.MoveNext())
+        {
+            throw new ArgumentException("At least one result is required.", nameof(results));
+        }
+
+        var summary = enumerator.Current ?? throw new ArgumentException("A result is null.", nameof(results));
+        var type = summary.GetType();
+
+        while (enumerator.MoveNext())
+        {
+            var next = enumerator.Current ?? throw new ArgumentException("A result is null.", nameof(results));
+            if (next.GetType() != type)
+            {
+                throw new ArgumentException(
+                    $"The results are of different types: {type.Name} and {next.GetType().Name}.",
+                    nameof(results));
+            }
+
+            if (next.FirstPeriodNumber != summary.PeriodNumber + 1)
+            {
+                throw new ArgumentException(
+                    $"The results must be consecutive periods of one calculation, but period {next.FirstPeriodNumber} "
+                        + $"doesn't follow period {summary.PeriodNumber}.",
+                    nameof(results));
+            }
+
+            // A derived type that doesn't override Combine gets a plain PeriodResult back, without its own figures.
+            var combined = PeriodResult.CombineInOrder(summary, next);
+            if (combined.GetType() != type)
+            {
+                throw new NotSupportedException(
+                    $"{type.Name} derives from {nameof(PeriodResult)} without combining its own figures, so its results "
+                        + "can't be summarized.");
+            }
+
+            summary = (TResult)combined;
+        }
+
+        return summary;
+    }
 
     /// <summary>
     /// Summarizes the scenario results of consecutive periods into one scenario result that covers them all: every
@@ -105,6 +148,32 @@ public static class PeriodResultExtensions
     /// The type of the results derives from <see cref="PeriodResult"/> without combining its own figures.
     /// </exception>
     public static ScenarioResult<TResult> Summarize<TResult>(this IEnumerable<ScenarioResult<TResult>> results)
-        where TResult : PeriodResult =>
-        throw new NotImplementedException();
+        where TResult : PeriodResult
+    {
+        ArgumentNullException.ThrowIfNull(results);
+
+        ScenarioResult<TResult>[] periods = [.. results];
+        if (periods.Length == 0)
+        {
+            throw new ArgumentException("At least one result is required.", nameof(results));
+        }
+
+        if (Array.Exists(periods, period => period is null))
+        {
+            throw new ArgumentException("A result is null.", nameof(results));
+        }
+
+        var runs = periods[0].RandomRuns.Count;
+        if (Array.Exists(periods, period => period.RandomRuns.Count != runs))
+        {
+            throw new ArgumentException("The results have different numbers of random runs.", nameof(results));
+        }
+
+        return new ScenarioResult<TResult>(
+            periods.Select(period => period.Minimum).Summarize(),
+            periods.Select(period => period.Maximum).Summarize(),
+            periods.Select(period => period.Average).Summarize(),
+            new RandomRuns<TResult>(
+                Enumerable.Range(0, runs).Select(run => periods.Select(period => period.RandomRuns[run]).Summarize())));
+    }
 }

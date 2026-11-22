@@ -61,4 +61,30 @@ public sealed record PlanIncomeTax
     /// <see cref="TaxOnOwnIncome"/>.
     /// </summary>
     public Amount Settlement { get; init; }
+
+    /// <summary>
+    /// The income taxes of two consecutive stretches of a plan together, for a summary of several months: every figure
+    /// summed, or the one that is there when the other stretch has no year end.
+    /// </summary>
+    /// <param name="earlier">The income tax of the first stretch, or <see langword="null"/> when it has none.</param>
+    /// <param name="later">The income tax of the stretch right after it, or <see langword="null"/> when it has none.</param>
+    /// <returns>The figures of both summed, or <see langword="null"/> when neither has any.</returns>
+    internal static PlanIncomeTax? Combine(PlanIncomeTax? earlier, PlanIncomeTax? later) => (earlier, later) switch
+    {
+        ({ } first, { } second) => new PlanIncomeTax
+        {
+            OwnIncome = first.OwnIncome + second.OwnIncome,
+            DeductedContributions = first.DeductedContributions + second.DeductedContributions,
+            TaxablePayouts = first.TaxablePayouts + second.TaxablePayouts,
+            ImputedRent = first.ImputedRent + second.ImputedRent,
+            DeductibleInterest = first.DeductibleInterest + second.DeductibleInterest,
+            ExcessImputedRentDeduction = first.ExcessImputedRentDeduction + second.ExcessImputedRentDeduction,
+            TaxableIncome = first.TaxableIncome + second.TaxableIncome,
+            Tax = first.Tax + second.Tax,
+            TaxOnOwnIncome = first.TaxOnOwnIncome + second.TaxOnOwnIncome,
+            Settlement = first.Settlement + second.Settlement,
+        },
+        (null, _) => later,
+        _ => earlier,
+    };
 }

@@ -109,7 +109,30 @@ public record PeriodResult
     /// combines.
     /// </param>
     /// <returns>A result that covers the periods of both.</returns>
-    protected virtual PeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected virtual PeriodResult Combine(PeriodResult next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+
+        // Compounded, so a summary's rate is the rate over its whole span: (1 + r1)(1 + r2)… - 1.
+        var interestRate = (1m + InterestRate) * (1m + next.InterestRate) - 1m;
+        var inflationRate = (1m + InflationRate) * (1m + next.InflationRate) - 1m;
+
+        return new PeriodResult
+        {
+            PeriodNumber = next.PeriodNumber,
+            PeriodCount = PeriodCount + next.PeriodCount,
+            InterestRate = interestRate,
+            InflationRate = inflationRate,
+            RealInterestRate = (1m + interestRate) / (1m + inflationRate) - 1m,
+            PriceIndex = next.PriceIndex,
+            OpeningBalance = OpeningBalance,
+            Adjustment = Adjustment + next.Adjustment,
+            Interest = Interest + next.Interest,
+            ClosingBalance = next.ClosingBalance,
+            TotalAdjustments = next.TotalAdjustments,
+            TotalInterest = next.TotalInterest,
+        };
+    }
 
     /// <summary>
     /// Combines two results in order, for <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/>,

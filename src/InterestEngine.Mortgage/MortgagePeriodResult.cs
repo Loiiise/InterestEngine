@@ -116,5 +116,32 @@ public sealed record MortgagePeriodResult : PeriodResult
     /// <param name="next">The result of the month right after the ones this result covers.</param>
     /// <returns>A result that covers the months of both.</returns>
     /// <exception cref="ArgumentException"><paramref name="next"/> has a different number of loan parts.</exception>
-    protected override MortgagePeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override MortgagePeriodResult Combine(PeriodResult next)
+    {
+        var later = (MortgagePeriodResult)next;
+        if (later.Parts.Count != Parts.Count)
+        {
+            throw new ArgumentException(
+                $"The months have {Parts.Count} and {later.Parts.Count} loan parts, so they aren't months of one mortgage.",
+                nameof(next));
+        }
+
+        var parts = new MortgagePartResults(Parts.Select((part, index) => new[] { part, later.Parts[index] }.Summarize()));
+        return new MortgagePeriodResult(base.Combine(next), parts)
+        {
+            Payment = Payment + later.Payment,
+            Repayment = Repayment + later.Repayment,
+            TotalPayments = later.TotalPayments,
+            TotalRepayments = later.TotalRepayments,
+            HomeValue = later.HomeValue,
+            Equity = later.Equity,
+            DeductibleInterest = DeductibleInterest + later.DeductibleInterest,
+            ImputedRent = ImputedRent + later.ImputedRent,
+            ExcessImputedRentDeduction = ExcessImputedRentDeduction + later.ExcessImputedRentDeduction,
+            TaxBenefit = TaxBenefit + later.TaxBenefit,
+            NetPayment = NetPayment + later.NetPayment,
+            TotalTaxBenefit = later.TotalTaxBenefit,
+            TotalNetPayments = later.TotalNetPayments,
+        };
+    }
 }

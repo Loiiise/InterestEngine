@@ -48,5 +48,15 @@ public sealed record LoanPeriodResult : PeriodResult
     /// </summary>
     /// <param name="next">The result of the period right after the ones this result covers.</param>
     /// <returns>A result that covers the periods of both.</returns>
-    protected override LoanPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override LoanPeriodResult Combine(PeriodResult next)
+    {
+        var later = (LoanPeriodResult)next;
+        return new LoanPeriodResult(base.Combine(next))
+        {
+            Payment = Payment + later.Payment,
+            Repayment = Repayment + later.Repayment,
+            TotalPayments = later.TotalPayments,
+            TotalRepayments = later.TotalRepayments,
+        };
+    }
 }

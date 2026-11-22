@@ -104,5 +104,25 @@ public sealed record PensionPeriodResult : PeriodResult
     /// </summary>
     /// <param name="next">The result of the year right after the ones this result covers.</param>
     /// <returns>A result that covers the years of both.</returns>
-    protected override PensionPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override PensionPeriodResult Combine(PeriodResult next)
+    {
+        var later = (PensionPeriodResult)next;
+        var alternative = new[] { Alternative, later.Alternative }.Summarize();
+        return new PensionPeriodResult(base.Combine(next), alternative)
+        {
+            Contribution = Contribution + later.Contribution,
+            Payout = Payout + later.Payout,
+            TotalContributions = later.TotalContributions,
+            TotalPayouts = later.TotalPayouts,
+            DeductedContribution = DeductedContribution + later.DeductedContribution,
+            TaxRefund = TaxRefund + later.TaxRefund,
+            NetContribution = NetContribution + later.NetContribution,
+            PayoutTax = PayoutTax + later.PayoutTax,
+            NetPayout = NetPayout + later.NetPayout,
+            TotalTaxRefunds = later.TotalTaxRefunds,
+            TotalPayoutTax = later.TotalPayoutTax,
+            TotalNetPayouts = later.TotalNetPayouts,
+            Advantage = later.Advantage,
+        };
+    }
 }

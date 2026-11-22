@@ -16,11 +16,13 @@ public readonly record struct Amount(decimal Nominal, decimal Real)
     /// <param name="left">The first amount.</param>
     /// <param name="right">The amount to add.</param>
     /// <returns>The sum, nominal and real.</returns>
-    public static Amount operator +(Amount left, Amount right) => throw new NotImplementedException();
+    public static Amount operator +(Amount left, Amount right) =>
+        new(left.Nominal + right.Nominal, left.Real + right.Real);
 
     /// <summary>Subtracts one amount from another: the nominal values, and the real values.</summary>
     /// <param name="left">The amount to subtract from.</param>
     /// <param name="right">The amount to subtract.</param>
     /// <returns>The difference, nominal and real.</returns>
-    public static Amount operator -(Amount left, Amount right) => throw new NotImplementedException();
+    public static Amount operator -(Amount left, Amount right) =>
+        new(left.Nominal - right.Nominal, left.Real - right.Real);
 }

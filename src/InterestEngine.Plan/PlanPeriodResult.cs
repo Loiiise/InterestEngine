@@ -130,5 +130,30 @@ public sealed record PlanPeriodResult : PeriodResult
     /// <param name="next">The result of the month right after the ones this result covers.</param>
     /// <returns>A result that covers the months of both.</returns>
     /// <exception cref="ArgumentException"><paramref name="next"/> has other accounts, or its accounts in another order.</exception>
-    protected override PlanPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
+    protected override PlanPeriodResult Combine(PeriodResult next)
+    {
+        var later = (PlanPeriodResult)next;
+        if (!Accounts.Select(account => account.Account).SequenceEqual(later.Accounts.Select(account => account.Account)))
+        {
+            throw new ArgumentException(
+                "The months have other accounts, or their accounts in another order, so they aren't months of one plan.",
+                nameof(next));
+        }
+
+        var cash = new[] { Cash, later.Cash }.Summarize();
+        var accounts = new PlanAccountResults(Accounts.Select((account, index) => account.Combine(later.Accounts[index])));
+
+        return new PlanPeriodResult(base.Combine(next), cash, accounts)
+        {
+            Income = Income + later.Income,
+            Expenses = Expenses + later.Expenses,
+            HomeValue = later.HomeValue,
+            Milestones = later.Milestones.Count == 0
+                ? Milestones
+                : Milestones.Count == 0 ? later.Milestones : new ReachedMilestones(Milestones.Concat(later.Milestones)),
+            Taxes = Taxes + later.Taxes,
+            IncomeTax = PlanIncomeTax.Combine(IncomeTax, later.IncomeTax),
+            PartnerIncomeTax = PlanIncomeTax.Combine(PartnerIncomeTax, later.PartnerIncomeTax),
+        };
+    }
 }
