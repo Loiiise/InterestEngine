@@ -198,7 +198,7 @@ Each **engine** owns its tax step and settles it once a year, at the end of the 
 | `CompoundInterestCalculator` | capital taxes (box 3) of its asset class | carries a `CapitalTaxPosition` in its results |
 | `MortgageCalculator` | `HomeOwnerTax` (internal) | the interest deduction and the imputed rent, against the owner's own income |
 | `PensionCalculator` | `PensionTax` (internal) | deducts contributions, taxes payouts, and taxes the alternative in box 3 |
-| `PlanCalculator` | one joint income tax per year for all its pensions and its own home; box 3 per pot | gives the pots its taxation, so their engines settle box 3 themselves |
+| `PlanCalculator` | one joint income tax per year for all its pensions and its own home, one per partner for fiscal partners; box 3 per pot | gives the pots its taxation, so their engines settle box 3 themselves |
 
 The loan has no tax step: interest on consumer credit isn't deductible, and box 3 doesn't count debts yet. A mortgage's
 loan parts are untaxed too; the mortgage settles their interest deduction itself.

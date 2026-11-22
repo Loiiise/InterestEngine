@@ -7,7 +7,8 @@ namespace InterestEngine.Tax;
 /// <remarks>
 /// The tax an engine causes is a difference: the tax with its items minus the tax on the taxpayer's own income alone.
 /// Every amount is in money of the first year of a calculation and follows <see cref="TaxSystem.AmountsIndexation"/>;
-/// the rates stay as they are.
+/// the rates stay as they are. Two income taxes are equal when they have the same years, brackets and credits, also
+/// when their lists of credits were built apart.
 /// </remarks>
 public sealed record IncomeTax : IYearRange
 {
@@ -22,6 +23,32 @@ public sealed record IncomeTax : IYearRange
 
     /// <summary>The tax credits subtracted from the tax; none unless set.</summary>
     public IReadOnlyList<TaxCredit> Credits { get; init; } = [];
+
+    /// <inheritdoc />
+    public bool Equals(IncomeTax? other) =>
+        other is not null
+        && (ReferenceEquals(this, other)
+            || (FromYear == other.FromYear
+                && UntilYear == other.UntilYear
+                && Equals(Brackets, other.Brackets)
+                && (ReferenceEquals(Credits, other.Credits)
+                    || (Credits is not null && other.Credits is not null && Credits.SequenceEqual(other.Credits)))));
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(FromYear);
+        hash.Add(UntilYear);
+        hash.Add(Brackets);
+        hash.Add(Credits?.Count ?? -1);
+        foreach (var credit in Credits ?? [])
+        {
+            hash.Add(credit);
+        }
+
+        return hash.ToHashCode();
+    }
 
     /// <summary>Calculates the tax of one year.</summary>
     /// <param name="items">What is taxed, in money of the year.</param>

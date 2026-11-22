@@ -13,12 +13,12 @@ namespace InterestEngine.Tax;
 /// year <see cref="StartYear"/>.
 /// </para>
 /// <para>
-/// It describes one taxpayer: fiscal partners are left out. For partners, enter the partner who takes the deductions,
-/// and give the capital taxes twice the allowance. Every engine also works out its taxes on its own, against the own
-/// income alone, so the taxes of one person's engines aren't combined: a mortgage and a pension in the same year don't
-/// share the brackets their deductions fall in, and every pot has the whole allowance of a capital tax and its own
-/// losses. A calculation of several engines together can settle their income tax in one go instead, from the same
-/// <see cref="TaxYear"/>.
+/// It describes one taxpayer. The household plan takes a second taxation for a fiscal partner; for the other engines,
+/// enter the partner who takes the deductions, and give the capital taxes twice the allowance. Every engine also works
+/// out its taxes on its own, against the own income alone, so the taxes of one person's engines aren't combined: a
+/// mortgage and a pension in the same year don't share the brackets their deductions fall in, and every pot has the
+/// whole allowance of a capital tax and its own losses. A calculation of several engines together can settle their
+/// income tax in one go instead, from the same <see cref="TaxYear"/>.
 /// </para>
 /// </remarks>
 public sealed record Taxation

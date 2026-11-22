@@ -4,8 +4,9 @@ using InterestEngine.Tax;
 namespace InterestEngine.Plan;
 
 /// <summary>
-/// The income tax of one year of a plan: one calculation of the household's own income with everything the plan adds to
-/// it and deducts from it, so they share the brackets.
+/// The income tax of one taxpayer for one year of a plan: one calculation of their own income with everything of the
+/// plan that is theirs added to it and deducted from it, so they share the brackets. With a fiscal partner each partner
+/// has one: <see cref="PlanPeriodResult.IncomeTax"/> and <see cref="PlanPeriodResult.PartnerIncomeTax"/>.
 /// </summary>
 /// <remarks>
 /// The plan settles it at the end of the year's last month: <see cref="Settlement"/>, the tax with the plan's items minus
@@ -14,24 +15,26 @@ namespace InterestEngine.Plan;
 /// </remarks>
 public sealed record PlanIncomeTax
 {
-    /// <summary>The own income of the year: the incomes of <see cref="Taxation.Income"/> that apply in it.</summary>
+    /// <summary>
+    /// The own income of the year: the incomes of the taxpayer's <see cref="Taxation.Income"/> that apply in it.
+    /// </summary>
     public Amount OwnIncome { get; init; }
 
     /// <summary>
-    /// The part of the year's contributions to the pensions that is deducted from the income: all of them, up to the
-    /// deduction limit the pensions share.
+    /// The part of the year's contributions to the taxpayer's pensions that is deducted from the income: all of them,
+    /// up to the deduction limit they share.
     /// </summary>
     public Amount DeductedContributions { get; init; }
 
     /// <summary>
-    /// The part of the year's payouts of the pensions that is taxed as income: what doesn't pay back contributions that
-    /// weren't deducted (saldomethode).
+    /// The part of the year's payouts of the taxpayer's pensions that is taxed as income: what doesn't pay back
+    /// contributions that weren't deducted (saldomethode).
     /// </summary>
     public Amount TaxablePayouts { get; init; }
 
     /// <summary>
     /// The imputed rent on the own home (eigenwoningforfait), for the months of the year it was owned; 0 without own-home
-    /// rules or an own home.
+    /// rules or an own home, and for the fiscal partner who doesn't take the own home that year.
     /// </summary>
     public Amount ImputedRent { get; init; }
 

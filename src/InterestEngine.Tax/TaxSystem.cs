@@ -17,6 +17,10 @@ namespace InterestEngine.Tax;
 /// that; the rates stay as they are.
 /// </para>
 /// <para>
+/// Two systems are equal when they have the same rules: equal rules in the same order in every list, the same
+/// <see cref="PensionDeductionLimit"/> and the same <see cref="AmountsIndexation"/>, also when they were built apart.
+/// </para>
+/// <para>
 /// Left out: debts, which lower a tax on capital such as box 3; losses carried back to earlier years, and losses that
 /// expire; rounding to whole euros, as a tax authority does; and other taxes, such as a transfer tax when a home is
 /// bought (overdrachtsbelasting), local taxes on property (OZB, waterschapsbelasting), the income-related health
@@ -97,6 +101,50 @@ public sealed partial record TaxSystem
         AssetClass.RealEstate => RealEstate,
         _ => throw new ArgumentOutOfRangeException(nameof(assetClass), assetClass, "The asset class is not a defined value."),
     };
+
+    /// <inheritdoc />
+    public bool Equals(TaxSystem? other) =>
+        other is not null
+        && (ReferenceEquals(this, other)
+            || (SameRules(IncomeTax, other.IncomeTax)
+                && SameRules(IncomeTaxFromStatePensionAge, other.IncomeTaxFromStatePensionAge)
+                && SameRules(OwnHome, other.OwnHome)
+                && SameRules(Savings, other.Savings)
+                && SameRules(Investments, other.Investments)
+                && SameRules(RealEstate, other.RealEstate)
+                && Equals(PensionDeductionLimit, other.PensionDeductionLimit)
+                && Equals(AmountsIndexation, other.AmountsIndexation)));
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        AddRules(ref hash, IncomeTax);
+        AddRules(ref hash, IncomeTaxFromStatePensionAge);
+        AddRules(ref hash, OwnHome);
+        AddRules(ref hash, Savings);
+        AddRules(ref hash, Investments);
+        AddRules(ref hash, RealEstate);
+        hash.Add(PensionDeductionLimit);
+        hash.Add(AmountsIndexation);
+        return hash.ToHashCode();
+    }
+
+    /// <summary>
+    /// Whether two lists hold equal rules in the same order; a list that is <see langword="null"/> equals only another.
+    /// </summary>
+    private static bool SameRules<TRule>(IReadOnlyList<TRule>? first, IReadOnlyList<TRule>? second) =>
+        ReferenceEquals(first, second) || (first is not null && second is not null && first.SequenceEqual(second));
+
+    /// <summary>Adds the rules of a list to a hash, in order.</summary>
+    private static void AddRules<TRule>(ref HashCode hash, IReadOnlyList<TRule>? rules)
+    {
+        hash.Add(rules?.Count ?? -1);
+        foreach (var rule in rules ?? [])
+        {
+            hash.Add(rule);
+        }
+    }
 
     /// <summary>Checks every rule of the system.</summary>
     /// <param name="paramName">The name of the parameter the system came in, for the exceptions.</param>

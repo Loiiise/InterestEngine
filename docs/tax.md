@@ -28,6 +28,9 @@ already decided.
 | `Validate(paramName)` | Checks every rule. |
 | `TaxSystem.Netherlands` | The Dutch preset (below). Change it with `with`, or build your own. |
 
+Two systems are equal when their rules are: equal rules in the same order in every list, the same deduction limit
+formula and the same indexation, also when they were built apart. `IncomeTax` compares its credits the same way.
+
 **`Taxation`** is how one person is taxed in a calculation; every engine takes one.
 
 | Member | Meaning |
@@ -147,7 +150,8 @@ Left out:
   contributions;
 - rounding to whole euros, losses carried back;
 - other taxes: transfer tax, OZB, the Zvw contribution, dividend tax, gift and inheritance tax;
-- fiscal partners: enter the partner who takes the deductions, and give capital taxes twice the allowance.
+- fiscal partners outside the plan, which takes a second taxation for them (see [plan.md](plan.md)): for a single
+  engine, enter the partner who takes the deductions, and give capital taxes twice the allowance.
 
 Every amount is read in money of the calculation's first year, so for a calculation that starts before 2029, the
 amounts of the 2029 rules come out slightly high. Box 2 isn't in the system, because no engine calculates a company.
@@ -161,7 +165,7 @@ Build it as a `RealizedGain` capital tax.
 | Loan | Nothing: loans are untaxed until box 3 counts debts; see [loan.md](loan.md). |
 | Mortgage | The interest deduction and imputed rent through `TaxYear.IncomeTaxOn`, against the own income alone, with the imputed rent on the home value the mortgage reports; see [mortgage.md](mortgage.md). |
 | Pension | The deduction limit and the payout tax through `TaxYear`, and box 3 on the alternative; see [pension.md](pension.md). |
-| Plan | One `IncomeTaxOn` call a year with every pension and the own home together, so they share the brackets; box 3 by giving each pot (and cash) the plan's taxation; real estate taxes on homes that aren't the own home through a `CapitalTaxPosition` per home. See [plan.md](plan.md). |
+| Plan | One `IncomeTaxOn` call a year with every pension and the own home together, so they share the brackets; box 3 by giving each pot (and cash) the plan's taxation; real estate taxes on homes that aren't the own home through a `CapitalTaxPosition` per home. With a fiscal partner, a `TaxYear` per partner, the own home with whichever partner the two come out lowest, and every capital tax amount doubled. See [plan.md](plan.md). |
 
 Outside the plan every engine is taxed on its own: a mortgage and a pension calculated separately don't share brackets,
 and every pot has the full allowance.

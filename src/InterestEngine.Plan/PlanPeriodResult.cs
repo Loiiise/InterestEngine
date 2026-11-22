@@ -65,17 +65,26 @@ public sealed record PlanPeriodResult : PeriodResult
     public ReachedMilestones Milestones { get; init; } = ReachedMilestones.None;
 
     /// <summary>
-    /// The taxes paid this month, as a positive amount, and below zero for a refund: in the last month of a year, what the
-    /// plan's items change in the income tax (<see cref="PlanIncomeTax.Settlement"/>), and the taxes on capital of the
-    /// pots, cash and the homes. 0 in every other month and in an untaxed plan. Deflated at the end of the month.
+    /// The taxes paid this month, as a positive amount, and below zero for a refund: in the last month of a year, what
+    /// the plan's items change in the income tax (<see cref="PlanIncomeTax.Settlement"/>, the fiscal partner's
+    /// included), and the taxes on capital of the pots, cash and the homes. 0 in every other month and in an untaxed
+    /// plan. Deflated at the end of the month.
     /// </summary>
     public Amount Taxes { get; init; }
 
     /// <summary>
-    /// The income tax of the year, in its last month: the one calculation of the own income with everything the plan adds
-    /// to it and deducts from it. <see langword="null"/> in every other month and in an untaxed plan.
+    /// The income tax of the year of the person of <see cref="PlanOptions.Taxation"/>, in its last month: the one
+    /// calculation of their own income with everything the plan adds to it and deducts from it; with a fiscal partner,
+    /// the items that are theirs. <see langword="null"/> in every other month and in an untaxed plan.
     /// </summary>
     public PlanIncomeTax? IncomeTax { get; init; }
+
+    /// <summary>
+    /// The income tax of the fiscal partner (<see cref="PlanOptions.FiscalPartner"/>) for the year, in its last month: the
+    /// partner's own income with the items of the plan that are theirs. <see langword="null"/> in every other month and in
+    /// a plan without a partner.
+    /// </summary>
+    public PlanIncomeTax? PartnerIncomeTax { get; init; }
 
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>
