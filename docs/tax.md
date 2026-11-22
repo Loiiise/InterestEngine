@@ -3,7 +3,8 @@
 Tax rules and tax calculations:
 - an income tax (box 1) with brackets and credits;
 - the own home (imputed rent, interest deduction, Wet Hillen, the deduction cap);
-- taxes on capital (box 3, or box 2 if you build it);
+- taxes on capital (box 3, or box 2 if you build it), on one pot or on a household's holdings together, lowered by its
+  debts;
 - the deductible part of a pension contribution;
 - a ready-made Dutch system.
 
@@ -22,9 +23,11 @@ already decided.
 | `IncomeTaxFromStatePensionAge` | Box 1 from the state pension age; empty means `IncomeTax` applies at every age. |
 | `OwnHome` | The own-home rules, on a timeline of their own because the Wet Hillen changes yearly. |
 | `Savings`, `Investments`, `RealEstate` | Capital taxes per asset class; these may overlap, and every rule that applies is charged. |
+| `Debts` | How debts lower the taxes on capital (`DebtDeduction`), on a timeline; no two may overlap. A year without one counts no debts. |
 | `PensionDeductionLimit` | `Func<DeductionLimitContext, decimal>?`, the *jaarruimte* formula, in money of year 1; `null` makes every contribution deductible. |
 | `AmountsIndexation` | How every amount of the rules grows from year to year (inflation unless set); rates stay as they are. |
-| `IncomeTaxIn(year, atStatePensionAge)`, `OwnHomeIn(year)`, `CapitalTaxes(assetClass)` | Look up the rules that apply. |
+| `IncomeTaxIn(year, atStatePensionAge)`, `OwnHomeIn(year)`, `CapitalTaxes(assetClass)`, `DebtsIn(year)` | Look up the rules that apply. |
+| `CapitalTaxOn(year, items, index)` | The taxes on a household's holdings together, minus its debts (see Box 3 below). |
 | `Validate(paramName)` | Checks every rule. |
 | `TaxSystem.Netherlands` | The Dutch preset (below). Change it with `with`, or build your own. |
 
@@ -133,6 +136,41 @@ position, and it is carried in the engine's results. Over a pot's life it goes:
 
 `AssetClass` (`Savings`, `Investments`, `RealEstate`) picks a pot's rules from the system.
 
+### A household's holdings together: `CapitalTaxOn`
+
+Box 3 counts a taxpayer's capital as one, with one allowance and one tariff, and lowers it by the debts.
+`TaxSystem.CapitalTaxOn(year, items, index)` does that for the taxes on holdings (`Wealth`, `DeemedReturn`,
+`ActualReturn`) and returns a `CapitalTaxResult`. The taxes on realized gains stay with each pot. The plan uses it once a
+year for the household.
+
+**`CapitalTaxItems`**, in money of the year:
+- `Holdings`: a `CapitalHolding(AssetClass, CapitalTaxYear)` each, with its opening balance and its return of the year;
+- `Debts`: what the debts owed at the start of the year;
+- `DebtInterest`: the interest paid on them during the year;
+- `LossesCarriedForward`: those of earlier years.
+
+With C the opening balances of the holdings, D the debts above the threshold and F the allowance:
+
+| Base | Taxes |
+|---|---|
+| `Wealth` | C − D above F. |
+| `DeemedReturn` | Each class's deemed return on its opening balances times k = (C − D − F) / (C − D), minus the debts' deemed return on D times k, and nothing when C − D is F or less. With flat rates that is Dutch box 3 since 2023: the deemed return of the holdings minus that of the debts, over C − D, times C − D − F. With counter-evidence, the returns minus the interest on all debts instead when that is lower. |
+| `ActualReturn` | The returns minus the interest on the debts, above F and after the losses carried forward; the part of a loss above the loss threshold is carried forward. |
+
+- **The rules must agree.** The rules on holdings of the asset classes that apply in a year may differ only in their
+  deemed return, with at most one per class; otherwise it throws `InvalidOperationException`. A holding of a class
+  without such a rule that year doesn't count, as real estate under the bill.
+- **One holding without debts** is taxed exactly as `CapitalTax.Calculate` taxes it.
+- **Without holdings** the interest on debts is still a loss under the actual return.
+
+**`DebtDeduction`**, a rule of `TaxSystem.Debts`:
+- `Threshold` (*schuldendrempel*): the part of the debts that doesn't count against the capital, for `Wealth` and
+  `DeemedReturn`. It is indexed, and it doesn't limit the interest that lowers an actual return.
+- `DeemedReturn`: the deemed return on the debts above the threshold, for `DeemedReturn` only.
+
+In a year without a debt rule neither the debts nor their interest count. Debts count only in `CapitalTaxOn`: a pot taxed
+on its own through a `CapitalTaxPosition` has no debts to set against it.
+
 ## The Dutch preset: `TaxSystem.Netherlands`
 
 The figures as known on 20 November 2026, with the changes already decided:
@@ -143,11 +181,12 @@ The figures as known on 20 November 2026, with the changes already decided:
 | Own home | Imputed rent 0.35 %, 2.35 % above €1,350,000; deductions save at most 37.56 %; the Wet Hillen share is 71.867 % in 2026, 4.8 points less each year, and gone from 2041. |
 | Box 3 until 2028 | A deemed return of 1.28 % on savings and 6 % on investments and real estate, above €59,357, at 36 %, with counter-evidence. |
 | Box 3 from 2029 | The Wet werkelijk rendement as passed by the Tweede Kamer: the actual return on savings and investments, and the realized gain on real estate, above €1,800, at 35.5 % to €60,000 and 38.5 % above; losses above €500 are carried forward. |
+| Debts in box 3 | Until 2028 the debts above €3,800 count against the capital, with a deemed return of 2.70 % (provisional); with counter-evidence the interest on all debts lowers the actual return. From 2029 the interest on all debts lowers the actual return, without a threshold. |
 | Jaarruimte | 30 % × (min(last year's income, €137,800) − €19,172) − 6.27 × pension accrual, never below 0. |
 
 Left out:
-- debts in box 3, the unused room of earlier years (*reserveringsruimte*), the cap on tax-free returns of
-  contributions;
+- the unused room of earlier years (*reserveringsruimte*), the cap on tax-free returns of contributions;
+- under the bill, the realized gain on real estate keeps an allowance of its own, and debts don't lower it;
 - rounding to whole euros, losses carried back;
 - other taxes: transfer tax, OZB, the Zvw contribution, dividend tax, gift and inheritance tax;
 - fiscal partners outside the plan, which takes a second taxation for them (see [plan.md](plan.md)): for a single
@@ -162,10 +201,10 @@ Build it as a `RealizedGain` capital tax.
 | Engine | What it uses |
 |---|---|
 | Compound interest pot | The capital taxes of its `AssetClass` through a `CapitalTaxPosition`; see [compound-interest.md](compound-interest.md). |
-| Loan | Nothing: loans are untaxed until box 3 counts debts; see [loan.md](loan.md). |
+| Loan | Nothing on its own: its interest isn't deductible, and a loan alone has nothing for box 3 to lower. In a plan it is a box 3 debt; see [loan.md](loan.md). |
 | Mortgage | The interest deduction and imputed rent through `TaxYear.IncomeTaxOn`, against the own income alone, with the imputed rent on the home value the mortgage reports; see [mortgage.md](mortgage.md). |
 | Pension | The deduction limit and the payout tax through `TaxYear`, and box 3 on the alternative; see [pension.md](pension.md). |
-| Plan | One `IncomeTaxOn` call a year with every pension and the own home together, so they share the brackets; box 3 by giving each pot (and cash) the plan's taxation; real estate taxes on homes that aren't the own home through a `CapitalTaxPosition` per home. With a fiscal partner, a `TaxYear` per partner, the own home with whichever partner the two come out lowest, and every capital tax amount doubled. See [plan.md](plan.md). |
+| Plan | One `IncomeTaxOn` call a year with every pension and the own home together, so they share the brackets. One `CapitalTaxOn` call a year for the household's pots, cash and homes that aren't the own home, minus its loans, loan pots and the mortgages of those homes, paid from cash; each pot's engine keeps only its taxes on realized gains. With a fiscal partner, a `TaxYear` per partner, the own home with whichever partner the two come out lowest, and every capital tax amount doubled, the debt threshold too. See [plan.md](plan.md). |
 
 Outside the plan every engine is taxed on its own: a mortgage and a pension calculated separately don't share brackets,
 and every pot has the full allowance.
@@ -177,7 +216,8 @@ and every pot has the full allowance.
 | `TaxSystem.cs`, `TaxSystem.Netherlands.cs` | The system and the preset, with its sources and simplifications in the remarks. |
 | `Taxation.cs`, `TaxYear.cs` | The person and the yearly bookkeeping. |
 | `IncomeTax.cs` | The box 1 calculation. |
-| `CapitalTax.cs`, `CapitalTaxPosition.cs` | Box 3. |
+| `CapitalTax.cs`, `CapitalTaxPosition.cs` | Box 3 on one pot. |
+| `CapitalTaxItems.cs`, `CapitalHolding.cs`, `DebtDeduction.cs` | Box 3 on a household's holdings and debts together; the calculation itself is `TaxSystem.CapitalTaxOn`. |
 | `Validation.cs` | Shared checks. |
 
 The tests in `tests/InterestEngine.Tax.Tests` have the 2026 figures in `TestSupport/Dutch2026.cs`.
