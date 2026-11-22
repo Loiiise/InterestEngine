@@ -2,7 +2,9 @@
 
 A loan, period by period: the debt, the interest charged on it, and a payment at the end of every period, worked out
 from the term or fixed in advance. Think of a personal loan (*persoonlijke lening*), a car loan or a revolving credit
-(*doorlopend krediet*). It runs monthly or yearly, and it is untaxed, as box 3 doesn't count debts yet.
+(*doorlopend krediet*). It runs monthly or yearly. On its own it is untaxed: interest on consumer credit isn't
+deductible, and a loan alone has nothing for box 3 to lower. In a taxed plan it is a debt in the household's box 3 (see
+[plan.md](plan.md)).
 
 The mortgage is built from loans: every loan part of a mortgage runs on a `LoanCalculator` (see
 [mortgage.md](mortgage.md)). The plan uses it for every `LoanAccount` (see [plan.md](plan.md)).
@@ -108,8 +110,7 @@ var cost = months[^1].TotalInterest.Nominal;        // the cost of the credit; m
 - payments at the start of a period;
 - a fixed payment that rises every year;
 - fixed-rate periods (a mortgage has those, for its parts);
-- fees;
-- debts in box 3.
+- fees.
 
 ## Where to look in the code
 

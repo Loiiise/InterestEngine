@@ -158,7 +158,6 @@ public sealed partial class PlanCalculator
             Balances = balances;
             Deposits = new decimal[balances.Length];
             Withdrawals = new decimal[balances.Length];
-            PotTaxes = new decimal[balances.Length];
             PensionDeposits = new decimal[pensions];
             LoanResults = new LoanPeriodResult[loans];
             MortgageResults = new MortgagePeriodResult?[mortgages];
@@ -220,12 +219,9 @@ public sealed partial class PlanCalculator
         /// <summary>The milestones reached this month.</summary>
         public List<Milestone> Reached { get; } = [];
 
-        /// <summary>The taxes on what every pot holds, which it pays from itself at the end of a year.</summary>
-        public decimal[] PotTaxes { get; }
-
         /// <summary>
-        /// The taxes cash pays at the end of a year, besides its own: what the plan's items change in the income tax, the
-        /// taxes on the homes that aren't the own home, and those on the gains the pots' withdrawals realized.
+        /// The taxes cash pays at the end of a year: what the plan's items change in the income tax, the household's taxes
+        /// on capital, and those on the gains the pots' withdrawals realized.
         /// </summary>
         public decimal CashTaxes { get; set; }
 
@@ -234,6 +230,36 @@ public sealed partial class PlanCalculator
 
         /// <summary>The fiscal partner's income tax of the year, in its last month.</summary>
         public YearIncomeTax? PartnerIncomeTax { get; set; }
+
+        /// <summary>The household's taxes on capital of the year, in its last month.</summary>
+        public YearCapitalTax? CapitalTax { get; set; }
+    }
+
+    /// <summary>The household's taxes on capital for a year of the plan, in money of that year.</summary>
+    /// <param name="Capital">What the holdings held on 1 January.</param>
+    /// <param name="Debts">What the debts owed on 1 January.</param>
+    /// <param name="DebtInterest">The interest charged on the debts during the year.</param>
+    /// <param name="Return">The return of the holdings during the year.</param>
+    /// <param name="Result">The tax on all of it together.</param>
+    private readonly record struct YearCapitalTax(
+        decimal Capital,
+        decimal Debts,
+        decimal DebtInterest,
+        decimal Return,
+        CapitalTaxResult Result)
+    {
+        /// <summary>The taxes on capital as a result reports them: deflated at the end of the year.</summary>
+        /// <param name="priceIndex">The price index at the end of the year.</param>
+        public PlanCapitalTax Deflated(decimal priceIndex) => new()
+        {
+            Capital = Deflate(Capital, priceIndex),
+            Debts = Deflate(Debts, priceIndex),
+            DebtInterest = Deflate(DebtInterest, priceIndex),
+            Return = Deflate(Return, priceIndex),
+            TaxableAmount = Deflate(Result.TaxableAmount, priceIndex),
+            Tax = Deflate(Result.Tax, priceIndex),
+            LossesCarriedForward = Deflate(Result.LossesCarriedForward, priceIndex),
+        };
     }
 
     /// <summary>The income tax of one taxpayer for a year of the plan, in money of that year.</summary>
@@ -324,10 +350,28 @@ public sealed partial class PlanCalculator
         private decimal _yearDeductibleInterest;
         private int _ownHomeMonths;
 
+        // The household's figures of the year so far for its taxes on capital: what every pot, cash, loan and mortgage held
+        // or owed on 1 January and its interest since, and the losses carried forward from earlier years.
+        private readonly decimal[] _potYearOpening;
+        private readonly decimal[] _potYearInterest;
+        private readonly decimal[] _loanYearOpening;
+        private readonly decimal[] _loanYearInterest;
+        private readonly decimal[] _mortgageYearOpening;
+        private readonly decimal[] _mortgageYearInterest;
+        private decimal _cashYearOpening;
+        private decimal _cashYearInterest;
+        private decimal _capitalLosses;
+
         public Simulation(PlanCalculator calculator, decimal startingAmount)
         {
             _calculator = calculator;
             _startingAmount = startingAmount;
+            _potYearOpening = new decimal[calculator._pots.Length];
+            _potYearInterest = new decimal[calculator._pots.Length];
+            _loanYearOpening = new decimal[calculator._loans.Length];
+            _loanYearInterest = new decimal[calculator._loans.Length];
+            _mortgageYearOpening = new decimal[calculator._mortgages.Length];
+            _mortgageYearInterest = new decimal[calculator._mortgages.Length];
             _ratePath = calculator._rateSelector.StartPath(Period.Month);
             _cash = calculator._cash.StartSimulation(startingAmount);
             _amounts = new Amounts(calculator);
@@ -468,6 +512,7 @@ public sealed partial class PlanCalculator
                     InflationRate = annualInflation,
                     AdjustmentAtStart = month.Deposits[index] - month.Withdrawals[index],
                 });
+                _potYearInterest[index] += pots[index].Interest.Nominal;
             }
 
             var closingIndex = month.OpeningIndex
@@ -480,18 +525,25 @@ public sealed partial class PlanCalculator
                 payouts += pensions[index].Payout;
             }
 
+            var cashRateOfTheMonth = Place(cashRate, position);
             if (_taxYear is { } taxYear && Period.Month.IsLastPeriodOfYear(month.Number))
             {
-                SettleYear(month, taxYear, pots);
+                // Cash calculates the month after the taxes, as it pays them at its end, so its interest of the month is
+                // worked out here the way its engine does: on what it holds after the money of the start of the month.
+                var cashOpening = _cash.Results.Count > 0 ? _cash.Results[^1].ClosingBalance.Nominal : _startingAmount;
+                var cashInterest = (cashOpening + month.CashMove)
+                    * AnnualRates.ToPeriodRate(cashRateOfTheMonth, Period.Month, AnnualRateConvention.Effective);
+                SettleYear(month, taxYear, pots, cashInterest);
             }
 
             var cash = _cash.Next(new PeriodInput
             {
-                InterestRate = Rate.Fixed(Place(cashRate, position)),
+                InterestRate = Rate.Fixed(cashRateOfTheMonth),
                 InflationRate = annualInflation,
                 AdjustmentAtStart = month.CashMove,
                 AdjustmentAtEnd = (input?.AdjustmentAtEnd ?? 0m) - month.Payments + payouts - month.CashTaxes,
             });
+            _cashYearInterest += cash.Interest.Nominal;
 
             var result = Report(month, previous, cash, pots, pensions, passedInAtStart);
             _results.Add(result);
@@ -534,6 +586,7 @@ public sealed partial class PlanCalculator
             if (_calculator.Options.Taxation is { } taxation)
             {
                 StartTaxYear(taxation, previousYearInflation, valuesBefore);
+                StartCapitalYear(month);
             }
 
             _yearOpeningIndex = month.OpeningIndex;
@@ -577,6 +630,38 @@ public sealed partial class PlanCalculator
                     _homePositions[home] = position.StartYear(valuesBefore[home], indexFactor);
                 }
             }
+        }
+
+        /// <summary>
+        /// Starts the year of the household's taxes on capital: what every pot, cash, loan and mortgage holds or owes on
+        /// 1 January, before any money of the month moves, and no interest yet. A mortgage taken out later counts from the
+        /// next 1 January.
+        /// </summary>
+        private void StartCapitalYear(Month month)
+        {
+            Array.Copy(month.Balances, _potYearOpening, _potYearOpening.Length);
+            Array.Clear(_potYearInterest);
+            _cashYearOpening = _cash.Results.Count > 0 ? _cash.Results[^1].ClosingBalance.Nominal : _startingAmount;
+            _cashYearInterest = 0m;
+            for (var index = 0; index < _loans.Length; index++)
+            {
+                _loanYearOpening[index] = _loans[index].Results.Count > 0
+                    ? _loans[index].Results[^1].ClosingBalance.Nominal
+                    : _calculator._loans[index].Principal;
+            }
+
+            Array.Clear(_loanYearInterest);
+            for (var index = 0; index < _mortgages.Length; index++)
+            {
+                _mortgageYearOpening[index] = _mortgages[index] switch
+                {
+                    null => 0m,
+                    { Results.Count: > 0 } mortgage => mortgage.Results[^1].ClosingBalance.Nominal,
+                    _ => _calculator._mortgages[index].Principal ?? 0m,
+                };
+            }
+
+            Array.Clear(_mortgageYearInterest);
         }
 
         /// <summary>The tax year of a taxation after another, or its first.</summary>
@@ -719,6 +804,7 @@ public sealed partial class PlanCalculator
                 });
                 month.MortgageResults[index] = result;
                 month.Payments += result.Payment.Nominal;
+                _mortgageYearInterest[index] += result.Interest.Nominal;
                 if (calculator._ownHomeMortgages[index])
                 {
                     _yearDeductibleInterest += result.DeductibleInterest.Nominal;
@@ -739,6 +825,7 @@ public sealed partial class PlanCalculator
                 });
                 month.LoanResults[index] = result;
                 month.Payments += result.Payment.Nominal;
+                _loanYearInterest[index] += result.Interest.Nominal;
             }
         }
 
@@ -1004,47 +1091,21 @@ public sealed partial class PlanCalculator
         }
 
         /// <summary>
-        /// Settles the taxes of a year at the end of its last month. The taxed pots have paid their taxes on capital, of
-        /// which those on the gains their withdrawals realized come from cash; the homes that aren't the own home pay the
-        /// taxes on real estate from cash; and cash pays, or gets back, what the plan's items change in the income tax on
-        /// the own income of each taxpayer.
+        /// Settles the taxes of a year at the end of its last month, all from cash: the taxes on the gains the pots'
+        /// withdrawals realized, which their engines took out of what was withdrawn; the household's taxes on capital; and
+        /// what the plan's items change in the income tax on the own income of each taxpayer, or what comes back of it.
         /// </summary>
-        private void SettleYear(Month month, TaxYear taxYear, CompoundInterestPeriodResult[] pots)
+        private void SettleYear(Month month, TaxYear taxYear, CompoundInterestPeriodResult[] pots, decimal cashInterest)
         {
-            var calculator = _calculator;
-            var calendarYear = taxYear.CalendarYear;
             for (var index = 0; index < pots.Length; index++)
             {
-                var tax = pots[index].Tax.Nominal;
-                if (tax == 0m)
-                {
-                    continue;
-                }
-
-                // The engine pays the taxes on what the pot holds from the pot, so its adjustment shows them, and leaves
-                // those on realized gains to what was withdrawn.
-                var rules = calculator._potTaxes[index];
-                var onGains = rules.Any(rule => rule.Base == CapitalTaxBase.RealizedGain && rule.AppliesIn(calendarYear));
-                var onHoldings = rules.Any(rule => rule.Base != CapitalTaxBase.RealizedGain && rule.AppliesIn(calendarYear));
-                var fromPot = !onGains ? tax
-                    : !onHoldings ? 0m
-                    : month.Deposits[index] - month.Withdrawals[index] - pots[index].Adjustment.Nominal;
-                month.PotTaxes[index] = fromPot;
-                month.CashTaxes += tax - fromPot;
+                month.CashTaxes += pots[index].Tax.Nominal;
             }
 
-            for (var home = 0; home < _homePositions.Length; home++)
-            {
-                if (_homePositions[home] is { } position)
-                {
-                    var settlement = position.SettleHoldings(
-                        calculator._realEstateTaxes,
-                        calendarYear,
-                        _amounts.HomeValue(home));
-                    _homePositions[home] = settlement.Position;
-                    month.CashTaxes += settlement.Tax;
-                }
-            }
+            var capitalTax = CapitalTaxOf(taxYear, cashInterest);
+            month.CapitalTax = capitalTax;
+            month.CashTaxes += capitalTax.Result.Tax;
+            _capitalLosses = capitalTax.Result.LossesCarriedForward;
 
             // One calculation per taxpayer of their own income with their items of the plan, against their own income
             // alone. Each has the contributions to and the payouts of their own pensions; the own home goes to one of
@@ -1080,6 +1141,81 @@ public sealed partial class PlanCalculator
             }
 
             month.CashTaxes += month.IncomeTax.Value.Settlement;
+        }
+
+        /// <summary>
+        /// The household's taxes on capital of a year: one calculation of the pots and cash with an asset class and the homes
+        /// that aren't the own home, minus the loans, the pots without an asset class that started the year below zero and
+        /// the mortgages of the homes that aren't the own home. A holding's return is its interest, or for a home its change
+        /// in value, as the money the plan moves in and out isn't a return.
+        /// </summary>
+        /// <param name="taxYear">The tax year.</param>
+        /// <param name="cashInterest">The interest of cash in the last month, which it calculates after the taxes.</param>
+        private YearCapitalTax CapitalTaxOf(TaxYear taxYear, decimal cashInterest)
+        {
+            var calculator = _calculator;
+            var holdings = new List<CapitalHolding>();
+            var debts = 0m;
+            var debtInterest = 0m;
+            for (var index = 0; index < _potYearOpening.Length; index++)
+            {
+                if (calculator._potClasses[index] is { } assetClass)
+                {
+                    holdings.Add(Holding(assetClass, _potYearOpening[index], _potYearInterest[index]));
+                }
+                else if (_potYearOpening[index] < 0m)
+                {
+                    debts -= _potYearOpening[index];
+                    debtInterest -= _potYearInterest[index];
+                }
+            }
+
+            if (calculator._cashClass is { } cashClass)
+            {
+                holdings.Add(Holding(cashClass, _cashYearOpening, _cashYearInterest + cashInterest));
+            }
+
+            for (var home = 0; home < _homePositions.Length; home++)
+            {
+                if (_homePositions[home] is { } position)
+                {
+                    var growth = _amounts.HomeValue(home) - position.YearOpeningBalance - position.YearNetDeposits;
+                    holdings.Add(Holding(AssetClass.RealEstate, position.YearOpeningBalance, growth));
+                }
+            }
+
+            for (var index = 0; index < _loanYearOpening.Length; index++)
+            {
+                debts += Math.Max(0m, _loanYearOpening[index]);
+                debtInterest += _loanYearInterest[index];
+            }
+
+            for (var index = 0; index < _mortgageYearOpening.Length; index++)
+            {
+                if (!calculator._ownHomeMortgages[index])
+                {
+                    debts += Math.Max(0m, _mortgageYearOpening[index]);
+                    debtInterest += _mortgageYearInterest[index];
+                }
+            }
+
+            var items = new CapitalTaxItems
+            {
+                Holdings = holdings,
+                Debts = debts,
+                DebtInterest = debtInterest,
+                LossesCarriedForward = _capitalLosses,
+            };
+            var result = calculator._capitalTaxes!.CapitalTaxOn(taxYear.CalendarYear, items, taxYear.AmountsIndex);
+            return new YearCapitalTax(
+                holdings.Sum(holding => holding.Year.OpeningBalance),
+                debts,
+                debtInterest,
+                holdings.Sum(holding => holding.Year.Return),
+                result);
+
+            static CapitalHolding Holding(AssetClass assetClass, decimal openingBalance, decimal yearReturn) =>
+                new(assetClass, new CapitalTaxYear { OpeningBalance = openingBalance, Return = yearReturn });
         }
 
         /// <summary>
@@ -1147,7 +1283,6 @@ public sealed partial class PlanCalculator
                             Withdrawals = Deflate(month.Withdrawals[index], openingIndex),
                             Interest = pot.Interest,
                             ClosingBalance = pot.ClosingBalance,
-                            Tax = Deflate(month.PotTaxes[index], closingIndex),
                             EngineResult = pot,
                         };
                         adjustment = Add(adjustment, pot.Adjustment);
@@ -1224,9 +1359,10 @@ public sealed partial class PlanCalculator
                 Expenses = Deflate(month.Expenses, openingIndex),
                 HomeValue = homes,
                 Milestones = month.Reached.Count > 0 ? new ReachedMilestones(month.Reached) : ReachedMilestones.None,
-                Taxes = Deflate(month.CashTaxes + month.PotTaxes.Sum() + cash.Tax.Nominal, closingIndex),
+                Taxes = Deflate(month.CashTaxes, closingIndex),
                 IncomeTax = month.IncomeTax?.Deflated(closingIndex),
                 PartnerIncomeTax = month.PartnerIncomeTax?.Deflated(closingIndex),
+                CapitalTax = month.CapitalTax?.Deflated(closingIndex),
             };
         }
 

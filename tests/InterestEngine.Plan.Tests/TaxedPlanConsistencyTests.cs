@@ -102,20 +102,17 @@ public class TaxedPlanConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void Every_account_follows_from_its_previous_month_after_its_tax(decimal income, decimal inflation)
+    public void Every_account_follows_from_its_previous_month(decimal income, decimal inflation)
     {
         foreach (var result in Calculator(income, inflation).CalculatePeriods(StartingAmount, Months))
         {
             foreach (var account in result.Accounts)
             {
-                account.Tax.Nominal.ShouldBeGreaterThanOrEqualTo(0m);
-                account.Tax.Real.ShouldBeApproximately(account.Tax.Nominal / result.PriceIndex, Scale);
                 account.ClosingBalance.Nominal.ShouldBeApproximately(
                     account.OpeningBalance.Nominal
                         + account.Deposits.Nominal
                         - account.Withdrawals.Nominal
-                        + account.Interest.Nominal
-                        - account.Tax.Nominal,
+                        + account.Interest.Nominal,
                     Scale);
             }
         }
@@ -134,7 +131,7 @@ public class TaxedPlanConsistencyTests
             {
                 result.Taxes.ShouldBe(default(Amount), $"month {month}");
                 result.IncomeTax.ShouldBeNull($"month {month}");
-                result.Accounts.ShouldAllBe(account => account.Tax == default(Amount));
+                result.CapitalTax.ShouldBeNull($"month {month}");
             }
         }
     }
@@ -153,8 +150,8 @@ public class TaxedPlanConsistencyTests
             tax.Settlement.Nominal.ShouldBeApproximately(tax.Tax.Nominal - tax.TaxOnOwnIncome.Nominal, Scale);
             result.Taxes.Nominal.ShouldBeApproximately(
                 tax.Settlement.Nominal
-                    + Pots.Sum(pot => result.Of(pot).ShouldNotBeNull().Tax.Nominal)
-                    + result.Cash.Tax.Nominal,
+                    + result.CapitalTax.ShouldNotBeNull().Tax.Nominal
+                    + Pots.Sum(pot => result.Of(pot).ShouldNotBeNull().Tax.Nominal),
                 Scale);
             result.Taxes.Real.ShouldBeApproximately(result.Taxes.Nominal / result.PriceIndex, Scale);
         }
@@ -162,16 +159,36 @@ public class TaxedPlanConsistencyTests
 
     [Theory]
     [MemberData(nameof(Runs))]
-    public void Under_the_dutch_taxes_a_pot_pays_its_whole_tax_from_itself(decimal income, decimal inflation)
+    public void Under_the_dutch_taxes_box_3_counts_the_pots_and_cash_together_and_no_pot_pays_itself(
+        decimal income,
+        decimal inflation)
     {
         // Box 3 taxes savings and investments on what they hold, a deemed return and then the actual return, never on
-        // realized gains.
-        foreach (var result in Calculator(income, inflation).CalculatePeriods(StartingAmount, Months))
+        // realized gains, so the pots' engines pay nothing. The own home and its mortgages aren't part of box 3.
+        var results = Calculator(income, inflation).CalculatePeriods(StartingAmount, Months);
+
+        foreach (var result in results)
         {
             foreach (var pot in Pots)
             {
-                result.Accounts[pot].Tax.Nominal.ShouldBeApproximately(result.Of(pot).ShouldNotBeNull().Tax.Nominal, Scale);
+                result.Of(pot).ShouldNotBeNull().Tax.ShouldBe(default(Amount));
             }
+        }
+
+        for (var month = 12; month <= Months; month += 12)
+        {
+            var before = month > 12 ? results[month - 13] : null;
+            var capital = (before?.Cash.ClosingBalance.Nominal ?? StartingAmount)
+                + Pots.Sum(pot => before?.Accounts[pot].ClosingBalance.Nominal ?? pot.StartingBalance);
+            var yearReturn = results.Skip(month - 12).Take(12).Sum(result =>
+                result.Cash.Interest.Nominal + Pots.Sum(pot => result.Accounts[pot].Interest.Nominal));
+            var tax = results[month - 1].CapitalTax.ShouldNotBeNull();
+
+            tax.Capital.Nominal.ShouldBeApproximately(capital, Scale);
+            tax.Return.Nominal.ShouldBeApproximately(yearReturn, Scale);
+            tax.Debts.ShouldBe(default(Amount));
+            tax.DebtInterest.ShouldBe(default(Amount));
+            tax.Tax.Nominal.ShouldBeGreaterThanOrEqualTo(0m);
         }
     }
 

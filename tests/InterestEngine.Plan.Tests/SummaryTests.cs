@@ -142,7 +142,6 @@ public class SummaryTests
                 account.Deposits.ShouldBeApproximately(months.Summed(month => month.Deposits), Scale);
                 account.Withdrawals.ShouldBeApproximately(months.Summed(month => month.Withdrawals), Scale);
                 account.Interest.ShouldBeApproximately(months.Summed(month => month.Interest), Scale);
-                account.Tax.ShouldBeApproximately(months.Summed(month => month.Tax), Scale);
             }
         }
     }
@@ -161,8 +160,7 @@ public class SummaryTests
                     account.OpeningBalance.Nominal
                         + account.Deposits.Nominal
                         - account.Withdrawals.Nominal
-                        + account.Interest.Nominal
-                        - account.Tax.Nominal,
+                        + account.Interest.Nominal,
                     Scale);
             }
         }
@@ -311,6 +309,31 @@ public class SummaryTests
 
     [Theory]
     [MemberData(nameof(Runs))]
+    public void The_capital_tax_combines_over_the_years_that_end_in_the_span(decimal income, decimal inflation)
+    {
+        var results = Plan(income, inflation);
+
+        foreach (var (from, to) in Summaries.SpansOf(Months).Append((7, 18)).Append((1, 12)).Append((13, 36)))
+        {
+            var span = results.Span(from, to);
+
+            CapitalTaxShouldCombine(span.Summarize().CapitalTax, span.Select(result => result.CapitalTax));
+        }
+    }
+
+    [Fact]
+    public void Months_without_a_year_end_have_no_capital_tax()
+    {
+        var results = Plan(4_500m, 0.02m);
+
+        results.Span(1, 11).Summarize().CapitalTax.ShouldBeNull();
+        results.Span(13, 23).Summarize().CapitalTax.ShouldBeNull();
+        results.Span(1, 12).Summarize().CapitalTax.ShouldBe(results[11].CapitalTax);
+        results.Summarize().CapitalTax.ShouldNotBeNull().Tax.Nominal.ShouldBeGreaterThan(0m);
+    }
+
+    [Theory]
+    [MemberData(nameof(Runs))]
     public void Summarizing_the_years_gives_the_summary_of_the_months(decimal income, decimal inflation)
     {
         var results = Plan(income, inflation);
@@ -335,6 +358,7 @@ public class SummaryTests
         }
 
         IncomeTaxShouldBeSumOf(summary.IncomeTax, years.Select(year => year.IncomeTax));
+        CapitalTaxShouldCombine(summary.CapitalTax, years.Select(year => year.CapitalTax));
     }
 
     [Fact]
@@ -421,17 +445,40 @@ public class SummaryTests
         }
     }
 
+    /// <summary>
+    /// Checks that a summary's capital tax has the capital and debts of the first year reported, the losses carried
+    /// forward of the last, and the sum of every other figure, and that a summary without any has none.
+    /// </summary>
+    private static void CapitalTaxShouldCombine(PlanCapitalTax? summary, IEnumerable<PlanCapitalTax?> months)
+    {
+        var years = months.OfType<PlanCapitalTax>().ToList();
+        if (years.Count == 0)
+        {
+            summary.ShouldBeNull();
+            return;
+        }
+
+        summary.ShouldNotBeNull();
+        summary.Capital.ShouldBe(years[0].Capital);
+        summary.Debts.ShouldBe(years[0].Debts);
+        summary.LossesCarriedForward.ShouldBe(years[^1].LossesCarriedForward);
+        summary.DebtInterest.ShouldBeApproximately(years.Summed(year => year.DebtInterest), Scale);
+        summary.Return.ShouldBeApproximately(years.Summed(year => year.Return), Scale);
+        summary.TaxableAmount.ShouldBeApproximately(years.Summed(year => year.TaxableAmount), Scale);
+        summary.Tax.ShouldBeApproximately(years.Summed(year => year.Tax), Scale);
+    }
+
     /// <summary>The result of cash in a period, with recognisable figures.</summary>
     private static CompoundInterestPeriodResult Cash(int periodNumber) => new(Summaries.Figures(periodNumber));
 
     /// <summary>
-    /// An income tax of 40 % with an imputed rent of 0.35 % in every year, and a wealth tax of 1 % on savings above
-    /// €1,000 and on investments.
+    /// An income tax of 40 % with an imputed rent of 0.35 % in every year, and a wealth tax of 1 % on the household's
+    /// savings and investments together above €1,000.
     /// </summary>
     private static TaxSystem System() => PlanTaxes.WithOwnHome(0.4m, imputedRent: 0.0035m) with
     {
         Savings = [PlanTaxes.Wealth(0.01m, allowance: 1_000m)],
-        Investments = [PlanTaxes.Wealth(0.01m)],
+        Investments = [PlanTaxes.Wealth(0.01m, allowance: 1_000m)],
     };
 
     private static IReadOnlyList<PlanPeriodResult> Plan(decimal income, decimal inflation) =>

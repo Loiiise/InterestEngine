@@ -14,10 +14,10 @@ all of the above  ←  Plan
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
   period is calculated, and how scenarios and random runs work.
-- **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3). It depends only on Core
-  (for `Indexation`).
+- **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3 with debts). It depends
+  only on Core (for `Indexation`).
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
-  use Tax for their own tax treatment; loans stay untaxed until box 3 counts debts.
+  use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
 
 Nothing depends on Plan, and the engines don't depend on each other, with one exception: the mortgage is built from
@@ -208,10 +208,11 @@ Each **engine** owns its tax step and settles it once a year, at the end of the 
 | `CompoundInterestCalculator` | capital taxes (box 3) of its asset class | carries a `CapitalTaxPosition` in its results |
 | `MortgageCalculator` | `HomeOwnerTax` (internal) | the interest deduction and the imputed rent, against the owner's own income |
 | `PensionCalculator` | `PensionTax` (internal) | deducts contributions, taxes payouts, and taxes the alternative in box 3 |
-| `PlanCalculator` | one joint income tax per year for all its pensions and its own home, one per partner for fiscal partners; box 3 per pot | gives the pots its taxation, so their engines settle box 3 themselves |
+| `PlanCalculator` | one joint income tax per year for all its pensions and its own home, one per partner for fiscal partners; one box 3 per year for the household | `TaxSystem.CapitalTaxOn` on its pots, cash and homes that aren't the own home, minus its debts, paid from cash; the pots' engines keep only their taxes on realized gains |
 
-The loan has no tax step: interest on consumer credit isn't deductible, and box 3 doesn't count debts yet. A mortgage's
-loan parts are untaxed too; the mortgage settles their interest deduction itself.
+The loan has no tax step: interest on consumer credit isn't deductible, and a loan alone has nothing for box 3 to
+lower; the plan counts it as a debt in the household's box 3. A mortgage's loan parts are untaxed too; the mortgage
+settles their interest deduction itself.
 
 Engines calculated on their own each tax against the own income alone, so two engines don't share brackets; the plan's
 joint calculation is the exception. Tax amounts are in money of the first year of the calculation and grow with

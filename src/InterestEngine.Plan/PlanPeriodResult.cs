@@ -69,8 +69,9 @@ public sealed record PlanPeriodResult : PeriodResult
     /// <summary>
     /// The taxes paid this month, as a positive amount, and below zero for a refund: in the last month of a year, what
     /// the plan's items change in the income tax (<see cref="PlanIncomeTax.Settlement"/>, the fiscal partner's
-    /// included), and the taxes on capital of the pots, cash and the homes. 0 in every other month and in an untaxed
-    /// plan. Deflated at the end of the month.
+    /// included), the household's taxes on capital (<see cref="PlanCapitalTax.Tax"/>), and the taxes on the gains the pots'
+    /// withdrawals realized. All of it is paid from cash. 0 in every other month and in an untaxed plan. Deflated at the
+    /// end of the month.
     /// </summary>
     public Amount Taxes { get; init; }
 
@@ -87,6 +88,12 @@ public sealed record PlanPeriodResult : PeriodResult
     /// a plan without a partner.
     /// </summary>
     public PlanIncomeTax? PartnerIncomeTax { get; init; }
+
+    /// <summary>
+    /// The household's taxes on capital (box 3) for the year, in its last month: one calculation of everything it holds,
+    /// minus its debts, settled from cash. <see langword="null"/> in every other month and in an untaxed plan.
+    /// </summary>
+    public PlanCapitalTax? CapitalTax { get; init; }
 
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>
@@ -117,7 +124,7 @@ public sealed record PlanPeriodResult : PeriodResult
     /// <paramref name="next"/>'s.</item>
     /// <item><see cref="Cash"/> is combined as a pot.</item>
     /// <item>The <see cref="Accounts"/> are combined account by account: the opening balance is this result's, the
-    /// closing balance <paramref name="next"/>'s, and the deposits, withdrawals, interest and tax are summed. The engine
+    /// closing balance <paramref name="next"/>'s, and the deposits, withdrawals and interest are summed. The engine
     /// result is the combination of the engine results the account reported in the months covered, and
     /// <see langword="null"/> when it reported none, so <see cref="Of{TResult}"/> works on a summary too. A pension's
     /// covers the plan years whose last month is among them, and a mortgage's starts at its purchase.</item>
@@ -125,6 +132,9 @@ public sealed record PlanPeriodResult : PeriodResult
     /// reached.</item>
     /// <item><see cref="IncomeTax"/> and <see cref="PartnerIncomeTax"/> are summed figure by figure over the years whose
     /// last month is among them, and stay <see langword="null"/> when there is none.</item>
+    /// <item><see cref="CapitalTax"/> combines over the same years: the capital and the debts are those of the first year's
+    /// 1 January, the losses carried forward the last year's, and the other figures are summed. It stays
+    /// <see langword="null"/> when there is no year end among them.</item>
     /// </list>
     /// </remarks>
     /// <param name="next">The result of the month right after the ones this result covers.</param>
@@ -154,6 +164,7 @@ public sealed record PlanPeriodResult : PeriodResult
             Taxes = Taxes + later.Taxes,
             IncomeTax = PlanIncomeTax.Combine(IncomeTax, later.IncomeTax),
             PartnerIncomeTax = PlanIncomeTax.Combine(PartnerIncomeTax, later.PartnerIncomeTax),
+            CapitalTax = PlanCapitalTax.Combine(CapitalTax, later.CapitalTax),
         };
     }
 }

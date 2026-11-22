@@ -28,6 +28,8 @@ public class NetherlandsTests
 
     public static TheoryData<int> From2029 => [2029, 2030, 2060];
 
+    public static TheoryData<int> Until2028 => [2026, 2027, 2028];
+
     [Fact]
     public void Is_one_instance() => TaxSystem.Netherlands.ShouldBeSameAs(TaxSystem.Netherlands);
 
@@ -139,6 +141,44 @@ public class NetherlandsTests
         Netherlands.Investments.Single(tax => tax.AppliesIn(2029))
             .Calculate(new CapitalTaxYear { Return = 10_000m })
             .Tax.ShouldBe(2_911m);
+
+    [Theory]
+    [MemberData(nameof(Until2028))]
+    public void Until_2028_debts_above_3800_count_with_a_deemed_return_of_2_70_percent(int year) =>
+        (Netherlands.DebtsIn(year).ShouldNotBeNull() with { FromYear = null, UntilYear = null })
+            .ShouldBe(Dutch2026.Box3Debts);
+
+    [Theory]
+    [MemberData(nameof(From2029))]
+    public void From_2029_the_interest_on_every_debt_lowers_the_actual_return(int year) =>
+        (Netherlands.DebtsIn(year).ShouldNotBeNull() with { FromYear = null, UntilYear = null })
+            .ShouldBe(Dutch2026.Debts2029);
+
+    // Two savings pots of €50,000, each below an allowance of its own, still pay together. A loan of €20,000 counts for
+    // 16,200, which leaves 83,800 of capital, 24,443 of it above the allowance: the deemed return of 1,280 − 2.70 % ×
+    // 16,200 counts for 24,443 / 83,800 of it.
+    [Fact]
+    public void In_2026_a_loan_of_20000_lowers_box_3_on_two_savings_pots_of_50000_from_187_28_to_88_48()
+    {
+        var items = new CapitalTaxItems { Holdings = [Savings(50_000m, 2_500m), Savings(50_000m, 2_500m)] };
+
+        Netherlands.CapitalTaxOn(2026, items).Tax.ShouldBe(187.282944m);
+        Netherlands.CapitalTaxOn(2026, items with { Debts = 20_000m, DebtInterest = 1_000m }).Tax
+            .ShouldBeApproximately((1_280m - 437.4m) * 24_443m / 83_800m * 0.36m);
+    }
+
+    [Fact]
+    public void In_2029_the_interest_on_a_loan_lowers_the_actual_return_on_savings() =>
+        Netherlands.CapitalTaxOn(2029, new CapitalTaxItems
+        {
+            Holdings = [Savings(100_000m, 5_000m)],
+            Debts = 20_000m,
+            DebtInterest = 1_000m,
+        }).ShouldBe(new CapitalTaxResult(TaxableAmount: 2_200m, Tax: 781m, LossesCarriedForward: 0m));
+
+    /// <summary>A savings holding with its balance at the start of the year and its actual return.</summary>
+    private static CapitalHolding Savings(decimal openingBalance, decimal actualReturn) =>
+        new(AssetClass.Savings, new CapitalTaxYear { OpeningBalance = openingBalance, Return = actualReturn });
 
     /// <summary>The preset's jaarruimte in 2026 for an income that stays the same.</summary>
     private static decimal Jaarruimte(decimal previousYearIncome, decimal pensionAccrual = 0m) =>

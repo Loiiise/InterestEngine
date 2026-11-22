@@ -120,8 +120,8 @@ public class PartnerPlanConsistencyTests
             result.Taxes.Nominal.ShouldBeApproximately(
                 first.Settlement.Nominal
                     + partner.Settlement.Nominal
-                    + Pots.Sum(pot => result.Of(pot).ShouldNotBeNull().Tax.Nominal)
-                    + result.Cash.Tax.Nominal,
+                    + result.CapitalTax.ShouldNotBeNull().Tax.Nominal
+                    + Pots.Sum(pot => result.Of(pot).ShouldNotBeNull().Tax.Nominal),
                 Scale);
         }
     }

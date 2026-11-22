@@ -53,7 +53,9 @@ period of every tax year. The tax years are the years of the calculation, named 
   off what was withdrawn.
 - **A withdrawal sells its share of the pot at average cost.** That share of the cost basis goes with it, and the rest
   is a realized gain or loss.
-- **The pot's allowance and losses are its own.** Pots don't share them, and debts don't lower the tax.
+- **The pot's allowance and losses are its own.** Pots calculated on their own don't share them, and debts don't lower
+  the tax. In a plan the household's pots are taxed together instead, with one allowance and minus its debts (see
+  [plan.md](plan.md)); there a pot's engine only pays the taxes on realized gains.
 
 The state the taxes need (cost basis, losses carried forward, the figures of the year) is a `CapitalTaxPosition`,
 carried from period to period in each result's `TaxPosition`. See [tax.md](tax.md) for the bases and rules.

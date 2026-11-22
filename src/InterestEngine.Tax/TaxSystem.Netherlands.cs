@@ -18,6 +18,9 @@ public sealed partial record TaxSystem
     /// Tweede Kamer passed it (the Eerste Kamer still has to): the actual return on savings and investments, and the
     /// realized gain on real estate, above €1,800, at 35.5 % up to €60,000 and 38.5 % above, carrying forward the part
     /// of a loss above €500.</item>
+    /// <item><b>Debts in box 3</b> until 2028: the debts above €3,800 (schuldendrempel) count against the capital, with a
+    /// deemed return of 2.70 %; with counter-evidence the interest on all debts lowers the actual return. From 2029 the
+    /// interest on all debts lowers the actual return, without a threshold.</item>
     /// <item><b>Jaarruimte</b>: 30 % of last year's income up to €137,800 minus €19,172, minus 6.27 times the pension
     /// accrual, and never below 0. The unused room of earlier years (reserveringsruimte) is left out.</item>
     /// </list>
@@ -27,8 +30,9 @@ public sealed partial record TaxSystem
     /// </para>
     /// <para>Also left out or simplified:</para>
     /// <list type="bullet">
-    /// <item><b>Box 3</b>: the deemed return of 1.28 % on savings is the provisional figure, as the final one is set after
-    /// the year. Debts, their threshold and their deemed return are left out.</item>
+    /// <item><b>Box 3</b>: the deemed returns of 1.28 % on savings and 2.70 % on debts are provisional figures, as the
+    /// final ones are set after the year. Under the bill the interest on debts lowers the actual return of savings and
+    /// investments only, not the realized gain on real estate, which keeps an allowance of its own.</item>
     /// <item><b>Real estate under the bill</b>: the bill taxes rent and other direct returns every year, and the rise in
     /// value when the property is sold. The engines don't split the return of a pot, so here real estate is taxed on its
     /// realized gain alone. Its cost basis also carries on into 2029, without a step-up of the purchase price of property
@@ -109,6 +113,13 @@ public sealed partial record TaxSystem
             Savings = [deemedReturn, actualReturn],
             Investments = [otherAssetsDeemedReturn, actualReturn],
             RealEstate = [otherAssetsDeemedReturn, actualReturn with { Base = CapitalTaxBase.RealizedGain }],
+
+            // Debts above the schuldendrempel count until 2028; from 2029 only their interest, which needs no threshold.
+            Debts =
+            [
+                new DebtDeduction { UntilYear = 2028, Threshold = 3_800m, DeemedReturn = 0.027m },
+                new DebtDeduction { FromYear = 2029 },
+            ],
             PensionDeductionLimit = Jaarruimte,
         };
     }

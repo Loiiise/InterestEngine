@@ -76,23 +76,27 @@ public sealed record PlanOptions
     /// partner, each with their own pensions and deduction limit, and the own home goes to one of them.
     /// </para>
     /// <para>
-    /// The taxes on capital (box 3) are those of each pot on its own. A pot with an asset class
-    /// (<see cref="CompoundInterestOptions.AssetClass"/>) pays the taxes of its class the way a pot calculated on its own
-    /// does: those on what it holds from the pot at the end of the year, and those on the gains its withdrawals realized
-    /// from cash. Cash with <see cref="CashOptions.AssetClass"/> pays the taxes on what it holds. A home that isn't the own
-    /// home pays the taxes on real estate on its value, from cash, from the first 1 January it is owned. A pot without an
-    /// asset class, such as a loan, is untaxed, and so is cash without one.
+    /// The taxes on capital (box 3) are one calculation a year for the household, with one allowance and one tariff
+    /// (<see cref="TaxSystem.CapitalTaxOn"/>), paid from cash at the end of the year. It counts what the holdings held on
+    /// 1 January and their return during the year: every pot with an asset class
+    /// (<see cref="CompoundInterestOptions.AssetClass"/>), cash with <see cref="CashOptions.AssetClass"/>, and every home
+    /// that isn't the own home, from the first 1 January it is owned. Against them count the debts: the loans
+    /// (<see cref="LoanAccount"/>), the pots without an asset class that start the year below zero, and the mortgages of
+    /// the homes that aren't the own home, with what they owe on 1 January and the interest charged during the year, as far
+    /// as the system's <see cref="TaxSystem.Debts"/> say. The taxes on the gains a pot's withdrawals realized stay with the
+    /// pot, and are paid from cash too. A pot without an asset class that isn't below zero is untaxed, and so is cash
+    /// without one. The system's rules on holdings that apply in the same year must agree across the asset classes, as
+    /// they share the allowance and the tariff: only their deemed return may differ.
     /// </para>
     /// <para>
     /// The pensions and the mortgages run untaxed, so the tax figures of their engines' results stay 0; the plan reports
-    /// the income tax of a year in <see cref="PlanPeriodResult.IncomeTax"/>, and every tax in
-    /// <see cref="PlanPeriodResult.Taxes"/>.
+    /// the income tax of a year in <see cref="PlanPeriodResult.IncomeTax"/>, the taxes on capital in
+    /// <see cref="PlanPeriodResult.CapitalTax"/>, and every tax in <see cref="PlanPeriodResult.Taxes"/>.
     /// </para>
     /// <para>
-    /// Left out: every pot, cash and every home has an allowance of its own, where box 3 has one for all of them together;
-    /// debts don't lower a tax on capital, and the interest on the mortgages of a home that isn't the own home isn't
-    /// deducted; a pot emptied during a year pays the taxes on what it held from what is left, which can take it below
-    /// zero; and the taxes are settled at the end of the year, not month by month through a provisional assessment.
+    /// Left out: the parts of the own home's mortgages that aren't deductible, which box 3 counts as debts; cash below zero
+    /// as a debt; the gains realized on real estate under the bill sharing the allowance of the actual return; and the taxes
+    /// are settled at the end of the year, not month by month through a provisional assessment.
     /// </para>
     /// </remarks>
     public Taxation? Taxation { get; init; }
@@ -112,9 +116,10 @@ public sealed record PlanOptions
     /// <see cref="CashFlow.NetIncomeFromTaxation"/> the partner's net own income comes in too.
     /// </para>
     /// <para>
-    /// The taxes on capital (box 3) are those of the household's capital split equally between the partners, each with
-    /// their own allowance and brackets, which is the split that leaves the least tax when the rates rise with the amount.
-    /// So every amount of the capital taxes counts twice: the allowance, the brackets and the loss threshold.
+    /// The taxes on capital (box 3) are those of the household's capital and debts split equally between the partners,
+    /// each with their own allowance and brackets, which is the split that leaves the least tax when the rates rise with
+    /// the amount. So every amount of the capital taxes counts twice: the allowance, the brackets, the loss threshold and
+    /// the debt threshold.
     /// </para>
     /// <para>
     /// The money stays the household's: everything comes into and goes out of the same cash, and the rules and milestones

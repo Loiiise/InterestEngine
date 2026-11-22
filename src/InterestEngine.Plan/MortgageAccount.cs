@@ -16,7 +16,8 @@ namespace InterestEngine.Plan;
 /// </para>
 /// <para>
 /// In the plan a mortgage is a debt: its balances count below zero, its payments are deposits that pay it off, what it
-/// borrows is a withdrawal, and its interest counts against the return.
+/// borrows is a withdrawal, and its interest counts against the return. In a taxed plan a mortgage of the own home counts
+/// in the income tax, and one of a home that isn't the own home is a debt in the household's taxes on capital.
 /// </para>
 /// </remarks>
 public sealed record MortgageAccount : PlanAccount<MortgagePeriodResult>
