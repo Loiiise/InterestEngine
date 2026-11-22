@@ -22,4 +22,7 @@ public sealed record Income : IYearRange
 
     /// <summary>How the income changes from year to year. <see cref="Core.Indexation.Inflation"/> unless set.</summary>
     public Indexation Indexation { get; init; } = Indexation.Inflation;
+
+    /// <summary>The currency of <see cref="Amount"/>. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

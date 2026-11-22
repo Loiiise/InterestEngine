@@ -29,6 +29,7 @@ It is always yearly. The plan uses it for every pension.
 | `AnnualContributionIncrease`, `ContributionInflationLinkage` | How later contributions grow, as for a pot. |
 | `Taxation` | The owner's taxes; `null` leaves both routes untaxed, so they come out the same. |
 | `AlternativeAssetClass` | What the alternative holds for box 3: `Investments` unless set. |
+| `Currency` | The currency of every amount, which every result carries; `EUR` unless set. Both routes calculate in it. |
 
 The **starting amount** is capital both routes start with.
 

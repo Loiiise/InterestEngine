@@ -36,6 +36,7 @@ the home and the taxes. The plan uses it for every mortgage of a home.
 | `InterestDeductionMonths` | Months, from the first month, in which the main part's interest is deductible. `null` gives 360 for annuity and linear and 0 for interest-only, as for mortgages since 2013; set it for older mortgages or the transitional rules (*overgangsrecht*). |
 | `Taxation` | Settles the owner's income tax effect. `null` leaves the mortgage untaxed. |
 | `HomeValue`, `HomeValueIndexation` | The value of the home in year 1, and how it changes from year to year (inflation unless set). Reported every month, taxed or not; see "The home" below. |
+| `Currency` | The currency of every amount, which every result carries; `EUR` unless set. Every loan part calculates in it. |
 
 The **starting amount is the amount borrowed**: each additional part takes its principal, and the main part takes
 the rest.

@@ -7,6 +7,7 @@ internal static class TestResults
         new()
         {
             PeriodNumber = periodNumber,
+            Currency = Currency.EUR,
             InterestRate = 0m,
             InflationRate = 0m,
             RealInterestRate = 0m,

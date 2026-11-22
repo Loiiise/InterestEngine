@@ -127,4 +127,7 @@ public sealed record PlanOptions
     /// </para>
     /// </remarks>
     public Taxation? FiscalPartner { get; init; }
+
+    /// <summary>The currency of every amount the engine takes and returns. <see cref="Currency.EUR"/> unless set.</summary>
+    public Currency Currency { get; init; } = Currency.EUR;
 }

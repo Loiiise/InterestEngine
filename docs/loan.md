@@ -30,6 +30,7 @@ The mortgage is built from loans: every loan part of a mortgage runs on a `LoanC
 | `RepaymentType` | How the loan is paid off; `Annuity` unless set. |
 | `TermInPeriods` | The term (*looptijd*) in periods, at least 1. Required for `Annuity`, `Linear` and `InterestOnly`; optional for `FixedPayment`. |
 | `Payment` | The payment every period of a `FixedPayment` loan, required there and positive. Left unset for the other types. |
+| `Currency` | The currency of every amount, which every result carries; `EUR` unless set. |
 
 The **starting amount is the amount borrowed**. Zero or less owes nothing, so nothing is paid.
 

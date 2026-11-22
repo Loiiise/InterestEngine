@@ -130,6 +130,7 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
         return CreateResult(new PeriodResult
         {
             PeriodNumber = periodNumber,
+            Currency = _options.Currency,
             InterestRate = interestRate,
             InflationRate = inflationRate,
             RealInterestRate = (1m + interestRate) / (1m + inflationRate) - 1m,

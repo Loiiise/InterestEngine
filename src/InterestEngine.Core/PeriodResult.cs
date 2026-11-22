@@ -34,6 +34,9 @@ public record PeriodResult
     /// </summary>
     public int FirstPeriodNumber => PeriodNumber - PeriodCount + 1;
 
+    /// <summary>The currency of every amount in this result: the currency of the engine that calculated it.</summary>
+    public required Currency Currency { get; init; }
+
     /// <summary>
     /// The interest rate applied in this period. For a summary of several periods, the rates of its periods
     /// compounded, Π(1 + rate) - 1: the rate over the whole span, not per year. A year of months at 5 % a year gives
@@ -92,7 +95,7 @@ public record PeriodResult
     /// <item><see cref="ClosingBalance"/>, <see cref="PriceIndex"/>, <see cref="TotalAdjustments"/> and
     /// <see cref="TotalInterest"/>, figures of a moment, are <paramref name="next"/>'s, and so is
     /// <see cref="PeriodNumber"/>.</item>
-    /// <item><see cref="PeriodCount"/> is the sum of both.</item>
+    /// <item><see cref="PeriodCount"/> is the sum of both, and <see cref="Currency"/> is this result's.</item>
     /// <item><see cref="InterestRate"/> and <see cref="InflationRate"/> are compounded, (1 + this) × (1 + next) - 1:
     /// the rate over both together, not per year. The interest rate is so time-weighted: what one unit that stayed in
     /// all along grew by, whenever money came in or went out.</item>
@@ -121,6 +124,7 @@ public record PeriodResult
         {
             PeriodNumber = next.PeriodNumber,
             PeriodCount = PeriodCount + next.PeriodCount,
+            Currency = Currency,
             InterestRate = interestRate,
             InflationRate = inflationRate,
             RealInterestRate = (1m + interestRate) / (1m + inflationRate) - 1m,

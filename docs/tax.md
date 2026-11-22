@@ -40,7 +40,7 @@ formula and the same indexation, also when they were built apart. `IncomeTax` co
 |---|---|
 | `System` | The `TaxSystem`. |
 | `StartYear` | The calendar year of calculation year 1. |
-| `Income` | The person's own incomes (`Income`: `Amount` per year in money of year 1, an `Indexation`, and `FromYear` / `UntilYear`). Incomes that apply in the same year add up. |
+| `Income` | The person's own incomes (`Income`: `Amount` per year in money of year 1, an `Indexation`, `FromYear` / `UntilYear`, and the `Currency` of the amount, `EUR` unless set). Incomes that apply in the same year add up. |
 | `StatePensionYear` | The first calendar year at the state pension age; `null` means never. |
 | `PensionAccrual` | Pension built up elsewhere each year (factor A), which can lower the deduction limit. |
 | `CalendarYear(n)`, `AtStatePensionAge(year)` | Year *n* is `StartYear + n − 1`. |
@@ -144,7 +144,8 @@ Box 3 counts a taxpayer's capital as one, with one allowance and one tariff, and
 year for the household.
 
 **`CapitalTaxItems`**, in money of the year:
-- `Holdings`: a `CapitalHolding(AssetClass, CapitalTaxYear)` each, with its opening balance and its return of the year;
+- `Holdings`: a `CapitalHolding(AssetClass, CapitalTaxYear)` each, with its opening balance and its return of the year,
+  and the `Currency` of those figures (`EUR` unless set; the plan gives its own);
 - `Debts`: what the debts owed at the start of the year;
 - `DebtInterest`: the interest paid on them during the year;
 - `LossesCarriedForward`: those of earlier years.
@@ -208,6 +209,10 @@ Build it as a `RealizedGain` capital tax.
 
 Outside the plan every engine is taxed on its own: a mortgage and a pension calculated separately don't share brackets,
 and every pot has the full allowance.
+
+An `Income` and a `CapitalHolding` say their currency, as they are what an engine hands to the tax calculation. The
+amounts of a `TaxSystem` have no currency of their own: they are in euros, as the Dutch preset is. Nothing converts an
+income or a holding in another currency yet.
 
 ## Where to look in the code
 

@@ -42,7 +42,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         PensionOptions options,
         Func<int, decimal>? contributionOf,
         IReadOnlyList<CapitalTax>? capitalTaxes)
-        : base(new InterestEngineOptions { Period = Period.Year, InterestRate = default })
+        : base(new InterestEngineOptions { Period = Period.Year, InterestRate = default, Currency = options.Currency })
     {
         Options = options;
         _contributionOf = contributionOf;

@@ -44,6 +44,7 @@ internal static class Summaries
         {
             PeriodNumber = periodNumber,
             PeriodCount = periodCount,
+            Currency = Currency.EUR,
             InterestRate = interestRate,
             InflationRate = inflationRate,
             RealInterestRate = (1m + interestRate) / (1m + inflationRate) - 1m,

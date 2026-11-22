@@ -198,6 +198,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
             Period = options.Period,
             InterestRate = options.AnnualInterestRate,
             InflationRate = options.AnnualInflationRate,
+            Currency = options.Currency,
         };
     }
 

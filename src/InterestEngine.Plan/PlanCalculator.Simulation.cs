@@ -1154,6 +1154,7 @@ public sealed partial class PlanCalculator
         private YearCapitalTax CapitalTaxOf(TaxYear taxYear, decimal cashInterest)
         {
             var calculator = _calculator;
+            var currency = calculator._currency;
             var holdings = new List<CapitalHolding>();
             var debts = 0m;
             var debtInterest = 0m;
@@ -1214,8 +1215,12 @@ public sealed partial class PlanCalculator
                 holdings.Sum(holding => holding.Year.Return),
                 result);
 
-            static CapitalHolding Holding(AssetClass assetClass, decimal openingBalance, decimal yearReturn) =>
-                new(assetClass, new CapitalTaxYear { OpeningBalance = openingBalance, Return = yearReturn });
+            // Every holding is the plan's own, so it is in the plan's currency.
+            CapitalHolding Holding(AssetClass assetClass, decimal openingBalance, decimal yearReturn) =>
+                new(assetClass, new CapitalTaxYear { OpeningBalance = openingBalance, Return = yearReturn })
+                {
+                    Currency = currency,
+                };
         }
 
         /// <summary>
@@ -1341,6 +1346,7 @@ public sealed partial class PlanCalculator
                 new PeriodResult
                 {
                     PeriodNumber = month.Number,
+                    Currency = _calculator._currency,
                     InterestRate = interestRate,
                     InflationRate = cash.InflationRate,
                     RealInterestRate = (1m + interestRate) / (1m + cash.InflationRate) - 1m,

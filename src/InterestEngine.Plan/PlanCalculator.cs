@@ -72,6 +72,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private static readonly Rate Positions = Rate.Range(0m, 1m);
 
     private readonly IRateSelector _rateSelector;
+    private readonly Currency _currency;
     private readonly CompoundInterestCalculator _cash;
     private readonly PotAccount[] _pots;
     private readonly CompoundInterestCalculator[] _potEngines;
@@ -155,8 +156,14 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
             : options.Taxation;
         _capitalTaxes = capitalTaxation?.System;
         _cashClass = capitalTaxation is null ? null : options.Cash.AssetClass;
+        _currency = options.Currency;
         _cash = new CompoundInterestCalculator(
-            new CompoundInterestOptions { Period = Period.Month, AnnualInterestRate = options.Cash.AnnualInterestRate },
+            new CompoundInterestOptions
+            {
+                Period = Period.Month,
+                AnnualInterestRate = options.Cash.AnnualInterestRate,
+                Currency = options.Currency,
+            },
             FixedRateSelector.Instance);
         _pots = [.. options.Accounts.OfType<PotAccount>()];
         _potClasses = Array.ConvertAll<PotAccount, AssetClass?>(
