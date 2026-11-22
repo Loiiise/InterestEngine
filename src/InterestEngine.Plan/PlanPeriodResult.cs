@@ -20,7 +20,9 @@ namespace InterestEngine.Plan;
 /// <para>
 /// <see cref="PeriodResult.InterestRate"/> is that return divided by the net worth it was earned on: the opening net worth
 /// plus what came in at the start of the month. It is 0 when that is 0 or less, as a return on nothing, or on a debt, has
-/// no rate. Every account shares the inflation, so the inflation and the price index are those of every account.
+/// no rate. Every account shares the inflation, so the inflation and the price index are those of every account. In a
+/// summary of several months these monthly returns are compounded over its months, so a month with a rate of 0 counts as
+/// a month without growth.
 /// </para>
 /// </remarks>
 public sealed record PlanPeriodResult : PeriodResult
@@ -101,4 +103,32 @@ public sealed record PlanPeriodResult : PeriodResult
         ArgumentNullException.ThrowIfNull(account);
         return (TResult?)Accounts[account].EngineResult;
     }
+
+    /// <summary>
+    /// Combines this result with the result of the month right after it, as
+    /// <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/> does: the household's figures
+    /// combine as <see cref="PeriodResult"/> describes, with the return on net worth compounded over both months, not per
+    /// year.
+    /// </summary>
+    /// <remarks>
+    /// <para>Of the plan's own figures:</para>
+    /// <list type="bullet">
+    /// <item><see cref="Income"/>, <see cref="Expenses"/> and <see cref="Taxes"/> are summed; <see cref="HomeValue"/> is
+    /// <paramref name="next"/>'s.</item>
+    /// <item><see cref="Cash"/> is combined as a pot.</item>
+    /// <item>The <see cref="Accounts"/> are combined account by account: the opening balance is this result's, the
+    /// closing balance <paramref name="next"/>'s, and the deposits, withdrawals, interest and tax are summed. The engine
+    /// result is the combination of the engine results the account reported in the months covered, and
+    /// <see langword="null"/> when it reported none, so <see cref="Of{TResult}"/> works on a summary too. A pension's
+    /// covers the plan years whose last month is among them, and a mortgage's starts at its purchase.</item>
+    /// <item><see cref="Milestones"/> holds every milestone reached in the months covered, in the order they were
+    /// reached.</item>
+    /// <item><see cref="IncomeTax"/> and <see cref="PartnerIncomeTax"/> are summed figure by figure over the years whose
+    /// last month is among them, and stay <see langword="null"/> when there is none.</item>
+    /// </list>
+    /// </remarks>
+    /// <param name="next">The result of the month right after the ones this result covers.</param>
+    /// <returns>A result that covers the months of both.</returns>
+    /// <exception cref="ArgumentException"><paramref name="next"/> has other accounts, or its accounts in another order.</exception>
+    protected override PlanPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
 }

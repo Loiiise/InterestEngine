@@ -68,4 +68,16 @@ public sealed record PotPeriodResult : PeriodResult
     /// of the tax amounts and the figures of the year. <see langword="null"/> for a route that isn't taxed.
     /// </summary>
     public CapitalTaxPosition? TaxPosition { get; init; }
+
+    /// <summary>
+    /// Combines this result with the result of the year right after it, as
+    /// <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/> does: the figures of every period
+    /// result combine as <see cref="PeriodResult"/> describes, with the returns compounded over both years. Of the
+    /// route's own figures, <see cref="Contribution"/>, <see cref="Payout"/>, <see cref="Tax"/> and
+    /// <see cref="NetPayout"/> are summed; the running totals, <see cref="DeferredTax"/> and <see cref="TaxPosition"/>
+    /// are <paramref name="next"/>'s.
+    /// </summary>
+    /// <param name="next">The result of the year right after the ones this result covers.</param>
+    /// <returns>A result that covers the years of both.</returns>
+    protected override PotPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
 }

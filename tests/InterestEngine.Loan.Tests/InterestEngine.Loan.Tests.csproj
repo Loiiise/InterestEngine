@@ -28,6 +28,7 @@
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Oracle.cs" Link="TestSupport\Shared\Oracle.cs" />
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\RecordingRateSelector.cs" Link="TestSupport\Shared\RecordingRateSelector.cs" />
     <Compile Include="..\InterestEngine.Core.Tests\TestSupport\StubRandomSource.cs" Link="TestSupport\Shared\StubRandomSource.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Summaries.cs" Link="TestSupport\Shared\Summaries.cs" />
   </ItemGroup>
 
   <ItemGroup>

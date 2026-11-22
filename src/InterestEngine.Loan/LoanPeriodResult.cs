@@ -38,4 +38,15 @@ public sealed record LoanPeriodResult : PeriodResult
 
     /// <summary>The sum of all repayments up to and including this period.</summary>
     public Amount TotalRepayments { get; init; }
+
+    /// <summary>
+    /// Combines this result with the result of the period right after it, as
+    /// <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/> does: the figures of every period
+    /// result combine as <see cref="PeriodResult"/> describes, with the rates compounded over both periods, not per
+    /// year. Of the loan's own figures, <see cref="Payment"/> and <see cref="Repayment"/> are summed;
+    /// <see cref="TotalPayments"/> and <see cref="TotalRepayments"/> are <paramref name="next"/>'s.
+    /// </summary>
+    /// <param name="next">The result of the period right after the ones this result covers.</param>
+    /// <returns>A result that covers the periods of both.</returns>
+    protected override LoanPeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
 }

@@ -19,7 +19,8 @@ namespace InterestEngine.Mortgage;
 /// <para>
 /// <see cref="PeriodResult.InterestRate"/> is the average of the monthly rates of the parts, weighted by the debt each
 /// had before interest; once nothing is owed, it is the rate of the main part. Every part shares the inflation, so the
-/// inflation and the price index are those of every part.
+/// inflation and the price index are those of every part. In a summary of several months these monthly rates are
+/// compounded over its months: the cost of one euro of debt over the whole span, not per year.
 /// </para>
 /// </remarks>
 public sealed record MortgagePeriodResult : PeriodResult
@@ -101,4 +102,19 @@ public sealed record MortgagePeriodResult : PeriodResult
 
     /// <summary>The sum of all net payments up to and including this month.</summary>
     public Amount TotalNetPayments { get; init; }
+
+    /// <summary>
+    /// Combines this result with the result of the month right after it, as
+    /// <see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/> does: the figures of every period
+    /// result combine as <see cref="PeriodResult"/> describes, with the rates compounded over both months, not per
+    /// year. Of the mortgage's own figures, <see cref="Payment"/>, <see cref="Repayment"/>,
+    /// <see cref="DeductibleInterest"/>, <see cref="ImputedRent"/>, <see cref="ExcessImputedRentDeduction"/>,
+    /// <see cref="TaxBenefit"/> and <see cref="NetPayment"/> are summed; the running totals, <see cref="HomeValue"/> and
+    /// <see cref="Equity"/> are <paramref name="next"/>'s; and the <see cref="Parts"/> are combined part by part, each as
+    /// a loan.
+    /// </summary>
+    /// <param name="next">The result of the month right after the ones this result covers.</param>
+    /// <returns>A result that covers the months of both.</returns>
+    /// <exception cref="ArgumentException"><paramref name="next"/> has a different number of loan parts.</exception>
+    protected override MortgagePeriodResult Combine(PeriodResult next) => throw new NotImplementedException();
 }
