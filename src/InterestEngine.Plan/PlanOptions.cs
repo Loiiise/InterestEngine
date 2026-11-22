@@ -96,4 +96,30 @@ public sealed record PlanOptions
     /// </para>
     /// </remarks>
     public Taxation? Taxation { get; init; }
+
+    /// <summary>
+    /// How the household's fiscal partner is taxed, next to <see cref="Taxation"/>: their own incomes, state pension year
+    /// and pension accrual, under the same system and start year. <see langword="null"/> (the default) means there is no
+    /// partner. A partner needs a <see cref="Taxation"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In the income tax (box 1) each partner is taxed on their own income, in their own brackets, with the contributions
+    /// to and the payouts of their own pensions (<see cref="PensionAccount.HeldByPartner"/>); each partner has a deduction
+    /// limit of their own. The own home's imputed rent and the deductible interest of its mortgages go to one partner every
+    /// year: the one with whom the partners' income tax together is lowest, and the person of <see cref="Taxation"/> when it
+    /// is the same. The partner's income tax is reported in <see cref="PlanPeriodResult.PartnerIncomeTax"/>, and with
+    /// <see cref="CashFlow.NetIncomeFromTaxation"/> the partner's net own income comes in too.
+    /// </para>
+    /// <para>
+    /// The taxes on capital (box 3) are those of the household's capital split equally between the partners, each with
+    /// their own allowance and brackets, which is the split that leaves the least tax when the rates rise with the amount.
+    /// So every amount of the capital taxes counts twice: the allowance, the brackets and the loss threshold.
+    /// </para>
+    /// <para>
+    /// The money stays the household's: everything comes into and goes out of the same cash, and the rules and milestones
+    /// don't change. Left out: splitting the own home between the partners, and credits one partner passes on to the other.
+    /// </para>
+    /// </remarks>
+    public Taxation? FiscalPartner { get; init; }
 }

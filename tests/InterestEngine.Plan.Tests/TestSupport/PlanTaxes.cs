@@ -66,4 +66,14 @@ internal static class PlanTaxes
 
     /// <summary>The income tax of the year that ends with a result, which a taxed plan reports in its last month.</summary>
     public static PlanIncomeTax IncomeTaxOf(this PlanPeriodResult result) => result.IncomeTax.ShouldNotBeNull();
+
+    /// <summary>
+    /// The fiscal partner's income tax of the year that ends with a result, which a plan with a partner reports in its last
+    /// month.
+    /// </summary>
+    public static PlanIncomeTax PartnerIncomeTaxOf(this PlanPeriodResult result) =>
+        result.PartnerIncomeTax.ShouldNotBeNull();
+
+    /// <summary>The pension as the fiscal partner's.</summary>
+    public static PensionAccount ForPartner(this PensionAccount pension) => pension with { HeldByPartner = true };
 }

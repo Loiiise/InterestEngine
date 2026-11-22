@@ -31,4 +31,12 @@ public sealed record PensionAccount : PlanAccount<PensionPeriodResult>
 
     /// <summary>What the pension holds at the start of the plan. It must be 0 or more; 0 unless set.</summary>
     public decimal StartingBalance { get; init; }
+
+    /// <summary>
+    /// Whether the pension is the fiscal partner's (<see cref="PlanOptions.FiscalPartner"/>): its contributions are then
+    /// deducted, up to the partner's own deduction limit, and its payouts taxed, in the partner's income tax.
+    /// <see langword="false"/> (the default) makes it the pension of the person of <see cref="PlanOptions.Taxation"/>. A
+    /// pension of the partner needs a plan with a partner.
+    /// </summary>
+    public bool HeldByPartner { get; init; }
 }

@@ -128,6 +128,13 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     public PlanCalculator(PlanOptions options, IRateSelector? rateSelector = null)
     {
         Validate(options, rateSelector);
+
+        // Fiscal partners (#24) are not implemented yet.
+        if (options.FiscalPartner is not null || options.Accounts.OfType<PensionAccount>().Any(pension => pension.HeldByPartner))
+        {
+            throw new NotImplementedException("Fiscal partners are not implemented yet.");
+        }
+
         Options = options;
         _rateSelector = rateSelector ?? FixedRateSelector.Instance;
 

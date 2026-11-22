@@ -77,6 +77,13 @@ public sealed record PlanPeriodResult : PeriodResult
     /// </summary>
     public PlanIncomeTax? IncomeTax { get; init; }
 
+    /// <summary>
+    /// The income tax of the fiscal partner (<see cref="PlanOptions.FiscalPartner"/>) for the year, in its last month: the
+    /// partner's own income with the items of the plan that are theirs. <see langword="null"/> in every other month and in
+    /// a plan without a partner.
+    /// </summary>
+    public PlanIncomeTax? PartnerIncomeTax { get; init; }
+
     /// <summary>The result the engine of an account reported this month.</summary>
     /// <typeparam name="TResult">The result of one period of the account's engine.</typeparam>
     /// <param name="account">The account.</param>
