@@ -1,3 +1,9 @@
+using InterestEngine.CompoundInterest;
+using InterestEngine.Core;
+using InterestEngine.Loan;
+using InterestEngine.Mortgage;
+using InterestEngine.Pension;
+
 namespace InterestEngine.Runner;
 
 /// <summary>Calculates the compound interest page.</summary>
@@ -5,7 +11,7 @@ namespace InterestEngine.Runner;
 /// <para>
 /// With fixed rates it calculates one path with the plain calculator. With a range it calculates the minimum, maximum
 /// and average scenarios in full, then the random runs one at a time
-/// (<see cref="Core.ScenarioInterestEngine{TResult}.CalculateRandomRuns(decimal, int)"/>), seeded with
+/// (<see cref="ScenarioInterestEngine{TResult}.CalculateRandomRuns(decimal, int)"/>), seeded with
 /// <see cref="ScenarioSettings.Seed"/>: the runs of the library's scenario calculator. It keeps the first run in full and
 /// only the recorded figures of the others.
 /// </para>
@@ -29,7 +35,26 @@ public static class CompoundInterestRunner
         IProgress<RunProgress<CompoundInterestReport>>? progress = null,
         RunnerOptions? options = null,
         CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        ScenarioRunner.RunAsync(
+            settings,
+            copy =>
+            {
+                var engineOptions = copy.ToOptions();
+                return new EngineCalculators<CompoundInterestPeriodResult>(
+                    () => new CompoundInterestCalculator(engineOptions),
+                    scenario => new CompoundInterestCalculator(engineOptions, new ScenarioRateSelector(scenario)),
+                    () => new ScenarioCompoundInterestCalculator(
+                        engineOptions,
+                        copy.Scenarios.ToRandomSource(),
+                        copy.Scenarios.ToRandomOptions()));
+            },
+            copy => copy.StartingAmount,
+            copy => copy.Period,
+            CompoundInterestReport.Figures,
+            (copy, snapshot, scenarios) => new CompoundInterestReport { Settings = copy, Snapshot = snapshot, Scenarios = scenarios },
+            progress,
+            options,
+            cancellationToken);
 }
 
 /// <summary>Calculates the loan page, the way <see cref="CompoundInterestRunner"/> does.</summary>
@@ -48,7 +73,23 @@ public static class LoanRunner
         IProgress<RunProgress<LoanReport>>? progress = null,
         RunnerOptions? options = null,
         CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        ScenarioRunner.RunAsync(
+            settings,
+            copy =>
+            {
+                var engineOptions = copy.ToOptions();
+                return new EngineCalculators<LoanPeriodResult>(
+                    () => new LoanCalculator(engineOptions),
+                    scenario => new LoanCalculator(engineOptions, new ScenarioRateSelector(scenario)),
+                    () => new ScenarioLoanCalculator(engineOptions, copy.Scenarios.ToRandomSource(), copy.Scenarios.ToRandomOptions()));
+            },
+            copy => copy.Amount,
+            copy => copy.Period,
+            LoanReport.Figures,
+            (copy, snapshot, scenarios) => new LoanReport { Settings = copy, Snapshot = snapshot, Scenarios = scenarios },
+            progress,
+            options,
+            cancellationToken);
 }
 
 /// <summary>Calculates the mortgage page, the way <see cref="CompoundInterestRunner"/> does.</summary>
@@ -67,7 +108,23 @@ public static class MortgageRunner
         IProgress<RunProgress<MortgageReport>>? progress = null,
         RunnerOptions? options = null,
         CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        ScenarioRunner.RunAsync(
+            settings,
+            copy =>
+            {
+                var engineOptions = copy.ToOptions();
+                return new EngineCalculators<MortgagePeriodResult>(
+                    () => new MortgageCalculator(engineOptions),
+                    scenario => new MortgageCalculator(engineOptions, new ScenarioRateSelector(scenario)),
+                    () => new ScenarioMortgageCalculator(engineOptions, copy.Scenarios.ToRandomSource(), copy.Scenarios.ToRandomOptions()));
+            },
+            copy => copy.Amount,
+            _ => Period.Month,
+            MortgageReport.Figures,
+            (copy, snapshot, scenarios) => new MortgageReport { Settings = copy, Snapshot = snapshot, Scenarios = scenarios },
+            progress,
+            options,
+            cancellationToken);
 }
 
 /// <summary>Calculates the pension page, the way <see cref="CompoundInterestRunner"/> does.</summary>
@@ -86,5 +143,21 @@ public static class PensionRunner
         IProgress<RunProgress<PensionReport>>? progress = null,
         RunnerOptions? options = null,
         CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        ScenarioRunner.RunAsync(
+            settings,
+            copy =>
+            {
+                var engineOptions = copy.ToOptions();
+                return new EngineCalculators<PensionPeriodResult>(
+                    () => new PensionCalculator(engineOptions),
+                    scenario => new PensionCalculator(engineOptions, new ScenarioRateSelector(scenario)),
+                    () => new ScenarioPensionCalculator(engineOptions, copy.Scenarios.ToRandomSource(), copy.Scenarios.ToRandomOptions()));
+            },
+            copy => copy.StartingCapital,
+            _ => Period.Year,
+            PensionReport.Figures,
+            (copy, snapshot, scenarios) => new PensionReport { Settings = copy, Snapshot = snapshot, Scenarios = scenarios },
+            progress,
+            options,
+            cancellationToken);
 }

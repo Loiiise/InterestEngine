@@ -70,22 +70,59 @@ public sealed class CompoundInterestSettings : IEngineSettings
     /// system and <see cref="StartYear"/>, and the asset class is set.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
-    public CompoundInterestOptions ToOptions() => throw new NotImplementedException();
+    public CompoundInterestOptions ToOptions()
+    {
+        var growth = ContributionGrowth.ToIndexation();
+        return new CompoundInterestOptions
+        {
+            Period = Period,
+            AnnualInterestRate = Return.ToRate(),
+            InterestRateConvention = RateConvention,
+            AnnualInflationRate = Inflation.ToRate(),
+            Contribution = Contribution,
+            ContributionTiming = ContributionTiming,
+            AnnualContributionIncrease = growth.AnnualIncrease,
+            ContributionInflationLinkage = growth.InflationLinkage,
+            Taxation = Taxed ? new Taxation { System = TaxPreset.ToTaxSystem(), StartYear = StartYear } : null,
+            AssetClass = Taxed ? AssetClass : null,
+            Currency = Currency,
+        };
+    }
 
     /// <inheritdoc />
-    public bool HasRanges() => throw new NotImplementedException();
+    public bool HasRanges() => !Return.IsFixed || !Inflation.IsFixed;
 
     /// <inheritdoc />
-    public bool IsTaxed() => throw new NotImplementedException();
+    public bool IsTaxed() => Taxed;
 
     /// <inheritdoc />
     /// <remarks>The years times 12 for a monthly pot, the years for a yearly one.</remarks>
-    public int PeriodsToCalculate() => throw new NotImplementedException();
+    public int PeriodsToCalculate() => Years * Period.PeriodsPerYear();
 
     /// <inheritdoc />
     /// <remarks>
     /// Checks the years, the period, both rates, the contribution's growth, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Between(issues, nameof(Years), Years, 1, SettingsLimits.MaximumYears);
+        Checks.Defined(issues, nameof(Period), Period);
+        issues.AddRange(Return.Check(nameof(Return)));
+        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
+        if (Taxed)
+        {
+            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
+            Checks.Defined(issues, nameof(AssetClass), AssetClass);
+        }
+
+        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Defined(issues, nameof(Currency), Currency);
+        Checks.Defined(issues, nameof(RateConvention), RateConvention);
+        Checks.Defined(issues, nameof(ContributionTiming), ContributionTiming);
+        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        return issues;
+    }
 }

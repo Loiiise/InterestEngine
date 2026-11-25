@@ -30,11 +30,25 @@ public static class RunEstimate
     /// <param name="deviceFactor">How much slower this device is than the measurements: 1 unless measured.</param>
     /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="deviceFactor"/> isn't above zero.</exception>
-    public static TimeSpan For(IEngineSettings settings, double deviceFactor = 1d) => throw new NotImplementedException();
+    public static TimeSpan For(IEngineSettings settings, double deviceFactor = 1d)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!(deviceFactor > 0d))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deviceFactor), deviceFactor, "The device factor is not above zero.");
+        }
+
+        var paths = settings.HasRanges() ? settings.Scenarios.Runs + 3 : 1;
+        var microseconds = (double)paths * settings.PeriodsToCalculate() * MicrosecondsPerPeriod(settings) * deviceFactor;
+        return TimeSpan.FromTicks((long)Math.Round(microseconds * TimeSpan.TicksPerMicrosecond));
+    }
 
     /// <summary>Which notice goes with an estimate. A limit itself still belongs to the quicker tier.</summary>
     /// <param name="estimate">The estimate.</param>
-    public static EstimateTier TierOf(TimeSpan estimate) => throw new NotImplementedException();
+    public static EstimateTier TierOf(TimeSpan estimate) =>
+        estimate <= QuickLimit ? EstimateTier.Quick
+        : estimate <= LongLimit ? EstimateTier.Long
+        : EstimateTier.TooLong;
 
     /// <summary>
     /// The device factor a finished calculation shows: how long it took over how long it was estimated to take (with a
@@ -43,7 +57,25 @@ public static class RunEstimate
     /// <param name="estimated">The estimate with a factor of 1.</param>
     /// <param name="actual">How long it took.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="estimated"/> isn't above zero.</exception>
-    public static double MeasuredFactor(TimeSpan estimated, TimeSpan actual) => throw new NotImplementedException();
+    public static double MeasuredFactor(TimeSpan estimated, TimeSpan actual)
+    {
+        if (estimated <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(estimated), estimated, "The estimate is not above zero.");
+        }
+
+        return Math.Clamp(actual / estimated, LowestFactor, HighestFactor);
+    }
+
+    /// <summary>What one period of the engine costs, in microseconds, as measured in the browser compiled ahead of time.</summary>
+    private static double MicrosecondsPerPeriod(IEngineSettings settings) => settings.Engine switch
+    {
+        EngineKind.CompoundInterest => settings.IsTaxed() ? 10.6 : 8.5,
+        EngineKind.Loan => 9.6,
+        EngineKind.Mortgage => 17.0,
+        EngineKind.Pension => 19.5,
+        _ => throw new ArgumentOutOfRangeException(nameof(settings), settings.Engine, "The engine is not a defined value."),
+    };
 }
 
 /// <summary>Which notice goes with a time estimate.</summary>

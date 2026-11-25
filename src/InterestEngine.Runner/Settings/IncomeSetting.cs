@@ -20,12 +20,32 @@ public sealed class IncomeSetting
 
     /// <summary>The tax project's <see cref="Income"/>, in the given currency.</summary>
     /// <param name="currency">The currency of the calculation.</param>
-    public Income ToIncome(Currency currency) => throw new NotImplementedException();
+    public Income ToIncome(Currency currency) => new()
+    {
+        Amount = Amount,
+        Indexation = Growth.ToIndexation(),
+        FromYear = FromYear,
+        UntilYear = UntilYear,
+        Currency = currency,
+    };
 
     /// <summary>
     /// Checks the income: the amount is never negative, the years are at least 1 and the first year isn't after the
     /// last; and its growth.
     /// </summary>
     /// <param name="field">The path of the income in its settings, such as <c>OtherIncomes[0]</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field) => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check(string field)
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.AtLeast(issues, $"{field}.{nameof(Amount)}", Amount, 0m);
+        Checks.Year(issues, $"{field}.{nameof(FromYear)}", FromYear);
+        Checks.Year(issues, $"{field}.{nameof(UntilYear)}", UntilYear);
+        if (FromYear is { } from && UntilYear is { } until && from > until)
+        {
+            issues.Add(new SettingsIssue(field, IssueKind.YearsReversed));
+        }
+
+        issues.AddRange(Growth.Check($"{field}.{nameof(Growth)}"));
+        return issues;
+    }
 }

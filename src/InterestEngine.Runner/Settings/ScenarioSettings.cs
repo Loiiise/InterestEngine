@@ -37,17 +37,39 @@ public sealed class ScenarioSettings
     /// <see cref="RateMovement.Independent"/> or the custom correlation and persistence.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A custom value is out of range; <see cref="Check"/> reports it first.</exception>
-    public RandomScenarioOptions ToRandomOptions() => throw new NotImplementedException();
+    public RandomScenarioOptions ToRandomOptions() => new()
+    {
+        Runs = Runs,
+        Movement = Movement switch
+        {
+            MovementKind.Default => RateMovement.Default,
+            MovementKind.Independent => RateMovement.Independent,
+            MovementKind.Custom => new RateMovement { Correlation = Correlation, Persistence = Persistence },
+            _ => throw new ArgumentOutOfRangeException(nameof(Movement), Movement, "The movement is not a defined value."),
+        },
+    };
 
     /// <summary>A new random source seeded with <see cref="Seed"/>, for one calculation.</summary>
-    public IRandomSource ToRandomSource() => throw new NotImplementedException();
+    public IRandomSource ToRandomSource() => new SystemRandomSource(Seed);
 
     /// <summary>
     /// Checks the runs (1 to <see cref="MaximumRuns"/>) and, for a custom movement, the correlation (−1 to 1) and the
     /// persistence (0 to 1).
     /// </summary>
     /// <param name="field">The path of the scenario settings, such as <c>Scenarios</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field) => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check(string field)
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Between(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns);
+        Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
+        if (Movement == MovementKind.Custom)
+        {
+            Checks.Between(issues, $"{field}.{nameof(Correlation)}", Correlation, -1m, 1m);
+            Checks.Between(issues, $"{field}.{nameof(Persistence)}", Persistence, 0m, 1m);
+        }
+
+        return issues;
+    }
 }
 
 /// <summary>How the random rates move from period to period (see <see cref="RateMovement"/>).</summary>

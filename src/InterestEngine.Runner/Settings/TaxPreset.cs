@@ -18,5 +18,9 @@ public static class TaxPresets
     /// <summary>The tax system of the preset.</summary>
     /// <param name="preset">The preset.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> isn't a defined value.</exception>
-    public static TaxSystem ToTaxSystem(this TaxPreset preset) => throw new NotImplementedException();
+    public static TaxSystem ToTaxSystem(this TaxPreset preset) => preset switch
+    {
+        TaxPreset.Netherlands => TaxSystem.Netherlands,
+        _ => throw new ArgumentOutOfRangeException(nameof(preset), preset, "The tax preset is not a defined value."),
+    };
 }

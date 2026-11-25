@@ -26,8 +26,13 @@ public sealed class RateSetting
     [JsonIgnore]
     public decimal Expected
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        get => (Minimum + Maximum) / 2m;
+        set
+        {
+            var variation = Variation;
+            Minimum = value - variation;
+            Maximum = value + variation;
+        }
     }
 
     /// <summary>
@@ -37,22 +42,38 @@ public sealed class RateSetting
     [JsonIgnore]
     public decimal Variation
     {
-        get => throw new NotImplementedException();
-        set => throw new NotImplementedException();
+        get => (Maximum - Minimum) / 2m;
+        set
+        {
+            var expected = Expected;
+            Minimum = expected - value;
+            Maximum = expected + value;
+        }
     }
 
     /// <summary>Whether the rate is fixed: the lowest and the highest rate are the same.</summary>
     [JsonIgnore]
-    public bool IsFixed => throw new NotImplementedException();
+    public bool IsFixed => Minimum == Maximum;
 
     /// <summary>The engine's rate: <see cref="Rate.Fixed"/> when the rate is fixed, <see cref="Rate.Range"/> otherwise.</summary>
     /// <exception cref="ArgumentException">The rate breaks a rule of <see cref="Rate"/>; <see cref="Check"/> reports it first.</exception>
-    public Rate ToRate() => throw new NotImplementedException();
+    public Rate ToRate() => IsFixed ? Rate.Fixed(Minimum) : Rate.Range(Minimum, Maximum);
 
     /// <summary>
     /// Checks the rate. It reports the whole rate, under <paramref name="field"/>: the lowest rate must be above −100 %,
     /// the highest at most <see cref="Highest"/>, and the highest at least the lowest.
     /// </summary>
     /// <param name="field">The path of the rate in its settings, such as <c>Return</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field) => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check(string field)
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Above(issues, field, Minimum, -1m);
+        Checks.AtMost(issues, field, Maximum, Highest);
+        if (Maximum < Minimum)
+        {
+            issues.Add(new SettingsIssue(field, IssueKind.MaximumBelowMinimum));
+        }
+
+        return issues;
+    }
 }

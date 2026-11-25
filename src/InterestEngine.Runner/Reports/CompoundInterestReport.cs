@@ -31,11 +31,11 @@ public sealed class CompoundInterestReport
     public ScenarioReport<CompoundInterestPeriodResult> Scenarios { get; internal init; } = null!;
 
     /// <summary>The balance at the end ("after 30 years you'd most likely have …").</summary>
-    public AmountPercentiles FinalBalance => throw new NotImplementedException();
+    public AmountPercentiles FinalBalance => Scenarios.AtEnd(Balance);
 
     /// <summary>All the interest earned by the end.</summary>
-    public AmountPercentiles InterestEarned => throw new NotImplementedException();
+    public AmountPercentiles InterestEarned => Scenarios.AtEnd(Interest);
 
     /// <summary>All that was added by the end; a page adds the starting amount for "you put in".</summary>
-    public AmountPercentiles TotalContributions => throw new NotImplementedException();
+    public AmountPercentiles TotalContributions => Scenarios.AtEnd(Contributions);
 }

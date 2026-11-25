@@ -78,7 +78,7 @@ public sealed class PensionSettings : IEngineSettings
     public ScenarioSettings Scenarios { get; set; } = new();
 
     /// <summary>The calendar year of the first payout year: <see cref="StartYear"/> plus <see cref="AccumulationYears"/>.</summary>
-    public int RetirementYear() => throw new NotImplementedException();
+    public int RetirementYear() => StartYear + AccumulationYears;
 
     /// <summary>
     /// The engine's options. When taxed, the taxation has the preset's system, <see cref="StartYear"/>, the salary until
@@ -86,17 +86,53 @@ public sealed class PensionSettings : IEngineSettings
     /// year and the pension accrual.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
-    public PensionOptions ToOptions() => throw new NotImplementedException();
+    public PensionOptions ToOptions()
+    {
+        var growth = ContributionGrowth.ToIndexation();
+        return new PensionOptions
+        {
+            AnnualInterestRate = Return.ToRate(),
+            AnnualInflationRate = Inflation.ToRate(),
+            AccumulationYears = AccumulationYears,
+            PayoutYears = PayoutYears,
+            Contribution = Contribution,
+            AnnualContributionIncrease = growth.AnnualIncrease,
+            ContributionInflationLinkage = growth.InflationLinkage,
+            Taxation = Taxed ? ToTaxation() : null,
+            AlternativeAssetClass = AlternativeAssetClass,
+            Currency = Currency,
+        };
+    }
 
     /// <inheritdoc />
-    public bool HasRanges() => throw new NotImplementedException();
+    public bool HasRanges() => !Return.IsFixed || !Inflation.IsFixed;
 
     /// <inheritdoc />
-    public bool IsTaxed() => throw new NotImplementedException();
+    public bool IsTaxed() => Taxed;
 
     /// <inheritdoc />
     /// <remarks>The years of saving plus the years of payouts.</remarks>
-    public int PeriodsToCalculate() => throw new NotImplementedException();
+    public int PeriodsToCalculate() => AccumulationYears + PayoutYears;
+
+    /// <summary>The owner's taxes: the salary until retirement, the state pension from its year on, and the other incomes.</summary>
+    private Taxation ToTaxation()
+    {
+        var retirementYear = RetirementYear();
+        var statePensionYear = StatePensionYear ?? retirementYear;
+        return new Taxation
+        {
+            System = TaxPreset.ToTaxSystem(),
+            StartYear = StartYear,
+            Income =
+            [
+                new Income { Amount = Salary, UntilYear = retirementYear - 1, Currency = Currency },
+                new Income { Amount = StatePension, FromYear = statePensionYear, Currency = Currency },
+                .. OtherIncomes.Select(income => income.ToIncome(Currency)),
+            ],
+            StatePensionYear = statePensionYear,
+            PensionAccrual = PensionAccrual,
+        };
+    }
 
     /// <inheritdoc />
     /// <remarks>
@@ -104,5 +140,33 @@ public sealed class PensionSettings : IEngineSettings
     /// year, the pension accrual, the other incomes, what is saved already, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.AtLeast(issues, nameof(Contribution), Contribution, 0m);
+        Checks.Between(issues, nameof(AccumulationYears), AccumulationYears, 0, SettingsLimits.MaximumYears);
+        Checks.Between(issues, nameof(PayoutYears), PayoutYears, 1, SettingsLimits.MaximumYears);
+        Checks.AtLeast(issues, nameof(StartingCapital), StartingCapital, 0m);
+        issues.AddRange(Return.Check(nameof(Return)));
+        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
+        if (Taxed)
+        {
+            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
+            Checks.AtLeast(issues, nameof(Salary), Salary, 0m);
+            Checks.AtLeast(issues, nameof(StatePension), StatePension, 0m);
+            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);
+            Checks.AtLeast(issues, nameof(PensionAccrual), PensionAccrual, 0m);
+            for (var index = 0; index < OtherIncomes.Count; index++)
+            {
+                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index)));
+            }
+        }
+
+        Checks.Defined(issues, nameof(AlternativeAssetClass), AlternativeAssetClass);
+        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Defined(issues, nameof(Currency), Currency);
+        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        return issues;
+    }
 }

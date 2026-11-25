@@ -50,13 +50,33 @@ public sealed class ScenarioReport<TResult>
     /// <param name="figure">One of the figures the engine's report records.</param>
     /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">The figure isn't recorded.</exception>
-    public IReadOnlyList<AmountPercentiles> Bands(Figure<TResult> figure) => throw new NotImplementedException();
+    public IReadOnlyList<AmountPercentiles> Bands(Figure<TResult> figure)
+    {
+        ArgumentNullException.ThrowIfNull(figure);
+        return BandsByFigure.TryGetValue(figure.Name, out var bands)
+            ? bands
+            : throw new KeyNotFoundException($"The report doesn't record the figure '{figure.Name}'.");
+    }
 
     /// <summary>The percentiles of a figure at the last period.</summary>
     /// <param name="figure">One of the figures the engine's report records.</param>
     /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">The figure isn't recorded.</exception>
-    public AmountPercentiles AtEnd(Figure<TResult> figure) => throw new NotImplementedException();
+    public AmountPercentiles AtEnd(Figure<TResult> figure) => Bands(figure)[^1];
+
+    /// <summary>The percentiles of a figure at a recorded period; <see langword="null"/> when that period isn't recorded.</summary>
+    internal AmountPercentiles? At(Figure<TResult> figure, int period)
+    {
+        for (var index = 0; index < RecordedPeriods.Count; index++)
+        {
+            if (RecordedPeriods[index] == period)
+            {
+                return Bands(figure)[index];
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// The rows of a yearly table: a monthly path summarized per year (<see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/>
@@ -65,6 +85,10 @@ public sealed class ScenarioReport<TResult>
     /// <param name="path">One of the paths of the report.</param>
     /// <param name="period">The period of the engine's results.</param>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
-    public static IReadOnlyList<TResult> Yearly(IReadOnlyList<TResult> path, Period period) =>
-        throw new NotImplementedException();
+    public static IReadOnlyList<TResult> Yearly(IReadOnlyList<TResult> path, Period period)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        var perYear = period.PeriodsPerYear();
+        return perYear == 1 ? path : [.. path.Chunk(perYear).Select(year => year.Summarize())];
+    }
 }

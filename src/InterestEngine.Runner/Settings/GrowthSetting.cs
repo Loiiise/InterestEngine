@@ -22,14 +22,31 @@ public sealed class GrowthSetting
     /// custom increase and linkage. The custom values are ignored for the other two choices.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A custom value is out of range; <see cref="Check"/> reports it first.</exception>
-    public Indexation ToIndexation() => throw new NotImplementedException();
+    public Indexation ToIndexation() => Kind switch
+    {
+        GrowthKind.Stays => Indexation.None,
+        GrowthKind.FollowsInflation => Indexation.Inflation,
+        GrowthKind.Custom => new Indexation { AnnualIncrease = AnnualIncrease, InflationLinkage = InflationLinkage },
+        _ => throw new ArgumentOutOfRangeException(nameof(Kind), Kind, "The growth is not a defined value."),
+    };
 
     /// <summary>
     /// Checks the growth: a custom increase must be above −100 % and a custom linkage from 0 to 1. The values of the
     /// other choices aren't used, so they aren't checked.
     /// </summary>
     /// <param name="field">The path of the growth in its settings, such as <c>ContributionGrowth</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field) => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check(string field)
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Defined(issues, $"{field}.{nameof(Kind)}", Kind);
+        if (Kind == GrowthKind.Custom)
+        {
+            Checks.Above(issues, $"{field}.{nameof(AnnualIncrease)}", AnnualIncrease, -1m);
+            Checks.Between(issues, $"{field}.{nameof(InflationLinkage)}", InflationLinkage, 0m, 1m);
+        }
+
+        return issues;
+    }
 }
 
 /// <summary>The three ways an amount can change from year to year.</summary>

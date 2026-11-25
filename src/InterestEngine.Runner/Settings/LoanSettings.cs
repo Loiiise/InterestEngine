@@ -56,18 +56,35 @@ public sealed class LoanSettings : IEngineSettings
     /// off; the other types get the term in periods and no payment.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
-    public LoanOptions ToOptions() => throw new NotImplementedException();
+    public LoanOptions ToOptions()
+    {
+        var fixedPayment = RepaymentType == LoanRepaymentType.FixedPayment;
+        return new LoanOptions
+        {
+            Period = Period,
+            AnnualInterestRate = InterestRate.ToRate(),
+            InterestRateConvention = RateConvention,
+            AnnualInflationRate = Inflation.ToRate(),
+            RepaymentType = RepaymentType,
+            TermInPeriods = fixedPayment ? null : TermInPeriods(),
+            Payment = fixedPayment ? Payment : null,
+            Currency = Currency,
+        };
+    }
 
     /// <inheritdoc />
-    public bool HasRanges() => throw new NotImplementedException();
+    public bool HasRanges() => !InterestRate.IsFixed || !Inflation.IsFixed;
 
     /// <inheritdoc />
     /// <remarks>A loan is never taxed on its own.</remarks>
-    public bool IsTaxed() => throw new NotImplementedException();
+    public bool IsTaxed() => false;
 
     /// <inheritdoc />
     /// <remarks>The term in months for a monthly loan, in years for a yearly one.</remarks>
-    public int PeriodsToCalculate() => throw new NotImplementedException();
+    public int PeriodsToCalculate() => TermInPeriods();
+
+    /// <summary>The term in periods: months, or whole years for a yearly loan.</summary>
+    private int TermInPeriods() => Period == Period.Year ? TermInMonths / 12 : TermInMonths;
 
     /// <inheritdoc />
     /// <remarks>
@@ -75,5 +92,36 @@ public sealed class LoanSettings : IEngineSettings
     /// when paid yearly), the payment of a fixed-payment loan, both rates, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Above(issues, nameof(Amount), Amount, 0m);
+        Checks.Between(issues, nameof(TermInMonths), TermInMonths, 1, SettingsLimits.MaximumYears * 12);
+        if (Period == Period.Year && TermInMonths % 12 != 0)
+        {
+            issues.Add(new SettingsIssue(nameof(TermInMonths), IssueKind.MustBeWholeYears));
+        }
+
+        if (RepaymentType == LoanRepaymentType.FixedPayment)
+        {
+            if (Payment is { } payment)
+            {
+                Checks.Above(issues, nameof(Payment), payment, 0m);
+            }
+            else
+            {
+                issues.Add(new SettingsIssue(nameof(Payment), IssueKind.Required));
+            }
+        }
+
+        issues.AddRange(InterestRate.Check(nameof(InterestRate)));
+        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        Checks.Defined(issues, nameof(RepaymentType), RepaymentType);
+        Checks.Defined(issues, nameof(Period), Period);
+        Checks.Defined(issues, nameof(RateConvention), RateConvention);
+        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Defined(issues, nameof(Currency), Currency);
+        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        return issues;
+    }
 }

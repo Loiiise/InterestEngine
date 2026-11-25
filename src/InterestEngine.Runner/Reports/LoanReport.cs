@@ -27,17 +27,17 @@ public sealed class LoanReport
     public ScenarioReport<LoanPeriodResult> Scenarios { get; internal init; } = null!;
 
     /// <summary>The payment of the first period, nominal, in the average scenario (the one path with a fixed rate).</summary>
-    public decimal FirstPayment => throw new NotImplementedException();
+    public decimal FirstPayment => Scenarios.Average[0].Payment.Nominal;
 
     /// <summary>All the interest by the end: the cost of the credit.</summary>
-    public AmountPercentiles TotalInterest => throw new NotImplementedException();
+    public AmountPercentiles TotalInterest => Scenarios.AtEnd(InterestPaid);
 
     /// <summary>All the payments by the end.</summary>
-    public AmountPercentiles TotalPaid => throw new NotImplementedException();
+    public AmountPercentiles TotalPaid => Scenarios.AtEnd(Paid);
 
     /// <summary>
     /// The first period after which nothing is owed, in the average scenario; <see langword="null"/> when the loan isn't
     /// paid off within the calculation.
     /// </summary>
-    public int? PaidOffPeriod => throw new NotImplementedException();
+    public int? PaidOffPeriod => Scenarios.Average.FirstOrDefault(result => result.ClosingBalance.Nominal <= 0m)?.PeriodNumber;
 }

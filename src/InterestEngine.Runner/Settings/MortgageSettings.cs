@@ -1,5 +1,6 @@
 using InterestEngine.Core;
 using InterestEngine.Mortgage;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Runner;
 
@@ -90,18 +91,42 @@ public sealed class MortgageSettings : IEngineSettings
     /// <see cref="StartYear"/>, the income followed by the other incomes, and the state pension year.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
-    public MortgageOptions ToOptions() => throw new NotImplementedException();
+    public MortgageOptions ToOptions() => new()
+    {
+        RepaymentType = RepaymentType,
+        AnnualInterestRate = InterestRate,
+        TermInMonths = TermYears * 12,
+        FixedRatePeriodInMonths = FixedRateMonths,
+        AdditionalParts = [.. AdditionalParts.Select(part => part.ToPart())],
+        FollowUpAnnualInterestRate = FollowUpRate?.ToRate(),
+        InterestRateConvention = RateConvention,
+        AnnualInflationRate = Inflation.ToRate(),
+        InterestDeductionMonths = InterestDeductionMonths,
+        Taxation = Taxed
+            ? new Taxation
+            {
+                System = TaxPreset.ToTaxSystem(),
+                StartYear = StartYear,
+                Income = [Income.ToIncome(Currency), .. OtherIncomes.Select(income => income.ToIncome(Currency))],
+                StatePensionYear = StatePensionYear,
+            }
+            : null,
+        HomeValue = HomeValue,
+        HomeValueIndexation = HomeValueGrowth.ToIndexation(),
+        Currency = Currency,
+    };
 
     /// <inheritdoc />
     /// <remarks>The agreed rates are fixed; only the follow-up rate and inflation can be ranges.</remarks>
-    public bool HasRanges() => throw new NotImplementedException();
+    public bool HasRanges() => FollowUpRate is { IsFixed: false } || !Inflation.IsFixed;
 
     /// <inheritdoc />
-    public bool IsTaxed() => throw new NotImplementedException();
+    public bool IsTaxed() => Taxed;
 
     /// <inheritdoc />
     /// <remarks>The longest term of the parts, in months.</remarks>
-    public int PeriodsToCalculate() => throw new NotImplementedException();
+    public int PeriodsToCalculate() =>
+        AdditionalParts.Select(part => part.TermYears).Append(TermYears).Max() * 12;
 
     /// <inheritdoc />
     /// <remarks>
@@ -109,7 +134,59 @@ public sealed class MortgageSettings : IEngineSettings
     /// together they don't borrow more than the amount, the follow-up rate, inflation, the home value and its growth, the
     /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Above(issues, nameof(Amount), Amount, 0m);
+        Checks.Defined(issues, nameof(RepaymentType), RepaymentType);
+        Checks.Rate(issues, nameof(InterestRate), InterestRate);
+        Checks.Between(issues, nameof(TermYears), TermYears, 1, SettingsLimits.MaximumMortgageYears);
+        if (FixedRateMonths is { } fixedRateMonths)
+        {
+            Checks.AtLeast(issues, nameof(FixedRateMonths), fixedRateMonths, 1);
+        }
+
+        if (InterestDeductionMonths is { } deductionMonths)
+        {
+            Checks.AtLeast(issues, nameof(InterestDeductionMonths), deductionMonths, 0);
+        }
+
+        for (var index = 0; index < AdditionalParts.Count; index++)
+        {
+            AdditionalParts[index].Check(issues, Checks.Item(nameof(AdditionalParts), index));
+        }
+
+        if (AdditionalParts.Sum(part => part.Principal) > Amount)
+        {
+            issues.Add(new SettingsIssue(nameof(AdditionalParts), IssueKind.PartsExceedAmount));
+        }
+
+        if (FollowUpRate is { } followUpRate)
+        {
+            issues.AddRange(followUpRate.Check(nameof(FollowUpRate)));
+        }
+
+        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        Checks.AtLeast(issues, nameof(HomeValue), HomeValue, 0m);
+        issues.AddRange(HomeValueGrowth.Check(nameof(HomeValueGrowth)));
+        if (Taxed)
+        {
+            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
+            issues.AddRange(Income.Check(nameof(Income)));
+            for (var index = 0; index < OtherIncomes.Count; index++)
+            {
+                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index)));
+            }
+
+            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);
+        }
+
+        Checks.Defined(issues, nameof(RateConvention), RateConvention);
+        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Defined(issues, nameof(Currency), Currency);
+        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        return issues;
+    }
 }
 
 /// <summary>An additional loan part of a mortgage (<i>leningdeel</i>).</summary>
@@ -134,5 +211,31 @@ public sealed class MortgagePartSetting
     public int? InterestDeductionMonths { get; set; }
 
     /// <summary>The engine's <see cref="MortgagePart"/>, with the term in months.</summary>
-    public MortgagePart ToPart() => throw new NotImplementedException();
+    public MortgagePart ToPart() => new()
+    {
+        Principal = Principal,
+        RepaymentType = RepaymentType,
+        AnnualInterestRate = InterestRate,
+        TermInMonths = TermYears * 12,
+        FixedRatePeriodInMonths = FixedRateMonths,
+        InterestDeductionMonths = InterestDeductionMonths,
+    };
+
+    /// <summary>Checks the part, the way the mortgage checks its main part, under the part's path.</summary>
+    internal void Check(List<SettingsIssue> issues, string field)
+    {
+        Checks.Above(issues, $"{field}.{nameof(Principal)}", Principal, 0m);
+        Checks.Defined(issues, $"{field}.{nameof(RepaymentType)}", RepaymentType);
+        Checks.Rate(issues, $"{field}.{nameof(InterestRate)}", InterestRate);
+        Checks.Between(issues, $"{field}.{nameof(TermYears)}", TermYears, 1, SettingsLimits.MaximumMortgageYears);
+        if (FixedRateMonths is { } fixedRateMonths)
+        {
+            Checks.AtLeast(issues, $"{field}.{nameof(FixedRateMonths)}", fixedRateMonths, 1);
+        }
+
+        if (InterestDeductionMonths is { } deductionMonths)
+        {
+            Checks.AtLeast(issues, $"{field}.{nameof(InterestDeductionMonths)}", deductionMonths, 0);
+        }
+    }
 }

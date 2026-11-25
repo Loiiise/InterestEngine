@@ -37,26 +37,53 @@ public sealed class MortgageReport
     public ScenarioReport<MortgagePeriodResult> Scenarios { get; internal init; } = null!;
 
     /// <summary>The first month's payment, nominal, in the average scenario.</summary>
-    public decimal FirstPayment => throw new NotImplementedException();
+    public decimal FirstPayment => Scenarios.Average[0].Payment.Nominal;
 
     /// <summary>
     /// The monthly cost in the first year after taxes, nominal, in the average scenario: the first twelve payments minus
     /// the year's tax benefit, divided by 12.
     /// </summary>
-    public decimal FirstYearNetMonthlyPayment => throw new NotImplementedException();
+    public decimal FirstYearNetMonthlyPayment
+    {
+        get
+        {
+            var firstYear = Scenarios.Average.Take(12).ToArray();
+            return (firstYear.Sum(month => month.Payment.Nominal) - firstYear.Sum(month => month.TaxBenefit.Nominal)) / 12m;
+        }
+    }
 
     /// <summary>
     /// The monthly payment once the main part's fixed-rate period has ended: the payment bands at the first recorded month
     /// after it. <see langword="null"/> when the rate is fixed for the whole term, or the period outlasts the calculation.
     /// </summary>
-    public AmountPercentiles? PaymentAfterFixedPeriod => throw new NotImplementedException();
+    public AmountPercentiles? PaymentAfterFixedPeriod
+    {
+        get
+        {
+            if (Settings.FixedRateMonths is not { } fixedRateMonths)
+            {
+                return null;
+            }
+
+            var bands = Scenarios.Bands(Payment);
+            for (var index = 0; index < Scenarios.RecordedPeriods.Count; index++)
+            {
+                if (Scenarios.RecordedPeriods[index] > fixedRateMonths)
+                {
+                    return bands[index];
+                }
+            }
+
+            return null;
+        }
+    }
 
     /// <summary>All the interest paid by the end.</summary>
-    public AmountPercentiles TotalInterest => throw new NotImplementedException();
+    public AmountPercentiles TotalInterest => Scenarios.AtEnd(InterestPaid);
 
     /// <summary>All the tax benefit by the end.</summary>
-    public AmountPercentiles TotalTaxBenefit => throw new NotImplementedException();
+    public AmountPercentiles TotalTaxBenefit => Scenarios.AtEnd(TaxBenefits);
 
     /// <summary>The equity at the end.</summary>
-    public AmountPercentiles FinalEquity => throw new NotImplementedException();
+    public AmountPercentiles FinalEquity => Scenarios.AtEnd(Equity);
 }

@@ -1,3 +1,4 @@
+using InterestEngine.Core;
 using InterestEngine.Pension;
 
 namespace InterestEngine.Runner;
@@ -33,17 +34,21 @@ public sealed class PensionReport
     /// What the pension pot holds when the payouts start: the pot bands at the end of the last year of saving, or what was
     /// saved already when there are no years of saving.
     /// </summary>
-    public AmountPercentiles PotAtRetirement => throw new NotImplementedException();
+    public AmountPercentiles PotAtRetirement =>
+        Settings.AccumulationYears == 0
+            ? AmountPercentiles.Single(new Amount(Settings.StartingCapital, Settings.StartingCapital))
+            : Scenarios.At(Pot, Settings.AccumulationYears)
+                ?? throw new InvalidOperationException("The last year of saving isn't recorded.");
 
     /// <summary>The first year's payout before tax, nominal, in the average scenario.</summary>
-    public decimal FirstPayout => throw new NotImplementedException();
+    public decimal FirstPayout => Scenarios.Average[Settings.AccumulationYears].Payout.Nominal;
 
     /// <summary>The first year's payout after tax, nominal, in the average scenario.</summary>
-    public decimal FirstNetPayout => throw new NotImplementedException();
+    public decimal FirstNetPayout => Scenarios.Average[Settings.AccumulationYears].NetPayout.Nominal;
 
     /// <summary>What the tax treatment is worth by the end: the pension's net payouts minus the alternative's.</summary>
-    public AmountPercentiles FinalAdvantage => throw new NotImplementedException();
+    public AmountPercentiles FinalAdvantage => Scenarios.AtEnd(Advantage);
 
     /// <summary>All the tax refunds on what was put in, nominal, in the average scenario.</summary>
-    public decimal TotalTaxRefunds => throw new NotImplementedException();
+    public decimal TotalTaxRefunds => Scenarios.Average[^1].TotalTaxRefunds.Nominal;
 }
