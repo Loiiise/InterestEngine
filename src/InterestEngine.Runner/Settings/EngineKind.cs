@@ -14,4 +14,7 @@ public enum EngineKind
 
     /// <summary>A loan (<c>InterestEngine.Loan</c>).</summary>
     Loan,
+
+    /// <summary>A household plan that runs the engines together (<c>InterestEngine.Plan</c>).</summary>
+    Plan,
 }

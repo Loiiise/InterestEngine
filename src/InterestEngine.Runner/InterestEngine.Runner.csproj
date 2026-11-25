@@ -12,6 +12,7 @@
     <ProjectReference Include="..\InterestEngine.Loan\InterestEngine.Loan.csproj" />
     <ProjectReference Include="..\InterestEngine.Mortgage\InterestEngine.Mortgage.csproj" />
     <ProjectReference Include="..\InterestEngine.Pension\InterestEngine.Pension.csproj" />
+    <ProjectReference Include="..\InterestEngine.Plan\InterestEngine.Plan.csproj" />
     <ProjectReference Include="..\InterestEngine.Tax\InterestEngine.Tax.csproj" />
   </ItemGroup>
 

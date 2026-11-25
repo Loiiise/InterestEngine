@@ -8,8 +8,10 @@ namespace InterestEngine.Runner;
 /// <remarks>
 /// It counts the paths (one with fixed rates, otherwise the three scenarios plus the runs) times the periods times what
 /// one period of the engine costs, as measured in the browser compiled ahead of time: 8.5 µs for compound interest
-/// (10.6 µs taxed), 9.6 µs for a loan, 17.0 µs for a mortgage and 19.5 µs for a pension. The device factor corrects it
-/// by how fast this device turned out to be.
+/// (10.6 µs taxed), 9.6 µs for a loan, 17.0 µs for a mortgage and 19.5 µs for a pension. A plan's month costs 8 µs, plus
+/// 7 µs per pot, loan or debt, 3 µs per pension and 12 µs per mortgage (of the homes owned and to buy), plus 10 µs when it
+/// is taxed: the docs' example comes to the 66 µs measured. The device factor corrects it by how fast this device turned
+/// out to be.
 /// </remarks>
 public static class RunEstimate
 {
@@ -74,6 +76,7 @@ public static class RunEstimate
         EngineKind.Loan => 9.6,
         EngineKind.Mortgage => 17.0,
         EngineKind.Pension => 19.5,
+        EngineKind.Plan => throw new NotImplementedException(),
         _ => throw new ArgumentOutOfRangeException(nameof(settings), settings.Engine, "The engine is not a defined value."),
     };
 }

@@ -59,4 +59,5 @@ public static class RunnerJson
 [JsonSerializable(typeof(LoanSettings))]
 [JsonSerializable(typeof(MortgageSettings))]
 [JsonSerializable(typeof(PensionSettings))]
+[JsonSerializable(typeof(PlanSettings))]
 internal sealed partial class RunnerJsonContext : JsonSerializerContext;

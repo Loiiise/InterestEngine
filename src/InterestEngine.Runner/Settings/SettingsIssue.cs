@@ -41,4 +41,34 @@ public enum IssueKind
 
     /// <summary>The value isn't one of the choices, for example an undefined period or repayment type.</summary>
     NotDefined,
+
+    /// <summary>A name or an id that must be unique is used twice, or an item is named twice in one list.</summary>
+    Duplicate,
+
+    /// <summary>An id doesn't name an item of the right kind, for example a rule that saves into a pension.</summary>
+    UnknownReference,
+
+    /// <summary>A milestone waits for a milestone that doesn't come before it.</summary>
+    NotEarlier,
+
+    /// <summary>The setting needs the plan to be taxed, such as the net income or a contribution that maxes out.</summary>
+    RequiresTaxes,
+
+    /// <summary>The setting needs a fiscal partner, such as a pension the partner holds.</summary>
+    RequiresPartner,
+
+    /// <summary>More than one home is lived in, while a home can't be sold yet.</summary>
+    TooManyOwnHomes,
+
+    /// <summary>Exactly one mortgage of a home to buy must leave its principal unset, to borrow the rest of the price.</summary>
+    OneMortgageBorrowsTheRest,
+
+    /// <summary>A rule that also takes from pots needs an amount or a target, or it would take all they hold.</summary>
+    RequiresAmountOrTarget,
+
+    /// <summary>A rule takes from the pot it saves into.</summary>
+    PaysFromItself,
+
+    /// <summary>An item with a real target must rise with prices.</summary>
+    MustFollowInflation,
 }
