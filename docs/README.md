@@ -118,7 +118,9 @@ var medianInterest = whole.RandomRuns.Distribution(result => result.Interest.Rea
 ```
 
 Every engine works the same way: build the options, pick a calculator, and call `CalculatePeriods`, `CalculateFinal`
-or `StartSimulation` (step by step, with adjustments in between). See [plan.md](plan.md) for a household example.
+or `StartSimulation` (step by step, with adjustments in between). A scenario calculator also has `CalculateRandomRuns`,
+which gives the random runs one at a time instead of keeping them all; see [core.md](core.md). See [plan.md](plan.md)
+for a household example.
 
 ## Working on the code
 

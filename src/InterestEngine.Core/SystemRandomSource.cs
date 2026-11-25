@@ -18,4 +18,8 @@ public sealed class SystemRandomSource : IRandomSource
 
     /// <inheritdoc />
     public decimal NextFraction() => (decimal)_random.NextInt64(Resolution) / Resolution;
+
+    /// <inheritdoc />
+    /// <remarks>The new source is a <see cref="SystemRandomSource"/> seeded with this source's next number.</remarks>
+    public IRandomSource Split() => new SystemRandomSource(_random.Next());
 }

@@ -113,10 +113,11 @@ public class MonteCarloTests
     }
 
     [Fact]
-    public void Runs_take_turns_drawing_their_rates()
+    public void Runs_that_share_a_source_take_turns_drawing_their_rates()
     {
-        // Every period each run draws its interest and then its inflation, run after run. The draws come in pairs, so
-        // the order within a run doesn't matter.
+        // A stub source splits into itself, so the runs share its fractions. Stepped together, every period each run
+        // draws its interest and then its inflation, run after run. The draws come in pairs, so the order within a run
+        // doesn't matter. A real source gives every run numbers of its own (see the tests on seeds below).
         var engine = new ScenarioInterestEngine(
             new InterestEngineOptions
             {
@@ -199,11 +200,12 @@ public class MonteCarloTests
 
     [Theory]
     [MemberData(nameof(Movements))]
-    public void A_single_run_draws_exactly_like_one_engine_following_the_random_scenario(
+    public void Every_run_draws_exactly_like_a_calculation_of_one_engine_following_the_random_scenario(
         decimal correlation,
         decimal persistence)
     {
-        // What the random scenario was before it had runs.
+        // Each calculation of one engine splits off the next source, and so does each run, in run order. With one run,
+        // this is what the random scenario was before it had runs.
         var options = RangedOptions();
         var movement = new RateMovement { Correlation = correlation, Persistence = persistence };
         var single = new StandardInterestEngine(
@@ -212,10 +214,119 @@ public class MonteCarloTests
         var scenarios = new ScenarioInterestEngine(
             options,
             new SystemRandomSource(seed: 42),
-            new RandomScenarioOptions { Runs = 1, Movement = movement });
+            new RandomScenarioOptions { Runs = 3, Movement = movement });
 
-        scenarios.CalculatePeriods(1_000m, 24).Select(result => result.Random)
-            .ShouldBe(single.CalculatePeriods(1_000m, 24));
+        var results = scenarios.CalculatePeriods(1_000m, 24);
+
+        for (var run = 0; run < 3; run++)
+        {
+            results.Select(result => result.RandomRuns[run]).ShouldBe(single.CalculatePeriods(1_000m, 24));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Movements))]
+    public void A_run_is_the_same_whatever_the_number_of_runs(decimal correlation, decimal persistence)
+    {
+        var movement = new RateMovement { Correlation = correlation, Persistence = persistence };
+        var few = new ScenarioInterestEngine(
+                RangedOptions(),
+                new SystemRandomSource(seed: 42),
+                new RandomScenarioOptions { Runs = 2, Movement = movement })
+            .CalculatePeriods(1_000m, 6);
+        var many = new ScenarioInterestEngine(
+                RangedOptions(),
+                new SystemRandomSource(seed: 42),
+                new RandomScenarioOptions { Runs = 5, Movement = movement })
+            .CalculatePeriods(1_000m, 6);
+
+        for (var period = 0; period < 6; period++)
+        {
+            many[period].RandomRuns.Take(2).ShouldBe(few[period].RandomRuns);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Movements))]
+    public void Runs_one_at_a_time_are_the_runs_of_a_whole_calculation(decimal correlation, decimal persistence)
+    {
+        var options = new RandomScenarioOptions
+        {
+            Runs = 3,
+            Movement = new RateMovement { Correlation = correlation, Persistence = persistence },
+        };
+        var whole = new ScenarioInterestEngine(RangedOptions(), new SystemRandomSource(seed: 42), options)
+            .CalculatePeriods(1_000m, 6);
+
+        var oneAtATime = new ScenarioInterestEngine(RangedOptions(), new SystemRandomSource(seed: 42), options)
+            .CalculateRandomRuns(1_000m, 6)
+            .ToArray();
+
+        oneAtATime.Length.ShouldBe(3);
+        for (var run = 0; run < 3; run++)
+        {
+            oneAtATime[run].ShouldBe(whole.Select(result => result.RandomRuns[run]));
+        }
+    }
+
+    [Fact]
+    public void Runs_one_at_a_time_take_the_same_inputs_as_a_whole_calculation()
+    {
+        var inputs = new[]
+        {
+            new PeriodInput { AdjustmentAtStart = 100m },
+            new PeriodInput { InterestRate = Rate.Range(0m, 0.2m) },
+            new PeriodInput { AdjustmentAtEnd = -50m },
+        };
+        var whole = new ScenarioInterestEngine(RangedOptions(), new SystemRandomSource(seed: 7), Engines.Runs(4))
+            .CalculatePeriods(1_000m, inputs);
+
+        var oneAtATime = new ScenarioInterestEngine(RangedOptions(), new SystemRandomSource(seed: 7), Engines.Runs(4))
+            .CalculateRandomRuns(1_000m, inputs)
+            .ToArray();
+
+        oneAtATime.Length.ShouldBe(4);
+        for (var run = 0; run < 4; run++)
+        {
+            oneAtATime[run].ShouldBe(whole.Select(result => result.RandomRuns[run]));
+        }
+    }
+
+    [Fact]
+    public void Runs_one_at_a_time_are_calculated_as_they_are_enumerated()
+    {
+        // A ContributionEngine records every period it calculates, so the random scenario's engine shows how many runs
+        // have been calculated.
+        ContributionEngine? random = null;
+        var engine = new ScenarioInterestEngine<ContributionPeriodResult>(
+            selector =>
+            {
+                var contributionEngine = new ContributionEngine(RangedOptions(), contribution: 0m, selector);
+                if (selector.ShouldBeOfType<ScenarioRateSelector>().Scenario == Scenario.Random)
+                {
+                    random = contributionEngine;
+                }
+
+                return contributionEngine;
+            },
+            new SystemRandomSource(seed: 42),
+            Engines.Runs(3));
+
+        var runs = engine.CalculateRandomRuns(1_000m, 2);
+        random.ShouldNotBeNull().Contexts.ShouldBeEmpty();
+
+        _ = runs.First();
+        random.Contexts.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Runs_one_at_a_time_check_their_periods_straight_away()
+    {
+        var engine = new ScenarioInterestEngine(RangedOptions(), new SystemRandomSource(seed: 42), Engines.Runs(2));
+
+        Should.Throw<ArgumentOutOfRangeException>(() => engine.CalculateRandomRuns(1_000m, 0));
+        Should.Throw<ArgumentNullException>(() => engine.CalculateRandomRuns(1_000m, null!));
+        Should.Throw<ArgumentException>(() => engine.CalculateRandomRuns(1_000m, []));
     }
 
     [Theory]

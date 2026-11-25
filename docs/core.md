@@ -107,12 +107,12 @@ Left out: annualized rates ("x % a year") and a money-weighted return.
 | `IRateSelector` | `StartPath(period)` starts one `IRatePath` per simulation. |
 | `IRatePath` | `Next(interestRate, inflationRate)` picks the `PeriodRates` of the next period; called once per period. A path that rejects a rate throws `ArgumentException` and stays as it was. |
 | `FixedRateSelector.Instance` | Accepts fixed rates only and throws for a range. It is what every engine uses when no selector is given, and what an engine built from engines gives the engines inside it. One instance serves every calculation, as fixed rates carry nothing over. |
-| `ScenarioRateSelector(scenario, randomSource?, movement?)` | Picks the way one `Scenario` does. A fixed rate is returned as it is. |
+| `ScenarioRateSelector(scenario, randomSource?, movement?)` | Picks the way one `Scenario` does. A fixed rate is returned as it is. Every path of `Random` draws from a source split off the selector's random source, so separate calculations never share their numbers. |
 | `AnnualRateSelector(rateSelector?, interestRateConvention)` | Picks the *annual* value with another selector, then converts it: interest by the convention, inflation always effective. Every public engine with annual options uses one inside. |
 | `Scenario` | `Minimum` (lowest interest with highest inflation), `Maximum` (the reverse), `Average` (midpoints), `Random`. |
 | `RateMovement` | How the random rates move. See below. |
 | `RandomScenarioOptions` | `Runs` (1,000 by default) and `Movement` (`RateMovement.Default`). |
-| `IRandomSource`, `SystemRandomSource(seed?)` | Random fractions in [0, 1). A seed makes the runs reproducible. |
+| `IRandomSource`, `SystemRandomSource(seed?)` | Random fractions in [0, 1). A seed makes the runs reproducible. `Split()` gives a source of its own for one calculation; `SystemRandomSource` seeds it with its next number, so the splits of a seed always come in the same order. |
 
 **`RateMovement`** sets how the rates of `Random` move:
 
@@ -140,7 +140,14 @@ About the scenarios:
 - calls `createEngine(selector)` once per scenario, each time with that scenario's `ScenarioRateSelector`;
 - runs `Minimum`, `Maximum` and `Average` once, and the random engine once per run, all in lock-step;
 - passes every `Adjust` and `PeriodInput` to all of them;
-- lets the random runs take turns on one random source in a fixed order, so a seeded source reproduces the results.
+- gives every random run a source of its own, split off the random source in run order. A run therefore doesn't depend
+  on the others: a seeded source reproduces the results, and more runs keep the earlier ones. Each calculation starts
+  new runs, so calculating twice with the same engine gives other runs.
+
+`CalculateRandomRuns(startingAmount, periods)` gives the same random runs one at a time, as the sequence is enumerated,
+and keeps only the run it is calculating. That's the way to calculate many runs: `CalculatePeriods` keeps every result
+of every period of every run (1,000 runs of 360 months is about 100 MB of plain `PeriodResult`s). It doesn't calculate
+`Minimum`, `Maximum` and `Average`; each of those is one calculation of the engine with its own `ScenarioRateSelector`.
 
 Each period gives a `ScenarioResult<TResult>`:
 
@@ -204,8 +211,9 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 |---|---|
 | `InterestEngineBase.cs` | The period calculation and the simulation. |
 | `PeriodResult.cs`, `PeriodResultExtensions.cs` | The result, how its figures combine (`Combine`), and `Summarize`. |
-| `ScenarioInterestEngine.cs` | The scenario engine and the plain `ScenarioInterestEngine`. |
-| `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. |
+| `ScenarioInterestEngine.cs` | The scenario engine, with `CalculateRandomRuns`, and the plain `ScenarioInterestEngine`. |
+| `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. A random path splits off its source here. |
+| `SystemRandomSource.cs` | The seeded source and how it splits. |
 | `Annuity.cs` | The annuity payment; the power it takes is shared with `AnnualRates` (internal `DecimalPower`). |
 | `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
 
