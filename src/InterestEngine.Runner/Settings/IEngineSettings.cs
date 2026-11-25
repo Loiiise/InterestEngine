@@ -1,0 +1,44 @@
+using InterestEngine.Core;
+
+namespace InterestEngine.Runner;
+
+/// <summary>
+/// What the settings of every engine page have in common. Settings are the plain values a page edits: mutable so a form
+/// can bind to them, remembered by the browser as JSON (<see cref="RunnerJson"/>), checked before any engine sees them
+/// (<see cref="Check"/>), and turned into the engine's own options by the runner.
+/// </summary>
+public interface IEngineSettings
+{
+    /// <summary>The engine these settings are for.</summary>
+    EngineKind Engine { get; }
+
+    /// <summary>The version of the settings format, written into the JSON (<see cref="RunnerJson.CurrentVersion"/>).</summary>
+    int Version { get; set; }
+
+    /// <summary>The calendar year of the first year of the calculation. It labels the years and starts the taxes.</summary>
+    int StartYear { get; set; }
+
+    /// <summary>The currency of every amount.</summary>
+    Currency Currency { get; set; }
+
+    /// <summary>How the random runs are calculated when a rate is a range.</summary>
+    ScenarioSettings Scenarios { get; set; }
+
+    /// <summary>
+    /// Whether any rate is a range. Then the calculation takes the three scenarios and the random runs; otherwise it is
+    /// one path.
+    /// </summary>
+    bool HasRanges();
+
+    /// <summary>Whether the calculation pays taxes, which makes it slower (see <see cref="RunEstimate"/>).</summary>
+    bool IsTaxed();
+
+    /// <summary>The number of periods to calculate: months or years, as the engine runs.</summary>
+    int PeriodsToCalculate();
+
+    /// <summary>
+    /// Checks the settings, every rule the engine would reject included, and returns the problems found. An empty list
+    /// means the settings can be calculated.
+    /// </summary>
+    IReadOnlyList<SettingsIssue> Check();
+}

@@ -1,0 +1,70 @@
+using InterestEngine.Core;
+
+namespace InterestEngine.Runner;
+
+/// <summary>
+/// What a calculation gives a page, for any engine: the paths of the scenarios in full, one random run as an example,
+/// and the percentile bands of the figures the engine's report records.
+/// </summary>
+/// <typeparam name="TResult">The engine's result of one period.</typeparam>
+/// <remarks>
+/// With fixed rates there is one path, <see cref="Average"/>, and every band is that path's value. With a range there are
+/// the three scenarios, calculated in full, and the random runs, calculated one at a time: the same runs as the library's
+/// scenario calculator with the same seed.
+/// </remarks>
+public sealed class ScenarioReport<TResult>
+    where TResult : PeriodResult
+{
+    /// <summary>Whether any rate was a range, so there are scenarios and random runs.</summary>
+    public bool HasRanges { get; internal init; }
+
+    /// <summary>The number of random runs; 0 with fixed rates.</summary>
+    public int Runs { get; internal init; }
+
+    /// <summary>The seed of the random runs.</summary>
+    public int Seed { get; internal init; }
+
+    /// <summary>Every period of the average scenario: every rate in the middle of its range. With fixed rates, the one path.</summary>
+    public IReadOnlyList<TResult> Average { get; internal init; } = [];
+
+    /// <summary>Every period of the minimum scenario; <see langword="null"/> with fixed rates.</summary>
+    public IReadOnlyList<TResult>? Minimum { get; internal init; }
+
+    /// <summary>Every period of the maximum scenario; <see langword="null"/> with fixed rates.</summary>
+    public IReadOnlyList<TResult>? Maximum { get; internal init; }
+
+    /// <summary>Every period of the first random run, one possible path to show; <see langword="null"/> with fixed rates.</summary>
+    public IReadOnlyList<TResult>? ExampleRun { get; internal init; }
+
+    /// <summary>
+    /// The period numbers at which the bands are recorded: every period for a yearly engine and for monthly calculations
+    /// of ten years or less, and every year end otherwise. The last period is always one of them.
+    /// </summary>
+    public IReadOnlyList<int> RecordedPeriods { get; internal init; } = [];
+
+    /// <summary>The bands of every recorded figure, by name, one per recorded period. The runner fills it.</summary>
+    internal IReadOnlyDictionary<string, IReadOnlyList<AmountPercentiles>> BandsByFigure { get; init; } =
+        new Dictionary<string, IReadOnlyList<AmountPercentiles>>();
+
+    /// <summary>The percentiles of a figure at every recorded period, in the order of <see cref="RecordedPeriods"/>.</summary>
+    /// <param name="figure">One of the figures the engine's report records.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
+    /// <exception cref="KeyNotFoundException">The figure isn't recorded.</exception>
+    public IReadOnlyList<AmountPercentiles> Bands(Figure<TResult> figure) => throw new NotImplementedException();
+
+    /// <summary>The percentiles of a figure at the last period.</summary>
+    /// <param name="figure">One of the figures the engine's report records.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
+    /// <exception cref="KeyNotFoundException">The figure isn't recorded.</exception>
+    public AmountPercentiles AtEnd(Figure<TResult> figure) => throw new NotImplementedException();
+
+    /// <summary>
+    /// The rows of a yearly table: a monthly path summarized per year (<see cref="PeriodResultExtensions.Summarize{TResult}(IEnumerable{TResult})"/>
+    /// on every 12 months, the last year possibly shorter), and a yearly path as it is.
+    /// </summary>
+    /// <param name="path">One of the paths of the report.</param>
+    /// <param name="period">The period of the engine's results.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+    public static IReadOnlyList<TResult> Yearly(IReadOnlyList<TResult> path, Period period) =>
+        throw new NotImplementedException();
+}

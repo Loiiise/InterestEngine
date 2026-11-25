@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The web app runs it compiled ahead of time in WebAssembly, so it must stay free of reflection. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InterestEngine.CompoundInterest\InterestEngine.CompoundInterest.csproj" />
+    <ProjectReference Include="..\InterestEngine.Core\InterestEngine.Core.csproj" />
+    <ProjectReference Include="..\InterestEngine.Loan\InterestEngine.Loan.csproj" />
+    <ProjectReference Include="..\InterestEngine.Mortgage\InterestEngine.Mortgage.csproj" />
+    <ProjectReference Include="..\InterestEngine.Pension\InterestEngine.Pension.csproj" />
+    <ProjectReference Include="..\InterestEngine.Tax\InterestEngine.Tax.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+namespace InterestEngine.Runner;
+
+/// <summary>
+/// How long a calculation will take, shown next to the Calculate button, and which notice goes with it: none up to
+/// <see cref="QuickLimit"/>, an amber one up to <see cref="LongLimit"/>, and above that a red one that suggests running it
+/// on one's own computer.
+/// </summary>
+/// <remarks>
+/// It counts the paths (one with fixed rates, otherwise the three scenarios plus the runs) times the periods times what
+/// one period of the engine costs, as measured in the browser compiled ahead of time: 8.5 µs for compound interest
+/// (10.6 µs taxed), 9.6 µs for a loan, 17.0 µs for a mortgage and 19.5 µs for a pension. The device factor corrects it
+/// by how fast this device turned out to be.
+/// </remarks>
+public static class RunEstimate
+{
+    /// <summary>The longest calculation without a notice: 15 seconds.</summary>
+    public static readonly TimeSpan QuickLimit = TimeSpan.FromSeconds(15);
+
+    /// <summary>The longest calculation with the amber notice: 90 seconds.</summary>
+    public static readonly TimeSpan LongLimit = TimeSpan.FromSeconds(90);
+
+    /// <summary>The lowest device factor <see cref="MeasuredFactor"/> gives.</summary>
+    public const double LowestFactor = 0.25;
+
+    /// <summary>The highest device factor <see cref="MeasuredFactor"/> gives.</summary>
+    public const double HighestFactor = 20;
+
+    /// <summary>How long a calculation of the settings will take.</summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="deviceFactor">How much slower this device is than the measurements: 1 unless measured.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="deviceFactor"/> isn't above zero.</exception>
+    public static TimeSpan For(IEngineSettings settings, double deviceFactor = 1d) => throw new NotImplementedException();
+
+    /// <summary>Which notice goes with an estimate. A limit itself still belongs to the quicker tier.</summary>
+    /// <param name="estimate">The estimate.</param>
+    public static EstimateTier TierOf(TimeSpan estimate) => throw new NotImplementedException();
+
+    /// <summary>
+    /// The device factor a finished calculation shows: how long it took over how long it was estimated to take (with a
+    /// factor of 1), kept between <see cref="LowestFactor"/> and <see cref="HighestFactor"/>.
+    /// </summary>
+    /// <param name="estimated">The estimate with a factor of 1.</param>
+    /// <param name="actual">How long it took.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="estimated"/> isn't above zero.</exception>
+    public static double MeasuredFactor(TimeSpan estimated, TimeSpan actual) => throw new NotImplementedException();
+}
+
+/// <summary>Which notice goes with a time estimate.</summary>
+public enum EstimateTier
+{
+    /// <summary>Up to <see cref="RunEstimate.QuickLimit"/>: only the estimate.</summary>
+    Quick,
+
+    /// <summary>Up to <see cref="RunEstimate.LongLimit"/>: an amber notice that it may take a while.</summary>
+    Long,
+
+    /// <summary>Above <see cref="RunEstimate.LongLimit"/>: a red notice that suggests running it on one's own computer.</summary>
+    TooLong,
+}
