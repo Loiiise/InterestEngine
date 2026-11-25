@@ -25,7 +25,7 @@ stop. The pages name the files to open when you do need the code.
 | [pension.md](pension.md) | `InterestEngine.Pension`: a lijfrente next to investing the same money elsewhere, with its tax treatment. |
 | [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3 and the debts that lower it, and the Dutch preset. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
-| [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines: settings, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
+| [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
 
 ## The solution
 
@@ -39,7 +39,7 @@ InterestEngine.slnx
 │   ├── InterestEngine.Mortgage           mortgages, built from loans                          → Core, Tax, Loan
 │   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
 │   ├── InterestEngine.Plan               household plan combining the engines                 → all of the above
-│   └── InterestEngine.Runner             settings, checks and runs for the web pages           → the engines and Tax
+│   └── InterestEngine.Runner             settings, checks and runs for the web pages           → all of the above
 └── tests/
     └── InterestEngine.<Project>.Tests    one xUnit project per source project
 ```
@@ -170,8 +170,8 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 ## Not covered (yet)
 
-The web interface itself (the Runner below it covers the four engine pages so far; the plan follows); one follow-up
-issue of the plan: selling a home; and converting money between currencies, or between the money of different years
+The web interface itself (the Runner below it is ready for all five pages: the four engines and the plan); one
+follow-up issue of the plan: selling a home; and converting money between currencies, or between the money of different years
 beyond the real values every result already has.
 
 Each page lists what its part leaves out.

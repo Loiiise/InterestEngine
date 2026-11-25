@@ -10,7 +10,7 @@ Core  ←  Loan
 Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
 all of the above  ←  Plan
-Core, Tax and the four engines  ←  Runner
+all of the above, Plan included  ←  Runner
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
@@ -22,10 +22,10 @@ Core, Tax and the four engines  ←  Runner
 - **Plan** runs several engines together for one household.
 - **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
   they become, calculations that take the random runs one at a time, and reports (see [runner.md](runner.md)). It knows
-  no web framework, so it is tested like the rest. It covers the four engines; the plan follows.
+  no web framework, so it is tested like the rest. It covers the four engines and the plan.
 
-Nothing depends on Plan or Runner, and the engines don't depend on each other, with one exception: the mortgage is
-built from loans, so Mortgage depends on Loan.
+Nothing depends on Runner, only Runner depends on Plan, and the engines don't depend on each other, with one
+exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
 

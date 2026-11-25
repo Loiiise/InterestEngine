@@ -1,5 +1,6 @@
 using InterestEngine.Core;
-using InterestEngine.Plan;
+using InterestEngine.Mortgage;
+using InterestEngine.Tax;
 
 namespace InterestEngine.Runner;
 
@@ -9,10 +10,10 @@ namespace InterestEngine.Runner;
 /// </summary>
 /// <remarks>
 /// Accounts and milestones carry an id that the rules, the milestones, the cash flow's moments and the withdrawals refer
-/// to, so renaming is free. <see cref="UsesOf"/> tells what refers to an item, and <see cref="Remove"/> takes an item out
-/// together with what can't stay without it.
+/// to, so renaming is free. <see cref="Map"/> resolves the ids into the engine's options, <see cref="UsesOf"/> tells what
+/// refers to an item, and <see cref="Remove"/> takes an item out together with what can't stay without it.
 /// </remarks>
-public sealed class PlanSettings : IEngineSettings
+public sealed partial class PlanSettings : IEngineSettings
 {
     /// <summary>The random runs a plan takes unless set: fewer than an engine page, because a plan month costs more.</summary>
     public const int DefaultRuns = 200;
@@ -96,64 +97,121 @@ public sealed class PlanSettings : IEngineSettings
     /// with inflation of 1–4 %. Its ids are <c>savings</c>, <c>investments</c>, <c>car-loan</c>, <c>pension</c>,
     /// <c>goal</c> and <c>house</c>.
     /// </summary>
-    public static PlanSettings Example() => throw new NotImplementedException();
+    public static PlanSettings Example() => new()
+    {
+        StartYear = 2026,
+        Years = 40,
+        StartingCash = 10_000m,
+        Inflation = new() { Minimum = 0.01m, Maximum = 0.04m },
+        You = new() { Incomes = [new() { Amount = 65_000m }] },
+        NetIncomeFromTaxation = true,
+        Rent = new() { Name = "Huur", MonthlyAmount = 1_300m },
+        LivingCosts = new() { Name = "Levensonderhoud", MonthlyAmount = 1_500m },
+        Accounts =
+        [
+            new PotSetting
+            {
+                Id = "savings",
+                Name = "Spaarrekening",
+                Return = new() { Minimum = 0.01m, Maximum = 0.03m },
+                AssetClass = AssetClass.Savings,
+            },
+            new PotSetting
+            {
+                Id = "investments",
+                Name = "Beleggingen",
+                Return = new() { Minimum = -0.02m, Maximum = 0.10m },
+                AssetClass = AssetClass.Investments,
+            },
+            new LoanAccountSetting
+            {
+                Id = "car-loan",
+                Name = "Autolening",
+                Principal = 15_000m,
+                InterestRate = new() { Minimum = 0.07m, Maximum = 0.07m },
+                TermInMonths = 48,
+            },
+            new PensionAccountSetting
+            {
+                Id = "pension",
+                Name = "Lijfrente",
+                Return = new() { Minimum = 0.02m, Maximum = 0.08m },
+                AccumulationYears = 30,
+                PayoutYears = 20,
+            },
+        ],
+        Milestones =
+        [
+            new GoalSetting { Id = "goal", Name = "Spaardoel", AccountIds = ["savings"], Amount = 50_000m },
+            new PurchaseSetting
+            {
+                Id = "house",
+                Name = "Huis gekocht",
+                Home = new()
+                {
+                    Name = "Huis",
+                    Value = 350_000m,
+                    YearlyCostShare = 0.01m,
+                    Mortgages =
+                    [
+                        // No principal: it borrows the rest of the price.
+                        new() { Name = "Bank", RepaymentType = MortgageRepaymentType.Annuity, InterestRate = 0.04m },
+                        new()
+                        {
+                            Name = "Familielening",
+                            Principal = 30_000m,
+                            RepaymentType = MortgageRepaymentType.Linear,
+                            InterestRate = 0.02m,
+                        },
+                    ],
+                },
+                DownPaymentShare = 0.05m,
+                CostsShare = 0.04m,
+                PaidFromIds = ["savings"],
+                NotBefore = At("goal"),
+            },
+        ],
+        Rules =
+        [
+            new SaveSetting { AccountId = "savings", Until = At("house") },
 
-    /// <summary>
-    /// The engine's options, with the engine object of every account and milestone by id. A debt becomes a pot below zero
-    /// and a repayment rule, which comes before the choices.
-    /// </summary>
-    /// <exception cref="ArgumentException">
-    /// An id doesn't resolve, or a setting breaks a rule; <see cref="Check"/> reports both first.
-    /// </exception>
-    public PlanMapping Map() => throw new NotImplementedException();
-
-    /// <summary>The engine's options: <see cref="Map"/>'s.</summary>
-    /// <exception cref="ArgumentException">
-    /// An id doesn't resolve, or a setting breaks a rule; <see cref="Check"/> reports both first.
-    /// </exception>
-    public PlanOptions ToOptions() => throw new NotImplementedException();
+            // No amount: it pays as much as can be deducted.
+            new ContributeSetting { PensionId = "pension", From = At("house"), PaidFromIds = ["investments"] },
+            new SaveSetting { AccountId = "investments", From = At("house") },
+        ],
+        Withdrawals = ["savings", "investments"],
+    };
 
     /// <inheritdoc />
     /// <remarks>Inflation, the cash rate, any account's rate or any mortgage's follow-up rate.</remarks>
-    public bool HasRanges() => throw new NotImplementedException();
+    public bool HasRanges() =>
+        !Inflation.IsFixed
+        || !Cash.InterestRate.IsFixed
+        || Accounts.Exists(account => !RateOf(account).IsFixed)
+        || AllMortgages().Any(mortgage => mortgage.FollowUpRate is { IsFixed: false });
 
     /// <inheritdoc />
-    public bool IsTaxed() => throw new NotImplementedException();
+    public bool IsTaxed() => Taxed;
 
     /// <inheritdoc />
     /// <remarks>The years times 12: a plan is monthly.</remarks>
-    public int PeriodsToCalculate() => throw new NotImplementedException();
+    public int PeriodsToCalculate() => Years * 12;
 
-    /// <inheritdoc />
-    /// <remarks>
-    /// Beyond every value, it checks the ids and names (required and unique), that every id refers to an item of the
-    /// right kind, that a milestone only waits for an earlier one, the homes and purchases, the rules, and what needs the
-    /// taxes or a fiscal partner.
-    /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    /// <summary>Every mortgage: those of the homes owned from the start, then those of the purchases, in milestone order.</summary>
+    internal IEnumerable<MortgageSetting> AllMortgages() =>
+        Homes.SelectMany(home => home.Mortgages)
+            .Concat(Milestones.OfType<PurchaseSetting>().SelectMany(purchase => purchase.Home.Mortgages));
 
-    /// <summary>
-    /// What refers to an account or milestone: the paths of the references, in the order of the settings (the cash flow,
-    /// the milestones, the rules, the withdrawals), such as <c>Rules[0].AccountId</c>, <c>Milestones[1].PaidFromIds</c>,
-    /// <c>Incomes[0].Until</c> or <c>Withdrawals</c>. A page lists them before it removes the item.
-    /// </summary>
-    /// <param name="id">The id of an account or a milestone.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
-    public IReadOnlyList<string> UsesOf(string id) => throw new NotImplementedException();
+    /// <summary>The rate of an account: a pot's or pension's return, a loan's or debt's interest.</summary>
+    private static RateSetting RateOf(AccountSetting account) => account switch
+    {
+        PotSetting pot => pot.Return,
+        LoanAccountSetting loan => loan.InterestRate,
+        DebtSetting debt => debt.InterestRate,
+        PensionAccountSetting pension => pension.Return,
+        _ => throw new ArgumentException($"The account \"{account.Name}\" is of a kind the plan doesn't know.", nameof(account)),
+    };
 
-    /// <summary>
-    /// Removes an account or a milestone, and what can't stay without it: the rules that save into it or pay into it go;
-    /// its id leaves every list (a goal's pots, the pots a purchase or a rule takes from, the withdrawals), and a goal left
-    /// without pots goes too; a moment that waits for a milestone that goes opens up: a start becomes the plan's start and
-    /// an end becomes never.
-    /// </summary>
-    /// <param name="id">The id of an account or a milestone.</param>
-    /// <returns>Whether an account or a milestone had the id.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
-    public bool Remove(string id) => throw new NotImplementedException();
-
-    /// <summary>A new id for an item: the prefix and the lowest number from 1 that no account or milestone uses, such as <c>pot-2</c>.</summary>
-    /// <param name="prefix">What the id starts with, such as <c>pot</c>.</param>
-    /// <exception cref="ArgumentException"><paramref name="prefix"/> is empty.</exception>
-    public string NextId(string prefix) => throw new NotImplementedException();
+    /// <summary>The month a milestone is reached in.</summary>
+    private static MomentSetting At(string milestoneId) => new() { Kind = MomentKind.Milestone, MilestoneId = milestoneId };
 }

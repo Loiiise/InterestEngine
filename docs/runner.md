@@ -5,7 +5,8 @@ options they become, a calculation that runs the scenarios and the random runs o
 responsive, and a report of what to show. It knows no web framework, so everything that can go wrong without a browser
 is tested with plain xUnit, like the rest of the solution, and the web project on top of it stays thin.
 
-It covers the four engine pages: compound interest, mortgage, pension and loan. The plan follows in a later round.
+It covers the four engine pages (compound interest, mortgage, pension and loan) and the plan page; the plan's settings
+need a few things of their own, described under [The plan](#the-plan).
 
 ## How a calculation goes
 
@@ -26,7 +27,9 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 
 | Type | What it is |
 |---|---|
-| `CompoundInterestSettings`, `MortgageSettings`, `PensionSettings`, `LoanSettings` | One page's settings each; they implement `IEngineSettings`. |
+| `CompoundInterestSettings`, `MortgageSettings`, `PensionSettings`, `LoanSettings`, `PlanSettings` | One page's settings each; they implement `IEngineSettings`. |
+| `CashSetting`, `TaxpayerSetting`, `CashFlowSetting`, `RealTargetSetting`, `MomentSetting`, `AccountSetting` (`PotSetting`, `LoanAccountSetting`, `DebtSetting`, `PensionAccountSetting`), `HomeSetting`, `MortgageSetting`, `MilestoneSetting` (`GoalSetting`, `PurchaseSetting`), `RuleSetting` (`SaveSetting`, `ContributeSetting`) | What a plan holds (see [The plan](#the-plan)). |
+| `PlanMapping` | A plan's engine options, with the engine object of every account and milestone by id. |
 | `RateSetting` | A rate as a page edits it (below). |
 | `GrowthSetting` | How an amount changes each year: it stays the same, rises with prices, or a custom increase plus a share of inflation. Becomes an `Indexation`. |
 | `ScenarioSettings` | The random runs: how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
@@ -34,11 +37,12 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `TaxPreset` | The tax systems a page can choose; for now only `Netherlands`, which is `TaxSystem.Netherlands`. |
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
 | `InvalidSettingsException` | Thrown when settings with problems are calculated. |
-| `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner` | Calculate one page's settings. |
+| `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner`, `PlanRunner` | Calculate one page's settings. |
 | `RunnerOptions`, `RunProgress<TReport>` | How a calculation shares the thread, and how far it is. |
 | `RunEstimate`, `EstimateTier` | How long a calculation will take, and which notice goes with it. |
 | `ScenarioReport<TResult>`, `Figure<TResult>`, `Percentiles`, `AmountPercentiles` | What a calculation gives, for any engine. |
-| `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport` | One page's report: its figures and headline values. |
+| `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport`, `PlanReport` | One page's report: its figures and headline values. |
+| `MilestoneOutcome` | How likely a plan's milestone is, and when it comes. |
 | `RunnerJson` | Settings as JSON, versioned. |
 
 ## Settings
@@ -130,6 +134,7 @@ Each engine's report records its own figures and adds the headline values a page
 | `MortgageReport` | payment, debt, home value, equity (*overwaarde*), interest, tax benefit | first payment; the first year's net monthly cost; the payment after the fixed-rate period (*rentevaste periode*); total interest; total tax benefit; final equity |
 | `PensionReport` | pension pot, the alternative, the advantage, net payouts | pot at retirement, first payout before and after tax, final advantage, total tax refunds |
 | `LoanReport` | debt, interest, payments | first payment, total interest (the cost of the credit), total paid, the period it is paid off |
+| `PlanReport` | net worth | final net worth, each milestone's chance and month, total taxes (see [The plan](#the-plan)) |
 
 ## The estimate
 
@@ -144,11 +149,90 @@ Each engine's report records its own figures and adds the headline values a page
   | Loan | 9.6 µs |
   | Mortgage | 17.0 µs |
   | Pension | 19.5 µs |
+  | Plan, per month | 8 µs, plus 7 µs per pot, loan or debt, 3 µs per pension, 12 µs per mortgage (of the homes owned and to buy), and 10 µs when taxed |
+
+  For the docs' example the plan's parts add up to the 66 µs measured. A plan month costs as much as several engine
+  periods, which is why a plan takes 200 runs unless set.
 
 - **The device factor.** `MeasuredFactor(estimated, actual)` gives the device factor from a finished calculation,
   clamped between 0.25 and 20. The web app remembers it, so the next estimate fits this device.
 - **The notice.** `TierOf(estimate)` picks it: up to 15 seconds none (`Quick`), up to 90 seconds an amber one
   (`Long`), and above that a red one that suggests running the calculation on one's own computer (`TooLong`).
+
+## The plan
+
+The plan page edits one `PlanSettings`: a household month by month, as [plan.md](plan.md) describes it. A new instance
+is an empty plan, and `PlanSettings.Example()` is that page's example of saving for a first home.
+
+### Items and ids
+
+- **Ids.** The engine refers to an account or a milestone by the object itself. A form can't: it edits one item at a
+  time, and the JSON the browser keeps holds no objects. So every account and milestone carries an `Id`, unique among
+  them, and the rules, goals, purchases, withdrawals and moments refer to it by id. Its name can then change freely.
+- **The lists.** `Accounts` holds pots, loans, debts and pensions; `Milestones` holds savings goals and purchases;
+  `Rules` holds saving and paying into a pension. The JSON writes each item with its `kind` (`pot`, `loan`, `debt`,
+  `pension`, `goal`, `purchase`, `save`, `contribute`).
+- **Homes.** `Homes` are owned from the start. A home still to buy sits inside its purchase (`PurchaseSetting.Home`),
+  because it belongs to that purchase and nothing else refers to it.
+- **A debt without a term**, such as a debt to family, is what is owed plus a monthly repayment. The plan has no
+  account of that kind, so the mapping makes it a pot below zero, without an asset class so box 3 counts it as a debt,
+  and a `Repay` rule ahead of the choices. Only that repayment pays it off. Rules, goals, purchases and withdrawals
+  refer to pots only, because saving into a pot below zero wouldn't stop at zero.
+- **Moments.** A page picks a moment as the start, a month of a calendar year, January of a calendar year, the month a
+  milestone is reached, or never (`MomentSetting`). The mapping counts the calendar year and month from `StartYear`: in
+  a plan from 2026, March 2027 is plan month 15 and 2030 is plan year 5. A moment can't come before the start year.
+- **Taxes.** With `Taxed` (on unless set), the first taxpayer (`You`) and the fiscal partner (`Partner`, if any) are
+  taxed under the preset from the start year. An untaxed plan has no taxation, and leaves out what only the taxes use:
+  the preset, the taxpayers and the asset classes aren't checked. Who holds a pension only matters for the taxes, so in
+  an untaxed plan a pension the partner holds is simply the household's. The net income worked out by the taxes, and a
+  contribution that pays as much as can be deducted (the *jaarruimte*), need the taxes.
+
+`Map()` gives a `PlanMapping`: the engine's `PlanOptions`, with the engine object of every account and milestone by id.
+A page uses it to find an account's figures in a result (`Accounts`, `Of(account)`) and a milestone in `Milestones`.
+`ToOptions()` gives the options alone.
+
+### Checks
+
+Besides every value, the checks catch every rule of the plan engine, and the tests pair each with the engine rejecting
+the same settings:
+
+- an id is required and unique among the accounts and milestones (`Duplicate`); a name is unique among the accounts and
+  mortgages, among the homes, and among the milestones. Of two, the second is reported;
+- every id refers to an item of the right kind (`UnknownReference`), so a goal can't count a pension;
+- a milestone only waits for one before it (`NotEarlier`), as the engine checks them in list order;
+- there is one own home at most (`TooManyOwnHomes`), as a home can't be sold yet;
+- of a purchase's mortgages, exactly one borrows the rest of the price (`OneMortgageBorrowsTheRest`), and the others
+  fit in the price after the down payment;
+- a rule that also takes from pots has an amount or a target (`RequiresAmountOrTarget`), and doesn't take from the pot
+  it saves into (`PaysFromItself`);
+- an item with a real target rises with prices (`MustFollowInflation`);
+- what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them.
+
+### Editing
+
+The plan builder edits one item at a time, so the settings help it keep the references whole:
+
+- `UsesOf(id)` lists the paths that refer to an item, such as `Rules[0].AccountId` or `Milestones[1].NotBefore`, in
+  the order of the settings. A page shows them before it removes the item.
+- `Remove(id)` takes an item out with what can't stay without it. The rules that save into it or pay into it go, and
+  its id leaves every list. A goal left without pots goes too. A moment that waited for a milestone that goes opens up:
+  a start becomes the plan's start, an end becomes never.
+- `NextId(prefix)` gives a new id: the prefix and the lowest number no item uses, such as `pot-2`.
+
+### The report
+
+`PlanRunner.RunAsync` calculates like the engine runners, with the runs of `ScenarioPlanCalculator`. A plan takes 200
+random runs unless set (`PlanSettings.DefaultRuns`). Of every run it keeps net worth at the recorded periods, and also
+the month each milestone is reached in and the run's total taxes. So the `PlanReport` has:
+
+- `Milestones`: for each milestone the share of the runs that reach it, and the percentiles of the month they do
+  (`MilestoneOutcome`). With fixed rates the share is 1 or 0, and the month the path's.
+- `TotalTaxes`: every run's taxes added up first, refunds counted, and then the percentiles. They describe whole runs,
+  which adding up the months' percentiles wouldn't.
+- `FinalNetWorth`, the bands of net worth (`NetWorth`), and the mapping, to find the accounts in the scenario paths and
+  the example run.
+
+A provisional report covers the runs done so far, its milestones and taxes included.
 
 ## JSON
 
@@ -163,8 +247,11 @@ later what export and import use.
 
 ## Left out
 
-- The plan: its settings, references between items, checks and report come in the next round.
 - Messages for the issues: the web app writes them, in English and Dutch.
+- Bands per account in the plan. Of every run it keeps net worth, the milestones and the taxes, so a page shows an
+  account's own figures for the scenarios and the example run only.
+- Paying off a debt faster than its repayment: the engine's `Save` into a pot below zero wouldn't stop at zero. A loan
+  or debt taken out during the plan isn't covered either, as no milestone borrows.
 - Tax rules of one's own: only the Dutch preset, readable but not editable.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be split without changing a
   number.
@@ -179,8 +266,10 @@ later what export and import use.
 | Location | What's there |
 |---|---|
 | `Settings/` | The settings classes, `RateSetting`, `GrowthSetting`, `ScenarioSettings`, `IncomeSetting`, `TaxPreset`, the issues, `RunnerJson`, and `Checks.cs` with the rules every settings class uses. |
-| `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, progress, yielding and cancelling. |
+| `Settings/Plan/` | The plan's settings: `PlanSettings.cs` (the values, the example, ranges and periods), `PlanSettings.Mapping.cs` (`Map`), `PlanSettings.Checks.cs` (`Check`), `PlanSettings.Editing.cs` (`UsesOf`, `Remove`, `NextId`), the items (`PlanItems.cs`, `PlanAccounts.cs`, `PlanHomes.cs`, `PlanMilestones.cs`, `PlanRules.cs`) and `PlanMapping`. |
+| `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling. |
 | `Running/Runners.cs` | Each engine's runner: its calculators, starting amount, period and report. |
+| `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
-| `Reports/` | `ScenarioReport`, the figures and percentiles, and each engine's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate; JSON round trips. |
+| `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. |

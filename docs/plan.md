@@ -453,7 +453,8 @@ Beyond each account's own options:
   result and the holdings of the household's box 3 are in it. Each account's engine calculates in the currency of the
   account's own options. Checking that it is the plan's, and accounts in other currencies, wait for currency
   conversion; with `EUR` the only currency, they can't differ.
-- **Rules are plain data**, with no callbacks, so a web form can build a plan.
+- **Rules are plain data**, with no callbacks, so a web form can build a plan. The plan page's `PlanSettings` does:
+  its items refer to each other by id, and it maps them onto these records (see [runner.md](runner.md#the-plan)).
 - **One market factor** for all rate ranges. Separate correlations per account would need a Core change.
 - **Commitments come before choices.** Spending, repayments, and mortgage and loan payments are paid before any
   optional rule, and a shortfall comes from `Withdrawals`.

@@ -76,9 +76,25 @@ public static class RunEstimate
         EngineKind.Loan => 9.6,
         EngineKind.Mortgage => 17.0,
         EngineKind.Pension => 19.5,
-        EngineKind.Plan => throw new NotImplementedException(),
+        EngineKind.Plan => settings is PlanSettings plan
+            ? MicrosecondsPerPlanMonth(plan)
+            : throw new ArgumentException("Settings for the plan must be plan settings.", nameof(settings)),
         _ => throw new ArgumentOutOfRangeException(nameof(settings), settings.Engine, "The engine is not a defined value."),
     };
+
+    /// <summary>
+    /// What one month of a plan costs, in microseconds: 8, plus 7 per pot, loan or debt, 3 per pension, 12 per mortgage of
+    /// the homes owned and to buy, and 10 when it is taxed.
+    /// </summary>
+    private static double MicrosecondsPerPlanMonth(PlanSettings plan)
+    {
+        var pensions = plan.Accounts.Count(account => account is PensionAccountSetting);
+        return 8d
+            + (7d * (plan.Accounts.Count - pensions))
+            + (3d * pensions)
+            + (12d * plan.AllMortgages().Count())
+            + (plan.IsTaxed() ? 10d : 0d);
+    }
 }
 
 /// <summary>Which notice goes with a time estimate.</summary>

@@ -92,6 +92,9 @@ public sealed class PensionAccountSetting : AccountSetting
     /// <summary>The plan years of payouts after them, from 1 to <see cref="SettingsLimits.MaximumYears"/>.</summary>
     public int PayoutYears { get; set; } = 20;
 
-    /// <summary>Whether the fiscal partner holds it, which needs a partner.</summary>
+    /// <summary>
+    /// Whether the fiscal partner holds it, which in a taxed plan needs a partner. An untaxed plan ignores it, as only the
+    /// taxes tell the partners apart.
+    /// </summary>
     public bool HeldByPartner { get; set; }
 }

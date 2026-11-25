@@ -36,7 +36,7 @@ public sealed class PlanReport
     public AmountPercentiles TotalTaxes { get; internal init; } = null!;
 
     /// <summary>Net worth at the end.</summary>
-    public AmountPercentiles FinalNetWorth => throw new NotImplementedException();
+    public AmountPercentiles FinalNetWorth => Scenarios.AtEnd(NetWorth);
 }
 
 /// <summary>How likely a milestone is, and when it comes.</summary>

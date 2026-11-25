@@ -17,6 +17,11 @@ internal sealed record EngineCalculators<TResult>(
 internal static class ScenarioRunner
 {
     /// <summary>Checks and copies the settings, calculates them, and builds the engine's report.</summary>
+    /// <remarks>
+    /// <paramref name="recordRun"/> gets every random run, numbered from 0, before it is dropped: for what a report keeps
+    /// of each run beyond its figures. A report made after <c>n</c> runs (<see cref="ScenarioReport{TResult}.Runs"/>)
+    /// covers the first <c>n</c> of them.
+    /// </remarks>
     public static async Task<TReport> RunAsync<TSettings, TResult, TReport>(
         TSettings settings,
         Func<TSettings, EngineCalculators<TResult>> calculators,
@@ -26,7 +31,8 @@ internal static class ScenarioRunner
         Func<TSettings, string, ScenarioReport<TResult>, TReport> createReport,
         IProgress<RunProgress<TReport>>? progress,
         RunnerOptions? options,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<int, IReadOnlyList<TResult>>? recordRun = null)
         where TSettings : class, IEngineSettings
         where TResult : PeriodResult
         where TReport : class
@@ -102,6 +108,7 @@ internal static class ScenarioRunner
             var run = randomRuns.Current;
             example ??= run;
             recorder.Record(done, run);
+            recordRun?.Invoke(done, run);
             done++;
 
             if (progress is not null)
