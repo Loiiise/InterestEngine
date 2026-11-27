@@ -35,6 +35,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The SDK is pinned to .NET 10 in global.json. Runner images carry newer SDKs as well, and a newer one builds
+      # a net10.0 project with the WebAssembly tools of its own band (wasm-tools-net10), not the ones installed below.
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
