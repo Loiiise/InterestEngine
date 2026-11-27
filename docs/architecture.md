@@ -9,14 +9,18 @@ vocabulary.
 Core  ←  Loan
 Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
-all of the above  ←  Plan
-all of the above, Plan included  ←  Runner  ←  Web
+all engines  ←  Plan
+Core, Tax  ←  Data
+all of the above, Plan and Data included  ←  Runner  ←  Web
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
   period is calculated, and how scenarios and random runs work.
 - **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3 with debts). It depends
   only on Core (for `Indexation`).
+- **Data** holds the ready-made tax systems (presets), a JSON file per country with a version for every year of figures,
+  and builds the `TaxSystem`s the engines take (see [data.md](data.md)). It depends only on Core and Tax, and no engine
+  depends on it: an engine takes a `TaxSystem`, whether it came from a preset or was built in code.
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
@@ -27,7 +31,7 @@ all of the above, Plan included  ←  Runner  ←  Web
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
   problems in the visitor's language, and draw its reports. It depends on Runner only.
 
-Nothing depends on Web, only Web depends on Runner and only Runner depends on Plan, and the engines don't depend on each other, with one
+Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
@@ -212,7 +216,8 @@ freely. A simulation is not thread-safe; a calculator can be shared.
 
 The **Tax** project defines the rules and the calculations; it keeps no state.
 
-- `TaxSystem` holds one country's rules over calendar years.
+- `TaxSystem` holds one country's rules over calendar years. The ready-made ones come from `InterestEngine.Data`
+  (`TaxSystemPresets`).
 - `Taxation` describes one taxpayer.
 - `TaxYear` is the bookkeeping of one year: how far amounts and incomes have grown, the own income, and the rules that
   apply.
@@ -238,7 +243,7 @@ joint calculation is the exception. Tax amounts are in money of the first year o
 [tax.md](tax.md).
 
 What an engine hands to a tax calculation says its currency: an `Income` and a `CapitalHolding` each have a `Currency`
-(`EUR` unless set). The amounts of a `TaxSystem` have none: they are in euros, as the Dutch preset is.
+(`EUR` unless set). The amounts of a `TaxSystem` have none: they are in euros, as every preset is.
 
 ## Validation and exceptions
 

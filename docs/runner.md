@@ -34,7 +34,7 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `GrowthSetting` | How an amount changes each year: it stays the same, rises with prices, or a custom increase plus a share of inflation. Becomes an `Indexation`. |
 | `ScenarioSettings` | The random runs: whether to take them at all (off unless set), how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
 | `IncomeSetting` | An income for the taxes: an amount, its growth, and the calendar years it is earned in. |
-| `TaxPreset` | The tax systems a page can choose; for now only `Netherlands`, which is `TaxSystem.Netherlands`. |
+| `TaxPreset` | The tax systems a page can choose; for now only `Netherlands`, the newest Dutch version of the presets (`TaxSystemPresets.Newest(Country.Netherlands)`, see [data.md](data.md)). |
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
 | `InvalidSettingsException` | Thrown when settings with problems are calculated. |
 | `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner`, `PlanRunner` | Calculate one page's settings. |

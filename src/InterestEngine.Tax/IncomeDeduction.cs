@@ -28,5 +28,6 @@ public sealed record IncomeDeduction
     /// </summary>
     /// <param name="ownIncome">The own income, in money of the year.</param>
     /// <param name="index">How much the tax amounts have grown since the first year of the calculation; 1 in the first.</param>
-    public decimal Calculate(decimal ownIncome, decimal index = 1m) => throw new NotImplementedException();
+    public decimal Calculate(decimal ownIncome, decimal index = 1m) =>
+        Math.Clamp(Amount * index + Brackets.Apply(ownIncome, index), 0m, Math.Max(0m, ownIncome));
 }

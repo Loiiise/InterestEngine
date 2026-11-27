@@ -1,15 +1,16 @@
 # InterestEngine.Tax
 
 Tax rules and tax calculations:
-- an income tax (box 1) with brackets and credits;
+- an income tax (box 1) with brackets and credits, and the social contributions and deductions that follow from the own
+  income, where a country has them;
 - the own home (imputed rent, interest deduction, Wet Hillen, the deduction cap);
 - taxes on capital (box 3, or box 2 if you build it), on one pot or on a household's holdings together, lowered by its
   debts;
-- the deductible part of a pension contribution;
-- a ready-made Dutch system.
+- the deductible part of a pension contribution.
 
-The project holds no calculation state and runs nothing over time. The engines call it once a year, and that is
-covered at the end of this page.
+The ready-made systems, the Dutch one among them, are presets in `InterestEngine.Data` (see [data.md](data.md)). The
+project holds no calculation state and runs nothing over time. The engines call it once a year, and that is covered at
+the end of this page.
 
 ## The two inputs: a system and a taxation
 
@@ -29,7 +30,9 @@ already decided.
 | `IncomeTaxIn(year, atStatePensionAge)`, `OwnHomeIn(year)`, `CapitalTaxes(assetClass)`, `DebtsIn(year)` | Look up the rules that apply. |
 | `CapitalTaxOn(year, items, index)` | The taxes on a household's holdings together, minus its debts (see Box 3 below). |
 | `Validate(paramName)` | Checks every rule. |
-| `TaxSystem.Netherlands` | The Dutch preset (below). Change it with `with`, or build your own. |
+
+A ready-made system comes from `TaxSystemPresets.For(Country.Netherlands, 2026)` (see [data.md](data.md)). Change it with
+`with`, or build your own.
 
 Two systems are equal when their rules are: equal rules in the same order in every list, the same deduction limit
 formula and the same indexation, also when they were built apart. `IncomeTax` compares its credits the same way.
@@ -71,19 +74,32 @@ A `TaxYear` is one year of a calculation under one `Taxation`. Engines carry it 
 
 ## Box 1: `IncomeTax`
 
-`IncomeTax` has `Brackets` and `Credits`. `Calculate(items, ownHome, index)` works out one year's tax:
+`IncomeTax` has `Brackets` and `Credits`, and, where a country has them, `Contributions` and `IncomeDeductions`.
+`Calculate(items, ownHome, index)` works out one year's tax:
 
-1. **Own-home income.** The imputed rent on `HomeValue` is counted for `OwnHomeMonths` months of the year (all 12 when
+1. **Contributions and income deductions.** The social contributions are charged on the own income, and the deductions
+   that follow from it are worked out.
+2. **Own-home income.** The imputed rent on `HomeValue` is counted for `OwnHomeMonths` months of the year (all 12 when
    `null`): the brackets apply to the whole value, and the months to the rent they give. Minus the deductible interest,
    that's the net income from the home. When it is positive, the share `ExcessImputedRentDeduction` (Wet Hillen) of it
    is deducted.
-2. **Taxable income** = own income + additions − deductions + own-home income.
-3. **Brackets.** The brackets are applied to it. When the home gives a deduction, the part that falls in a bracket
+3. **Taxable income** = own income + additions − deductions − the deductible share of the contributions − the income
+   deductions + own-home income.
+4. **Brackets.** The brackets are applied to it. When the home gives a deduction, the part that falls in a bracket
    above `MaximumDeductionRate` pays the difference back (*tariefsaanpassing*).
-4. **Credits.** Each credit is subtracted on its own basis, never taking the tax below 0.
+5. **Credits.** Each credit is subtracted on its own basis, never taking the tax below 0. Credits never take off the
+   contributions.
+6. **Contributions.** They're added: the tax returned includes them, so the income left after taxes comes out right.
 
 **The engines tax differences.** The tax an engine causes is the tax *with* its items minus the tax on the own income
-alone.
+alone. The contributions and the income deductions follow from the own income alone, so they cancel out of that
+difference; through the taxable income they lower, they still decide the bracket a deduction falls in.
+
+**Why contributions are here.** In the Netherlands the national insurance contributions (*premies volksverzekeringen*)
+are part of the rates of box 1. Elsewhere they're separate, and in most countries they're deducted before the income
+tax, as a fixed allowance for the costs of work is. Without them a German single person on €50,000 gross would pay about
+€10,750 income tax instead of about €7,000, and a plan's net income would come out some €7,000 a year too high.
+Contributions on pension payouts and benefits are left out.
 
 - **`IncomeTaxItems`**, what is taxed, in money of the year:
   - `OwnIncome`;
@@ -92,7 +108,8 @@ alone.
   - `HomeValue`, `DeductibleInterest` and `OwnHomeMonths`.
 - **`IncomeTaxResult`**, how the tax came about:
   - `ImputedRent`, `ExcessImputedRentDeduction` and `OwnHomeIncome`;
-  - `TaxableIncome`, `DeductionCapSurcharge`, `TaxBeforeCredits`, `Credits` and `Tax`.
+  - `Contributions` (all of them, also the part that isn't deductible) and `IncomeDeductions`;
+  - `TaxableIncome`, `DeductionCapSurcharge`, `TaxBeforeCredits`, `Credits` and `Tax`, contributions included.
 
 **The building blocks:**
 
@@ -104,6 +121,11 @@ alone.
   `Basis` of either `TaxableIncome` (algemene heffingskorting) or `OwnIncome` (arbeidskorting), never below 0.
 - **`OwnHomeTax`**: `ImputedRent` (brackets on the home value), `ExcessImputedRentDeduction` (the Hillen share, 0–1),
   and `MaximumDeductionRate` (`null` for no cap).
+- **`SocialContribution`**: `Brackets` on the own income, each rate from 0 to 1, with a ceiling as a bracket at 0 %
+  (`[new(0m, 0.093m), new(96_600m, 0m)]`), and the `DeductibleShare` (0–1) that lowers the taxable income.
+- **`IncomeDeduction`**: an `Amount` plus `Brackets` on the own income (negative rates phase it out), never more than the
+  own income, such as a fixed allowance for the costs of work or a share of the salary up to a cap. It's for what follows
+  from the income itself, not for what someone spends, such as gifts.
 
 ## Box 3: `CapitalTax` and `CapitalTaxPosition`
 
@@ -172,30 +194,12 @@ With C the opening balances of the holdings, D the debts above the threshold and
 In a year without a debt rule neither the debts nor their interest count. Debts count only in `CapitalTaxOn`: a pot taxed
 on its own through a `CapitalTaxPosition` has no debts to set against it.
 
-## The Dutch preset: `TaxSystem.Netherlands`
+## The Dutch rules
 
-The figures as known on 20 November 2026, with the changes already decided:
-
-| Area | Rules |
-|---|---|
-| Box 1 | 35.75 % to €38,883, 37.56 % to €78,426, 49.50 % above; algemene heffingskorting and arbeidskorting. From the state pension age 17.85 % in the first bracket, with its own general credit and the ouderenkorting. |
-| Own home | Imputed rent 0.35 %, 2.35 % above €1,350,000; deductions save at most 37.56 %; the Wet Hillen share is 71.867 % in 2026, 4.8 points less each year, and gone from 2041. |
-| Box 3 until 2028 | A deemed return of 1.28 % on savings and 6 % on investments and real estate, above €59,357, at 36 %, with counter-evidence. |
-| Box 3 from 2029 | The Wet werkelijk rendement as passed by the Tweede Kamer: the actual return on savings and investments, and the realized gain on real estate, above €1,800, at 35.5 % to €60,000 and 38.5 % above; losses above €500 are carried forward. |
-| Debts in box 3 | Until 2028 the debts above €3,800 count against the capital, with a deemed return of 2.70 % (provisional); with counter-evidence the interest on all debts lowers the actual return. From 2029 the interest on all debts lowers the actual return, without a threshold. |
-| Jaarruimte | 30 % × (min(last year's income, €137,800) − €19,172) − 6.27 × pension accrual, never below 0. |
-
-Left out:
-- the unused room of earlier years (*reserveringsruimte*), the cap on tax-free returns of contributions;
-- under the bill, the realized gain on real estate keeps an allowance of its own, and debts don't lower it;
-- rounding to whole euros, losses carried back;
-- other taxes: transfer tax, OZB, the Zvw contribution, dividend tax, gift and inheritance tax;
-- fiscal partners outside the plan, which takes a second taxation for them (see [plan.md](plan.md)): for a single
-  engine, enter the partner who takes the deductions, and give capital taxes twice the allowance.
-
-Every amount is read in money of the calculation's first year, so for a calculation that starts before 2029, the
-amounts of the 2029 rules come out slightly high. Box 2 isn't in the system, because no engine calculates a company.
-Build it as a `RealizedGain` capital tax.
+The Dutch system is a preset of `InterestEngine.Data`, with a version for the figures of 2025 and of 2026: see
+[data.md](data.md) for the figures, the changes already decided (the Wet Hillen until 2041, the new box 3 from 2029)
+and what they leave out. Box 2 isn't in it, because no engine calculates a company; build it as a `RealizedGain`
+capital tax.
 
 ## How the engines use it
 
@@ -211,16 +215,17 @@ Outside the plan every engine is taxed on its own: a mortgage and a pension calc
 and every pot has the full allowance.
 
 An `Income` and a `CapitalHolding` say their currency, as they are what an engine hands to the tax calculation. The
-amounts of a `TaxSystem` have no currency of their own: they are in euros, as the Dutch preset is. Nothing converts an
+amounts of a `TaxSystem` have no currency of their own: they are in euros, as every preset is. Nothing converts an
 income or a holding in another currency yet.
 
 ## Where to look in the code
 
 | File | What's in it |
 |---|---|
-| `TaxSystem.cs`, `TaxSystem.Netherlands.cs` | The system and the preset, with its sources and simplifications in the remarks. |
+| `TaxSystem.cs` | The system. The ready-made ones are in `InterestEngine.Data` (see [data.md](data.md)). |
 | `Taxation.cs`, `TaxYear.cs` | The person and the yearly bookkeeping. |
 | `IncomeTax.cs` | The box 1 calculation. |
+| `SocialContribution.cs`, `IncomeDeduction.cs` | The contributions and the deductions that follow from the own income. |
 | `CapitalTax.cs`, `CapitalTaxPosition.cs` | Box 3 on one pot. |
 | `CapitalTaxItems.cs`, `CapitalHolding.cs`, `DebtDeduction.cs` | Box 3 on a household's holdings and debts together; the calculation itself is `TaxSystem.CapitalTaxOn`. |
 | `Validation.cs` | Shared checks. |

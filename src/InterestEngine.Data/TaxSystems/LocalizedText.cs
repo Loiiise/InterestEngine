@@ -8,5 +8,6 @@ public sealed record LocalizedText(string En, string? Nl = null)
     /// <summary>The text in a language, by its two-letter code.</summary>
     /// <param name="language">The language's code, such as <c>en</c> or <c>nl</c>, in any case.</param>
     /// <returns>The Dutch text for <c>nl</c> when it has one, and the English text otherwise.</returns>
-    public string In(string language) => throw new NotImplementedException();
+    public string In(string language) =>
+        Nl is not null && string.Equals(language, "nl", StringComparison.OrdinalIgnoreCase) ? Nl : En;
 }

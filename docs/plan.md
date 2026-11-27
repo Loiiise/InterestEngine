@@ -65,7 +65,7 @@ var house = new HomePurchase
 var options = new PlanOptions
 {
     AnnualInflationRate = Rate.Range(0.01m, 0.04m),
-    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 65_000m }] },
+    Taxation = new Taxation { System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026, Income = [new Income { Amount = 65_000m }] },
     CashFlow = new CashFlow
     {
         NetIncomeFromTaxation = true,                            // the salary comes in net, worked out from the gross income
@@ -115,7 +115,7 @@ The **starting amount** of a calculation is the cash at the start.
 | `Rent` | Paid only in months without an own home. |
 | `LivingCosts` | Always paid: food, energy, insurance (*kosten van levensonderhoud*). |
 | `OtherExpenses` | A list of other spending. |
-| `NetIncomeFromTaxation` | When true, a twelfth of the year's gross `Taxation.Income`, minus the income tax on it alone, comes in every month as one more income; with a fiscal partner, the partner's net income too. |
+| `NetIncomeFromTaxation` | When true, a twelfth of the year's gross `Taxation.Income`, minus the income tax on it alone (social contributions included, where the system has them), comes in every month as one more income; with a fiscal partner, the partner's net income too. |
 
 Each **`CashFlowItem`**:
 - has a `MonthlyAmount` in money of year 1;
@@ -304,7 +304,7 @@ fiscal partners adds the partner's calculation (see Fiscal partners below).
     as it pays them, so the plan works out cash's December interest beforehand the way its engine does.
   - **Debts.** The loans, the pots without an asset class that start the year below zero, and the mortgages of the homes
     that aren't the own home, with what they owe on 1 January and the interest charged during the year. How much of it
-    counts is up to the system's debt rules: the Dutch preset counts the debts above €3,800 until 2028, and from 2029 the
+    counts is up to the system's debt rules: the Dutch rules of 2026 count the debts above €3,800 until 2028, and from 2029 the
     interest on all of them. A mortgage taken out during a year counts from the next 1 January, and its interest at once.
     The own home's mortgages count in the income tax instead.
   - **Losses** carried forward are the household's, from year to year.
@@ -330,10 +330,10 @@ cash account, one set of rules and milestones. Only the taxes change.
 ```csharp
 var options = new PlanOptions
 {
-    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 70_000m }] },
+    Taxation = new Taxation { System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026, Income = [new Income { Amount = 70_000m }] },
     FiscalPartner = new Taxation
     {
-        System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 30_000m }], StatePensionYear = 2045,
+        System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026, Income = [new Income { Amount = 30_000m }], StatePensionYear = 2045,
     },
     Accounts = [pension, partnerPension],                       // partnerPension has HeldByPartner = true
     Allocation = [new ContributeToPension { Account = pension }, new ContributeToPension { Account = partnerPension }],

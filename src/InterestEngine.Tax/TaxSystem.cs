@@ -420,9 +420,19 @@ public sealed partial record TaxSystem
                 }
             }
 
-            if (rule.Contributions is not { Count: 0 } || rule.IncomeDeductions is not { Count: 0 })
+            foreach (var contribution in Validation.Items(rule.Contributions, "social contributions", paramName))
             {
-                throw new NotImplementedException();
+                Validation.Rates(contribution.Brackets, atMostOne: true, "a social contribution", paramName);
+                Validation.Fraction(contribution.DeductibleShare, "The deductible share of a social contribution", paramName);
+            }
+
+            foreach (var deduction in Validation.Items(rule.IncomeDeductions, "income deductions", paramName))
+            {
+                Validation.NotNegative(deduction.Amount, "The amount of an income deduction", paramName);
+                if (deduction.Brackets is null)
+                {
+                    throw new ArgumentException("The brackets of an income deduction are null.", paramName);
+                }
             }
         }
 

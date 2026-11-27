@@ -37,5 +37,5 @@ public sealed record SocialContribution
     /// How much the tax amounts have grown since the first year of the calculation: every bracket starts at its
     /// <see cref="Bracket.From"/> times this. 1 in the first year.
     /// </param>
-    public decimal Calculate(decimal ownIncome, decimal index = 1m) => throw new NotImplementedException();
+    public decimal Calculate(decimal ownIncome, decimal index = 1m) => Brackets.Apply(ownIncome, index);
 }

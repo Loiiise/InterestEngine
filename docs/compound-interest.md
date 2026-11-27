@@ -91,7 +91,7 @@ var options = new CompoundInterestOptions
     AnnualInterestRate = Rate.Fixed(0.06m),
     Contribution = 3_000m,
     AnnualContributionIncrease = 0.02m,
-    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026 },
+    Taxation = new Taxation { System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026 },
     AssetClass = AssetClass.Investments,
 };
 

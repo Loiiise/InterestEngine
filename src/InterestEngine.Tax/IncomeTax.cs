@@ -43,8 +43,9 @@ public sealed record IncomeTax : IYearRange
             || (FromYear == other.FromYear
                 && UntilYear == other.UntilYear
                 && Equals(Brackets, other.Brackets)
-                && (ReferenceEquals(Credits, other.Credits)
-                    || (Credits is not null && other.Credits is not null && Credits.SequenceEqual(other.Credits)))));
+                && SameItems(Credits, other.Credits)
+                && SameItems(Contributions, other.Contributions)
+                && SameItems(IncomeDeductions, other.IncomeDeductions)));
 
     /// <inheritdoc />
     public override int GetHashCode()
@@ -53,12 +54,9 @@ public sealed record IncomeTax : IYearRange
         hash.Add(FromYear);
         hash.Add(UntilYear);
         hash.Add(Brackets);
-        hash.Add(Credits?.Count ?? -1);
-        foreach (var credit in Credits ?? [])
-        {
-            hash.Add(credit);
-        }
-
+        AddItems(ref hash, Credits);
+        AddItems(ref hash, Contributions);
+        AddItems(ref hash, IncomeDeductions);
         return hash.ToHashCode();
     }
 
@@ -92,9 +90,22 @@ public sealed record IncomeTax : IYearRange
     public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
     {
         items.Validate(nameof(items));
-        if (Contributions.Count > 0 || IncomeDeductions.Count > 0)
+
+        // The contributions and the deductions follow from the own income alone, so what an engine adds or deducts
+        // changes neither: they cancel out of the difference an engine causes.
+        var contributions = 0m;
+        var deductibleContributions = 0m;
+        foreach (var contribution in Contributions)
         {
-            throw new NotImplementedException();
+            var amount = contribution.Calculate(items.OwnIncome, index);
+            contributions += amount;
+            deductibleContributions += contribution.DeductibleShare * amount;
+        }
+
+        var incomeDeductions = 0m;
+        foreach (var deduction in IncomeDeductions)
+        {
+            incomeDeductions += deduction.Calculate(items.OwnIncome, index);
         }
 
         var imputedRent = 0m;
@@ -114,7 +125,8 @@ public sealed record IncomeTax : IYearRange
             ownHomeIncome = netIncome - excessImputedRentDeduction;
         }
 
-        var taxableIncome = items.OwnIncome + items.Additions - items.Deductions + ownHomeIncome;
+        var taxableIncome = items.OwnIncome + items.Additions - items.Deductions - deductibleContributions - incomeDeductions
+            + ownHomeIncome;
 
         // The deduction for the home took the income from taxableIncome - ownHomeIncome down to taxableIncome: the top of
         // the income left after the other deductions.
@@ -136,11 +148,29 @@ public sealed record IncomeTax : IYearRange
             ImputedRent = imputedRent,
             ExcessImputedRentDeduction = excessImputedRentDeduction,
             OwnHomeIncome = ownHomeIncome,
+            Contributions = contributions,
+            IncomeDeductions = incomeDeductions,
             TaxableIncome = taxableIncome,
             DeductionCapSurcharge = surcharge,
             TaxBeforeCredits = taxBeforeCredits,
             Credits = creditsUsed,
-            Tax = taxBeforeCredits - creditsUsed,
+            Tax = taxBeforeCredits - creditsUsed + contributions,
         };
+    }
+
+    /// <summary>
+    /// Whether two lists hold equal items in the same order; a list that is <see langword="null"/> equals only another.
+    /// </summary>
+    private static bool SameItems<T>(IReadOnlyList<T>? first, IReadOnlyList<T>? second) =>
+        ReferenceEquals(first, second) || (first is not null && second is not null && first.SequenceEqual(second));
+
+    /// <summary>Adds the items of a list to a hash, in order.</summary>
+    private static void AddItems<T>(ref HashCode hash, IReadOnlyList<T>? items)
+    {
+        hash.Add(items?.Count ?? -1);
+        foreach (var item in items ?? [])
+        {
+            hash.Add(item);
+        }
     }
 }
