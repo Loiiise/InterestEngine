@@ -15,6 +15,8 @@
   <ItemGroup>
     <Using Include="InterestEngine.CompoundInterest" />
     <Using Include="InterestEngine.Core" />
+    <Using Include="InterestEngine.Data" />
+    <Using Include="InterestEngine.Data.TaxSystems" />
     <Using Include="InterestEngine.Core.Tests.TestSupport" />
     <Using Include="InterestEngine.Mortgage" />
     <Using Include="InterestEngine.Pension" />
@@ -37,6 +39,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\InterestEngine.Plan\InterestEngine.Plan.csproj" />
+    <ProjectReference Include="..\..\src\InterestEngine.Data\InterestEngine.Data.csproj" />
   </ItemGroup>
 
 </Project>

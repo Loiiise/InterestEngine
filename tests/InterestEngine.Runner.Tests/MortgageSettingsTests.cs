@@ -170,7 +170,7 @@ public class MortgageSettingsTests
 
         var taxation = settings.ToOptions().Taxation.ShouldNotBeNull();
 
-        taxation.System.ShouldBeSameAs(TaxSystem.Netherlands);
+        taxation.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2028);
         taxation.Income.ShouldBe([
             new Income { Amount = 70_000m, UntilYear = 2050 },

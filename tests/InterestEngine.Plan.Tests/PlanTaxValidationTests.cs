@@ -126,7 +126,7 @@ public class PlanTaxValidationTests
 
     [Fact]
     public void Accepts_the_dutch_taxes() =>
-        Should.NotThrow(() => new PlanCalculator(Full() with { Taxation = PlanTaxes.Of(TaxSystem.Netherlands) }));
+        Should.NotThrow(() => new PlanCalculator(Full() with { Taxation = PlanTaxes.Of(TaxSystemPresets.For(Country.Netherlands, 2026)) }));
 
     [Fact]
     public void Rejects_a_pot_with_a_taxation_of_its_own_in_a_taxed_plan()

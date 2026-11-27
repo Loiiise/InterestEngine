@@ -319,6 +319,59 @@ public class TaxSystemValidationTests
     public void The_valid_rules_of_these_tests_are_valid(CapitalTaxBase taxBase) =>
         Should.NotThrow(() => new TaxSystem { Investments = [ValidRule(taxBase)] }.Validate());
 
+    [Fact]
+    public void A_system_with_contributions_and_income_deductions_is_valid() =>
+        Should.NotThrow(() => WithIncomeTax(AnyIncomeTax with
+        {
+            Contributions = [new SocialContribution { Brackets = [new(0m, 0.1m), new(50_000m, 0m)], DeductibleShare = 1m }],
+            IncomeDeductions = [new IncomeDeduction { Amount = 1_230m, Brackets = [new(0m, 0m), new(10_000m, -0.1m)] }],
+        }).Validate());
+
+    [Fact]
+    public void Rejects_missing_contributions_or_income_deductions()
+    {
+        Should.Throw<ArgumentException>(() => WithIncomeTax(AnyIncomeTax with { Contributions = null! }).Validate());
+        Should.Throw<ArgumentException>(() => WithIncomeTax(AnyIncomeTax with { Contributions = [null!] }).Validate());
+        Should.Throw<ArgumentException>(() =>
+            WithIncomeTax(AnyIncomeTax with { Contributions = [new SocialContribution { Brackets = null! }] }).Validate());
+        Should.Throw<ArgumentException>(() => WithIncomeTax(AnyIncomeTax with { IncomeDeductions = null! }).Validate());
+        Should.Throw<ArgumentException>(() => WithIncomeTax(AnyIncomeTax with { IncomeDeductions = [null!] }).Validate());
+        Should.Throw<ArgumentException>(() =>
+            WithIncomeTax(AnyIncomeTax with { IncomeDeductions = [new IncomeDeduction { Brackets = null! }] }).Validate());
+    }
+
+    [Theory]
+    [MemberData(nameof(RatesOutsideZeroToOne))]
+    public void Rejects_a_contribution_rate_outside_0_to_1(decimal rate) =>
+        Should.Throw<ArgumentOutOfRangeException>(() => WithIncomeTax(AnyIncomeTax with
+            {
+                Contributions = [new SocialContribution { Brackets = Brackets.Flat(rate) }],
+            }).Validate("options"))
+            .ParamName.ShouldBe("options");
+
+    [Theory]
+    [MemberData(nameof(RatesOutsideZeroToOne))]
+    public void Rejects_a_deductible_share_outside_0_to_1(decimal share) =>
+        Should.Throw<ArgumentOutOfRangeException>(() => WithIncomeTax(AnyIncomeTax with
+        {
+            Contributions = [new SocialContribution { Brackets = Brackets.Flat(0.1m), DeductibleShare = share }],
+        }).Validate());
+
+    [Fact]
+    public void Rejects_a_negative_income_deduction() =>
+        Should.Throw<ArgumentOutOfRangeException>(() =>
+            WithIncomeTax(AnyIncomeTax with { IncomeDeductions = [new IncomeDeduction { Amount = -1m }] }).Validate());
+
+    [Fact]
+    public void Checks_the_contributions_from_the_state_pension_age_as_well() =>
+        Should.Throw<ArgumentOutOfRangeException>(() => new TaxSystem
+        {
+            IncomeTaxFromStatePensionAge = [AnyIncomeTax with { Contributions = [new SocialContribution { Brackets = Brackets.Flat(2m) }] }],
+        }.Validate());
+
+    /// <summary>A system with one income tax rule and nothing else.</summary>
+    private static TaxSystem WithIncomeTax(IncomeTax rule) => new() { IncomeTax = [rule] };
+
     /// <summary>A valid rule for a base, so a test can change one setting and nothing else is wrong.</summary>
     private static CapitalTax ValidRule(CapitalTaxBase taxBase) => taxBase switch
     {

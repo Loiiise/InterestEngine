@@ -9,8 +9,9 @@ namespace InterestEngine.Tax;
 /// <remarks>
 /// <para>
 /// Every rule says the calendar years it applies in, so one system holds a whole timeline: the current figures and the
-/// changes already decided. A ready-made system such as <see cref="Netherlands"/> is an instance like any other; change
-/// one with <c>with</c>, on the system and on its rules, or build another from scratch.
+/// changes already decided. The ready-made systems of the presets in InterestEngine.Data (<c>TaxSystemPresets</c>), such
+/// as the Dutch one, are instances like any other; change one with <c>with</c>, on the system and on its rules, or build
+/// another from scratch.
 /// </para>
 /// <para>
 /// Every amount in it is in money of the first year of a calculation and follows <see cref="AmountsIndexation"/> after
@@ -350,14 +351,15 @@ public sealed partial record TaxSystem
     /// <summary>Checks every rule of the system.</summary>
     /// <param name="paramName">The name of the parameter the system came in, for the exceptions.</param>
     /// <exception cref="ArgumentException">
-    /// A list or a rule in it is <see langword="null"/>; a rule's first year is after its last; two income tax rules, two
-    /// own-home rules or two debt rules apply in the same year; or a capital tax has a setting its base doesn't use, or
-    /// lacks the deemed return its base needs.
+    /// A list or a rule in it is <see langword="null"/>, the brackets of a credit, a contribution or an income deduction
+    /// among them; a rule's first year is after its last; two income tax rules, two own-home rules or two debt rules apply
+    /// in the same year; or a capital tax has a setting its base doesn't use, or lacks the deemed return its base needs.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
-    /// A year is less than 1; a tariff rate is not from 0 to 1; a deemed return or imputed rent rate is negative; an
-    /// allowance, loss threshold, debt threshold or credit amount is negative; a share or maximum rate of the own-home
-    /// rules is not from 0 to 1; or a credit basis or capital tax base is not a defined value.
+    /// A year is less than 1; a tariff or contribution rate is not from 0 to 1; a deemed return or imputed rent rate is
+    /// negative; an allowance, loss threshold, debt threshold, credit amount or income deduction amount is negative; a
+    /// share or maximum rate of the own-home rules, or the deductible share of a contribution, is not from 0 to 1; or a
+    /// credit basis or capital tax base is not a defined value.
     /// </exception>
     public void Validate(string? paramName = null)
     {
@@ -416,6 +418,11 @@ public sealed partial record TaxSystem
                 {
                     throw new ArgumentException("The brackets of a tax credit are null.", paramName);
                 }
+            }
+
+            if (rule.Contributions is not { Count: 0 } || rule.IncomeDeductions is not { Count: 0 })
+            {
+                throw new NotImplementedException();
             }
         }
 

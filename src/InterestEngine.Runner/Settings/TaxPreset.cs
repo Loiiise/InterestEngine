@@ -1,3 +1,5 @@
+using InterestEngine.Data;
+using InterestEngine.Data.TaxSystems;
 using InterestEngine.Tax;
 
 namespace InterestEngine.Runner;
@@ -8,7 +10,10 @@ namespace InterestEngine.Runner;
 /// </summary>
 public enum TaxPreset
 {
-    /// <summary>The Dutch taxes, with the figures of 2026 and the changes already decided: <see cref="TaxSystem.Netherlands"/>.</summary>
+    /// <summary>
+    /// The Dutch taxes, with the newest figures and the changes already decided:
+    /// <see cref="TaxSystemPresets.Newest"/> of <see cref="Country.Netherlands"/>.
+    /// </summary>
     Netherlands,
 }
 
@@ -20,7 +25,7 @@ public static class TaxPresets
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="preset"/> isn't a defined value.</exception>
     public static TaxSystem ToTaxSystem(this TaxPreset preset) => preset switch
     {
-        TaxPreset.Netherlands => TaxSystem.Netherlands,
+        TaxPreset.Netherlands => TaxSystemPresets.Newest(Country.Netherlands),
         _ => throw new ArgumentOutOfRangeException(nameof(preset), preset, "The tax preset is not a defined value."),
     };
 }

@@ -19,7 +19,17 @@ public readonly record struct IncomeTaxResult
     public decimal OwnHomeIncome { get; init; }
 
     /// <summary>
-    /// The income the brackets apply to: own income plus additions, minus deductions, plus <see cref="OwnHomeIncome"/>.
+    /// The social contributions on the own income (<see cref="IncomeTax.Contributions"/>), all of them, also the share
+    /// that isn't deductible; 0 without contributions.
+    /// </summary>
+    public decimal Contributions { get; init; }
+
+    /// <summary>The deductions that follow from the own income (<see cref="IncomeTax.IncomeDeductions"/>); 0 without them.</summary>
+    public decimal IncomeDeductions { get; init; }
+
+    /// <summary>
+    /// The income the brackets apply to: own income plus additions, minus deductions, minus the deductible share of
+    /// <see cref="Contributions"/> and minus <see cref="IncomeDeductions"/>, plus <see cref="OwnHomeIncome"/>.
     /// </summary>
     public decimal TaxableIncome { get; init; }
 
@@ -37,6 +47,9 @@ public readonly record struct IncomeTaxResult
     /// </summary>
     public decimal Credits { get; init; }
 
-    /// <summary>The tax due: <see cref="TaxBeforeCredits"/> minus <see cref="Credits"/>, 0 or more.</summary>
+    /// <summary>
+    /// The tax due, contributions included: <see cref="TaxBeforeCredits"/> minus <see cref="Credits"/>, plus
+    /// <see cref="Contributions"/>; 0 or more.
+    /// </summary>
     public decimal Tax { get; init; }
 }

@@ -58,5 +58,5 @@ public class IncomeSettingTests
 
     [Fact]
     public void The_Dutch_preset_is_the_tax_projects_Dutch_system() =>
-        TaxPreset.Netherlands.ToTaxSystem().ShouldBeSameAs(TaxSystem.Netherlands);
+        TaxPreset.Netherlands.ToTaxSystem().ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
 }

@@ -281,8 +281,8 @@ public class PartnerPlanConsistencyTests
         var options = new PlanOptions
         {
             AnnualInflationRate = Rate.Range(0.01m, 0.03m),
-            Taxation = PlanTaxes.Of(TaxSystem.Netherlands, 60_000m),
-            FiscalPartner = PlanTaxes.Of(TaxSystem.Netherlands, 35_000m),
+            Taxation = PlanTaxes.Of(TaxSystemPresets.For(Country.Netherlands, 2026), 60_000m),
+            FiscalPartner = PlanTaxes.Of(TaxSystemPresets.For(Country.Netherlands, 2026), 35_000m),
             CashFlow = new CashFlow
             {
                 NetIncomeFromTaxation = true,
@@ -318,14 +318,14 @@ public class PartnerPlanConsistencyTests
         AnnualInflationRate = Rate.Fixed(inflation),
         Taxation = new Taxation
         {
-            System = TaxSystem.Netherlands,
+            System = TaxSystemPresets.For(Country.Netherlands, 2026),
             StartYear = 2026,
             Income = [new Income { Amount = income }],
             PensionAccrual = 500m,
         },
         FiscalPartner = new Taxation
         {
-            System = TaxSystem.Netherlands,
+            System = TaxSystemPresets.For(Country.Netherlands, 2026),
             StartYear = 2026,
             Income = [new Income { Amount = 80_000m - income }],
             StatePensionYear = 2030,

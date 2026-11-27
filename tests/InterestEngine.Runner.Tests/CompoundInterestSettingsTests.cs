@@ -144,7 +144,7 @@ public class CompoundInterestSettingsTests
         var options = new CompoundInterestSettings { Taxed = true, StartYear = 2030, AssetClass = AssetClass.Savings }.ToOptions();
 
         var taxation = options.Taxation.ShouldNotBeNull();
-        taxation.System.ShouldBeSameAs(TaxSystem.Netherlands);
+        taxation.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2030);
         taxation.Income.ShouldBeEmpty();
         options.AssetClass.ShouldBe(AssetClass.Savings);

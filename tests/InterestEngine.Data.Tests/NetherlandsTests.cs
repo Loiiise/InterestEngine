@@ -1,10 +1,10 @@
-namespace InterestEngine.Tax.Tests;
+namespace InterestEngine.Data.Tests;
 
-// The preset holds the Dutch figures of 2026 and the changes decided for later years, as known on 20 November 2026.
-// The rules are compared with the ones written out in Dutch2026.
+// The Dutch version of 2026 holds the figures of 2026 and the changes decided for later years, as known on 20 November
+// 2026. The rules are compared with the ones written out in Dutch2026.
 public class NetherlandsTests
 {
-    private static TaxSystem Netherlands => TaxSystem.Netherlands;
+    private static TaxSystem Netherlands => TaxSystemPresets.For(Country.Netherlands, 2026);
 
     public static TheoryData<int> Years => [2026, 2027, 2030, 2041, 2060];
 
@@ -31,7 +31,8 @@ public class NetherlandsTests
     public static TheoryData<int> Until2028 => [2026, 2027, 2028];
 
     [Fact]
-    public void Is_one_instance() => TaxSystem.Netherlands.ShouldBeSameAs(TaxSystem.Netherlands);
+    public void Is_one_instance() =>
+        TaxSystemPresets.For(Country.Netherlands, 2026).ShouldBeSameAs(TaxSystemPresets.For(Country.Netherlands, 2026));
 
     [Fact]
     public void Is_valid() => Should.NotThrow(() => Netherlands.Validate());

@@ -164,7 +164,7 @@ public class TaxConsistencyTests
     }
 
     /// <summary>
-    /// A pension taxed under <see cref="TaxSystem.Netherlands"/> from 2026, for an owner who earns €45,000 until 2031,
+    /// A pension taxed under the Dutch rules of 2026, from that year, for an owner who earns €45,000 until 2031,
     /// builds up €1,000 of pension elsewhere every year, and has €20,000 from the state pension age in 2032. The
     /// alternative holds real estate.
     /// </summary>
@@ -180,7 +180,7 @@ public class TaxConsistencyTests
             AlternativeAssetClass = AssetClass.RealEstate,
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = 45_000m, UntilYear = 2031 }, new Income { FromYear = 2032, Amount = 20_000m }],
                 StatePensionYear = 2032,

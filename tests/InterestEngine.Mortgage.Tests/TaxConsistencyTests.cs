@@ -167,7 +167,7 @@ public class TaxConsistencyTests
     }
 
     /// <summary>
-    /// A mortgage taxed under <see cref="TaxSystem.Netherlands"/> from 2026, on a home worth €350,000, for an owner who
+    /// A mortgage taxed under the Dutch rules of 2026, from that year, on a home worth €350,000, for an owner who
     /// earns €60,000 until 2031 and has €25,000 from the state pension age in 2032. The additional part is interest-only
     /// and set to be deductible.
     /// </summary>
@@ -186,7 +186,7 @@ public class TaxConsistencyTests
             HomeValue = 350_000m,
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = 60_000m, UntilYear = 2031 }, new Income { FromYear = 2032, Amount = 25_000m }],
                 StatePensionYear = 2032,

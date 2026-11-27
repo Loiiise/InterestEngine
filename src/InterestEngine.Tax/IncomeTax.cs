@@ -2,13 +2,13 @@ namespace InterestEngine.Tax;
 
 /// <summary>
 /// An income tax over a range of calendar years: brackets on the taxable income, minus tax credits, such as box 1 of the
-/// Dutch income tax.
+/// Dutch income tax, together with the social contributions on the own income and the deductions that follow from it.
 /// </summary>
 /// <remarks>
 /// The tax an engine causes is a difference: the tax with its items minus the tax on the taxpayer's own income alone.
 /// Every amount is in money of the first year of a calculation and follows <see cref="TaxSystem.AmountsIndexation"/>;
-/// the rates stay as they are. Two income taxes are equal when they have the same years, brackets and credits, also
-/// when their lists of credits were built apart.
+/// the rates stay as they are. Two income taxes are equal when they have the same years, brackets, credits,
+/// contributions and income deductions, also when their lists were built apart.
 /// </remarks>
 public sealed record IncomeTax : IYearRange
 {
@@ -23,6 +23,18 @@ public sealed record IncomeTax : IYearRange
 
     /// <summary>The tax credits subtracted from the tax; none unless set.</summary>
     public IReadOnlyList<TaxCredit> Credits { get; init; } = [];
+
+    /// <summary>
+    /// The social contributions on the own income, charged beside the tax, such as for a state pension or health
+    /// insurance; none unless set. The Dutch national insurance contributions are part of the brackets instead.
+    /// </summary>
+    public IReadOnlyList<SocialContribution> Contributions { get; init; } = [];
+
+    /// <summary>
+    /// The deductions that follow from the own income itself, such as a fixed allowance for the costs of work; none unless
+    /// set.
+    /// </summary>
+    public IReadOnlyList<IncomeDeduction> IncomeDeductions { get; init; } = [];
 
     /// <inheritdoc />
     public bool Equals(IncomeTax? other) =>
@@ -62,13 +74,16 @@ public sealed record IncomeTax : IYearRange
     /// </param>
     /// <remarks>
     /// <list type="number">
+    /// <item>The contributions are charged on the own income, and the income deductions worked out from it.</item>
     /// <item>The imputed rent, for the part of the year of <see cref="IncomeTaxItems.OwnHomeMonths"/>, minus the
     /// deductible interest is the net income from the home; when it is positive, the share
     /// <see cref="OwnHomeTax.ExcessImputedRentDeduction"/> of it is deducted.</item>
-    /// <item>The taxable income is the own income plus additions, minus deductions, plus that income from the home.</item>
+    /// <item>The taxable income is the own income plus additions, minus deductions, minus the deductible share of the
+    /// contributions and the income deductions, plus that income from the home.</item>
     /// <item>The brackets are applied to it. When the home gives a deduction, the part of it that falls in a bracket
     /// with a rate above <see cref="OwnHomeTax.MaximumDeductionRate"/> pays the difference back.</item>
     /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
+    /// <item>The contributions are added: the tax returned includes them.</item>
     /// </list>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -77,6 +92,10 @@ public sealed record IncomeTax : IYearRange
     public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
     {
         items.Validate(nameof(items));
+        if (Contributions.Count > 0 || IncomeDeductions.Count > 0)
+        {
+            throw new NotImplementedException();
+        }
 
         var imputedRent = 0m;
         var excessImputedRentDeduction = 0m;

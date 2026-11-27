@@ -1,6 +1,9 @@
-namespace InterestEngine.Tax;
+using InterestEngine.Tax;
 
-public sealed partial record TaxSystem
+namespace InterestEngine.Data.TaxSystems;
+
+// The Dutch rules of 2026, moved here as they were from InterestEngine.Tax, until Countries/Netherlands.json replaces them.
+public static partial class TaxSystemPresets
 {
     /// <summary>
     /// The Dutch taxes as known on 20 November 2026: the 2026 figures, with the changes already decided for later years.
@@ -45,10 +48,10 @@ public sealed partial record TaxSystem
     /// realized gain: 24.5 % up to €68,843 and 31 % above in 2026.</item>
     /// </list>
     /// </remarks>
-    public static TaxSystem Netherlands { get; } = CreateNetherlands();
+    private static TaxSystem Netherlands2026 { get; } = CreateNetherlands2026();
 
-    /// <summary>Builds <see cref="Netherlands"/>.</summary>
-    private static TaxSystem CreateNetherlands()
+    /// <summary>Builds <see cref="Netherlands2026"/>.</summary>
+    private static TaxSystem CreateNetherlands2026()
     {
         // Box 3 under the overbruggingswet until 2028, and under the Wet werkelijk rendement box 3 from 2029.
         var deemedReturn = new CapitalTax

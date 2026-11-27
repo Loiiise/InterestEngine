@@ -14,6 +14,8 @@
 
   <ItemGroup>
     <Using Include="InterestEngine.Core" />
+    <Using Include="InterestEngine.Data" />
+    <Using Include="InterestEngine.Data.TaxSystems" />
     <Using Include="InterestEngine.Runner" />
     <Using Include="InterestEngine.Runner.Tests.TestSupport" />
     <Using Include="InterestEngine.Tax" />

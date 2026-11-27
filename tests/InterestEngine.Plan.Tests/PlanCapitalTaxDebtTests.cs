@@ -190,7 +190,7 @@ public class PlanCapitalTaxDebtTests
         var savings = Plans.Pot("Sparen", 0.03m, 50_000m).Taxed(AssetClass.Savings);
         var deposit = Plans.Pot("Deposito", 0.03m, 50_000m).Taxed(AssetClass.Savings);
         var loan = Plans.Loan("Autolening", 20_000m, annualInterestRate: 0.06m, termInPeriods: 20);
-        var options = Taxed(TaxSystem.Netherlands) with { Accounts = [savings, deposit] };
+        var options = Taxed(TaxSystemPresets.For(Country.Netherlands, 2026)) with { Accounts = [savings, deposit] };
 
         var withoutLoan = Calculate(options, 30_000m, 12)[11];
         var withLoan = Calculate(options with { Accounts = [savings, deposit, loan] }, 30_000m, 12)[11];

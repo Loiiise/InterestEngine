@@ -1,0 +1,650 @@
+{
+  "country": "Netherlands",
+  "versions": [
+    {
+      "year": 2025,
+      "knownOn": "2025-01-01",
+      "sources": [
+        {
+          "title": "Belastingdienst: Fiscale informatie 2025, belastingberekening",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2025/belastingberekening"
+        },
+        {
+          "title": "Belastingdienst: Fiscale informatie 2025, heffingskortingen",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2025/heffingskortingen"
+        },
+        {
+          "title": "Belastingdienst: Hoe wordt het box 3-inkomen over 2025 berekend?",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3/content/berekening-box-3-inkomen-2025"
+        },
+        {
+          "title": "Belastingdienst: Hoe werkt het eigenwoningforfait?",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/koopwoning/content/hoe-werkt-eigenwoningforfait"
+        },
+        {
+          "title": "PwC: kerncijfers pensioen 2025 (AOW-franchise en maximaal pensioengevend loon)",
+          "url": "https://www.pwc.nl/nl/actueel-en-publicaties/diensten-en-sectoren/pensioenen/dit-zijn-de-nieuwe-kerncijfers-pensioen-voor-2025.html"
+        },
+        {
+          "title": "Wet inkomstenbelasting 2001, zoals geldend op 1 januari 2025",
+          "url": "https://wetten.overheid.nl/BWBR0011353/2025-01-01"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Box 1: 35.82 % up to €38,441, 37.48 % up to €76,817 and 49.50 % above, with the algemene heffingskorting and the arbeidskorting. From the state pension age 17.92 % in the first bracket, with the algemene heffingskorting and the ouderenkorting for that age.",
+          "nl": "Box 1: 35,82 % tot € 38.441, 37,48 % tot € 76.817 en 49,50 % daarboven, met de algemene heffingskorting en de arbeidskorting. Vanaf de AOW-leeftijd 17,92 % in de eerste schijf, met de algemene heffingskorting en de ouderenkorting voor die leeftijd."
+        },
+        {
+          "en": "Own home: an eigenwoningforfait of 0.35 % of the home value, 2.35 % above €1,330,000; deductions save at most 37.48 %; and the Wet Hillen deduction of 76.667 % in 2025, 3⅓ percentage points less every year and none from 2048, as decided at the start of 2025. The Belastingplan 2026 sped this up later; see the version of 2026.",
+          "nl": "Eigen woning: een eigenwoningforfait van 0,35 % van de WOZ-waarde, 2,35 % boven € 1.330.000; aftrekposten leveren hoogstens 37,48 % op; en de aftrek wegens geen of geringe eigenwoningschuld (Wet Hillen) van 76,667 % in 2025, elk jaar 3⅓ procentpunt minder en vanaf 2048 niets meer, zoals begin 2025 besloten. Het Belastingplan 2026 versnelde dat later; zie de versie van 2026."
+        },
+        {
+          "en": "Box 3 under the overbruggingswet: a deemed return of 1.37 % on savings and 5.88 % on investments and real estate, above €57,684, at 36 %, with counter-evidence. These are the final figures of 2025, set after the year. No new box 3 had been decided at the start of 2025, so these rules go on in later years.",
+          "nl": "Box 3 volgens de overbruggingswet: een forfaitair rendement van 1,37 % op banktegoeden en 5,88 % op beleggingen en onroerend goed, boven € 57.684, tegen 36 %, met tegenbewijs. Dit zijn de definitieve cijfers van 2025, vastgesteld na afloop van het jaar. Begin 2025 was er nog geen nieuw box 3-stelsel besloten, dus deze regels lopen door in latere jaren."
+        },
+        {
+          "en": "Debts in box 3: the debts above €3,800 (schuldendrempel) count against the capital, with a deemed return of 2.70 % (final); with counter-evidence the interest on all debts lowers the actual return.",
+          "nl": "Schulden in box 3: de schulden boven € 3.800 (schuldendrempel) tellen mee tegen het vermogen, met een forfaitair rendement van 2,70 % (definitief); met tegenbewijs verlaagt de rente op alle schulden het werkelijke rendement."
+        },
+        {
+          "en": "Jaarruimte: 30 % of last year's income up to €137,800 above the AOW-franchise of €18,475, minus 6.27 times the pension accrual (factor A), and never below 0.",
+          "nl": "Jaarruimte: 30 % van het inkomen van vorig jaar tot € 137.800, boven de AOW-franchise van € 18.475, min 6,27 keer de pensioenaangroei (factor A), en nooit minder dan 0."
+        },
+        {
+          "en": "Every amount is read in money of the first year of a calculation.",
+          "nl": "Elk bedrag geldt in geld van het eerste jaar van een berekening."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "The unused room of earlier years (reserveringsruimte), and the yearly cap on contributions that come back tax-free under the saldomethode.",
+          "nl": "De reserveringsruimte, en het jaarlijkse maximum aan premies dat onder de saldomethode onbelast terugkomt."
+        },
+        {
+          "en": "The arbeidskorting counts every own income as income from work, also a pension from an employer; from the state pension age it is left out, also for someone who still works.",
+          "nl": "De arbeidskorting telt elk eigen inkomen als inkomen uit werk, ook een pensioen van een werkgever; vanaf de AOW-leeftijd blijft hij buiten beschouwing, ook voor wie nog werkt."
+        },
+        {
+          "en": "The lower eigenwoningforfait for homes worth less than €75,000.",
+          "nl": "Het lagere eigenwoningforfait voor woningen van minder dan € 75.000."
+        },
+        {
+          "en": "Box 2, as no engine calculates a company: build it as a capital tax on the realized gain, at 24.5 % and 31 % in 2025.",
+          "nl": "Box 2, omdat geen rekenmodel een bedrijf doorrekent: bouw die als vermogensbelasting op de gerealiseerde winst, tegen 24,5 % en 31 % in 2025."
+        },
+        {
+          "en": "Rounding to whole euros, losses carried back, and other taxes: transfer tax, OZB, the Zvw contribution, dividend tax, and gift and inheritance tax.",
+          "nl": "Afronden op hele euro's, verliesverrekening met eerdere jaren, en andere belastingen: overdrachtsbelasting, OZB, de Zvw-bijdrage, dividendbelasting, en schenk- en erfbelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [ { "from": 0, "rate": 0.3582 }, { "from": 38441, "rate": 0.3748 }, { "from": 76817, "rate": 0.495 } ],
+            "credits": [
+              {
+                "name": "Algemene heffingskorting",
+                "basis": "TaxableIncome",
+                "amount": 3068,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 28406, "rate": -0.06337 } ]
+              },
+              {
+                "name": "Arbeidskorting",
+                "basis": "OwnIncome",
+                "amount": 0,
+                "brackets": [ { "from": 0, "rate": 0.08053 }, { "from": 12169, "rate": 0.3003 }, { "from": 26288, "rate": 0.02258 }, { "from": 43071, "rate": -0.0651 } ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [ { "from": 0, "rate": 0.1792 }, { "from": 38441, "rate": 0.3748 }, { "from": 76817, "rate": 0.495 } ],
+            "credits": [
+              {
+                "name": "Algemene heffingskorting",
+                "basis": "TaxableIncome",
+                "amount": 1536,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 28406, "rate": -0.0317 } ]
+              },
+              {
+                "name": "Ouderenkorting",
+                "basis": "TaxableIncome",
+                "amount": 2035,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 45308, "rate": -0.15 } ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "untilYear": 2025,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.76667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2026,
+            "untilYear": 2026,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.73333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2027,
+            "untilYear": 2027,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.7,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2028,
+            "untilYear": 2028,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.66667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2029,
+            "untilYear": 2029,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.63333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2030,
+            "untilYear": 2030,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.6,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2031,
+            "untilYear": 2031,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.56667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2032,
+            "untilYear": 2032,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.53333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2033,
+            "untilYear": 2033,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.5,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2034,
+            "untilYear": 2034,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.46667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2035,
+            "untilYear": 2035,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.43333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2036,
+            "untilYear": 2036,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.4,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2037,
+            "untilYear": 2037,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.36667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2038,
+            "untilYear": 2038,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.33333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2039,
+            "untilYear": 2039,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.3,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2040,
+            "untilYear": 2040,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.26667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2041,
+            "untilYear": 2041,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.23333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2042,
+            "untilYear": 2042,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.2,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2043,
+            "untilYear": 2043,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.16667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2044,
+            "untilYear": 2044,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.13333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2045,
+            "untilYear": 2045,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.1,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2046,
+            "untilYear": 2046,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.06667,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2047,
+            "untilYear": 2047,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.03333,
+            "maximumDeductionRate": 0.3748
+          },
+          {
+            "fromYear": 2048,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1330000, "rate": 0.0235 } ],
+            "maximumDeductionRate": 0.3748
+          }
+        ],
+        "savings": [
+          {
+            "base": "DeemedReturn",
+            "allowance": 57684,
+            "deemedReturn": [ { "from": 0, "rate": 0.0137 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "DeemedReturn",
+            "allowance": 57684,
+            "deemedReturn": [ { "from": 0, "rate": 0.0588 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "DeemedReturn",
+            "allowance": 57684,
+            "deemedReturn": [ { "from": 0, "rate": 0.0588 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          }
+        ],
+        "debts": [
+          {
+            "threshold": 3800,
+            "deemedReturn": 0.027
+          }
+        ],
+        "pensionDeductionLimit": {
+          "basis": "PreviousYearIncome",
+          "rate": 0.3,
+          "incomeCap": 137800,
+          "franchise": 18475,
+          "accrualFactor": 6.27
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "knownOn": "2026-11-20",
+      "sources": [
+        {
+          "title": "Belastingdienst: Fiscale informatie 2026, belastingberekening",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/belastingberekening"
+        },
+        {
+          "title": "Belastingdienst: Fiscale informatie 2026, heffingskortingen",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/fisin/fisin2026/heffingskortingen"
+        },
+        {
+          "title": "Belastingdienst: Hoe werkt het eigenwoningforfait?",
+          "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/koopwoning/content/hoe-werkt-eigenwoningforfait"
+        },
+        {
+          "title": "Belastingdienst: Overzicht cijfers leven 2026",
+          "url": "https://odb.belastingdienst.nl/wp-content/uploads/2026/01/20251218-Overzicht-cijfers-leven-2026-FsL.pdf"
+        },
+        {
+          "title": "Rijksoverheid: belastingwijzigingen 2026 (Pakket Belastingplan 2026)",
+          "url": "https://www.rijksoverheid.nl/onderwerpen/veranderingen/nieuws/2025/12/17/kabinet-zet-met-belastingwijzigingen-2026-stappen-naar-een-beter-belastingstelsel"
+        },
+        {
+          "title": "SRA: Box 3, percentages, vrijstellingen en bedragen 2026",
+          "url": "https://www.sra.nl/nieuws/600041/2026/01/box-3-percentages-vrijstellingen-en-bedragen-2026"
+        },
+        {
+          "title": "Wet werkelijk rendement box 3 (Kamerstuk 36748)",
+          "url": "https://zoek.officielebekendmakingen.nl/kst-36748-5.html"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Box 1: 35.75 % up to €38,883, 37.56 % up to €78,426 and 49.50 % above, with the algemene heffingskorting and the arbeidskorting. From the state pension age 17.85 % in the first bracket, with the algemene heffingskorting and the ouderenkorting for that age.",
+          "nl": "Box 1: 35,75 % tot € 38.883, 37,56 % tot € 78.426 en 49,50 % daarboven, met de algemene heffingskorting en de arbeidskorting. Vanaf de AOW-leeftijd 17,85 % in de eerste schijf, met de algemene heffingskorting en de ouderenkorting voor die leeftijd."
+        },
+        {
+          "en": "Own home: an eigenwoningforfait of 0.35 % of the home value, 2.35 % above €1,350,000; deductions save at most 37.56 %; and the Wet Hillen deduction of 71.867 % in 2026, 4.8 percentage points less every year under the Belastingplan 2026, and none from 2041.",
+          "nl": "Eigen woning: een eigenwoningforfait van 0,35 % van de WOZ-waarde, 2,35 % boven € 1.350.000; aftrekposten leveren hoogstens 37,56 % op; en de aftrek wegens geen of geringe eigenwoningschuld (Wet Hillen) van 71,867 % in 2026, volgens het Belastingplan 2026 elk jaar 4,8 procentpunt minder en vanaf 2041 niets meer."
+        },
+        {
+          "en": "Box 3 until 2028 under the overbruggingswet: a deemed return of 1.28 % on savings and 6.00 % on investments and real estate, above €59,357, at 36 %, with counter-evidence. The 1.28 % on savings and the 2.70 % on debts are provisional: the final figures are set after the year.",
+          "nl": "Box 3 tot en met 2028 volgens de overbruggingswet: een forfaitair rendement van 1,28 % op banktegoeden en 6,00 % op beleggingen en onroerend goed, boven € 59.357, tegen 36 %, met tegenbewijs. De 1,28 % op banktegoeden en de 2,70 % op schulden zijn voorlopig: de definitieve cijfers worden na afloop van het jaar vastgesteld."
+        },
+        {
+          "en": "Box 3 from 2029: the Wet werkelijk rendement box 3 as the Tweede Kamer passed it, while the Eerste Kamer still has to: the actual return on savings and investments, and the realized gain on real estate, above €1,800, at 35.5 % up to €60,000 and 38.5 % above, carrying forward the part of a loss above €500. The bill may still change.",
+          "nl": "Box 3 vanaf 2029: de Wet werkelijk rendement box 3 zoals de Tweede Kamer die aannam, terwijl de Eerste Kamer nog moet stemmen: het werkelijke rendement op banktegoeden en beleggingen, en de gerealiseerde winst op onroerend goed, boven € 1.800, tegen 35,5 % tot € 60.000 en 38,5 % daarboven, met voorwaartse verliesverrekening van het deel van een verlies boven € 500. Het wetsvoorstel kan nog veranderen."
+        },
+        {
+          "en": "Debts in box 3 until 2028: the debts above €3,800 (schuldendrempel) count against the capital, with a deemed return of 2.70 %; with counter-evidence the interest on all debts lowers the actual return. From 2029 the interest on all debts lowers the actual return, without a threshold.",
+          "nl": "Schulden in box 3 tot en met 2028: de schulden boven € 3.800 (schuldendrempel) tellen mee tegen het vermogen, met een forfaitair rendement van 2,70 %; met tegenbewijs verlaagt de rente op alle schulden het werkelijke rendement. Vanaf 2029 verlaagt de rente op alle schulden het werkelijke rendement, zonder drempel."
+        },
+        {
+          "en": "Jaarruimte: 30 % of last year's income up to €137,800 above the AOW-franchise of €19,172, minus 6.27 times the pension accrual (factor A), and never below 0.",
+          "nl": "Jaarruimte: 30 % van het inkomen van vorig jaar tot € 137.800, boven de AOW-franchise van € 19.172, min 6,27 keer de pensioenaangroei (factor A), en nooit minder dan 0."
+        },
+        {
+          "en": "Every amount is read in money of the first year of a calculation, so for a calculation that starts before 2029 the amounts of the box 3 bill come out a little high.",
+          "nl": "Elk bedrag geldt in geld van het eerste jaar van een berekening, dus bij een berekening die voor 2029 begint, vallen de bedragen van het box 3-wetsvoorstel iets te hoog uit."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "The unused room of earlier years (reserveringsruimte), and the yearly cap of €2,269 on contributions that come back tax-free under the saldomethode.",
+          "nl": "De reserveringsruimte, en het jaarlijkse maximum van € 2.269 aan premies dat onder de saldomethode onbelast terugkomt."
+        },
+        {
+          "en": "Under the bill, the interest on debts lowers the return of savings and investments only, not the realized gain on real estate, which keeps an allowance of its own. Real estate is taxed on its realized gain alone, as the engines don't split a pot's return into rent and value changes, and its cost basis carries on into 2029 without a step-up to the value at the start.",
+          "nl": "Volgens het wetsvoorstel verlaagt de rente op schulden alleen het rendement op banktegoeden en beleggingen, niet de gerealiseerde winst op onroerend goed, dat een eigen heffingsvrij resultaat houdt. Onroerend goed wordt hier alleen belast op de gerealiseerde winst, omdat de rekenmodellen het rendement van een pot niet splitsen in huur en waardeveranderingen, en de verkrijgingsprijs loopt door in 2029, zonder ophoging naar de waarde bij de start."
+        },
+        {
+          "en": "The arbeidskorting counts every own income as income from work, also a pension from an employer; from the state pension age it is left out, also for someone who still works.",
+          "nl": "De arbeidskorting telt elk eigen inkomen als inkomen uit werk, ook een pensioen van een werkgever; vanaf de AOW-leeftijd blijft hij buiten beschouwing, ook voor wie nog werkt."
+        },
+        {
+          "en": "The lower eigenwoningforfait for homes worth less than €75,000.",
+          "nl": "Het lagere eigenwoningforfait voor woningen van minder dan € 75.000."
+        },
+        {
+          "en": "Box 2, as no engine calculates a company: build it as a capital tax on the realized gain, at 24.5 % up to €68,843 and 31 % above in 2026.",
+          "nl": "Box 2, omdat geen rekenmodel een bedrijf doorrekent: bouw die als vermogensbelasting op de gerealiseerde winst, tegen 24,5 % tot € 68.843 en 31 % daarboven in 2026."
+        },
+        {
+          "en": "Rounding to whole euros, losses carried back, and other taxes: transfer tax, OZB, the Zvw contribution, dividend tax, and gift and inheritance tax.",
+          "nl": "Afronden op hele euro's, verliesverrekening met eerdere jaren, en andere belastingen: overdrachtsbelasting, OZB, de Zvw-bijdrage, dividendbelasting, en schenk- en erfbelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [ { "from": 0, "rate": 0.3575 }, { "from": 38883, "rate": 0.3756 }, { "from": 78426, "rate": 0.495 } ],
+            "credits": [
+              {
+                "name": "Algemene heffingskorting",
+                "basis": "TaxableIncome",
+                "amount": 3115,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 29736, "rate": -0.06398 } ]
+              },
+              {
+                "name": "Arbeidskorting",
+                "basis": "OwnIncome",
+                "amount": 0,
+                "brackets": [ { "from": 0, "rate": 0.08324 }, { "from": 11965, "rate": 0.31009 }, { "from": 25845, "rate": 0.0195 }, { "from": 45592, "rate": -0.0651 } ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [ { "from": 0, "rate": 0.1785 }, { "from": 38883, "rate": 0.3756 }, { "from": 78426, "rate": 0.495 } ],
+            "credits": [
+              {
+                "name": "Algemene heffingskorting",
+                "basis": "TaxableIncome",
+                "amount": 1556,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 29736, "rate": -0.03195 } ]
+              },
+              {
+                "name": "Ouderenkorting",
+                "basis": "TaxableIncome",
+                "amount": 2067,
+                "brackets": [ { "from": 0, "rate": 0 }, { "from": 46002, "rate": -0.15 } ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "untilYear": 2026,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.71867,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2027,
+            "untilYear": 2027,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.67067,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2028,
+            "untilYear": 2028,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.62267,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2029,
+            "untilYear": 2029,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.57467,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2030,
+            "untilYear": 2030,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.52667,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2031,
+            "untilYear": 2031,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.47867,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2032,
+            "untilYear": 2032,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.43067,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2033,
+            "untilYear": 2033,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.38267,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2034,
+            "untilYear": 2034,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.33467,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2035,
+            "untilYear": 2035,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.28667,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2036,
+            "untilYear": 2036,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.23867,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2037,
+            "untilYear": 2037,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.19067,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2038,
+            "untilYear": 2038,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.14267,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2039,
+            "untilYear": 2039,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.09467,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2040,
+            "untilYear": 2040,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "excessImputedRentDeduction": 0.04667,
+            "maximumDeductionRate": 0.3756
+          },
+          {
+            "fromYear": 2041,
+            "imputedRent": [ { "from": 0, "rate": 0.0035 }, { "from": 1350000, "rate": 0.0235 } ],
+            "maximumDeductionRate": 0.3756
+          }
+        ],
+        "savings": [
+          {
+            "untilYear": 2028,
+            "base": "DeemedReturn",
+            "allowance": 59357,
+            "deemedReturn": [ { "from": 0, "rate": 0.0128 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          },
+          {
+            "fromYear": 2029,
+            "base": "ActualReturn",
+            "allowance": 1800,
+            "brackets": [ { "from": 0, "rate": 0.355 }, { "from": 60000, "rate": 0.385 } ],
+            "carryForwardLosses": true,
+            "lossThreshold": 500
+          }
+        ],
+        "investments": [
+          {
+            "untilYear": 2028,
+            "base": "DeemedReturn",
+            "allowance": 59357,
+            "deemedReturn": [ { "from": 0, "rate": 0.06 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          },
+          {
+            "fromYear": 2029,
+            "base": "ActualReturn",
+            "allowance": 1800,
+            "brackets": [ { "from": 0, "rate": 0.355 }, { "from": 60000, "rate": 0.385 } ],
+            "carryForwardLosses": true,
+            "lossThreshold": 500
+          }
+        ],
+        "realEstate": [
+          {
+            "untilYear": 2028,
+            "base": "DeemedReturn",
+            "allowance": 59357,
+            "deemedReturn": [ { "from": 0, "rate": 0.06 } ],
+            "counterEvidence": true,
+            "brackets": [ { "from": 0, "rate": 0.36 } ]
+          },
+          {
+            "fromYear": 2029,
+            "base": "RealizedGain",
+            "allowance": 1800,
+            "brackets": [ { "from": 0, "rate": 0.355 }, { "from": 60000, "rate": 0.385 } ],
+            "carryForwardLosses": true,
+            "lossThreshold": 500
+          }
+        ],
+        "debts": [
+          {
+            "untilYear": 2028,
+            "threshold": 3800,
+            "deemedReturn": 0.027
+          },
+          {
+            "fromYear": 2029
+          }
+        ],
+        "pensionDeductionLimit": {
+          "basis": "PreviousYearIncome",
+          "rate": 0.3,
+          "incomeCap": 137800,
+          "franchise": 19172,
+          "accrualFactor": 6.27
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    }
+  ]
+}
