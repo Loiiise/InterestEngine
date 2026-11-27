@@ -1,0 +1,167 @@
+@* What a loan calculation shows: the payment and the cost in a sentence, four tiles, what's still owed, the payments
+   per year, and the payments table. *@
+@using InterestEngine.Loan
+@inject IStringLocalizer<UiText> L
+@inject BrowserStorage Browser
+
+<div class="card summary">
+    <p class="headline">@((MarkupString)Headline)</p>
+    <div class="tiles">
+        <Tile Label="@(Yearly ? L["Yearly payment"] : L["Monthly payment"])" Value="@Money(Report.FirstPayment, 2)" Hint="@PaymentHint" />
+        <Tile Label="@L["Interest in total"]" Value="@Money(Report.TotalInterest.Nominal.Median, 2)" Hint="@L["what the loan costs you"]" />
+        <Tile Label="@L["Total you pay back"]" Value="@Money(Report.TotalPaid.Nominal.Median, 2)" Hint="@L["{0} borrowed, plus the interest", Money(Settings.Amount, 0)]" />
+        <Tile Label="@L["Paid off"]" Value="@(PaidOff is { } period ? When(period) : L["Not yet"])"
+              Hint="@(PaidOff is { } periods ? L["after {0} payments", periods] : L["within the {0} calculated", Duration])" />
+    </div>
+</div>
+
+<div class="card chart-card">
+    <div class="card-head">
+        <Seg T="string" Class="tabs" Options="@([("debt", L["What you still owe"]), ("pay", L["Payments per year"])])" Value="_tab" ValueChanged="v => _tab = v" />
+        <span class="cur">@L["Amounts in {0}", Settings.Currency]</span>
+    </div>
+    @if (_tab == "debt")
+    {
+        <BandChart Spec="DebtChart" AriaLabel="@L["What you still owe"]" />
+        <ChartLegend Items="@([new LegendItem(Yearly ? L["What you still owe at the end of each year"] : L["What you still owe at the end of each month"], "var(--s1)", Line: true), .. SpreadText.Legend(L, Kind, "var(--s1)")])" />
+        @if (Kind == SpreadKind.Cases)
+        {
+            <CasesNote OnTryFutures="OnTryFutures" />
+        }
+    }
+    else
+    {
+        <BandChart Spec="PaymentsChart" AriaLabel="@L["Payments per year"]" />
+        <ChartLegend Items="@([new LegendItem(L["Paying off the loan"], "var(--s1)"), new LegendItem(L["Interest"], "var(--s2)")])" />
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>@L["Payments"]</h3>
+        <div class="controls">
+            @if (!Yearly)
+            {
+                <Seg T="bool" Options="@([(false, L["Per year"]), (true, L["Per month"])])" Value="_monthly" ValueChanged="v => _monthly = v" />
+            }
+            <button type="button" class="btn ghost" @onclick="Download">@L["Download CSV"]</button>
+        </div>
+    </div>
+    <DataTable TRow="LoanPeriodResult" Columns="Columns" Rows="Rows" />
+    <div class="table-foot">@(Yearly ? L["Amounts in {0}. The payment comes at the end of every year.", Settings.Currency] : L["Amounts in {0}. The payment comes at the end of every month.", Settings.Currency])</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public LoanReport Report { get; set; } = null!;
+
+    /// <summary>Turns random futures on, from the note under a chart without them.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+
+    private string _tab = "debt";
+    private bool _monthly;
+
+    private LoanSettings Settings => Report.Settings;
+
+    private SpreadKind Kind => Spreads.KindOf(Report.Scenarios);
+
+    private bool Yearly => Settings.Period == Period.Year;
+
+    private int PerYear => Settings.Period.PeriodsPerYear();
+
+    private int? PaidOff => Report.PaidOffPeriod;
+
+    private string Money(decimal amount, int decimals = 2) => Formats.Money(amount, Settings.Currency, decimals);
+
+    private string Duration => Report.Scenarios.Average.Count % PerYear == 0
+        ? L["{0} years", Report.Scenarios.Average.Count / PerYear]
+        : L["{0} months", Report.Scenarios.Average.Count];
+
+    private string When(int period) => Yearly
+        ? (Settings.StartYear + period - 1).ToString(CultureInfo.InvariantCulture)
+        : Formats.ShortMonth(Settings.StartYear, period);
+
+    private string PaymentHint => Settings.RepaymentType switch
+    {
+        LoanRepaymentType.Linear => L["at first, then less as you pay it off"],
+        LoanRepaymentType.InterestOnly => L["only the interest, and the whole loan at the end"],
+        LoanRepaymentType.FixedPayment => L["the same until it's paid off"],
+        _ => Report.Scenarios.HasRanges ? L["at first; it moves with the rate"] : L["the same every time"],
+    };
+
+    private string Headline
+    {
+        get
+        {
+            var payment = Money(Report.FirstPayment);
+            var start = Settings.RepaymentType is LoanRepaymentType.Linear or LoanRepaymentType.InterestOnly ? L[" at first"].Value : "";
+            var first = PaidOff is { } period
+                ? (Yearly
+                    ? L["You'd pay <b>{0} a year</b>{1}, until it's paid off in {2}.", payment, start, When(period)].Value
+                    : L["You'd pay <b>{0} a month</b>{1}, until it's paid off in {2}.", payment, start, When(period)].Value)
+                : (Yearly
+                    ? L["You'd pay <b>{0} a year</b>{1}, and it isn't paid off within {2}.", payment, start, Duration].Value
+                    : L["You'd pay <b>{0} a month</b>{1}, and it isn't paid off within {2}.", payment, start, Duration].Value);
+            return first + " " + L["That's {0} in total, so borrowing {1} costs you <b>{2}</b> in interest.", Money(Report.TotalPaid.Nominal.Median), Money(Settings.Amount, 0), Money(Report.TotalInterest.Nominal.Median)].Value;
+        }
+    }
+
+    private ChartSpec DebtChart
+    {
+        get
+        {
+            var points = Report.Scenarios.RecordedPeriods;
+            var spreads = Spreads.Of(Report.Scenarios, LoanReport.Debt, false, Settings.Amount);
+            var monthly = !Yearly && points.Count > points.Count(period => period % 12 == 0) + 1;
+            return new ChartSpec
+            {
+                X = [L["Start"], .. points.Select(period => !monthly || period % 12 == 0 ? Paths.YearOf(Settings.StartYear, period, Settings.Period).ToString(CultureInfo.InvariantCulture) : "")],
+                XEvery = monthly ? 12 : null,
+                Bands = SpreadText.Bands(Kind, spreads, "var(--s1)"),
+                Lines = [SpreadText.Line(spreads, "var(--s1)")],
+                Axis = amount => Formats.Short(amount, Settings.Currency),
+                TipTitle = index => index == 0 ? L["Start"] : (Yearly ? L["End of {0}", When(points[index - 1])] : When(points[index - 1])),
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(spreads[index].Mid), Kind == SpreadKind.None ? L["Still owed"].ToLowerFirst() : $"{L["Still owed"].ToLowerFirst()}, {SpreadText.Mid(L, Kind, "")}"),
+                    .. SpreadText.RangeRows(L, Kind, spreads[index], "var(--s1)", amount => Formats.Short(amount, Settings.Currency)),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<LoanPeriodResult> Years => ScenarioReport<LoanPeriodResult>.Yearly(Report.Scenarios.Average, Settings.Period);
+
+    private ChartSpec PaymentsChart
+    {
+        get
+        {
+            var years = Years;
+            var repay = years.Select(year => year.Repayment.Nominal).ToList();
+            var interest = years.Select(year => year.Payment.Nominal - year.Repayment.Nominal).ToList();
+            return new ChartSpec
+            {
+                X = [.. years.Select((_, index) => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture))],
+                Stacks = [new ChartStack(repay, "var(--s1)"), new ChartStack(interest, "var(--s2)")],
+                Axis = amount => Formats.Short(amount, Settings.Currency),
+                TipTitle = index => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture),
+                Tip = index => [new("var(--s1)", Money(repay[index]), L["Paying off the loan"].ToLowerFirst(), true), new("var(--s2)", Money(interest[index]), L["Interest"].ToLowerFirst(), true)],
+            };
+        }
+    }
+
+    private IReadOnlyList<LoanPeriodResult> Rows => _monthly && !Yearly ? Report.Scenarios.Average : Years;
+
+    private IReadOnlyList<TableColumn<LoanPeriodResult>> Columns =>
+    [
+        _monthly && !Yearly
+            ? new(L["Month"], r => Formats.ShortMonth(Settings.StartYear, r.PeriodNumber))
+            : new(L["Year"], r => Paths.YearOf(Settings.StartYear, r.PeriodNumber, Settings.Period).ToString(CultureInfo.InvariantCulture)),
+        new(L["Owed at the start"], r => Money(r.OpeningBalance.Nominal), r => r.OpeningBalance.Nominal),
+        new(L["You pay"], r => Money(r.Payment.Nominal), r => r.Payment.Nominal),
+        new(L["Interest"], r => Money(r.Payment.Nominal - r.Repayment.Nominal), r => r.Payment.Nominal - r.Repayment.Nominal),
+        new(L["Paid off"], r => Money(r.Repayment.Nominal), r => r.Repayment.Nominal) { Negative = r => r.Repayment.Nominal < 0m },
+        new(L["Still owed"], r => Money(r.ClosingBalance.Nominal), r => r.ClosingBalance.Nominal),
+    ];
+
+    private void Download() => Browser.SaveFile("loan.csv", Csv.Of(Columns, Rows), "text/csv");
+}

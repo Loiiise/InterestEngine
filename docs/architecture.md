@@ -10,6 +10,7 @@ Core  ←  Loan
 Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
 all of the above  ←  Plan
+all of the above, Plan included  ←  Runner  ←  Web
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
@@ -19,9 +20,15 @@ all of the above  ←  Plan
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
+- **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
+  they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
+  (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
+  the plan.
+- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
+  problems in the visitor's language, and draw its reports. It depends on Runner only.
 
-Nothing depends on Plan, and the engines don't depend on each other, with one exception: the mortgage is built from
-loans, so Mortgage depends on Loan.
+Nothing depends on Web, only Web depends on Runner and only Runner depends on Plan, and the engines don't depend on each other, with one
+exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
 
@@ -69,8 +76,10 @@ Each engine has two calculators:
   runs them in lock-step. Each period returns a `ScenarioResult<TResult>` with `Minimum`, `Maximum`, `Average` and
   `RandomRuns` (`Random` is run 0, to illustrate a single path).
   - The random engine runs every random run as a separate simulation of the same engine instance.
-  - The random runs take turns on one random source in a fixed order, so the same seed and number of runs reproduce
-    the same results.
+  - Every random run draws from a random source of its own, split off the given one in run order. So the same seed
+    reproduces the same runs, and a run doesn't depend on the other runs or on how many there are.
+  - `CalculateRandomRuns` gives the same random runs one at a time, keeping only the run it's calculating, for
+    calculations too big to keep whole.
 
 A percentile of one figure in one period comes from `RandomRuns.Distribution(r => …)`. A line through the 10th
 percentile of every period is a band, not a path: the runs at the 10th percentile differ from period to period.
@@ -195,8 +204,9 @@ freely. A simulation is not thread-safe; a calculator can be shared.
     `DeferredTax` and `Advantage` are amounts that must not be summed.
   - `PeriodCount` and `FirstPeriodNumber` say which periods a result covers, so summaries of summaries are checked to
     follow on. A derived result that doesn't override `Combine` can't be summarized.
-- Every result of every period of every run is kept. 1,000 runs of 360 months is about 100 MB of plain
-  `PeriodResult`s; a plan with several accounts holds several times that.
+- `CalculatePeriods` keeps every result of every period of every run. 1,000 runs of 360 months is about 100 MB of
+  plain `PeriodResult`s; a plan with several accounts holds several times that (the docs' plan example, 1,000 runs of
+  40 years, about 2.8 GB). `CalculateRandomRuns` keeps one run at a time.
 
 ## Taxes across the projects
 
@@ -246,9 +256,13 @@ returns a negative amount. Either way the simulation is left as it was.
 ## Determinism
 
 - **Seeded runs.** `SystemRandomSource(seed)` gives reproducible runs; without a seed they're unpredictable.
+- **A source per path.** Every random path, one per calculation and so one per run, draws from a source split off the
+  given one (`IRandomSource.Split`), in the order the paths start. So run *r* is the same calculated alone
+  (`CalculateRandomRuns`) as among the others, and the same with 200 runs as with 1,000; runs could be spread over
+  threads without changing a number.
 - **Fixed rates draw nothing** under the independent movement, so adding a fixed-rate account doesn't change the
   random draws of the others.
 - **Moving paths keep drawing.** A path under a moving `RateMovement` draws both shocks every period, so its hidden
   positions keep moving even under fixed rates.
-- **Same seed, same markets.** Two plans with the same seed see the same markets, so strategies can be compared run by
-  run.
+- **Same seed, same markets.** Two plans with the same seed see the same markets, whatever their number of runs, so
+  strategies can be compared run by run.

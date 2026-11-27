@@ -1,0 +1,24 @@
+@* A few choices side by side, one of them on. *@
+@typeparam T
+
+<div class="seg @Class" role="group" aria-label="@AriaLabel">
+    @foreach (var (value, label) in Options)
+    {
+        var on = EqualityComparer<T>.Default.Equals(value, Value);
+        <button type="button" class="@(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")" @onclick="() => Select(value)">@label</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(T Value, string Label)> Options { get; set; } = [];
+
+    [Parameter] public T Value { get; set; } = default!;
+
+    [Parameter] public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private Task Select(T value) => ValueChanged.InvokeAsync(value);
+}

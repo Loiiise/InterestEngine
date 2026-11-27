@@ -1,0 +1,52 @@
+@* An income or an expense: an amount a month in money of the first year, how it grows, and when it applies. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@L["Name"]" Path="@($"{Path}.Name")">
+    <div class="ig"><input value="@Item.Name" @onchange="e => Set(() => Item.Name = e.Value as string ?? string.Empty)" /></div>
+</Field>
+<Field Label="@L["Amount a month"]" Path="@($"{Path}.MonthlyAmount")" Unit="FieldUnit.Money">
+    <NumberBox TValue="decimal" Value="Item.MonthlyAmount" ValueChanged="v => Set(() => Item.MonthlyAmount = v)" Prefix="€" />
+</Field>
+<MomentPicker Moment="Item.From" Plan="Plan" Label="@L["From"]" Path="@($"{Path}.From")" Changed="Changed" />
+<MomentPicker Moment="Item.Until" Plan="Plan" Label="@L["Until"]" Path="@($"{Path}.Until")" IsEnd="true" Changed="Changed" />
+<details class="more">
+    <summary><Icon Name="chev-right" />@L["More options: how it grows"]</summary>
+    <div class="editor">
+        <GrowthFields Growth="Item.Growth" Label="@L["Each year, it"]" Path="@($"{Path}.Growth")" Changed="Changed" />
+        <Toggle Value="Item.RealTarget is not null" ValueChanged="SetTarget">@L["It grows to an amount in today's money"]</Toggle>
+        @if (Item.RealTarget is { } target)
+        {
+            <Field Label="@L["Up to, a month"]" Path="@($"{Path}.RealTarget.MonthlyAmount")" Unit="FieldUnit.Money" Hint="@L["In today's money; it gets there in equal steps on top of prices."]">
+                <NumberBox TValue="decimal" Value="target.MonthlyAmount" ValueChanged="v => Set(() => target.MonthlyAmount = v)" Prefix="€" />
+            </Field>
+            <Field Label="@L["In"]" Path="@($"{Path}.RealTarget.Years")" Unit="FieldUnit.Years">
+                <NumberBox TValue="int" Value="target.Years" ValueChanged="v => Set(() => target.Years = v)" Suffix="@L["yearly raises"]" />
+            </Field>
+        }
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public CashFlowSetting Item { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task SetTarget(bool on) => Set(() =>
+    {
+        Item.RealTarget = on ? new RealTargetSetting { MonthlyAmount = Math.Round(Item.MonthlyAmount * 1.3m), Years = 5 } : null;
+        if (on)
+        {
+            Item.Growth = new GrowthSetting();
+        }
+    });
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

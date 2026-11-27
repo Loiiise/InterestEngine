@@ -1,0 +1,649 @@
+@page "/plan"
+@using InterestEngine.Tax
+@inherits EnginePageBase<PlanSettings, PlanReport>
+
+<PageTitle>@L["Plan"] · Locorp Interest Engine</PageTitle>
+@{ Check(); var text = new PlanText(Settings, L); }
+
+<section class="page">
+    <PageHeader Icon="plan" Tint="t-mint" Title="@L["Plan"]" Lead="@C["Plan.Lead"]"
+                How="@([C["Plan.How1"], C["Plan.How2"], C["Plan.How3"], C["Plan.How4"]])" />
+
+    <div class="plan-top">
+        <div class="ptabs" role="tablist">
+            <button type="button" role="tab" aria-selected="@(_tab == Tab.Build ? "true" : "false")" class="@(_tab == Tab.Build ? "on" : null)" @onclick="() => _tab = Tab.Build">@L["Build"]</button>
+            <button type="button" role="tab" aria-selected="@(_tab == Tab.Results ? "true" : "false")" class="@(_tab == Tab.Results ? "on" : null)" @onclick="() => _tab = Tab.Results">
+                @L["Results"]@if (Calculation.IsStale) { <i class="tab-dot" title="@L["Your plan changed"]"></i> }
+            </button>
+        </div>
+        <div class="controls">
+            @if (_startFrom is null)
+            {
+                <span class="field-hint" style="margin:0">@L["Start from"]</span>
+                <button type="button" class="btn ghost" @onclick="() => _startFrom = Start.Example">@L["The example"]</button>
+                <button type="button" class="btn ghost" @onclick="() => _startFrom = Start.Empty">@L["An empty plan"]</button>
+            }
+            else
+            {
+                <span class="field-hint" style="margin:0">@L["This replaces your plan."]</span>
+                <button type="button" class="btn secondary" @onclick="StartOver">@L["Replace it"]</button>
+                <button type="button" class="btn ghost" @onclick="() => _startFrom = null">@L["Keep it"]</button>
+            }
+        </div>
+    </div>
+
+    @if (_tab == Tab.Build)
+    {
+        <div class="plan-build">
+            <CascadingValue Value="IssueSet">
+                <div>
+                    @* The basics *@
+                    <div class="card psec">
+                        <div class="card-head"><h2><Icon Name="basics" />@L["The basics"]</h2></div>
+                        <div class="card-body">
+                            <div class="editor" style="margin:0;padding:0;border:0">
+                                <Field Label="@L["Start year"]" Path="StartYear" Unit="FieldUnit.Year">
+                                    <NumberBox TValue="int" Value="Settings.StartYear" ValueChanged="v => Settings.StartYear = v" Grouping="false" />
+                                </Field>
+                                <Field Label="@L["How many years"]" Path="Years" Unit="FieldUnit.Years">
+                                    <NumberBox TValue="int" Value="Settings.Years" ValueChanged="v => Settings.Years = v" Suffix="@L["years"]" />
+                                </Field>
+                                <Field Label="@L["Cash at the start"]" Path="StartingCash" Unit="FieldUnit.Money">
+                                    <NumberBox TValue="decimal" Value="Settings.StartingCash" ValueChanged="v => Settings.StartingCash = v" Prefix="€" />
+                                </Field>
+                            </div>
+                        </div>
+                        <details class="adv">
+                            <summary>
+                                <span class="adv-title"><Icon Name="sliders" /><span>@L["Advanced settings"]</span></span>
+                                <span class="adv-sum">@BasicsSummary</span>
+                                <Icon Name="chev" Class="chev" />
+                            </summary>
+                            <div class="adv-body">
+                                <div class="group">
+                                    <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
+                                        <RangeBox Rate="Settings.Inflation" Changed="Changed" />
+                                    </Field>
+                                    <Field Label="@L["Plan currency"]" Path="Currency">
+                                        <SelectBox T="Currency" Options="@([(Currency.EUR, "EUR (€)")])" Value="Settings.Currency" ValueChanged="v => Settings.Currency = v" />
+                                    </Field>
+                                    <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    @* Household and taxes *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="household" />@L["Household and taxes"]</h2>
+                            <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@L["Dutch taxes (2026 figures)"]</Toggle>
+                        </div>
+                        <div class="pitems">
+                            @if (Settings.Taxed)
+                            {
+                                <PlanItem Icon="person" Tint="t-sky" Name="@L["You"]" Description="@text.Taxpayer(Settings.You)" Open="@IsOpen("you")" OnToggle="@(() => Toggle("you"))">
+                                    <TaxpayerEditor Taxpayer="Settings.You" Path="You" Changed="Changed" />
+                                </PlanItem>
+                                @if (Settings.Partner is { } partner)
+                                {
+                                    <PlanItem Icon="person" Tint="t-lav" Name="@L["Your fiscal partner"]" Description="@text.Taxpayer(partner)" Open="@IsOpen("partner")"
+                                              OnToggle="@(() => Toggle("partner"))" OnRemove="RemovePartner" Uses="PartnerUses">
+                                        <TaxpayerEditor Taxpayer="partner" Path="Partner" Changed="Changed" />
+                                    </PlanItem>
+                                }
+                                else
+                                {
+                                    <PlanItem Icon="plus" Tint="t-gray" Dashed="true" Name="@L["Add a fiscal partner"]"
+                                              Description="@L["Their own incomes and state pension age. You keep one household, with one cash account and one set of rules; only the taxes change."]"
+                                              OnToggle="AddPartner" />
+                                }
+                            }
+                            else
+                            {
+                                <div class="empty-list">@L["Without taxes, the plan pays no income tax and no box 3."]</div>
+                            }
+                        </div>
+                    </div>
+
+                    @* Income and spending *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="flows" />@L["Income and spending"] <span class="count">· @FlowCount</span></h2>
+                            <div class="add-menu">
+                                <button type="button" class="add" @onclick="@(() => ToggleMenu("flows"))">@L["+ Add ▾"]</button>
+                                @if (_menu == "flows")
+                                {
+                                    <div class="menu-pop" style="top:34px">
+                                        @if (Settings.Taxed && !Settings.NetIncomeFromTaxation)
+                                        {
+                                            <MenuChoice Icon="plus" Tint="t-mint" Title="@L["Net salary"]" Text="@L["Worked out from your gross income, every month"]" OnClick="AddNetSalary" />
+                                        }
+                                        <MenuChoice Icon="plus" Tint="t-mint" Title="@L["An income"]" Text="@L["A side job, a benefit, rent you receive"]" OnClick="AddIncome" />
+                                        @if (Settings.Rent is null)
+                                        {
+                                            <MenuChoice Icon="house" Tint="t-peach" Title="@L["Rent"]" Text="@L["Stops in months you own your home"]" OnClick="AddRent" />
+                                        }
+                                        @if (Settings.LivingCosts is null)
+                                        {
+                                            <MenuChoice Icon="cash" Tint="t-peach" Title="@L["Living costs"]" Text="@L["Food, energy, insurance: always paid"]" OnClick="AddLivingCosts" />
+                                        }
+                                        <MenuChoice Icon="card" Tint="t-peach" Title="@L["Another expense"]" Text="@L["Childcare, a car, a subscription"]" OnClick="AddExpense" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="pitems">
+                            @if (Settings.NetIncomeFromTaxation)
+                            {
+                                <PlanItem Symbol="+" Tint="t-mint" Name="@L["Net salary"]" Pills="@([(L["worked out from your gross income"].Value, true)])"
+                                          Description="@(Settings.Taxed ? L["What your gross income leaves after income tax, a twelfth every month"] : L["This needs the Dutch taxes switched on."])"
+                                          OnRemove="() => Settings.NetIncomeFromTaxation = false" />
+                            }
+                            @for (var index = 0; index < Settings.Incomes.Count; index++)
+                            {
+                                var item = Settings.Incomes[index];
+                                var key = $"income:{index}";
+                                var at = index;
+                                <PlanItem Symbol="+" Tint="t-mint" Name="@item.Name" Pills="@([(L["Income"].ToLowerFirst(), true)])" Description="@text.CashFlow(item)"
+                                          Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.Incomes.RemoveAt(at)">
+                                    <CashFlowEditor Item="item" Plan="Settings" Path="@($"Incomes[{index}]")" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @if (Settings.Rent is { } rent)
+                            {
+                                <PlanItem Symbol="−" Tint="t-peach" Name="@rent.Name" Pills="@([(L["Rent"].ToLowerFirst(), true)])" Description="@text.CashFlow(rent, L["Stops in months you own your home"].ToLowerFirst())"
+                                          Open="@IsOpen("rent")" OnToggle="@(() => Toggle("rent"))" OnRemove="() => Settings.Rent = null">
+                                    <CashFlowEditor Item="rent" Plan="Settings" Path="Rent" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @if (Settings.LivingCosts is { } living)
+                            {
+                                <PlanItem Symbol="−" Tint="t-peach" Name="@living.Name" Pills="@([(L["Living costs"].ToLowerFirst(), true)])" Description="@text.CashFlow(living)"
+                                          Open="@IsOpen("living")" OnToggle="@(() => Toggle("living"))" OnRemove="() => Settings.LivingCosts = null">
+                                    <CashFlowEditor Item="living" Plan="Settings" Path="LivingCosts" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @for (var index = 0; index < Settings.OtherExpenses.Count; index++)
+                            {
+                                var item = Settings.OtherExpenses[index];
+                                var key = $"expense:{index}";
+                                var at = index;
+                                <PlanItem Symbol="−" Tint="t-peach" Name="@item.Name" Pills="@([(L["Expense"].ToLowerFirst(), true)])" Description="@text.CashFlow(item)"
+                                          Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.OtherExpenses.RemoveAt(at)">
+                                    <CashFlowEditor Item="item" Plan="Settings" Path="@($"OtherExpenses[{index}]")" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @if (FlowCount == 0)
+                            {
+                                <div class="empty-list">@L["Nothing comes in or goes out yet. Add an income and your spending."]</div>
+                            }
+                        </div>
+                    </div>
+
+                    @* Accounts *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="accounts" />@L["Accounts"] <span class="count">· @L["cash + {0}", Settings.Accounts.Count]</span></h2>
+                            <div class="add-menu">
+                                <button type="button" class="add" @onclick="@(() => ToggleMenu("accounts"))">@L["+ Add an account ▾"]</button>
+                                @if (_menu == "accounts")
+                                {
+                                    <div class="menu-pop" style="top:34px">
+                                        <MenuChoice Icon="savings" Tint="t-sky" Title="@L["Savings account"]" Text="@L["Interest on a balance; box 3 as savings"]" OnClick="() => AddAccount(AccountKind.Savings)" />
+                                        <MenuChoice Icon="investments" Tint="t-mint" Title="@L["Investments"]" Text="@L["A return that goes up and down; box 3 as investments"]" OnClick="() => AddAccount(AccountKind.Investments)" />
+                                        <MenuChoice Icon="card" Tint="t-peach" Title="@L["Loan with a term"]" Text="@L["Personal loan, car loan: pays itself every month"]" OnClick="() => AddAccount(AccountKind.Loan)" />
+                                        <MenuChoice Icon="debt" Tint="t-peach" Title="@L["Debt without a term"]" Text="@L["A debt to family: repaid by a monthly amount"]" OnClick="() => AddAccount(AccountKind.Debt)" />
+                                        <MenuChoice Icon="pension" Tint="t-lav" Title="@L["Pension (lijfrente)"]" Text="@L["Yours or your partner's; paid into by a rule below"]" OnClick="() => AddAccount(AccountKind.Pension)" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="pitems">
+                            <PlanItem Icon="cash" Tint="t-gray" Name="@L["Cash"]" Pills="@([(L["current account"].Value, true), (Settings.Currency.ToString(), true)])"
+                                      Description="@text.Cash(Settings.Cash)" Open="@IsOpen("cash")" OnToggle="@(() => Toggle("cash"))">
+                                <Field Label="@L["Interest on cash"]" Path="Cash.InterestRate" Unit="FieldUnit.Percent">
+                                    <NumberBox TValue="decimal" Value="Settings.Cash.InterestRate.Expected" ValueChanged="v => Settings.Cash.InterestRate.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+                                </Field>
+                                <Field Label="@L["Keeps before saving"]" Path="Cash.Reserve" Unit="FieldUnit.Money" Hint="@L["A reserve the rules leave alone; it doesn't hold back spending."]">
+                                    <NumberBox TValue="decimal" Value="Settings.Cash.Reserve" ValueChanged="v => Settings.Cash.Reserve = v" Prefix="€" />
+                                </Field>
+                                @if (Settings.Taxed)
+                                {
+                                    <Field Label="@L["Box 3"]" Path="Cash.AssetClass">
+                                        <SelectBox T="AssetClass?" Options="@([(null, L["Untaxed"].Value), (AssetClass.Savings, L["Savings"].Value)])" Value="Settings.Cash.AssetClass" ValueChanged="v => Settings.Cash.AssetClass = v" />
+                                    </Field>
+                                }
+                                <GrowthFields Growth="Settings.Cash.ReserveGrowth" Label="@L["Each year, the reserve"]" Path="Cash.ReserveGrowth" Changed="Changed" />
+                            </PlanItem>
+                            @for (var index = 0; index < Settings.Accounts.Count; index++)
+                            {
+                                var account = Settings.Accounts[index];
+                                var key = $"account:{account.Id}";
+                                <PlanItem Icon="@AccountIcon(account)" Tint="@AccountTint(account)" Name="@account.Name" Pills="@([(text.Kind(account), true), (Settings.Currency.ToString(), true)])"
+                                          Description="@text.Account(account)" Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))"
+                                          OnRemove="() => Settings.Remove(account.Id)" Uses="@text.UsesOf(account.Id)">
+                                    <AccountEditor Account="account" Path="@($"Accounts[{index}]")" Changed="Changed" />
+                                </PlanItem>
+                            }
+                        </div>
+                    </div>
+
+                    @* Homes *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="mortgage" />@L["Homes"] <span class="count">· @(Settings.Homes.Count + Purchases.Count())</span></h2>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap">
+                                <button type="button" class="add" @onclick="AddOwnedHome">@L["+ A home you own now"]</button>
+                                <button type="button" class="add" @onclick="AddPurchase">@L["+ A home to buy"]</button>
+                            </div>
+                        </div>
+                        <div class="pitems">
+                            @for (var index = 0; index < Settings.Homes.Count; index++)
+                            {
+                                var home = Settings.Homes[index];
+                                var key = $"home:{index}";
+                                var at = index;
+                                <PlanItem Icon="house" Tint="t-sky" Name="@home.Name" Pills="@HomePills(home, null)" Description="@text.Home(home, bought: false)"
+                                          Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.Homes.RemoveAt(at)">
+                                    <HomeEditor Home="home" Plan="Settings" Path="@($"Homes[{index}]")" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @foreach (var purchase in Purchases)
+                            {
+                                var key = $"purchase:{purchase.Id}";
+                                <PlanItem Icon="house" Tint="t-sky" Name="@purchase.Home.Name" Pills="@HomePills(purchase.Home, purchase)" Description="@text.Home(purchase.Home, bought: true)"
+                                          Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.Remove(purchase.Id)" Uses="@text.UsesOf(purchase.Id)">
+                                    <HomeEditor Home="purchase.Home" Plan="Settings" Path="@($"Milestones[{Settings.Milestones.IndexOf(purchase)}].Home")" Purchase="purchase" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            @if (Settings.Homes.Count == 0 && !Purchases.Any())
+                            {
+                                <div class="empty-list">@L["No homes yet. Add one you own now, or one to buy once you've saved enough."]</div>
+                            }
+                        </div>
+                    </div>
+
+                    @* Milestones *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="milestones" />@L["Milestones"] <span class="count">· @L["checked every month, in this order"]</span></h2>
+                            <button type="button" class="add" @onclick="AddGoal">@L["+ Add a savings goal"]</button>
+                        </div>
+                        <div class="pitems">
+                            @for (var index = 0; index < Settings.Milestones.Count; index++)
+                            {
+                                var milestone = Settings.Milestones[index];
+                                var at = index;
+                                var key = $"milestone:{milestone.Id}";
+                                @if (milestone is GoalSetting goal)
+                                {
+                                    <PlanItem Order="index + 1" Icon="milestones" Tint="t-mint" Name="@goal.Name" Pills="@([(L["goal"].Value, true)])" Description="@text.Goal(goal)"
+                                              Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.Remove(goal.Id)" Uses="@text.UsesOf(goal.Id)"
+                                              OnUp="() => MoveMilestone(at, -1)" OnDown="() => MoveMilestone(at, 1)" CanUp="at > 0" CanDown="at < Settings.Milestones.Count - 1">
+                                        <GoalEditor Goal="goal" Plan="Settings" Path="@($"Milestones[{index}]")" Changed="Changed" />
+                                    </PlanItem>
+                                }
+                                else if (milestone is PurchaseSetting purchase)
+                                {
+                                    <PlanItem Order="index + 1" Icon="house" Tint="t-sky" Name="@purchase.Name" Pills="@([(L["buy {0}", purchase.Home.Name].Value, true)])" Description="@text.Purchase(purchase)"
+                                              OnUp="() => MoveMilestone(at, -1)" OnDown="() => MoveMilestone(at, 1)" CanUp="at > 0" CanDown="at < Settings.Milestones.Count - 1" />
+                                }
+                            }
+                            @if (Settings.Milestones.Count == 0)
+                            {
+                                <div class="empty-list">@L["No milestones yet: a savings goal, or buying a home under Homes."]</div>
+                            }
+                        </div>
+                    </div>
+
+                    @* Where the money goes *@
+                    <div class="card psec">
+                        <div class="card-head">
+                            <h2><Icon Name="rules" />@L["Where the money goes"] <span class="count">· @L["your choices, in order"]</span></h2>
+                            <div class="add-menu">
+                                <button type="button" class="add" @onclick="@(() => ToggleMenu("rules"))">@L["+ Add a rule ▾"]</button>
+                                @if (_menu == "rules")
+                                {
+                                    <div class="menu-pop" style="top:34px">
+                                        <MenuChoice Icon="savings" Tint="t-sky" Title="@L["Save into a pot"]" Text="@L["What cash holds above the reserve, or part of it"]" OnClick="AddSave" />
+                                        <MenuChoice Icon="pension" Tint="t-lav" Title="@L["Pay into a pension"]" Text="@L["Every January, an amount or as much as you may"]" OnClick="AddContribution" />
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="pitems">
+                            @for (var index = 0; index < Settings.Rules.Count; index++)
+                            {
+                                var rule = Settings.Rules[index];
+                                var at = index;
+                                var key = $"rule:{index}";
+                                <PlanItem Order="index + 1" Icon="@(rule is SaveSetting ? "savings" : "pension")" Tint="@(rule is SaveSetting ? "t-sky" : "t-lav")" Name="@text.RuleTitle(rule)"
+                                          Description="@text.Rule(rule)" Open="@IsOpen(key)" OnToggle="@(() => Toggle(key))" OnRemove="() => Settings.Rules.RemoveAt(at)"
+                                          OnUp="() => MoveRule(at, -1)" OnDown="() => MoveRule(at, 1)" CanUp="at > 0" CanDown="at < Settings.Rules.Count - 1">
+                                    <RuleEditor Rule="rule" Plan="Settings" Path="@($"Rules[{index}]")" Changed="Changed" />
+                                </PlanItem>
+                            }
+                            <div class="subnote">@L["Always first, automatically: spending, repayments of debts without a term, and loan and mortgage payments."]</div>
+                            <div class="list-item" style="margin-top:8px">
+                                <div class="grow">
+                                    <PotPicker Ids="Settings.Withdrawals" Plan="Settings" Label="@L["When cash runs short, take from"]" Path="Withdrawals" Ordered="true" Class="" Changed="Changed" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </CascadingValue>
+            <PlanRail Plan="Settings" Calculation="Calculation" Issues="Issues" OnCalculate="CalculateFromRail" OnShowResults="() => _tab = Tab.Results" />
+        </div>
+    }
+    else
+    {
+        <ResultsPanel Calculation="Calculation" Issues="Issues" EmptyTitle="@L["Nothing calculated yet"]" EmptyText="@C["Plan.Empty"]" IsPlan="true" @bind-Real="Real">
+            <PlanResults Report="context.Report" Real="context.Real" OnTryFutures="TryFutures" />
+        </ResultsPanel>
+    }
+</section>
+
+@code {
+    private enum Tab { Build, Results }
+
+    private enum Start { Example, Empty }
+
+    private enum AccountKind { Savings, Investments, Loan, Debt, Pension }
+
+    private Tab _tab = Tab.Build;
+    private Start? _startFrom;
+    private string? _open;
+    private string? _menu;
+
+    protected override string Key => "plan";
+
+    protected override PlanSettings Example() => PlanSettings.Example();
+
+    protected override Task<PlanReport> RunAsync(
+        PlanSettings settings, IProgress<RunProgress<PlanReport>> progress, RunnerOptions options, CancellationToken cancellationToken) =>
+        PlanRunner.RunAsync(settings, progress, options, cancellationToken);
+
+    protected override string SnapshotOf(PlanReport report) => report.Snapshot;
+
+    // A plan's results start in today's money: over forty years, nominal amounts say little.
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Real = true;
+    }
+
+    private IEnumerable<PurchaseSetting> Purchases => Settings.Milestones.OfType<PurchaseSetting>();
+
+    private int FlowCount => Settings.Incomes.Count + Settings.OtherExpenses.Count + (Settings.Rent is null ? 0 : 1)
+        + (Settings.LivingCosts is null ? 0 : 1) + (Settings.NetIncomeFromTaxation ? 1 : 0);
+
+    private bool IsOpen(string key) => _open == key;
+
+    private void Toggle(string key)
+    {
+        _open = _open == key ? null : key;
+        _menu = null;
+    }
+
+    private void ToggleMenu(string menu) => _menu = _menu == menu ? null : menu;
+
+    private string BasicsSummary => string.Join(" · ", new string[]
+    {
+        Summaries.Prices(L, Settings.Inflation),
+        Settings.Currency.ToString(),
+        Summaries.Futures(L, Settings),
+        L["seed {0}", Settings.Scenarios.Seed],
+    });
+
+    private async Task CalculateFromRail()
+    {
+        await Calculation.CalculateOrCancelAsync();
+        if (Calculation.Report is not null && !Calculation.Running && !Calculation.IsStale)
+        {
+            _tab = Tab.Results;
+        }
+    }
+
+    private void StartOver()
+    {
+        if (_startFrom == Start.Example)
+        {
+            Reset();
+        }
+        else
+        {
+            Reset();
+            Settings.Accounts.Clear();
+            Settings.Milestones.Clear();
+            Settings.Rules.Clear();
+            Settings.Withdrawals.Clear();
+            Settings.Homes.Clear();
+            Settings.Incomes.Clear();
+            Settings.OtherExpenses.Clear();
+            Settings.Rent = null;
+            Settings.LivingCosts = null;
+            Settings.NetIncomeFromTaxation = false;
+            Settings.You = new TaxpayerSetting();
+            Settings.Partner = null;
+            Settings.StartingCash = 0m;
+        }
+
+        _startFrom = null;
+        _open = null;
+    }
+
+    private IReadOnlyList<string> PartnerUses =>
+        [.. Settings.Accounts.OfType<PensionAccountSetting>().Where(pension => pension.HeldByPartner).Select(pension => pension.Name)];
+
+    private void AddPartner()
+    {
+        Settings.Partner = new TaxpayerSetting { Incomes = [new IncomeSetting { Amount = 40_000m }] };
+        _open = "partner";
+    }
+
+    private void RemovePartner()
+    {
+        Settings.Partner = null;
+        foreach (var pension in Settings.Accounts.OfType<PensionAccountSetting>())
+        {
+            pension.HeldByPartner = false;
+        }
+    }
+
+    private void Added(string key)
+    {
+        _open = key;
+        _menu = null;
+    }
+
+    private void AddNetSalary()
+    {
+        Settings.NetIncomeFromTaxation = true;
+        if (Settings.You.Incomes.Count == 0)
+        {
+            Settings.You.Incomes.Add(new IncomeSetting { Amount = 50_000m });
+        }
+
+        Added("you");
+    }
+
+    private void AddIncome()
+    {
+        Settings.Incomes.Add(new CashFlowSetting { Name = L["Income"], MonthlyAmount = 500m });
+        Added($"income:{Settings.Incomes.Count - 1}");
+    }
+
+    private void AddRent()
+    {
+        Settings.Rent = new CashFlowSetting { Name = L["Rent"], MonthlyAmount = 1_200m };
+        Added("rent");
+    }
+
+    private void AddLivingCosts()
+    {
+        Settings.LivingCosts = new CashFlowSetting { Name = L["Living costs"], MonthlyAmount = 1_500m };
+        Added("living");
+    }
+
+    private void AddExpense()
+    {
+        Settings.OtherExpenses.Add(new CashFlowSetting { Name = L["Expense"], MonthlyAmount = 100m });
+        Added($"expense:{Settings.OtherExpenses.Count - 1}");
+    }
+
+    private void AddAccount(AccountKind kind)
+    {
+        var text = new PlanText(Settings, L);
+        AccountSetting account = kind switch
+        {
+            AccountKind.Savings => new PotSetting { Id = Settings.NextId("savings"), Name = text.NewName(L["Savings account"]), AssetClass = AssetClass.Savings },
+            AccountKind.Investments => new PotSetting
+            {
+                Id = Settings.NextId("investments"),
+                Name = text.NewName(L["Investments"]),
+                Return = new RateSetting { Minimum = -0.02m, Maximum = 0.10m },
+                AssetClass = AssetClass.Investments,
+            },
+            AccountKind.Loan => new LoanAccountSetting { Id = Settings.NextId("loan"), Name = text.NewName(L["Loan"]), Principal = 10_000m },
+            AccountKind.Debt => new DebtSetting { Id = Settings.NextId("debt"), Name = text.NewName(L["Debt"]), Owed = 5_000m, MonthlyRepayment = 100m },
+            _ => new PensionAccountSetting { Id = Settings.NextId("pension"), Name = text.NewName(L["Pension"]) },
+        };
+        Settings.Accounts.Add(account);
+        Added($"account:{account.Id}");
+    }
+
+    private string AccountIcon(AccountSetting account) => account switch
+    {
+        PotSetting { AssetClass: AssetClass.Investments } => "investments",
+        PotSetting => "savings",
+        LoanAccountSetting => "card",
+        DebtSetting => "debt",
+        _ => "pension",
+    };
+
+    private string AccountTint(AccountSetting account) => account switch
+    {
+        PotSetting { AssetClass: AssetClass.Investments } => "t-mint",
+        PotSetting => "t-sky",
+        LoanAccountSetting or DebtSetting => "t-peach",
+        _ => "t-lav",
+    };
+
+    private IReadOnlyList<(string, bool)> HomePills(HomeSetting home, PurchaseSetting? purchase)
+    {
+        var pills = new List<(string, bool)>
+        {
+            purchase is null ? (L["owned now"], true) : (L["to buy · milestone {0}", Settings.Milestones.IndexOf(purchase) + 1], false),
+        };
+        if (home.IsOwnHome)
+        {
+            pills.Add((L["You live in it"].ToLowerFirst(), true));
+        }
+
+        return pills;
+    }
+
+    private bool HasOwnHome => Settings.Homes.Any(home => home.IsOwnHome) || Purchases.Any(purchase => purchase.Home.IsOwnHome);
+
+    private string MortgageName()
+    {
+        var used = Settings.Accounts.Select(account => account.Name)
+            .Concat(Settings.Homes.SelectMany(home => home.Mortgages).Concat(Purchases.SelectMany(purchase => purchase.Home.Mortgages)).Select(mortgage => mortgage.Name))
+            .ToHashSet();
+        var name = L["Mortgage"].Value;
+        for (var number = 2; used.Contains(name); number++)
+        {
+            name = $"{L["Mortgage"].Value} {number}";
+        }
+
+        return name;
+    }
+
+    private void AddOwnedHome()
+    {
+        var text = new PlanText(Settings, L);
+        Settings.Homes.Add(new HomeSetting
+        {
+            Name = text.NewName(L["House"]),
+            Value = 300_000m,
+            IsOwnHome = !HasOwnHome,
+            YearlyCostShare = 0.01m,
+            Mortgages = [new MortgageSetting { Name = MortgageName(), Principal = 200_000m }],
+        });
+        Added($"home:{Settings.Homes.Count - 1}");
+    }
+
+    private void AddPurchase()
+    {
+        var text = new PlanText(Settings, L);
+        var pot = Settings.Accounts.OfType<PotSetting>().FirstOrDefault();
+        var homeName = text.NewName(L["House"]);
+        var purchase = new PurchaseSetting
+        {
+            Id = Settings.NextId("purchase"),
+            Name = text.NewName(L["{0} bought", homeName]),
+            Home = new HomeSetting
+            {
+                Name = homeName,
+                Value = 350_000m,
+                IsOwnHome = !HasOwnHome,
+                YearlyCostShare = 0.01m,
+                Mortgages = [new MortgageSetting { Name = MortgageName() }],
+            },
+            DownPaymentShare = 0.05m,
+            CostsShare = 0.04m,
+            PaidFromIds = pot is null ? [] : [pot.Id],
+        };
+        Settings.Milestones.Add(purchase);
+        Added($"purchase:{purchase.Id}");
+    }
+
+    private void AddGoal()
+    {
+        var text = new PlanText(Settings, L);
+        var pot = Settings.Accounts.OfType<PotSetting>().FirstOrDefault();
+        var goal = new GoalSetting
+        {
+            Id = Settings.NextId("goal"),
+            Name = text.NewName(L["Savings goal"]),
+            Amount = 20_000m,
+            AccountIds = pot is null ? [] : [pot.Id],
+        };
+        Settings.Milestones.Add(goal);
+        Added($"milestone:{goal.Id}");
+    }
+
+    private void AddSave()
+    {
+        Settings.Rules.Add(new SaveSetting { AccountId = Settings.Accounts.OfType<PotSetting>().FirstOrDefault()?.Id ?? "" });
+        Added($"rule:{Settings.Rules.Count - 1}");
+    }
+
+    private void AddContribution()
+    {
+        Settings.Rules.Add(new ContributeSetting
+        {
+            PensionId = Settings.Accounts.OfType<PensionAccountSetting>().FirstOrDefault()?.Id ?? "",
+            YearlyAmount = Settings.Taxed ? null : 3_000m,
+        });
+        Added($"rule:{Settings.Rules.Count - 1}");
+    }
+
+    private void MoveMilestone(int index, int step) => Swap(Settings.Milestones, index, index + step);
+
+    private void MoveRule(int index, int step)
+    {
+        Swap(Settings.Rules, index, index + step);
+        _open = null;
+    }
+
+    private static void Swap<T>(List<T> items, int first, int second)
+    {
+        if (first >= 0 && second >= 0 && first < items.Count && second < items.Count)
+        {
+            (items[first], items[second]) = (items[second], items[first]);
+        }
+    }
+}

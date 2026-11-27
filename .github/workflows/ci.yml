@@ -23,7 +23,8 @@ jobs:
   build-and-test:
     name: Build & test (${{ matrix.configuration }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The Release job also publishes the site compiled ahead of time, which takes a good few minutes.
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
@@ -34,6 +35,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The SDK is pinned to .NET 10 in global.json. Runner images carry newer SDKs as well, and a newer one builds
+      # a net10.0 project with the WebAssembly tools of its own band (wasm-tools-net10), not the ones installed below.
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -45,6 +48,10 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
+
+      # InterestEngine.Web is published ahead of time (AOT) to WebAssembly, which needs the wasm-tools workload.
+      - name: Install WebAssembly tools
+        run: dotnet workload install wasm-tools
 
       - name: Restore
         run: dotnet restore InterestEngine.slnx
@@ -61,6 +68,12 @@ jobs:
           --results-directory ${{ github.workspace }}/TestResults
           --report-xunit-trx
           --report-xunit-markdown
+
+      # The site is served as the published static files. Publishing trims and compiles ahead of time, which a build
+      # doesn't, so only a publish shows that what gets deployed is sound.
+      - name: Verify the published site
+        if: matrix.configuration == 'Release'
+        run: dotnet publish src/InterestEngine.Web --configuration Release --output published
 
       - name: Publish test summary
         if: ${{ !cancelled() }}

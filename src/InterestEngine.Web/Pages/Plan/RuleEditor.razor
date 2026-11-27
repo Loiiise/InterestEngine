@@ -1,0 +1,77 @@
+@* A choice of where money goes: saving into a pot, or paying into a pension each January. *@
+@inject IStringLocalizer<UiText> L
+
+@switch (Rule)
+{
+    case SaveSetting save:
+        <Field Label="@L["Save into"]" Path="@($"{Path}.AccountId")">
+            <SelectBox T="string" Options="Pots" Value="save.AccountId" ValueChanged="v => Set(() => save.AccountId = v)" />
+        </Field>
+        <Field Label="@L["Share of what's above the reserve"]" Path="@($"{Path}.Share")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="save.Share" ValueChanged="v => Set(() => save.Share = v)" Scale="100" Suffix="%" />
+        </Field>
+        <Field Label="@L["At most, a month"]" Path="@($"{Path}.MonthlyAmount")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal?" Value="save.MonthlyAmount" ValueChanged="v => Set(() => save.MonthlyAmount = v)" Prefix="€" Placeholder="@L["no limit"]" />
+        </Field>
+        <Field Label="@L["Until it holds"]" Path="@($"{Path}.Target")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal?" Value="save.Target" ValueChanged="v => Set(() => save.Target = v)" Prefix="€" Placeholder="@L["no target"]" />
+        </Field>
+        <MomentPicker Moment="save.From" Plan="Plan" Label="@L["From"]" Path="@($"{Path}.From")" Changed="Changed" />
+        <MomentPicker Moment="save.Until" Plan="Plan" Label="@L["Until"]" Path="@($"{Path}.Until")" IsEnd="true" Changed="Changed" />
+        <PotPicker Ids="save.PaidFromIds" Plan="Plan" Label="@L["When cash is short, also from"]" Path="@($"{Path}.PaidFromIds")" Except="@save.AccountId" Changed="Changed" />
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: how the amounts change"]</summary>
+            <div class="editor">
+                <GrowthFields Growth="save.AmountsGrowth" Label="@L["Each year, the amount and target"]" Path="@($"{Path}.AmountsGrowth")" Changed="Changed" />
+            </div>
+        </details>
+        break;
+    case ContributeSetting contribution:
+        <Field Label="@L["Pay into"]" Path="@($"{Path}.PensionId")">
+            <SelectBox T="string" Options="Pensions" Value="contribution.PensionId" ValueChanged="v => Set(() => contribution.PensionId = v)" />
+        </Field>
+        <Field Label="@L["Each year"]" Path="@($"{Path}.YearlyAmount")" Unit="FieldUnit.Money" Hint="@L["Empty: as much as you may with tax back (jaarruimte)."]">
+            <NumberBox TValue="decimal?" Value="contribution.YearlyAmount" ValueChanged="v => Set(() => contribution.YearlyAmount = v)" Prefix="€" Placeholder="@L["as much as you may"]" />
+        </Field>
+        <MomentPicker Moment="contribution.From" Plan="Plan" Label="@L["From"]" Path="@($"{Path}.From")" Changed="Changed" />
+        <MomentPicker Moment="contribution.Until" Plan="Plan" Label="@L["Until"]" Path="@($"{Path}.Until")" IsEnd="true" Changed="Changed" />
+        <PotPicker Ids="contribution.PaidFromIds" Plan="Plan" Label="@L["When cash is short, also from"]" Path="@($"{Path}.PaidFromIds")" Changed="Changed" />
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: how the amount changes"]</summary>
+            <div class="editor">
+                <GrowthFields Growth="contribution.AmountGrowth" Label="@L["Each year, the amount"]" Path="@($"{Path}.AmountGrowth")" Changed="Changed" />
+            </div>
+        </details>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public RuleSetting Rule { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(string, string)> Pots => Choices(Plan.Accounts.OfType<PotSetting>(), (Rule as SaveSetting)?.AccountId);
+
+    private IReadOnlyList<(string, string)> Pensions => Choices(Plan.Accounts.OfType<PensionAccountSetting>(), (Rule as ContributeSetting)?.PensionId);
+
+    private IReadOnlyList<(string, string)> Choices(IEnumerable<AccountSetting> accounts, string? current)
+    {
+        var choices = accounts.Select(account => (account.Id, account.Name)).ToList();
+        if (current is null || !choices.Any(choice => choice.Id == current))
+        {
+            choices.Insert(0, (current ?? "", L["Pick one"]));
+        }
+
+        return choices;
+    }
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

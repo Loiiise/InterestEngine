@@ -1,0 +1,106 @@
+@page "/pension"
+@inherits EnginePageBase<PensionSettings, PensionReport>
+
+<PageTitle>@L["Pension"] · Locorp Interest Engine</PageTitle>
+@{ Check(); }
+
+<section class="page">
+    <PageHeader Icon="pension" Tint="t-lav" Title="@L["Pension"]" Lead="@C["Pension.Lead"]"
+                How="@([C["Pension.How1"], C["Pension.How2"], C["Pension.How3"], C["Pension.How4"]])" />
+    <div class="engine">
+        <CascadingValue Value="IssueSet">
+            <SettingsCard Summary="@Summary" OnReset="Reset">
+                <Essentials>
+                    <Field Label="@L["What you put in each year"]" Path="Contribution" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal" Value="Settings.Contribution" ValueChanged="v => Settings.Contribution = v" Prefix="€" Class="w-sm" />
+                    </Field>
+                    <div class="row2">
+                        <Field Label="@L["Years until you retire"]" Path="AccumulationYears" Unit="FieldUnit.Years">
+                            <NumberBox TValue="int" Value="Settings.AccumulationYears" ValueChanged="v => Settings.AccumulationYears = v" Suffix="@L["years"]" />
+                        </Field>
+                        <Field Label="@L["Years of payouts"]" Path="PayoutYears" Unit="FieldUnit.Years">
+                            <NumberBox TValue="int" Value="Settings.PayoutYears" ValueChanged="v => Settings.PayoutYears = v" Suffix="@L["years"]" />
+                        </Field>
+                    </div>
+                    <Field Label="@L["Your gross income now"]" Path="Salary" Unit="FieldUnit.Money" Hint="@L["You get tax back on what you put in, at your own rate."]">
+                        <NumberBox TValue="decimal" Value="Settings.Salary" ValueChanged="v => Settings.Salary = v" Prefix="€" Suffix="@L["a year"]" Class="w-sm" />
+                    </Field>
+                    <Field Label="@L["Expected return"]" Path="Return" Unit="FieldUnit.Percent" Hint="@L["The same for both: the pension, and investing it yourself."]">
+                        <NumberBox TValue="decimal" Value="Settings.Return.Expected" ValueChanged="v => Settings.Return.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" Class="w-sm" />
+                    </Field>
+                </Essentials>
+                <Advanced>
+                    <Group Title="@L["Ups and downs"]">
+                        <Field Label="@L["The return varies by"]" Path="Return" Unit="FieldUnit.Percent"
+                               Hint="@(Settings.Return.IsFixed ? L["With 0 the return is fixed, and there's one outcome."] : L["So between {0} and {1} a year.", Formats.Percent(Settings.Return.Minimum), Formats.Percent(Settings.Return.Maximum)])">
+                            <NumberBox TValue="decimal" Value="Settings.Return.Variation" ValueChanged="v => Settings.Return.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
+                        </Field>
+                        <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["Prices (inflation)"]">
+                        <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
+                            <RangeBox Rate="Settings.Inflation" Changed="Changed" />
+                        </Field>
+                        <GrowthFields Growth="Settings.ContributionGrowth" Label="@L["Each year, what you put in"]" Path="ContributionGrowth" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["When you retire"]">
+                        <div class="row2">
+                            <Field Label="@L["State pension (AOW)"]" Path="StatePension" Unit="FieldUnit.Money">
+                                <NumberBox TValue="decimal" Value="Settings.StatePension" ValueChanged="v => Settings.StatePension = v" Prefix="€" Suffix="@L["a year"]" />
+                            </Field>
+                            <Field Label="@L["From"]" Path="StatePensionYear" Unit="FieldUnit.Year">
+                                <NumberBox TValue="int?" Value="Settings.StatePensionYear" ValueChanged="v => Settings.StatePensionYear = v" Grouping="false" Placeholder="@Settings.RetirementYear().ToString(CultureInfo.InvariantCulture)" />
+                            </Field>
+                        </div>
+                    </Group>
+                    <Group Title="@L["Taxes"]">
+                        <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@L["Dutch tax treatment"]</Toggle>
+                        @if (Settings.Taxed)
+                        {
+                            <Field Label="@L["Pension built up elsewhere"]" Path="PensionAccrual" Unit="FieldUnit.Money"
+                                   Help="@L["What you build up each year through work (factor A). It lowers how much you may put in with tax back."]">
+                                <NumberBox TValue="decimal" Value="Settings.PensionAccrual" ValueChanged="v => Settings.PensionAccrual = v" Prefix="€" Suffix="@L["a year"]" Class="w-sm" />
+                            </Field>
+                            <IncomeList Incomes="Settings.OtherIncomes" Path="OtherIncomes" AddLabel="@L["+ Add another income"]" Changed="Changed" />
+                        }
+                        <Field Label="@L["Investing it yourself is taxed as"]" Path="AlternativeAssetClass">
+                            <SelectBox T="InterestEngine.Tax.AssetClass" Options="@([(InterestEngine.Tax.AssetClass.Investments, L["Investments"]), (InterestEngine.Tax.AssetClass.Savings, L["Savings"])])"
+                                       Value="Settings.AlternativeAssetClass" ValueChanged="v => Settings.AlternativeAssetClass = v" />
+                        </Field>
+                    </Group>
+                    <Group Title="@L["Details"]">
+                        <Field Label="@L["Already saved"]" Path="StartingCapital" Unit="FieldUnit.Money">
+                            <NumberBox TValue="decimal" Value="Settings.StartingCapital" ValueChanged="v => Settings.StartingCapital = v" Prefix="€" Class="w-sm" />
+                        </Field>
+                        <DetailsFields Settings="Settings" Changed="Changed" />
+                    </Group>
+                </Advanced>
+            </SettingsCard>
+        </CascadingValue>
+
+        <ResultsPanel Calculation="Calculation" Issues="Issues" EmptyTitle="@L["Ready when you are"]" EmptyText="@C["Pension.Empty"]" @bind-Real="Real">
+            <PensionResults Report="context.Report" Real="context.Real" OnTryFutures="TryFutures" />
+        </ResultsPanel>
+    </div>
+</section>
+
+@code {
+    protected override string Key => "pension";
+
+    protected override PensionSettings Example() => new();
+
+    protected override Task<PensionReport> RunAsync(
+        PensionSettings settings, IProgress<RunProgress<PensionReport>> progress, RunnerOptions options, CancellationToken cancellationToken) =>
+        PensionRunner.RunAsync(settings, progress, options, cancellationToken);
+
+    protected override string SnapshotOf(PensionReport report) => report.Snapshot;
+
+    private string Summary => string.Join(" · ", new string[]
+    {
+        Settings.Return.IsFixed ? L["fixed return"] : L["Return varies ± {0}", Formats.Percent(Settings.Return.Variation)],
+        Summaries.Prices(L, Settings.Inflation),
+        L["state pension {0} a year from {1}", Formats.Money(Settings.StatePension, Settings.Currency), Settings.StatePensionYear ?? Settings.RetirementYear()],
+        Settings.Taxed ? L["Dutch taxes"] : L["no taxes"],
+        Summaries.Futures(L, Settings),
+    });
+}

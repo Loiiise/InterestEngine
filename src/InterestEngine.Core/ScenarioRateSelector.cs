@@ -6,6 +6,11 @@ namespace InterestEngine.Core;
 /// midpoints, and <see cref="Core.Scenario.Random"/> random values within each range that move as its
 /// <see cref="Movement"/> describes. A fixed rate is returned as it is.
 /// </summary>
+/// <remarks>
+/// Every path of <see cref="Core.Scenario.Random"/> draws from a source of its own, split off the selector's random
+/// source when the path starts (<see cref="IRandomSource.Split"/>). So the paths of separate calculations, such as the
+/// random runs of a <see cref="ScenarioInterestEngine{TResult}"/>, never share their numbers.
+/// </remarks>
 public sealed class ScenarioRateSelector : IRateSelector
 {
     private readonly IRandomSource _randomSource;
@@ -13,8 +18,8 @@ public sealed class ScenarioRateSelector : IRateSelector
     /// <summary>Creates the selector.</summary>
     /// <param name="scenario">The scenario to follow.</param>
     /// <param name="randomSource">
-    /// The random numbers for <see cref="Core.Scenario.Random"/>; an unseeded <see cref="SystemRandomSource"/> when
-    /// <see langword="null"/>.
+    /// The random numbers for <see cref="Core.Scenario.Random"/>: every path draws from a source split off it. An
+    /// unseeded <see cref="SystemRandomSource"/> when <see langword="null"/>.
     /// </param>
     /// <param name="movement">
     /// How the rates of <see cref="Core.Scenario.Random"/> move from period to period;
@@ -48,10 +53,11 @@ public sealed class ScenarioRateSelector : IRateSelector
             throw new ArgumentOutOfRangeException(nameof(period), period, "The period is not a defined value.");
         }
 
+        // A random path draws from a source of its own, so separate calculations don't share their numbers.
         return Scenario switch
         {
-            Scenario.Random when Movement == RateMovement.Independent => new IndependentPath(_randomSource),
-            Scenario.Random => new MovingPath(_randomSource, Movement, period),
+            Scenario.Random when Movement == RateMovement.Independent => new IndependentPath(_randomSource.Split()),
+            Scenario.Random => new MovingPath(_randomSource.Split(), Movement, period),
             _ => new ChoicePath(Scenario),
         };
     }

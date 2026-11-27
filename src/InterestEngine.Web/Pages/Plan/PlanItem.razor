@@ -1,0 +1,112 @@
+@* One item of the plan: closed it's a name and a one-line summary; open it holds its editor. Removing something that
+   others use asks first, and says what goes with it. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="pitem @(Open ? "open" : null) @(Dashed ? "dashed" : null)">
+    <div class="head" style="display:flex;align-items:center;gap:12px">
+        @if (Order is { } order)
+        {
+            <span class="order">@order</span>
+        }
+        <div class="ic @Tint">@if (Symbol is not null) { @Symbol } else { <Icon Name="@Icon" /> }</div>
+        <div class="main-col">
+            <div class="name">@Name
+                @foreach (var (text, gray) in Pills)
+                {
+                    <span class="pill @(gray ? "gray" : null)">@text</span>
+                }
+            </div>
+            @if (!Open)
+            {
+                <div class="desc">@((MarkupString)Description)</div>
+            }
+        </div>
+        <div class="acts">
+            @if (OnUp.HasDelegate)
+            {
+                <button type="button" title="@L["Move up"]" disabled="@(!CanUp)" @onclick="OnUp">↑</button>
+                <button type="button" title="@L["Move down"]" disabled="@(!CanDown)" @onclick="OnDown">↓</button>
+            }
+            @if (OnToggle.HasDelegate)
+            {
+                <button type="button" title="@(Open ? L["Done"] : L["Edit"])" @onclick="OnToggle">@(Open ? L["Done"] : "✎")</button>
+            }
+            @if (OnRemove.HasDelegate)
+            {
+                <button type="button" class="danger" title="@L["Remove"]" @onclick="AskRemove">✕</button>
+            }
+        </div>
+    </div>
+    @if (_confirming)
+    {
+        <div class="confirm">
+            <span>@L["{0} is used by: {1}. Removing it changes those too.", Name, string.Join(", ", Uses)]</span>
+            <div class="row">
+                <button type="button" class="btn secondary" @onclick="ConfirmRemove">@L["Remove it"]</button>
+                <button type="button" class="btn ghost" @onclick="() => _confirming = false">@L["Keep it"]</button>
+            </div>
+        </div>
+    }
+    @if (Open && ChildContent is not null)
+    {
+        <div class="editor">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "plus";
+
+    /// <summary>A character in place of the icon, such as + for an income.</summary>
+    [Parameter] public string? Symbol { get; set; }
+
+    [Parameter] public string Tint { get; set; } = "t-gray";
+
+    [Parameter] public string Name { get; set; } = "";
+
+    [Parameter] public IReadOnlyList<(string Text, bool Gray)> Pills { get; set; } = [];
+
+    /// <summary>The one-line summary when closed; may hold a little markup.</summary>
+    [Parameter] public string Description { get; set; } = "";
+
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public bool Dashed { get; set; }
+
+    [Parameter] public int? Order { get; set; }
+
+    [Parameter] public bool CanUp { get; set; }
+
+    [Parameter] public bool CanDown { get; set; }
+
+    [Parameter] public EventCallback OnUp { get; set; }
+
+    [Parameter] public EventCallback OnDown { get; set; }
+
+    [Parameter] public EventCallback OnToggle { get; set; }
+
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    /// <summary>What refers to it, in words; removing asks first when there is anything.</summary>
+    [Parameter] public IReadOnlyList<string> Uses { get; set; } = [];
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _confirming;
+
+    private Task AskRemove()
+    {
+        if (Uses.Count == 0)
+        {
+            return OnRemove.InvokeAsync();
+        }
+
+        _confirming = true;
+        return Task.CompletedTask;
+    }
+
+    private Task ConfirmRemove()
+    {
+        _confirming = false;
+        return OnRemove.InvokeAsync();
+    }
+}

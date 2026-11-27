@@ -1,0 +1,105 @@
+@* When something starts or stops: the start, a month of a calendar year, a calendar year, the month a milestone is
+   reached, or never. A milestone's "not before" only offers the milestones before it. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@Label" Path="@Path" Class="@Class">
+    <div class="ig-row">
+        <SelectBox T="MomentKind" Options="Kinds" Value="Moment.Kind" ValueChanged="SetKind" AriaLabel="@Label" />
+        @switch (Moment.Kind)
+        {
+            case MomentKind.Month:
+                <SelectBox T="int" Options="Months" Value="Moment.Month" ValueChanged="v => Set(() => Moment.Month = v)" AriaLabel="@L["Month"]" />
+                <NumberBox TValue="int" Value="Moment.Year" ValueChanged="v => Set(() => Moment.Year = v)" Grouping="false" AriaLabel="@L["Year"]" />
+                break;
+            case MomentKind.Year:
+                <NumberBox TValue="int" Value="Moment.Year" ValueChanged="v => Set(() => Moment.Year = v)" Grouping="false" AriaLabel="@L["Year"]" />
+                break;
+            case MomentKind.Milestone:
+                <SelectBox T="string" Options="MilestoneOptions" Value="@(Moment.MilestoneId ?? "")" ValueChanged="v => Set(() => Moment.MilestoneId = v)" AriaLabel="@L["Milestone"]" />
+                break;
+        }
+    </div>
+</Field>
+
+@code {
+    [Parameter, EditorRequired] public MomentSetting Moment { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter] public string Label { get; set; } = "";
+
+    [Parameter] public string? Path { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>How many milestones, from the first, it may wait for; all of them unless set.</summary>
+    [Parameter] public int? MilestonesBefore { get; set; }
+
+    /// <summary>Whether "never" is a choice: an end can be never, a start can't usefully be.</summary>
+    [Parameter] public bool IsEnd { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<MilestoneSetting> Milestones => [.. Plan.Milestones.Take(MilestonesBefore ?? Plan.Milestones.Count)];
+
+    private IReadOnlyList<(MomentKind, string)> Kinds
+    {
+        get
+        {
+            var kinds = new List<(MomentKind, string)>
+            {
+                (MomentKind.Start, L["The start"]),
+                (MomentKind.Month, L["A specific month"]),
+                (MomentKind.Year, L["A calendar year"]),
+            };
+            if (Milestones.Count > 0 || Moment.Kind == MomentKind.Milestone)
+            {
+                kinds.Add((MomentKind.Milestone, L["A milestone"]));
+            }
+
+            if (IsEnd || Moment.Kind == MomentKind.Never)
+            {
+                kinds.Add((MomentKind.Never, L["Never"]));
+            }
+
+            return kinds;
+        }
+    }
+
+    private IReadOnlyList<(int, string)> Months =>
+        [.. Enumerable.Range(1, 12).Select(month => (month, CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month)))];
+
+    private IReadOnlyList<(string, string)> MilestoneOptions
+    {
+        get
+        {
+            var options = Milestones.Select(milestone => (milestone.Id, milestone.Name)).ToList();
+            if (Moment.MilestoneId is null || !options.Any(option => option.Id == Moment.MilestoneId))
+            {
+                options.Insert(0, (Moment.MilestoneId ?? "", L["Pick a milestone"]));
+            }
+
+            return options;
+        }
+    }
+
+    private Task SetKind(MomentKind kind) => Set(() =>
+    {
+        Moment.Kind = kind;
+        if (kind is MomentKind.Month or MomentKind.Year && Moment.Year < Plan.StartYear)
+        {
+            Moment.Year = Plan.StartYear + 1;
+        }
+
+        if (kind == MomentKind.Milestone && Moment.MilestoneId is null && Milestones.Count > 0)
+        {
+            Moment.MilestoneId = Milestones[0].Id;
+        }
+    });
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

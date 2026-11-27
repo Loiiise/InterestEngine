@@ -1,0 +1,261 @@
+@* What a pension calculation shows: the pot and its payouts in a sentence, four tiles, the pension against investing it
+   yourself, what goes in and out of your pocket, and the year-by-year table. *@
+@using InterestEngine.Pension
+@inject IStringLocalizer<UiText> L
+@inject BrowserStorage Browser
+
+<div class="card summary">
+    <p class="headline">@((MarkupString)Headline)</p>
+    <div class="tiles">
+        <Tile Label="@(Real ? L["Pension pot in {0}, in today's money", Retirement] : L["Pension pot in {0}", Retirement])" Value="@Money(Pot.Mid)"
+              Hint="@PotHint" Spread="@(Ranged ? Pot : null)" />
+        <Tile Label="@L["Payout a year"]" Value="@Money(Report.FirstPayout)"
+              Hint="@(Settings.Taxed ? L["before tax, from {0} · {1} after tax", Retirement, Money(Report.FirstNetPayout)] : L["from {0}", Retirement])" />
+        <Tile Label="@(Advantage.Mid >= 0m ? L["Better off than investing yourself"] : L["Worse off than investing yourself"])" Value="@Money(Math.Abs(Advantage.Mid))"
+              Hint="@AdvantageHint" />
+        @if (Settings.Taxed)
+        {
+            <Tile Label="@L["Tax back while saving"]" Value="@Money(Report.TotalTaxRefunds)" Hint="@L["over {0} years of putting money in", Settings.AccumulationYears]" />
+        }
+    </div>
+</div>
+
+<div class="card chart-card">
+    <div class="card-head">
+        <Seg T="string" Class="tabs" Options="@([("routes", L["Pension or investing yourself"]), ("flows", L["In and out of your pocket"])])" Value="_tab" ValueChanged="v => _tab = v" />
+        <span class="cur">@L["Amounts in {0}", Settings.Currency]</span>
+    </div>
+    @if (_tab == "routes")
+    {
+        <BandChart Spec="RoutesChart" AriaLabel="@L["Pension or investing yourself"]" />
+        <ChartLegend Items="RoutesLegend" />
+        @if (Kind == SpreadKind.Cases)
+        {
+            <CasesNote OnTryFutures="OnTryFutures" />
+        }
+    }
+    else
+    {
+        <BandChart Spec="FlowsChart" AriaLabel="@L["In and out of your pocket"]" />
+        <ChartLegend Items="@([new LegendItem(L["What you put in, after the tax back (out of your pocket)"], "var(--s2)"), new LegendItem(L["Payout after tax (into your pocket)"], "var(--s1)")])" />
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>@L["Year by year"]</h3>
+        <div class="controls">
+            @if (Ranged)
+            {
+                <SelectBox T="PathChoice" Options="PathOptions" Value="Path" ValueChanged="v => _path = v" />
+            }
+            <button type="button" class="btn ghost" @onclick="Download">@L["Download CSV"]</button>
+        </div>
+    </div>
+    <DataTable TRow="PensionPeriodResult" Columns="Columns" Rows="Rows" RowClass="@(r => r.PeriodNumber == Settings.AccumulationYears + 1 ? "mile" : null)" />
+    <div class="table-foot">@L["Amounts in {0}. What you put in comes at the start of a year; payouts and taxes at its end.", Settings.Currency]</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PensionReport Report { get; set; } = null!;
+
+    [Parameter] public bool Real { get; set; }
+
+    /// <summary>Turns random futures on, from the note under a chart without them.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+
+    private string _tab = "routes";
+    private PathChoice _path = PathChoice.Typical;
+
+    private PensionSettings Settings => Report.Settings;
+
+    private bool Ranged => Report.Scenarios.HasRanges;
+
+    private SpreadKind Kind => Spreads.KindOf(Report.Scenarios);
+
+    // The path the table shows: a random future only exists with random futures.
+    private PathChoice Path => Kind != SpreadKind.Futures && _path == PathChoice.Random ? PathChoice.Typical : _path;
+
+    // What the pot holds when the payouts start: at the end of the last year of saving, or what's there already.
+    private Spread Pot => Settings.AccumulationYears == 0
+        ? Spread.Single(Pick(Report.PotAtRetirement).Median)
+        : Spreads.At(Report.Scenarios, PensionReport.Pot, Settings.AccumulationYears, Real);
+
+    private Spread Advantage => Spreads.AtEnd(Report.Scenarios, PensionReport.Advantage, Real);
+
+    private string PotHint => Kind switch
+    {
+        SpreadKind.Futures => L["most likely, when you retire · 8 in 10 futures: {0} – {1}", Short(Pot.Low), Short(Pot.High)],
+        SpreadKind.Cases => L["expected, when you retire · worst to best case: {0} – {1}", Short(Pot.Low), Short(Pot.High)],
+        _ => L["at retirement"],
+    };
+
+    private string AdvantageHint => Kind switch
+    {
+        SpreadKind.Futures => L["most likely, after all taxes · 8 in 10 futures: {0} – {1}", Short(Advantage.Low), Short(Advantage.High)],
+        SpreadKind.Cases => L["expected, after all taxes · worst to best case: {0} – {1}", Short(Advantage.Low), Short(Advantage.High)],
+        _ => L["after all taxes"],
+    };
+
+    private int Retirement => Settings.RetirementYear();
+
+    private Percentiles Pick(AmountPercentiles value) => Paths.Pick(value, Real);
+
+    private decimal V(Amount amount) => Paths.Pick(amount, Real);
+
+    private string Money(decimal amount) => Formats.Money(amount, Settings.Currency);
+
+    private string About(decimal amount) => Formats.About(amount, Settings.Currency);
+
+    private string Short(decimal amount) => Formats.Short(amount, Settings.Currency);
+
+    private string Headline
+    {
+        get
+        {
+            var today = Real ? L[" in today's money"].Value : "";
+            var pot = Pot;
+            var text = Kind switch
+            {
+                SpreadKind.Futures => L["When you retire in {0}, your pension pot would most likely hold about <b>{1}</b>{2}.", Retirement, About(pot.Mid), today].Value,
+                SpreadKind.Cases => L["When you retire in {0}, your pension pot would hold about <b>{1}</b>{2} with the expected return, and between {3} and {4} from the worst to the best case.", Retirement, About(pot.Mid), today, About(pot.Low), About(pot.High)].Value,
+                _ => L["When you retire in {0}, your pension pot would hold about <b>{1}</b>{2}.", Retirement, About(pot.Mid), today].Value,
+            };
+            if (!Real)
+            {
+                text += " " + (Settings.Taxed
+                    ? L["That pays out around {0} a year before tax ({1} after) for {2} years.", About(Report.FirstPayout), About(Report.FirstNetPayout), Settings.PayoutYears].Value
+                    : L["That pays out around {0} a year for {1} years.", About(Report.FirstPayout), Settings.PayoutYears].Value);
+            }
+
+            var advantage = Advantage.Mid;
+            text += " " + (Kind == SpreadKind.Futures
+                ? (advantage >= 0m
+                    ? L["Compared with investing the same money yourself, you'd most likely end up about <b>{0}</b>{1} better off, after all taxes.", About(advantage), today].Value
+                    : L["Investing the same money yourself would most likely leave you about <b>{0}</b>{1} better off, after all taxes.", About(-advantage), today].Value)
+                : (advantage >= 0m
+                    ? L["Compared with investing the same money yourself, you'd end up about <b>{0}</b>{1} better off, after all taxes.", About(advantage), today].Value
+                    : L["Investing the same money yourself would leave you about <b>{0}</b>{1} better off, after all taxes.", About(-advantage), today].Value));
+            return text;
+        }
+    }
+
+    private IReadOnlyList<string> X => [L["Start"], .. Report.Scenarios.Average.Select(r => (Settings.StartYear + r.PeriodNumber - 1).ToString(CultureInfo.InvariantCulture))];
+
+    private ChartSpec RoutesChart
+    {
+        get
+        {
+            var start = Settings.StartingCapital;
+            var pot = Spreads.Of(Report.Scenarios, PensionReport.Pot, Real, start);
+            var alternative = Spreads.Of(Report.Scenarios, PensionReport.Alternative, Real, start);
+            return new ChartSpec
+            {
+                X = X,
+                Bands =
+                [
+                    .. SpreadText.Bands(Kind, pot, "var(--s1)"),
+                    .. Kind == SpreadKind.Futures
+                        ? new[] { new ChartBand([.. alternative.Select(s => s.LikelyLow ?? s.Mid)], [.. alternative.Select(s => s.LikelyHigh ?? s.Mid)], "var(--s2)", "var(--band-outer)") }
+                        : [],
+                ],
+                Lines = [SpreadText.Line(alternative, "var(--s2)", 2), SpreadText.Line(pot, "var(--s1)")],
+                Markers = [new ChartMarker(Settings.AccumulationYears, L["Payouts start ({0})", Retirement])],
+                Axis = Short,
+                TipTitle = index => index == 0 ? L["Start, {0}", Settings.StartYear] : L["End of {0}", Settings.StartYear + index - 1],
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(pot[index].Mid), Kind switch { SpreadKind.Futures => L["Pension pot, most likely"].ToLowerFirst(), SpreadKind.Cases => L["Pension pot, expected"].ToLowerFirst(), _ => L["Pension pot"].ToLowerFirst() }),
+                    .. Kind switch
+                    {
+                        SpreadKind.Futures => new TipRow[] { new("var(--s1)", $"{Short(pot[index].Low)} – {Short(pot[index].High)}", L["wide range"], true) },
+                        SpreadKind.Cases => [new("var(--s1)", $"{Short(pot[index].Low)} – {Short(pot[index].High)}", L["Worst to best case"].ToLowerFirst(), true)],
+                        _ => [],
+                    },
+                    new("var(--s2)", Money(alternative[index].Mid), Kind switch { SpreadKind.Futures => L["Investing yourself, most likely"].ToLowerFirst(), SpreadKind.Cases => L["Investing yourself, expected"].ToLowerFirst(), _ => L["Investing yourself"].ToLowerFirst() }),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<LegendItem> RoutesLegend => Kind switch
+    {
+        SpreadKind.Futures =>
+        [
+            new LegendItem(L["Pension pot, most likely"], "var(--s1)", Line: true),
+            new LegendItem(L["Pension pot: likely and wide range"], "var(--s1)", ".3"),
+            new LegendItem(L["Investing yourself, most likely"], "var(--s2)", Line: true),
+            new LegendItem(L["Investing yourself: likely range"], "var(--s2)", ".25"),
+        ],
+        SpreadKind.Cases =>
+        [
+            new LegendItem(L["Pension pot, expected"], "var(--s1)", Line: true),
+            new LegendItem(L["Pension pot: worst to best case"], "var(--s1)", ".28"),
+            new LegendItem(L["Investing yourself, expected"], "var(--s2)", Line: true),
+        ],
+        _ => [new LegendItem(L["Pension pot"], "var(--s1)", Line: true), new LegendItem(L["Investing yourself"], "var(--s2)", Line: true)],
+    };
+
+    private ChartSpec FlowsChart
+    {
+        get
+        {
+            var path = Report.Scenarios.Average;
+            var paidIn = path.Select(r => -V(r.NetContribution)).ToList();
+            var paidOut = path.Select(r => V(r.NetPayout)).ToList();
+            return new ChartSpec
+            {
+                X = [.. path.Select(r => (Settings.StartYear + r.PeriodNumber - 1).ToString(CultureInfo.InvariantCulture))],
+                Stacks = [new ChartStack(paidIn, "var(--s2)"), new ChartStack(paidOut, "var(--s1)")],
+                Axis = Short,
+                TipTitle = index => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture),
+                Tip = index =>
+                [
+                    new("var(--s2)", Money(paidIn[index]), L["put in, after the tax back"], true),
+                    new("var(--s1)", Money(paidOut[index]), L["payout after tax"], true),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<(PathChoice, string)> PathOptions =>
+    [
+        (PathChoice.Typical, L["Typical: the middle return every year"]),
+        (PathChoice.Worst, L["The worst return every year"]),
+        (PathChoice.Best, L["The best return every year"]),
+        .. Kind == SpreadKind.Futures ? new[] { (PathChoice.Random, L["One random future"].Value) } : [],
+    ];
+
+    private IReadOnlyList<PensionPeriodResult> Rows => Paths.Of(Report.Scenarios, Path);
+
+    private IReadOnlyList<TableColumn<PensionPeriodResult>> Columns
+    {
+        get
+        {
+            var columns = new List<TableColumn<PensionPeriodResult>>
+            {
+                new(L["Year"], r => (Settings.StartYear + r.PeriodNumber - 1).ToString(CultureInfo.InvariantCulture)),
+                new(L["Put in"], r => Money(V(r.Contribution)), r => V(r.Contribution)),
+            };
+            if (Settings.Taxed)
+            {
+                columns.Add(new(L["Tax back"], r => Money(V(r.TaxRefund)), r => V(r.TaxRefund)));
+            }
+
+            columns.Add(new(L["Return"], r => Money(V(r.Interest)), r => V(r.Interest)) { Negative = r => r.Interest.Nominal < 0m });
+            columns.Add(new(L["Payout"], r => Money(V(r.Payout)), r => V(r.Payout)));
+            if (Settings.Taxed)
+            {
+                columns.Add(new(L["Tax on it"], r => Money(V(r.PayoutTax)), r => V(r.PayoutTax)));
+                columns.Add(new(L["Net payout"], r => Money(V(r.NetPayout)), r => V(r.NetPayout)));
+            }
+
+            columns.Add(new(L["Pension pot"], r => Money(V(r.ClosingBalance)), r => V(r.ClosingBalance)));
+            columns.Add(new(L["Investing yourself"], r => Money(V(r.Alternative.ClosingBalance)), r => V(r.Alternative.ClosingBalance)));
+            columns.Add(new(L["Difference"], r => Money(V(r.Advantage)), r => V(r.Advantage)) { Negative = r => r.Advantage.Nominal < 0m });
+            return columns;
+        }
+    }
+
+    private void Download() => Browser.SaveFile("pension.csv", Csv.Of(Columns, Rows), "text/csv");
+}

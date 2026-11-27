@@ -1,0 +1,323 @@
+@* What a plan's calculation shows: when the milestones come and what the household ends up with, in a sentence and in
+   tiles; net worth in bands with the milestones marked; what it's made of and the money in and out along the typical
+   path; and a year-by-year table with a column per account. *@
+@using InterestEngine.Plan
+@inject IStringLocalizer<UiText> L
+@inject BrowserStorage Browser
+
+<div class="card summary">
+    <p class="headline">@((MarkupString)Headline)</p>
+    <div class="tiles">
+        <Tile Label="@(Real ? L["Net worth in {0}, in today's money", EndYear] : L["Net worth in {0}", EndYear])" Value="@Money(FinalWorth.Mid)"
+              Hint="@SpreadHint(FinalWorth)" Spread="@(Ranged ? FinalWorth : null)" />
+        @foreach (var outcome in Report.Milestones.Take(3))
+        {
+            @if (Kind == SpreadKind.Futures)
+            {
+                <Tile Label="@outcome.Name" Value="@Formats.Percent(outcome.Share, 0)" Unit="@L["of futures"]"
+                      Hint="@(outcome.Month is { } month ? L["most likely in {0}", When(month.Median)] : L["Not within the plan"].ToLowerFirst())" />
+            }
+            else
+            {
+                <Tile Label="@outcome.Name" Value="@(outcome.Month is { } month ? When(month.Median) : L["Not within the plan"])" Hint="@MilestoneHint(outcome)" />
+            }
+        }
+        @if (Settings.Taxed)
+        {
+            <Tile Label="@L["Taxes over {0} years", Settings.Years]" Value="@Money(Taxes.Mid)" Hint="@SpreadHint(Taxes)" />
+        }
+    </div>
+</div>
+
+<div class="card chart-card">
+    <div class="card-head">
+        <Seg T="string" Class="tabs" Options="@([("worth", L["Net worth"]), ("parts", L["What it's made of"]), ("flows", L["Money in and out"])])" Value="_tab" ValueChanged="v => _tab = v" />
+        <span class="cur">@L["Amounts in {0}", Settings.Currency]</span>
+    </div>
+    @switch (_tab)
+    {
+        case "parts":
+            <BandChart Spec="PartsChart" AriaLabel="@L["What it's made of"]" />
+            <ChartLegend Items="@([.. Parts.Select(part => new LegendItem(part.Label, part.Color)), new LegendItem(L["Net worth"], "var(--ink)", Line: true)])" />
+            <div class="table-foot">@L["The typical path: the middle of every range, every month. A band can't be split into parts."]</div>
+            break;
+        case "flows":
+            <BandChart Spec="FlowsChart" AriaLabel="@L["Money in and out"]" />
+            <ChartLegend Items="@([new LegendItem(L["Income"], "var(--s1)"), new LegendItem(L["Spending (with buying costs)"], "var(--s2)"), new LegendItem(L["Taxes (tax back above zero)"], "var(--s3)")])" />
+            <div class="table-foot">@L["The typical path: the middle of every range, every month."]</div>
+            break;
+        default:
+            <BandChart Spec="WorthChart" AriaLabel="@L["Net worth"]" />
+            <ChartLegend Items="@([new LegendItem(Kind switch { SpreadKind.Futures => L["Most likely net worth"], SpreadKind.Cases => L["Expected net worth"], _ => L["Net worth"] }, "var(--chart-accent)", Line: true), .. SpreadText.Legend(L, Kind, "var(--chart-accent)")])" />
+            @if (Kind == SpreadKind.Cases)
+            {
+                <CasesNote OnTryFutures="OnTryFutures" />
+            }
+            break;
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>@L["Year by year"]</h3>
+        <div class="controls">
+            @if (Ranged)
+            {
+                <SelectBox T="PathChoice" Options="PathOptions" Value="Path" ValueChanged="v => _path = v" />
+            }
+            <button type="button" class="btn ghost" @onclick="Download">@L["Download CSV"]</button>
+        </div>
+    </div>
+    <DataTable TRow="PlanPeriodResult" Columns="Columns" Rows="Rows" RowClass="@(r => r.Milestones.Count > 0 ? "mile" : null)" />
+    <div class="table-foot">@(Real ? L["Amounts in {0}, in today's money. Accounts below zero are debts.", Settings.Currency] : L["Amounts in {0}. Accounts below zero are debts.", Settings.Currency])</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PlanReport Report { get; set; } = null!;
+
+    [Parameter] public bool Real { get; set; }
+
+    /// <summary>Turns random futures on, from the note under a chart without them.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+
+    private string _tab = "worth";
+    private PathChoice _path = PathChoice.Typical;
+
+    private PlanSettings Settings => Report.Settings;
+
+    private bool Ranged => Report.Scenarios.HasRanges;
+
+    private SpreadKind Kind => Spreads.KindOf(Report.Scenarios);
+
+    // The path the table shows: a random future only exists with random futures.
+    private PathChoice Path => Kind != SpreadKind.Futures && _path == PathChoice.Random ? PathChoice.Typical : _path;
+
+    private Spread FinalWorth => Spreads.AtEnd(Report.Scenarios, PlanReport.NetWorth, Real);
+
+    // All taxes over the plan: across the futures, or the expected case between the sums of the worst and best case.
+    private Spread Taxes => Kind == SpreadKind.Futures
+        ? Spread.Of(Pick(Report.TotalTaxes))
+        : Spreads.OfCases(Report.Scenarios, Pick(Report.TotalTaxes).Median, path => path.Sum(result => V(result.Taxes)));
+
+    // When the worst and the best case reach a milestone: "in March 2031", or not within the plan.
+    private string WhenIn(IReadOnlyList<PlanPeriodResult>? path, string milestoneId) =>
+        path is not null && Report.MonthReached(path, milestoneId) is { } month ? L["in {0}", When(month)] : L["Not within the plan"].ToLowerFirst();
+
+    private string MilestoneHint(MilestoneOutcome outcome) => Kind == SpreadKind.Cases
+        ? L["expected · with the worst rates {0}, with the best {1}", WhenIn(Report.Scenarios.Minimum, outcome.Id), WhenIn(Report.Scenarios.Maximum, outcome.Id)]
+        : L["with the rates staying the same"];
+
+    private int EndYear => Settings.StartYear + Settings.Years - 1;
+
+    private Percentiles Pick(AmountPercentiles value) => Paths.Pick(value, Real);
+
+    private decimal V(Amount amount) => Paths.Pick(amount, Real);
+
+    private string Money(decimal amount) => Formats.Money(amount, Settings.Currency);
+
+    private string Short(decimal amount) => Formats.Short(amount, Settings.Currency);
+
+    private string When(decimal month) => Formats.Month(Settings.StartYear, Math.Max(1, (int)Math.Round(month)));
+
+    private string SpreadHint(Spread value) => SpreadText.Hint(L, Kind, value, Short, L["with the rates staying the same"]);
+
+    private string Headline
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (Report.Milestones.Count > 0)
+            {
+                var last = Report.Milestones[^1];
+                var name = PlanText.Html(last.Name);
+                if (last.Month is not { } month)
+                {
+                    parts.Add(Kind switch
+                    {
+                        SpreadKind.Futures => L["In none of the futures do you reach {0} within the plan.", name],
+                        SpreadKind.Cases => L["With the expected rates you don't reach {0} within the plan.", name],
+                        _ => L["You don't reach {0} within the plan.", name],
+                    });
+                }
+                else if (Kind == SpreadKind.None)
+                {
+                    parts.Add(L["You reach {0} in <b>{1}</b>.", name, When(month.Median)]);
+                }
+                else if (Kind == SpreadKind.Cases)
+                {
+                    parts.Add(L["You reach {0} in <b>{1}</b> with the expected rates; with the worst rates every year {2}, and with the best {3}.", name, When(month.Median), WhenIn(Report.Scenarios.Minimum, last.Id), WhenIn(Report.Scenarios.Maximum, last.Id)]);
+                }
+                else
+                {
+                    var share = last.Share == 1m ? L["In every future we tried"].Value : L["In {0} of the futures", Formats.Percent(last.Share, 0)].Value;
+                    parts.Add(L["{0}, you reach {1}, most likely around <b>{2}</b>.", share, name, When(month.Median)]);
+                }
+            }
+
+            var worth = FinalWorth;
+            var today = Real ? L[" in today's money"].Value : "";
+            parts.Add(Kind switch
+            {
+                SpreadKind.Futures => L["After {0} years your net worth is most likely about <b>{1}</b>{2}, and in 8 out of 10 futures between {3} and {4}.", Settings.Years, Formats.About(worth.Mid, Settings.Currency), today, Formats.About(worth.Low, Settings.Currency), Formats.About(worth.High, Settings.Currency)],
+                SpreadKind.Cases => L["After {0} years your net worth is about <b>{1}</b>{2} with the expected rates, and between {3} and {4} from the worst to the best case.", Settings.Years, Formats.About(worth.Mid, Settings.Currency), today, Formats.About(worth.Low, Settings.Currency), Formats.About(worth.High, Settings.Currency)],
+                _ => L["After {0} years your net worth is about <b>{1}</b>{2}.", Settings.Years, Formats.About(worth.Mid, Settings.Currency), today],
+            });
+            return string.Join(" ", parts);
+        }
+    }
+
+    private IReadOnlyList<int> Points => Report.Scenarios.RecordedPeriods;
+
+    private bool Monthly => Points.Count > Settings.Years;
+
+    private ChartSpec WorthChart
+    {
+        get
+        {
+            var spreads = Spreads.Of(Report.Scenarios, PlanReport.NetWorth, Real, Settings.StartingCash);
+            var markers = Report.Milestones
+                .Where(outcome => outcome.Month is not null)
+                .Select(outcome =>
+                {
+                    var month = (int)Math.Round(outcome.Month!.Value.Median);
+                    var index = Points.ToList().FindIndex(period => period >= month);
+                    return new ChartMarker(index + 1, outcome.Name);
+                })
+                .Where(marker => marker.Index > 0)
+                .GroupBy(marker => marker.Index)
+                .Select(group => new ChartMarker(group.Key, string.Join(", ", group.Select(marker => marker.Label))))
+                .ToList();
+            return new ChartSpec
+            {
+                X = [L["Start"], .. Points.Select(period => Monthly && period % 12 != 0 ? "" : Paths.YearOf(Settings.StartYear, period, Period.Month).ToString(CultureInfo.InvariantCulture))],
+                XEvery = Monthly ? 12 : null,
+                Bands = SpreadText.Bands(Kind, spreads, "var(--chart-accent)"),
+                Lines = [SpreadText.Line(spreads, "var(--chart-accent)")],
+                Markers = markers,
+                Axis = Short,
+                TipTitle = index => index == 0 ? L["Start, {0}", Settings.StartYear] : Monthly ? Formats.ShortMonth(Settings.StartYear, Points[index - 1]) : L["End of {0}", Paths.YearOf(Settings.StartYear, Points[index - 1], Period.Month)],
+                Tip = index =>
+                [
+                    new("var(--chart-accent)", Money(spreads[index].Mid), Kind switch { SpreadKind.Futures => L["Most likely net worth"].ToLowerFirst(), SpreadKind.Cases => L["Expected net worth"].ToLowerFirst(), _ => L["Net worth"].ToLowerFirst() }),
+                    .. SpreadText.RangeRows(L, Kind, spreads[index], "var(--chart-accent)", Short),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<PlanPeriodResult> Years => ScenarioReport<PlanPeriodResult>.Yearly(Report.Scenarios.Average, Period.Month);
+
+    private sealed record Part(string Label, string Color, Func<PlanPeriodResult, decimal> Value);
+
+    // Net worth taken apart: what the household has, and what it owes below zero.
+    private IReadOnlyList<Part> Parts =>
+    [
+        new(L["Cash and savings"], "var(--s1)", r => V(r.Cash.ClosingBalance) + r.Accounts.Where(a => a.Account is PotAccount).Sum(a => Math.Max(0m, V(a.ClosingBalance)))),
+        new(L["Pensions"], "var(--s3)", r => r.Accounts.Where(a => a.Account is PensionAccount).Sum(a => V(a.ClosingBalance))),
+        new(L["Homes"], "var(--s4)", r => V(r.HomeValue)),
+        new(L["Debts"], "var(--s5)", r => r.Accounts.Where(a => a.Account is LoanAccount or MortgageAccount).Sum(a => V(a.ClosingBalance))
+            + r.Accounts.Where(a => a.Account is PotAccount).Sum(a => Math.Min(0m, V(a.ClosingBalance)))),
+    ];
+
+    private ChartSpec PartsChart
+    {
+        get
+        {
+            var years = Years;
+            var parts = Parts;
+            var values = parts.Select(part => years.Select(part.Value).ToList()).ToList();
+            var worth = years.Select(year => (decimal?)V(year.ClosingBalance)).ToList();
+            return new ChartSpec
+            {
+                X = [.. years.Select((_, index) => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture))],
+                Stacks = [.. parts.Select((part, index) => new ChartStack(values[index], part.Color))],
+                Lines = [new ChartLine(worth, "var(--ink)")],
+                Axis = Short,
+                TipTitle = index => L["End of {0}", Settings.StartYear + index],
+                Tip = index =>
+                [
+                    .. parts.Select((part, at) => new TipRow(part.Color, Money(values[at][index]), part.Label.ToLower(CultureInfo.CurrentCulture), true)),
+                    new("var(--ink)", Money(worth[index] ?? 0m), L["Net worth"].ToLowerFirst()),
+                ],
+            };
+        }
+    }
+
+    private ChartSpec FlowsChart
+    {
+        get
+        {
+            var years = Years;
+            var income = years.Select(year => V(year.Income)).ToList();
+            var spending = years.Select(year => -V(year.Expenses)).ToList();
+            var taxes = years.Select(year => -V(year.Taxes)).ToList();
+            return new ChartSpec
+            {
+                X = [.. years.Select((_, index) => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture))],
+                Stacks = [new ChartStack(income, "var(--s1)"), new ChartStack(spending, "var(--s2)"), new ChartStack(taxes, "var(--s3)")],
+                Axis = Short,
+                TipTitle = index => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture),
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(income[index]), L["Income"].ToLowerFirst(), true),
+                    new("var(--s2)", Money(spending[index]), L["Spending"].ToLowerFirst(), true),
+                    new("var(--s3)", Money(taxes[index]), taxes[index] > 0m ? L["Tax back"].ToLowerFirst() : L["Taxes"].ToLowerFirst(), true),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<(PathChoice, string)> PathOptions =>
+    [
+        (PathChoice.Typical, L["Typical: middle rates every year"]),
+        (PathChoice.Worst, L["The worst rates every year"]),
+        (PathChoice.Best, L["The best rates every year"]),
+        .. Kind == SpreadKind.Futures ? new[] { (PathChoice.Random, L["One random future"].Value) } : [],
+    ];
+
+    private IReadOnlyList<PlanPeriodResult> Rows => ScenarioReport<PlanPeriodResult>.Yearly(Paths.Of(Report.Scenarios, Path), Period.Month);
+
+    private IReadOnlyList<TableColumn<PlanPeriodResult>> Columns
+    {
+        get
+        {
+            var columns = new List<TableColumn<PlanPeriodResult>>
+            {
+                new(L["Year"], r => Paths.YearOf(Settings.StartYear, r.PeriodNumber, Period.Month).ToString(CultureInfo.InvariantCulture))
+                {
+                    Sticky = true,
+                    Tag = r => r.Milestones.Count > 0 ? string.Join(", ", r.Milestones.Select(milestone => milestone.Name)) : null,
+                },
+                new(L["Income"], r => Money(V(r.Income)), r => V(r.Income)),
+                new(L["Spending"], r => Money(V(r.Expenses)), r => V(r.Expenses)),
+            };
+            if (Settings.Taxed)
+            {
+                columns.Add(new(L["Taxes"], r => Money(V(r.Taxes)), r => V(r.Taxes)) { Negative = r => r.Taxes.Nominal < 0m });
+            }
+
+            columns.Add(new(L["Return"], r => Money(V(r.Interest)), r => V(r.Interest)) { Negative = r => r.Interest.Nominal < 0m });
+            columns.Add(new(L["Net worth"], r => Money(V(r.ClosingBalance)), r => V(r.ClosingBalance)) { Negative = r => r.ClosingBalance.Nominal < 0m });
+            columns.Add(new(L["Cash"], r => Money(V(r.Cash.ClosingBalance)), r => V(r.Cash.ClosingBalance)) { Negative = r => r.Cash.ClosingBalance.Nominal < 0m });
+            if (Report.Scenarios.Average.Count > 0)
+            {
+                foreach (var account in Report.Scenarios.Average[0].Accounts.Select(result => result.Account))
+                {
+                    columns.Add(new(account.Name, r => Money(V(r.Accounts[account].ClosingBalance)), r => V(r.Accounts[account].ClosingBalance))
+                    {
+                        Negative = r => r.Accounts[account].ClosingBalance.Nominal < 0m,
+                    });
+                }
+            }
+
+            if (Settings.Homes.Count > 0 || Settings.Milestones.OfType<PurchaseSetting>().Any())
+            {
+                columns.Add(new(L["Homes"], r => Money(V(r.HomeValue)), r => V(r.HomeValue)));
+            }
+
+            return columns;
+        }
+    }
+
+    private void Download() => Browser.SaveFile("plan.csv", Csv.Of(Columns, Rows), "text/csv");
+}

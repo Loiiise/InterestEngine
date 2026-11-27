@@ -1,0 +1,16 @@
+@* One of the four promises on the main page. *@
+<div class="pillar">
+    <div class="pi @Tint"><Icon Name="@Icon" /></div>
+    <h3>@Title</h3>
+    <p>@Text</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Tint { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+}

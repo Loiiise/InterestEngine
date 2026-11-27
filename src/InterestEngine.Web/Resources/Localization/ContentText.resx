@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Credit" xml:space="preserve">
+    <value>This tool was made by Locorp. If you have any questions about how it works, or want any other custom built software: you'll find more (contact) information on &lt;a href="https://locorp.nl" target="_blank" rel="noopener"&gt;Locorp.nl&lt;/a&gt; ;)</value>
+  </data>
+  <data name="Disclaimer" xml:space="preserve">
+    <value>This tool was merely created because I found it interesting to speculate about these numbers. Don't consider it financial advice or any guarantee or indication of what the actual future might look like.</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>What could your money do over the years?</value>
+  </data>
+  <data name="Home.Lead" xml:space="preserve">
+    <value>Play with savings, mortgages, pensions and loans, and see how they could turn out: in a good run of years, a bad one, and everything in between. It's all worked out right here in your browser, so nothing you type ever leaves your device.</value>
+  </data>
+  <data name="Home.StartSavings" xml:space="preserve">
+    <value>Start with your savings</value>
+  </data>
+  <data name="Home.PlanHousehold" xml:space="preserve">
+    <value>Plan your household</value>
+  </data>
+  <data name="Home.ViewCode" xml:space="preserve">
+    <value>View the code on GitHub</value>
+  </data>
+  <data name="Home.Device.Title" xml:space="preserve">
+    <value>Stays on your device</value>
+  </data>
+  <data name="Home.Device.Text" xml:space="preserve">
+    <value>Everything is worked out right here in your browser. Nothing you type is sent anywhere, and there's no account to make.</value>
+  </data>
+  <data name="Home.Ranges.Title" xml:space="preserve">
+    <value>Good years and bad years</value>
+  </data>
+  <data name="Home.Ranges.Text" xml:space="preserve">
+    <value>Nobody knows what interest rates and prices will do. So instead of one answer, you see what to expect, and how good or bad it could get.</value>
+  </data>
+  <data name="Home.Taxes.Title" xml:space="preserve">
+    <value>Dutch taxes included</value>
+  </data>
+  <data name="Home.Taxes.Text" xml:space="preserve">
+    <value>Tax back on your mortgage interest, tax on savings and investments (box 3), and the rules for private pensions, with this year's figures.</value>
+  </data>
+  <data name="Home.Today.Title" xml:space="preserve">
+    <value>In today's money</value>
+  </data>
+  <data name="Home.Today.Text" xml:space="preserve">
+    <value>A hundred euros in thirty years buys a lot less than today. One switch shows every amount as what it's worth now.</value>
+  </data>
+  <data name="Home.WhatYouCan" xml:space="preserve">
+    <value>What you can work out</value>
+  </data>
+  <data name="Home.Compound.Text" xml:space="preserve">
+    <value>Put money aside every month and see how it grows, as the interest you earn starts earning interest too.</value>
+  </data>
+  <data name="Home.Compound.Open" xml:space="preserve">
+    <value>Work out your savings →</value>
+  </data>
+  <data name="Home.Mortgage.Text" xml:space="preserve">
+    <value>See what you pay each month, what you get back from the tax office, and how much of your home is really yours as the years go by.</value>
+  </data>
+  <data name="Home.Mortgage.Open" xml:space="preserve">
+    <value>Work out a mortgage →</value>
+  </data>
+  <data name="Home.Pension.Text" xml:space="preserve">
+    <value>Wondering whether a private pension (&lt;i&gt;lijfrente&lt;/i&gt;) is worth it? Compare it with investing the same money yourself.</value>
+  </data>
+  <data name="Home.Pension.Open" xml:space="preserve">
+    <value>Compare pension saving →</value>
+  </data>
+  <data name="Home.Loan.Text" xml:space="preserve">
+    <value>Borrowing for a car or a new kitchen? See what you pay each month and what the loan costs you in total.</value>
+  </data>
+  <data name="Home.Loan.Open" xml:space="preserve">
+    <value>Work out a loan →</value>
+  </data>
+  <data name="Home.Plan.Title" xml:space="preserve">
+    <value>Plan: your whole household</value>
+  </data>
+  <data name="Home.Plan.Text" xml:space="preserve">
+    <value>Put it all together, month by month: income and spending, savings, loans, a pension and buying a home. Set goals like “buy a house once we've saved €50,000” and see when you'd get there, and how sure that is.</value>
+  </data>
+  <data name="Home.Plan.Open" xml:space="preserve">
+    <value>Build a plan →</value>
+  </data>
+  <data name="Home.Range.Title" xml:space="preserve">
+    <value>Why a range instead of one number?</value>
+  </data>
+  <data name="Home.Range.Text1" xml:space="preserve">
+    <value>Nobody knows what interest rates and prices will do in the years ahead. So you set a range, and Interest Engine works out the middle of it, and the worst and the best case: every rate at the edge of its range, every single year.</value>
+  </data>
+  <data name="Home.Range.Text2" xml:space="preserve">
+    <value>Real years go up and down, so those edges are hardly ever reached. Turn on random futures to try a thousand of them, each with rates rising and falling a little differently, and you see the most likely outcome and the range most futures end up in. The wider it is, the less anyone can say for sure.</value>
+  </data>
+  <data name="Home.Open.Title" xml:space="preserve">
+    <value>Free, open, and yours to run</value>
+  </data>
+  <data name="Home.Open.Text1" xml:space="preserve">
+    <value>All the code behind this site is public on &lt;a href="https://github.com/Loiiise/InterestEngine" target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;, so anyone can check exactly how the numbers are worked out.</value>
+  </data>
+  <data name="Home.Open.Text2" xml:space="preserve">
+    <value>Big calculations, like a household plan with thousands of futures, take a while in a browser, and longer on a phone. On your own computer they run up to twice as fast, without the browser's limits.</value>
+  </data>
+  <data name="Home.Open.Fold" xml:space="preserve">
+    <value>Know your way around a terminal? Run it yourself</value>
+  </data>
+  <data name="Home.Open.Need" xml:space="preserve">
+    <value>You'll need the .NET 10 SDK. Then start from the example in &lt;code&gt;docs/README.md&lt;/code&gt;.</value>
+  </data>
+  <data name="Home.Coming.Title" xml:space="preserve">
+    <value>Coming up</value>
+  </data>
+  <data name="Home.Coming.History" xml:space="preserve">
+    <value>&lt;b&gt;Real history:&lt;/b&gt; interest rates, returns and inflation from the past, to base your assumptions on.</value>
+  </data>
+  <data name="Home.Coming.Currencies" xml:space="preserve">
+    <value>&lt;b&gt;More currencies:&lt;/b&gt; every amount already shows its currency; converting between them comes later.</value>
+  </data>
+  <data name="Home.Coming.Files" xml:space="preserve">
+    <value>&lt;b&gt;Save and load your settings:&lt;/b&gt; keep a plan in a file, share it, or pick it up again later.</value>
+  </data>
+  <data name="Home.Coming.Taxes" xml:space="preserve">
+    <value>&lt;b&gt;Your own tax rules:&lt;/b&gt; change the tax figures instead of using this year's Dutch ones.</value>
+  </data>
+  <data name="Home.Coming.Selling" xml:space="preserve">
+    <value>&lt;b&gt;Selling a home&lt;/b&gt; in a plan.</value>
+  </data>
+  <data name="Home.Story.Title" xml:space="preserve">
+    <value>Why I built this</value>
+  </data>
+  <data name="Home.Story.Text1" xml:space="preserve">
+    <value>I've always found it interesting to speculate about numbers like these. What does saving a little more each month do over thirty years? Is a private pension really worth it? What happens to a mortgage when the rate goes up after ten years?</value>
+  </data>
+  <data name="Home.Story.Text2" xml:space="preserve">
+    <value>Interest Engine started as a few small calculations and grew into something that can work out a whole household, taxes included. It's a hobby project, built in my spare time. You'll find my other projects on &lt;a href="https://locorp.nl" target="_blank" rel="noopener"&gt;locorp.nl&lt;/a&gt;.</value>
+  </data>
+  <data name="Compound.Lead" xml:space="preserve">
+    <value>See how your savings or investments could grow over the years, as the interest you earn starts earning interest too.</value>
+  </data>
+  <data name="Compound.How1" xml:space="preserve">
+    <value>Every month your money earns interest. The month after, you also earn interest on that interest. Over many years, that's what makes savings grow faster and faster.</value>
+  </data>
+  <data name="Compound.How2" xml:space="preserve">
+    <value>What you add each month can rise along with prices every year, so it keeps the same value.</value>
+  </data>
+  <data name="Compound.How3" xml:space="preserve">
+    <value>Nobody knows what returns will be. So you see the expected return, and the worst and best case. Random futures, under Advanced settings, try 1,000 paths of ups and downs and show you what's likely.</value>
+  </data>
+  <data name="Compound.How4" xml:space="preserve">
+    <value>Under Advanced settings you can include the Dutch tax on savings and investments (box 3).</value>
+  </data>
+  <data name="Compound.Empty" xml:space="preserve">
+    <value>Fill in your situation on the left and press &lt;b&gt;Calculate&lt;/b&gt;. You'll see what your savings could grow to, how much of it is interest, and how good or bad it could turn out.</value>
+  </data>
+  <data name="Mortgage.Lead" xml:space="preserve">
+    <value>See what a mortgage costs you each month, what you get back from the tax office, and how much of your home is yours as the years go by.</value>
+  </data>
+  <data name="Mortgage.How1" xml:space="preserve">
+    <value>Each month you pay interest on what you still owe, plus a part of the loan itself. With an annuity (&lt;i&gt;annuïteit&lt;/i&gt;) that adds up to the same payment every month. With linear (&lt;i&gt;lineair&lt;/i&gt;) you pay off the same part each month, so your payments start higher and go down.</value>
+  </data>
+  <data name="Mortgage.How2" xml:space="preserve">
+    <value>Your rate is fixed for a while (&lt;i&gt;rentevaste periode&lt;/i&gt;). After that you get the rate of that moment (&lt;i&gt;vervolgrente&lt;/i&gt;), which nobody knows yet, so you see the middle, the lowest and the highest rate of your range, or 1,000 random futures if you turn them on.</value>
+  </data>
+  <data name="Mortgage.How3" xml:space="preserve">
+    <value>In the Netherlands you can deduct mortgage interest from your income (&lt;i&gt;hypotheekrenteaftrek&lt;/i&gt;), minus a small addition for owning your home (&lt;i&gt;eigenwoningforfait&lt;/i&gt;). What that saves you comes back once a year.</value>
+  </data>
+  <data name="Mortgage.How4" xml:space="preserve">
+    <value>Your home's value rises with prices, so the part that's yours (&lt;i&gt;overwaarde&lt;/i&gt;) grows as you pay off the loan.</value>
+  </data>
+  <data name="Mortgage.Empty" xml:space="preserve">
+    <value>Fill in your situation on the left and press &lt;b&gt;Calculate&lt;/b&gt;. You'll see your monthly payments, what you get back from taxes, the interest you pay in total, and how much of your home is yours over time.</value>
+  </data>
+  <data name="Pension.Lead" xml:space="preserve">
+    <value>Find out what saving in a private pension (&lt;i&gt;lijfrente&lt;/i&gt;) could give you once you retire, compared with investing the same money yourself.</value>
+  </data>
+  <data name="Pension.How1" xml:space="preserve">
+    <value>With a private pension (&lt;i&gt;lijfrente&lt;/i&gt;) you can deduct what you put in from your income, so you get tax back now. Later, the payouts are taxed as income.</value>
+  </data>
+  <data name="Pension.How2" xml:space="preserve">
+    <value>We compare it with doing it yourself: investing the same money after tax, and paying the yearly tax on savings and investments (box 3).</value>
+  </data>
+  <data name="Pension.How3" xml:space="preserve">
+    <value>Both grow with the same returns, so the difference comes down to the taxes.</value>
+  </data>
+  <data name="Pension.How4" xml:space="preserve">
+    <value>Once you retire, the pension pays out a yearly amount, worked out again every year, until it's empty.</value>
+  </data>
+  <data name="Pension.Empty" xml:space="preserve">
+    <value>Fill in your situation on the left and press &lt;b&gt;Calculate&lt;/b&gt;. You'll see what your pension pot could be when you retire, what it pays out each year, and how it compares with investing the money yourself.</value>
+  </data>
+  <data name="Loan.Lead" xml:space="preserve">
+    <value>See what a loan costs you: what you pay each month, when it's paid off, and how much interest you pay in total.</value>
+  </data>
+  <data name="Loan.How1" xml:space="preserve">
+    <value>Each month you pay interest on what you still owe, plus a part of the loan itself.</value>
+  </data>
+  <data name="Loan.How2" xml:space="preserve">
+    <value>With an annuity your payment is the same every month. With linear it starts higher and goes down.</value>
+  </data>
+  <data name="Loan.How3" xml:space="preserve">
+    <value>Lenders have to show a yearly rate that includes their costs (the JKP, &lt;i&gt;jaarlijks kostenpercentage&lt;/i&gt;). That's the rate to fill in.</value>
+  </data>
+  <data name="Loan.How4" xml:space="preserve">
+    <value>Interest on a personal loan isn't tax-deductible, so there are no taxes here. In a Plan, what you owe does count for box 3.</value>
+  </data>
+  <data name="Loan.Empty" xml:space="preserve">
+    <value>Fill in your situation on the left and press &lt;b&gt;Calculate&lt;/b&gt;. You'll see your monthly payment, when the loan is paid off, and how much interest it costs you.</value>
+  </data>
+  <data name="Plan.Lead" xml:space="preserve">
+    <value>Put your whole financial picture together: income, spending, savings, loans, a pension and buying a home. See how it might play out, month by month.</value>
+  </data>
+  <data name="Plan.How1" xml:space="preserve">
+    <value>A plan works through your household month by month: money comes in, bills and payments go out, and what's left goes where your rules say.</value>
+  </data>
+  <data name="Plan.How2" xml:space="preserve">
+    <value>Milestones are checked every month, in order. Once you've saved enough, you buy the house, and your rules can change from then on.</value>
+  </data>
+  <data name="Plan.How3" xml:space="preserve">
+    <value>Your taxes are worked out for the whole household together, once a year, for one taxpayer or two fiscal partners.</value>
+  </data>
+  <data name="Plan.How4" xml:space="preserve">
+    <value>All your accounts share the same market: when rates are high, they're high for your savings and your mortgage alike. Turn on random futures, under Advanced settings in The basics, to try many of those markets.</value>
+  </data>
+  <data name="Plan.Empty" xml:space="preserve">
+    <value>Build your plan on the &lt;b&gt;Build&lt;/b&gt; tab, then press &lt;b&gt;Calculate&lt;/b&gt;. You'll see when you reach your milestones, how your net worth develops, and where your money goes.</value>
+  </data>
+</root>

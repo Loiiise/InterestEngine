@@ -1,0 +1,64 @@
+@* Random futures: whether to try them, what they are, and, when they're on, how many, their seed and how the rates move.
+   They're off unless asked for: without them a range is three quick cases, the expected, the worst and the best. *@
+@inject IStringLocalizer<UiText> L
+
+@if (!Ranged)
+{
+    <div class="field-hint">@L["With fixed rates there's one outcome, so there are no random futures to try."]</div>
+}
+else
+{
+    <Toggle Value="Scenarios.IncludeRandomRuns" ValueChanged="v => Set(() => Scenarios.IncludeRandomRuns = v)">@L["Try random futures"]</Toggle>
+    <div class="field-hint">@L["Without them you see three cases: every rate in the middle of its range, or at its worst or best edge every single year. Random futures give each year its own rates within your ranges, many times over, to show what's most likely. That takes longer."]</div>
+    @if (Scenarios.IncludeRandomRuns)
+    {
+        <div class="row2">
+            <Field Label="@L["Futures to try"]" Path="Scenarios.Runs">
+                <NumberBox TValue="int" Value="Scenarios.Runs" ValueChanged="v => Set(() => Scenarios.Runs = v)" />
+            </Field>
+            <Field Label="@L["Seed"]" Help="@L["The same seed gives the same futures, so you can compare settings fairly. ↻ picks a new one."]" Path="Scenarios.Seed">
+                <NumberBox TValue="int" Value="Scenarios.Seed" ValueChanged="v => Set(() => Scenarios.Seed = v)" Grouping="false">
+                    <After><button type="button" class="ad" title="@L["New seed"]" @onclick="NewSeed">↻</button></After>
+                </NumberBox>
+            </Field>
+        </div>
+        <Field Label="@L["How rates move"]" Path="Scenarios.Movement">
+            <SelectBox T="MovementKind" Options="Movements" Value="Scenarios.Movement" ValueChanged="v => Set(() => Scenarios.Movement = v)" AriaLabel="@L["How rates move"]" />
+        </Field>
+        @if (Scenarios.Movement == MovementKind.Custom)
+        {
+            <div class="row2">
+                <Field Label="@L["Moving together"]" Help="@L["From −1 to 1: how much the rates move together from period to period."]" Path="Scenarios.Correlation">
+                    <NumberBox TValue="decimal" Value="Scenarios.Correlation" ValueChanged="v => Set(() => Scenarios.Correlation = v)" Decimals="2" />
+                </Field>
+                <Field Label="@L["Staying put"]" Help="@L["From 0 to 1: how much a rate stays where it was."]" Path="Scenarios.Persistence">
+                    <NumberBox TValue="decimal" Value="Scenarios.Persistence" ValueChanged="v => Set(() => Scenarios.Persistence = v)" Decimals="2" />
+                </Field>
+            </div>
+        }
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public ScenarioSettings Scenarios { get; set; } = null!;
+
+    /// <summary>Whether any rate is a range; with fixed rates there's nothing to try.</summary>
+    [Parameter] public bool Ranged { get; set; } = true;
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(MovementKind, string)> Movements =>
+    [
+        (MovementKind.Default, L["Together and slowly, like markets (default)"]),
+        (MovementKind.Independent, L["Independently, every period"]),
+        (MovementKind.Custom, L["Custom…"]),
+    ];
+
+    private Task NewSeed() => Set(() => Scenarios.Seed = Random.Shared.Next(1, 100_000));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

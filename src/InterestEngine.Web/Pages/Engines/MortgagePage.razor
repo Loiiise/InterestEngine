@@ -1,0 +1,157 @@
+@page "/mortgage"
+@using InterestEngine.Mortgage
+@inherits EnginePageBase<MortgageSettings, MortgageReport>
+
+<PageTitle>@L["Mortgage"] · Locorp Interest Engine</PageTitle>
+@{ Check(); }
+
+<section class="page">
+    <PageHeader Icon="mortgage" Tint="t-sky" Title="@L["Mortgage"]" Lead="@C["Mortgage.Lead"]"
+                How="@([C["Mortgage.How1"], C["Mortgage.How2"], C["Mortgage.How3"], C["Mortgage.How4"]])" />
+    <div class="engine">
+        <CascadingValue Value="IssueSet">
+            <SettingsCard Summary="@Summary" OnReset="Reset">
+                <Essentials>
+                    <Field Label="@L["How much you borrow"]" Path="Amount" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal" Value="Settings.Amount" ValueChanged="v => Settings.Amount = v" Prefix="€" />
+                    </Field>
+                    <Field Label="@L["Type of mortgage"]" Path="RepaymentType" Hint="@TypeHint(Settings.RepaymentType)">
+                        <Seg T="MortgageRepaymentType" Class="block" Options="Types" Value="Settings.RepaymentType" ValueChanged="v => Settings.RepaymentType = v" />
+                    </Field>
+                    <div class="row2">
+                        <Field Label="@L["Interest rate"]" Path="InterestRate" Unit="FieldUnit.Percent">
+                            <NumberBox TValue="decimal" Value="Settings.InterestRate" ValueChanged="v => Settings.InterestRate = v" Scale="100" Decimals="2" Suffix="@L["% a year"]" />
+                        </Field>
+                        <Field Label="@L["Fixed for"]" Path="FixedRateMonths">
+                            <SelectBox T="int?" Options="FixedOptions(Settings.FixedRateMonths)" Value="Settings.FixedRateMonths" ValueChanged="v => Settings.FixedRateMonths = v" />
+                        </Field>
+                    </div>
+                    <div class="row2">
+                        <Field Label="@L["What the home is worth"]" Path="HomeValue" Unit="FieldUnit.Money">
+                            <NumberBox TValue="decimal" Value="Settings.HomeValue" ValueChanged="v => Settings.HomeValue = v" Prefix="€" />
+                        </Field>
+                        <Field Label="@L["Your gross income"]" Path="Income" Unit="FieldUnit.Money">
+                            <NumberBox TValue="decimal" Value="Settings.Income.Amount" ValueChanged="v => Settings.Income.Amount = v" Prefix="€" Suffix="@L["a year"]" />
+                        </Field>
+                    </div>
+                    <div class="field-hint">@L["Your income is used to work out what you get back on the interest."]</div>
+                </Essentials>
+                <Advanced>
+                    <Group Title="@L["The loan"]">
+                        <div class="row2">
+                            <Field Label="@L["Term"]" Path="TermYears" Unit="FieldUnit.Years">
+                                <NumberBox TValue="int" Value="Settings.TermYears" ValueChanged="v => Settings.TermYears = v" Suffix="@L["years"]" />
+                            </Field>
+                            <Field Label="@L["Interest deductible for"]" Path="InterestDeductionMonths" Unit="FieldUnit.Months">
+                                <NumberBox TValue="int?" Value="Settings.InterestDeductionMonths" ValueChanged="v => Settings.InterestDeductionMonths = v" Suffix="@L["months"]" Placeholder="@L["the usual"]" />
+                            </Field>
+                        </div>
+                        <MortgageParts Parts="Settings.AdditionalParts" Path="AdditionalParts" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["After the fixed period"]">
+                        <Toggle Value="Settings.FollowUpRate is not null" ValueChanged="SetFollowUp">@L["Nobody knows the new rate yet: try a range"]</Toggle>
+                        @if (Settings.FollowUpRate is { } followUp)
+                        {
+                            <Field Label="@L["The new rate will be between"]" Path="FollowUpRate" Unit="FieldUnit.Percent" Hint="@L["Nobody knows yet, so every future picks its own rate in this range."]">
+                                <RangeBox Rate="followUp" Changed="Changed" />
+                            </Field>
+                        }
+                        else
+                        {
+                            <div class="field-hint">@L["Each part is fixed again at its own agreed rate."]</div>
+                        }
+                        <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["The home and prices"]">
+                        <GrowthFields Growth="Settings.HomeValueGrowth" Label="@L["Each year, the home's value"]" Path="HomeValueGrowth" Changed="Changed" />
+                        <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
+                            <RangeBox Rate="Settings.Inflation" Changed="Changed" />
+                        </Field>
+                    </Group>
+                    <Group Title="@L["Taxes"]">
+                        <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@((MarkupString)L["Mortgage interest deduction (<i>hypotheekrenteaftrek</i>)"].Value)</Toggle>
+                        @if (Settings.Taxed)
+                        {
+                            <div class="row2">
+                                <Field Label="@L["Tax rules"]">
+                                    <div class="ro">@L["Netherlands (2026)"]</div>
+                                </Field>
+                                <Field Label="@L["State pension age from"]" Path="StatePensionYear" Unit="FieldUnit.Year">
+                                    <NumberBox TValue="int?" Value="Settings.StatePensionYear" ValueChanged="v => Settings.StatePensionYear = v" Grouping="false" Placeholder="@L["year, optional"]" />
+                                </Field>
+                            </div>
+                            <IncomeList Incomes="Settings.OtherIncomes" Path="OtherIncomes" AddLabel="@L["+ Add another income"]" Changed="Changed" />
+                        }
+                    </Group>
+                    <Group Title="@L["Details"]">
+                        <DetailsFields Settings="Settings" Changed="Changed" />
+                        <Field Label="@L["The rate is"]" Path="RateConvention">
+                            <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Nominal, L["Nominal (÷ 12), as lenders charge"]), (AnnualRateConvention.Effective, L["Effective a year"])])"
+                                       Value="Settings.RateConvention" ValueChanged="v => Settings.RateConvention = v" />
+                        </Field>
+                    </Group>
+                </Advanced>
+            </SettingsCard>
+        </CascadingValue>
+
+        <ResultsPanel Calculation="Calculation" Issues="Issues" EmptyTitle="@L["Ready when you are"]" EmptyText="@C["Mortgage.Empty"]" @bind-Real="Real">
+            <MortgageResults Report="context.Report" Real="context.Real" OnTryFutures="TryFutures" />
+        </ResultsPanel>
+    </div>
+</section>
+
+@code {
+    protected override string Key => "mortgage";
+
+    protected override MortgageSettings Example() => new();
+
+    protected override Task<MortgageReport> RunAsync(
+        MortgageSettings settings, IProgress<RunProgress<MortgageReport>> progress, RunnerOptions options, CancellationToken cancellationToken) =>
+        MortgageRunner.RunAsync(settings, progress, options, cancellationToken);
+
+    protected override string SnapshotOf(MortgageReport report) => report.Snapshot;
+
+    private IReadOnlyList<(MortgageRepaymentType, string)> Types =>
+    [
+        (MortgageRepaymentType.Annuity, L["Annuity"]),
+        (MortgageRepaymentType.Linear, L["Linear"]),
+        (MortgageRepaymentType.InterestOnly, L["Interest-only"]),
+    ];
+
+    private string TypeHint(MortgageRepaymentType type) => type switch
+    {
+        MortgageRepaymentType.Linear => L["Linear: you pay off the same part every month, so your payments start higher and go down."],
+        MortgageRepaymentType.InterestOnly => L["Interest-only: you pay only the interest each month, and the whole loan back at the end."],
+        _ => L["Annuity: the same payment every month, as long as the rate stays the same."],
+    };
+
+    // The usual fixed periods; another value from saved settings shows as its own choice.
+    private IReadOnlyList<(int?, string)> FixedOptions(int? current)
+    {
+        var options = new List<(int?, string)>
+        {
+            (60, L["{0} years", 5]), (120, L["{0} years", 10]), (180, L["{0} years", 15]), (240, L["{0} years", 20]),
+            (null, L["The whole term"]), (1, L["Not fixed (variable)"]),
+        };
+        if (current is { } months && !options.Any(option => option.Item1 == months))
+        {
+            options.Insert(0, (months, months % 12 == 0 ? L["{0} years", months / 12] : L["{0} months", months]));
+        }
+
+        return options;
+    }
+
+    private void SetFollowUp(bool on) =>
+        Settings.FollowUpRate = on ? new RateSetting { Minimum = 0.03m, Maximum = 0.06m } : null;
+
+    private string Summary => string.Join(" · ", new string[]
+    {
+        L["{0} years", Settings.TermYears],
+        Settings.FollowUpRate is { } followUp
+            ? L["after the fixed period: {0}–{1}", Formats.Percent(followUp.Minimum).TrimEnd('%'), Formats.Percent(followUp.Maximum)]
+            : L["the rate stays fixed"],
+        Summaries.Growth(L, Settings.HomeValueGrowth, L["the home's value"]),
+        Settings.Taxed ? L["Dutch taxes"] : L["no taxes"],
+        Summaries.Futures(L, Settings),
+    });
+}

@@ -7,9 +7,17 @@ namespace InterestEngine.Core;
 /// </summary>
 /// <typeparam name="TResult">The result of one period of the engine that runs each scenario.</typeparam>
 /// <remarks>
-/// The random runs draw from one random source, taking turns every period, so the same seed and number of runs give
-/// the same results. Every run of every period is kept: 1,000 runs of 360 monthly periods keep 360,000 results, about
-/// 100 MB of <see cref="PeriodResult"/>s.
+/// <para>
+/// Every random run draws from a source of its own, split off the random source when the run starts, in run order
+/// (<see cref="IRandomSource.Split"/>). So a run doesn't depend on the other runs: the same seed gives the same runs,
+/// more runs keep the earlier ones, and <see cref="CalculateRandomRuns(decimal, int)"/> gives the same runs one at a
+/// time. Each calculation starts new runs, so a second calculation with the same engine gives other runs.
+/// </para>
+/// <para>
+/// <see cref="CalculatePeriods(decimal, int)"/> keeps every run of every period: 1,000 runs of 360 monthly periods keep
+/// 360,000 results, about 100 MB of <see cref="PeriodResult"/>s. <see cref="CalculateRandomRuns(decimal, int)"/> keeps
+/// only the run it is calculating.
+/// </para>
 /// </remarks>
 public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TResult>>
     where TResult : PeriodResult
@@ -27,8 +35,8 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
     /// so it must not keep the state of a calculation itself.
     /// </param>
     /// <param name="randomSource">
-    /// The random numbers for <see cref="Scenario.Random"/>; an unseeded <see cref="SystemRandomSource"/> when
-    /// <see langword="null"/>.
+    /// The random numbers for <see cref="Scenario.Random"/>: every run draws from a source split off it. An unseeded
+    /// <see cref="SystemRandomSource"/> when <see langword="null"/>.
     /// </param>
     /// <param name="randomOptions">
     /// How to calculate <see cref="Scenario.Random"/>: the number of runs and how the rates move; the defaults of
@@ -83,9 +91,59 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
         IReadOnlyList<PeriodInput> periods) =>
         StartSimulation(startingAmount).Run(periods);
 
+    /// <summary>
+    /// Calculates the random runs one at a time, as the sequence is enumerated, and returns the result of every period of
+    /// each run. They are the runs <see cref="CalculatePeriods(decimal, int)"/> gives, without keeping them all at once:
+    /// only the run being calculated is held, however many runs there are.
+    /// </summary>
+    /// <param name="startingAmount">The balance at the start of the first period.</param>
+    /// <param name="periods">The number of periods to calculate.</param>
+    /// <returns>
+    /// One list per run, in run order, with the result of every period. A run starts when it is enumerated, from the next
+    /// source split off the random source, so enumerate the sequence once: enumerating it again gives other runs.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="periods"/> is less than 1. It is checked straight away, before anything is enumerated.
+    /// </exception>
+    public IEnumerable<IReadOnlyList<TResult>> CalculateRandomRuns(decimal startingAmount, int periods)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(periods, 1);
+        return RandomRuns(() => _random.CalculatePeriods(startingAmount, periods));
+    }
+
+    /// <summary>
+    /// Calculates the random runs one at a time, one period per input, as the sequence is enumerated, and returns the
+    /// result of every period of each run. They are the runs
+    /// <see cref="CalculatePeriods(decimal, IReadOnlyList{PeriodInput})"/> gives, without keeping them all at once: only
+    /// the run being calculated is held, however many runs there are.
+    /// </summary>
+    /// <param name="startingAmount">The balance at the start of the first period.</param>
+    /// <param name="periods">The changes for each period, one input per period. Every run gets the same inputs.</param>
+    /// <returns>
+    /// One list per run, in run order, with the result of every period. A run starts when it is enumerated, from the next
+    /// source split off the random source, so enumerate the sequence once: enumerating it again gives other runs.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="periods"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="periods"/> is empty. Both are checked straight away, before anything is enumerated.
+    /// </exception>
+    public IEnumerable<IReadOnlyList<TResult>> CalculateRandomRuns(
+        decimal startingAmount,
+        IReadOnlyList<PeriodInput> periods)
+    {
+        ArgumentNullException.ThrowIfNull(periods);
+        if (periods.Count == 0)
+        {
+            throw new ArgumentException("At least one period is required.", nameof(periods));
+        }
+
+        return RandomRuns(() => _random.CalculatePeriods(startingAmount, periods));
+    }
+
     /// <inheritdoc />
     public IInterestSimulation<ScenarioResult<TResult>> StartSimulation(decimal startingAmount)
     {
+        // Every simulation starts its rate path, and so splits off its random source, here: in run order.
         var randomRuns = new IInterestSimulation<TResult>[_randomRuns];
         for (var run = 0; run < randomRuns.Length; run++)
         {
@@ -97,6 +155,18 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
             _maximum.StartSimulation(startingAmount),
             _average.StartSimulation(startingAmount),
             randomRuns);
+    }
+
+    /// <summary>
+    /// Calculates the runs in order, each when it is enumerated. Each calculation of the random scenario's engine starts
+    /// a path, and so splits off the next source, just like the runs of <see cref="StartSimulation"/>.
+    /// </summary>
+    private IEnumerable<IReadOnlyList<TResult>> RandomRuns(Func<IReadOnlyList<TResult>> calculateRun)
+    {
+        for (var run = 0; run < _randomRuns; run++)
+        {
+            yield return calculateRun();
+        }
     }
 
     /// <summary>Runs the simulations of the four scenarios, and of every random run, in lock-step.</summary>
@@ -130,7 +200,7 @@ public class ScenarioInterestEngine<TResult> : IInterestEngine<ScenarioResult<TR
                 minimum.Next(input),
                 maximum.Next(input),
                 average.Next(input),
-                // The runs take turns in a fixed order, so a seeded random source gives the same results every time.
+                // Each run draws from a source of its own, so stepping them in turn doesn't change their results.
                 new RandomRuns<TResult>(Array.ConvertAll(randomRuns, run => run.Next(input))));
             _results.Add(result);
             return result;

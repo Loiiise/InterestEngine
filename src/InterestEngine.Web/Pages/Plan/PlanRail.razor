@@ -1,0 +1,115 @@
+@* The rail beside the plan, in view while you scroll: Calculate with its estimate first, so it is always in reach, then
+   the checks and the plan in words. *@
+@implements IDisposable
+@inject IStringLocalizer<UiText> L
+
+<aside class="rail">
+    <div class="card">
+        <div class="card-head"><h3>@L["Calculate"]</h3></div>
+        <div class="card-body">
+            <div class="field-hint" style="margin:0">
+                @if (Plan.HasRanges() && Plan.Scenarios.IncludeRandomRuns)
+                {
+                    @L["{0} futures × {1} months, plus the three scenarios.", Formats.Number(Plan.Scenarios.Runs), Formats.Number(Plan.PeriodsToCalculate())]
+                }
+                else if (Plan.HasRanges())
+                {
+                    @L["The expected, worst and best case, {0} months each. Random futures are under Advanced settings in The basics.", Formats.Number(Plan.PeriodsToCalculate())]
+                }
+                else
+                {
+                    @L["One path of {0} months: the rates stay the same.", Formats.Number(Plan.PeriodsToCalculate())]
+                }
+            </div>
+            @if (Phase is not CalculationPhase.Running and not CalculationPhase.Done)
+            {
+                <EstimateNote Settings="Plan" Estimate="Calculation.Estimate()" Invalid="Phase == CalculationPhase.Invalid" />
+            }
+            <div style="margin-top:12px">
+                @if (Phase == CalculationPhase.Done)
+                {
+                    <button type="button" class="btn secondary wide" @onclick="OnShowResults"><Icon Name="check" /><span>@L["Up to date · see the results"]</span></button>
+                }
+                else
+                {
+                    <CalculateButton Phase="Phase" Wide="true" HasResults="Calculation.Report is not null" OnClick="OnCalculate" />
+                }
+            </div>
+            @if (Phase == CalculationPhase.Running && Calculation.Progress is { } progress)
+            {
+                <div class="rail-prog">
+                    <div class="bar"><span style="width:@((progress.Fraction * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+                    <div class="ptext">@L["Trying future {0} of {1}", Formats.Number(Math.Max(1, progress.RunsDone)), Formats.Number(progress.TotalRuns)]</div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head"><h3>@L["Your plan in words"]</h3></div>
+        <div class="card-body words">@((MarkupString)PlanWords.Of(Plan, L))</div>
+    </div>
+    <div class="card">
+        <div class="card-head"><h3>@L["Checks"]</h3></div>
+        <div class="card-body">
+            @if (Issues.Count == 0)
+            {
+                <div class="check-ok"><Icon Name="check" />@L["No problems found"]</div>
+            }
+            else
+            {
+                <ul class="issues">
+                    @foreach (var issue in Issues.Take(12))
+                    {
+                        <li><Icon Name="warn" /><span><b>@Text.ItemOf(issue.Field)</b>: @IssueText.Message(L, issue, PlanFields.UnitOf(issue.Field), Plan.Currency)</span></li>
+                    }
+                    @if (Issues.Count > 12)
+                    {
+                        <li>@L["And {0} more.", Issues.Count - 12]</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter, EditorRequired] public Calculation<PlanSettings, PlanReport> Calculation { get; set; } = null!;
+
+    [Parameter, EditorRequired] public IReadOnlyList<SettingsIssue> Issues { get; set; } = [];
+
+    [Parameter] public EventCallback OnCalculate { get; set; }
+
+    [Parameter] public EventCallback OnShowResults { get; set; }
+
+    private PlanText Text => new(Plan, L);
+
+    private CalculationPhase Phase => Calculation.PhaseFor(Issues);
+
+    private Calculation<PlanSettings, PlanReport>? _subscribed;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_subscribed, Calculation))
+        {
+            if (_subscribed is not null)
+            {
+                _subscribed.Changed -= Redraw;
+            }
+
+            Calculation.Changed += Redraw;
+            _subscribed = Calculation;
+        }
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_subscribed is not null)
+        {
+            _subscribed.Changed -= Redraw;
+        }
+    }
+}

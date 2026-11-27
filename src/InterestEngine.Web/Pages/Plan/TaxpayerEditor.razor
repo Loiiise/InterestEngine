@@ -1,0 +1,26 @@
+@* A taxpayer of the household: their own gross incomes, their state pension year, and pension built up elsewhere. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="field wide">
+    <IncomeList Incomes="Taxpayer.Incomes" Path="@($"{Path}.Incomes")" AddLabel="@L["+ Add a gross income"]" Title="@(index => index == 0 ? L["Gross salary"] : L["Income {0}", index + 1])" Changed="Changed" />
+</div>
+<Field Label="@L["State pension age from"]" Path="@($"{Path}.StatePensionYear")" Unit="FieldUnit.Year">
+    <NumberBox TValue="int?" Value="Taxpayer.StatePensionYear" ValueChanged="v => Set(() => Taxpayer.StatePensionYear = v)" Grouping="false" Placeholder="@L["year, optional"]" />
+</Field>
+<Field Label="@L["Pension built up elsewhere"]" Path="@($"{Path}.PensionAccrual")" Unit="FieldUnit.Money" Help="@L["What you build up each year through work (factor A). It lowers how much you may put in with tax back."]">
+    <NumberBox TValue="decimal" Value="Taxpayer.PensionAccrual" ValueChanged="v => Set(() => Taxpayer.PensionAccrual = v)" Prefix="€" Suffix="@L["a year"]" />
+</Field>
+
+@code {
+    [Parameter, EditorRequired] public TaxpayerSetting Taxpayer { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

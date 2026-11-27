@@ -1,0 +1,39 @@
+@* A table of results: each chart's accessible twin. Amounts below zero are marked. *@
+@typeparam TRow
+
+<div class="table-wrap">
+    <table class="data">
+        <thead>
+            <tr>
+                @foreach (var column in Columns)
+                {
+                    <th class="@(column.Sticky ? "sticky" : null)">@column.Header</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Rows)
+            {
+                <tr class="@RowClass?.Invoke(row)">
+                    @foreach (var column in Columns)
+                    {
+                        <td class="@(column.Sticky ? "sticky" : null) @(column.Negative?.Invoke(row) == true ? "neg" : null)">
+                            @column.Text(row)@if (column.Tag?.Invoke(row) is { Length: > 0 } tag)
+                            {
+                                <span class="tag">@tag</span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TableColumn<TRow>> Columns { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<TRow> Rows { get; set; } = [];
+
+    [Parameter] public Func<TRow, string?>? RowClass { get; set; }
+}

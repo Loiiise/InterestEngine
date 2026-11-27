@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <!-- Published ahead of time: the engines run 1.4-2x their native time instead of 10-16x in the interpreter.
+         It needs the wasm-tools workload and only applies to publish, so a debug build stays quick. -->
+    <RunAOTCompilation>true</RunAOTCompilation>
+
+    <!-- Amounts follow the interface language, English or Dutch, whatever the visitor's own browser speaks. The
+         runtime otherwise ships only the slice of culture data that matches the browser. -->
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Localization" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InterestEngine.Runner\InterestEngine.Runner.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The large PNG versions of the logos are sources, not something the site shows. -->
+    <Content Update="wwwroot\img\logo\*-1024.png;wwwroot\img\logo\*-512.png" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+</Project>

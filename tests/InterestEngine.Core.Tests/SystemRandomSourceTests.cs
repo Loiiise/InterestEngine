@@ -16,6 +16,24 @@ public class SystemRandomSourceTests
     }
 
     [Fact]
+    public void Splits_of_the_same_seed_come_in_the_same_order()
+    {
+        var first = new SystemRandomSource(seed: 42);
+        var second = new SystemRandomSource(seed: 42);
+
+        Draws(first.Split()).ShouldBe(Draws(second.Split()));
+        Draws(first.Split()).ShouldBe(Draws(second.Split()));
+    }
+
+    [Fact]
+    public void Every_split_draws_numbers_of_its_own()
+    {
+        var source = new SystemRandomSource(seed: 42);
+
+        Draws(source.Split()).ShouldNotBe(Draws(source.Split()));
+    }
+
+    [Fact]
     public void Fractions_are_at_least_zero_and_less_than_one()
     {
         var source = new SystemRandomSource(seed: 7);
@@ -28,4 +46,7 @@ public class SystemRandomSourceTests
             fraction.ShouldBeLessThan(1m);
         }
     }
+
+    private static decimal[] Draws(IRandomSource source) =>
+        Enumerable.Range(0, 20).Select(_ => source.NextFraction()).ToArray();
 }

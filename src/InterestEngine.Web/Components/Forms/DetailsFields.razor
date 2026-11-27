@@ -1,0 +1,29 @@
+@* The start year and the currency, which every page has under its details. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="row2">
+    <Field Label="@L["Starting in"]" Path="StartYear" Unit="FieldUnit.Year">
+        <NumberBox TValue="int" Value="Settings.StartYear" ValueChanged="v => Set(() => Settings.StartYear = v)" Grouping="false" />
+    </Field>
+    <Field Label="@L["Currency"]" Path="Currency">
+        <SelectBox T="Currency" Options="Currencies" Value="Settings.Currency" ValueChanged="v => Set(() => Settings.Currency = v)" AriaLabel="@L["Currency"]" />
+    </Field>
+</div>
+@ChildContent
+
+@code {
+    [Parameter, EditorRequired] public IEngineSettings Settings { get; set; } = null!;
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // Only euros for now; every amount already shows its currency, so a second one only needs adding here and in Formats.
+    private IReadOnlyList<(Currency, string)> Currencies => [(Currency.EUR, "EUR (€)")];
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

@@ -1,0 +1,307 @@
+@* What a compound interest calculation shows: the outcome in a sentence, three tiles, the bands of the balance (or what
+   was put in against the interest), and the year-by-year table. *@
+@using InterestEngine.CompoundInterest
+@inject IStringLocalizer<UiText> L
+@inject BrowserStorage Browser
+
+<div class="card summary">
+    <p class="headline">@((MarkupString)Headline)</p>
+    <div class="tiles">
+        <Tile Label="@(Real ? L["After {0} years, in today's money", Years] : L["After {0} years", Years])" Value="@Money(Final.Mid)"
+              Hint="@SpreadHint(Final)" Spread="@(Ranged ? Final : null)" />
+        <Tile Label="@L["You put in"]" Value="@Money(PutIn)" Hint="@L["{0} at the start, plus what you add", Money(Settings.StartingAmount)]" />
+        <Tile Label="@L["Interest earned"]" Value="@Money(Interest.Mid)" Hint="@SpreadHint(Interest)" />
+    </div>
+</div>
+
+<div class="card chart-card">
+    <div class="card-head">
+        <Seg T="string" Class="tabs" Options="@([("bands", L["Your balance"]), ("parts", L["Put in and interest"])])" Value="_tab" ValueChanged="v => _tab = v" />
+        <span class="cur">@L["Amounts in {0}", Settings.Currency]</span>
+    </div>
+    @if (_tab == "bands")
+    {
+        <BandChart Spec="BalanceChart" AriaLabel="@L["Your balance"]" />
+        <ChartLegend Items="BalanceLegend">
+            @if (Futures)
+            {
+                <label class="lg-toggle"><input type="checkbox" checked="@_extremes" @onchange="e => _extremes = (bool)e.Value!" /> @L["Show the extremes (the worst or best return every year)"]</label>
+            }
+        </ChartLegend>
+        @if (Kind == SpreadKind.Cases)
+        {
+            <CasesNote OnTryFutures="OnTryFutures" />
+        }
+    }
+    else
+    {
+        <BandChart Spec="PartsChart" AriaLabel="@L["Put in and interest"]" />
+        <ChartLegend Items="@([new LegendItem(L["Put in so far"], "var(--s1)"), new LegendItem(L["Interest so far"], "var(--s2)")])" />
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>@L["Year by year"]</h3>
+        <div class="controls">
+            @if (Settings.Period == Period.Month)
+            {
+                <SelectBox T="bool" Options="@([(false, L["Per year"]), (true, L["Per month"])])" Value="_monthly" ValueChanged="v => _monthly = v" />
+            }
+            @if (Ranged)
+            {
+                <SelectBox T="PathChoice" Options="PathOptions" Value="Path" ValueChanged="v => _path = v" />
+            }
+            <button type="button" class="btn ghost" @onclick="Download">@L["Download CSV"]</button>
+        </div>
+    </div>
+    @if (Path == PathChoice.Spread)
+    {
+        <DataTable TRow="SpreadRow" Columns="SpreadColumns" Rows="SpreadRows" />
+        <div class="table-foot">@L["Amounts in {0}. The balance at the end of each year across {1} futures. Each column is a level, not one future's path.", Settings.Currency, Formats.Number(Report.Scenarios.Runs)]</div>
+    }
+    else
+    {
+        <DataTable TRow="CompoundInterestPeriodResult" Columns="PathColumns" Rows="PathRows" />
+        <div class="table-foot">@PathFoot</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CompoundInterestReport Report { get; set; } = null!;
+
+    [Parameter] public bool Real { get; set; }
+
+    /// <summary>Turns random futures on, from the note under a chart without them.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+
+    private string _tab = "bands";
+    private bool _extremes;
+    private bool _monthly;
+    private PathChoice _path = PathChoice.Typical;
+
+    private CompoundInterestSettings Settings => Report.Settings;
+
+    private bool Ranged => Report.Scenarios.HasRanges;
+
+    private SpreadKind Kind => Spreads.KindOf(Report.Scenarios);
+
+    private bool Futures => Kind == SpreadKind.Futures;
+
+    // The path the table shows: a choice that only random futures have falls back to the typical one without them.
+    private PathChoice Path => !Futures && _path is PathChoice.Spread or PathChoice.Random ? PathChoice.Typical : _path;
+
+    private Spread Final => Spreads.AtEnd(Report.Scenarios, CompoundInterestReport.Balance, Real);
+
+    private Spread Interest => Spreads.AtEnd(Report.Scenarios, CompoundInterestReport.Interest, Real);
+
+    private int Years => Settings.Years;
+
+    private Percentiles Pick(AmountPercentiles value) => Paths.Pick(value, Real);
+
+    private string Money(decimal amount) => Formats.Money(amount, Settings.Currency);
+
+    private string About(decimal amount) => Formats.About(amount, Settings.Currency);
+
+    private string Short(decimal amount) => Formats.Short(amount, Settings.Currency);
+
+    private decimal PutIn => Settings.StartingAmount + Pick(Report.TotalContributions).Median;
+
+    private string SpreadHint(Spread value) => SpreadText.Hint(L, Kind, value, Short, L["with the rates staying the same"]);
+
+    private string Headline
+    {
+        get
+        {
+            var final = Final;
+            var today = Real ? L[" in today's money"].Value : "";
+            var first = Kind switch
+            {
+                SpreadKind.Futures => L["After {0} years you'd most likely have about <b>{1}</b>{2}. In 8 out of 10 futures it's somewhere between {3} and {4}.", Years, About(final.Mid), today, About(final.Low), About(final.High)].Value,
+                SpreadKind.Cases => L["After {0} years you'd have about <b>{1}</b>{2} with the expected return. With the worst return every year it would be about {3}, and with the best about {4}.", Years, About(final.Mid), today, About(final.Low), About(final.High)].Value,
+                _ => L["After {0} years you'd have about <b>{1}</b>{2}.", Years, About(final.Mid), today].Value,
+            };
+            return Real ? first : first + " " + L["About {0} of that is money you put in yourself; the rest is interest.", About(PutIn)].Value;
+        }
+    }
+
+    // The balance drawn at every year end (every month for ten years or less), with the start in front.
+    private IReadOnlyList<int> Points => Report.Scenarios.RecordedPeriods;
+
+    private IReadOnlyList<string> XLabels =>
+    [
+        L["Start"],
+        .. Points.Select(period => period % Settings.Period.PeriodsPerYear() == 0 ? Paths.YearOf(Settings.StartYear, period, Settings.Period).ToString(CultureInfo.InvariantCulture) : ""),
+    ];
+
+    private string TipTitle(int index) => index == 0
+        ? L["Start, {0}", Settings.StartYear]
+        : Settings.Period == Period.Month && Points.Count > Years
+            ? L["End of {0}", Formats.ShortMonth(Settings.StartYear, Points[index - 1])]
+            : L["End of {0} · after {1} years", Paths.YearOf(Settings.StartYear, Points[index - 1], Settings.Period), (Points[index - 1] + Settings.Period.PeriodsPerYear() - 1) / Settings.Period.PeriodsPerYear()];
+
+    private IReadOnlyList<decimal?> AlongPath(IReadOnlyList<CompoundInterestPeriodResult>? path, Func<CompoundInterestPeriodResult, decimal> value, decimal start) =>
+        path is null ? [] : [start, .. Points.Select(period => (decimal?)value(path[period - 1]))];
+
+    private ChartSpec BalanceChart
+    {
+        get
+        {
+            var spreads = Spreads.Of(Report.Scenarios, CompoundInterestReport.Balance, Real, Settings.StartingAmount);
+            var lines = new List<ChartLine>();
+            if (_extremes && Futures)
+            {
+                lines.Add(new ChartLine(AlongPath(Report.Scenarios.Minimum, r => Paths.Pick(r.ClosingBalance, Real), Settings.StartingAmount), "var(--chart-muted)", 1.5));
+                lines.Add(new ChartLine(AlongPath(Report.Scenarios.Maximum, r => Paths.Pick(r.ClosingBalance, Real), Settings.StartingAmount), "var(--chart-muted)", 1.5));
+            }
+
+            if (!Real)
+            {
+                lines.Add(new ChartLine(AlongPath(Report.Scenarios.Average, r => Settings.StartingAmount + r.TotalAdjustments.Nominal, Settings.StartingAmount), "var(--chart-put)", 1.5));
+            }
+
+            lines.Add(SpreadText.Line(spreads, "var(--chart-accent)"));
+            return new ChartSpec
+            {
+                X = XLabels,
+                XEvery = Settings.Period == Period.Month && Points.Count > Years ? 12 : null,
+                Bands = SpreadText.Bands(Kind, spreads, "var(--chart-accent)"),
+                Lines = lines,
+                Axis = Short,
+                TipTitle = TipTitle,
+                Tip = index =>
+                {
+                    var rows = new List<TipRow> { new("var(--chart-accent)", Money(spreads[index].Mid), SpreadText.Mid(L, Kind, L["Balance"].ToLowerFirst())) };
+                    rows.AddRange(SpreadText.RangeRows(L, Kind, spreads[index], "var(--chart-accent)", Short));
+
+                    if (!Real)
+                    {
+                        var put = index == 0 ? Settings.StartingAmount : Settings.StartingAmount + Report.Scenarios.Average[Points[index - 1] - 1].TotalAdjustments.Nominal;
+                        rows.Add(new("var(--chart-put)", Money(put), L["Put in so far"].ToLowerFirst()));
+                    }
+
+                    return rows;
+                },
+            };
+        }
+    }
+
+    private IReadOnlyList<LegendItem> BalanceLegend =>
+    [
+        new LegendItem(Kind switch { SpreadKind.Futures => L["Most likely"], SpreadKind.Cases => L["Expected: the middle of every range"], _ => L["Balance"] }, "var(--chart-accent)", Line: true),
+        .. SpreadText.Legend(L, Kind, "var(--chart-accent)"),
+        .. Real ? Array.Empty<LegendItem>() : [new LegendItem(L["Put in so far"], "var(--chart-put)", Line: true)],
+    ];
+
+    // What was put in against the interest, year by year, along the typical path.
+    private ChartSpec PartsChart
+    {
+        get
+        {
+            var years = ScenarioReport<CompoundInterestPeriodResult>.Yearly(Report.Scenarios.Average, Settings.Period);
+            decimal PutInBy(CompoundInterestPeriodResult year) => Settings.StartingAmount + year.TotalAdjustments.Nominal;
+            decimal Scale(CompoundInterestPeriodResult year, decimal nominal) => Real && year.ClosingBalance.Nominal != 0m ? nominal * year.ClosingBalance.Real / year.ClosingBalance.Nominal : nominal;
+            var put = years.Select(year => Scale(year, PutInBy(year))).ToList();
+            var gain = years.Select(year => Scale(year, year.ClosingBalance.Nominal - PutInBy(year))).ToList();
+            return new ChartSpec
+            {
+                X = [.. years.Select((_, index) => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture))],
+                Stacks = [new ChartStack(put, "var(--s1)"), new ChartStack(gain, "var(--s2)")],
+                Axis = Short,
+                TipTitle = index => L["End of {0}", Settings.StartYear + index],
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(put[index]), L["Put in so far"].ToLowerFirst(), true),
+                    new("var(--s2)", Money(gain[index]), L["Interest so far"].ToLowerFirst(), true),
+                    new("var(--ink)", Money(Paths.Pick(years[index].ClosingBalance, Real)), L["Balance"].ToLowerFirst()),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<(PathChoice, string)> PathOptions =>
+    [
+        (PathChoice.Typical, L["Typical: the middle return every year"]),
+        .. Futures ? new[] { (PathChoice.Spread, L["Spread across the futures"].Value) } : [],
+        (PathChoice.Worst, L["The worst return every year"]),
+        (PathChoice.Best, L["The best return every year"]),
+        .. Futures ? new[] { (PathChoice.Random, L["One random future"].Value) } : [],
+    ];
+
+    private IReadOnlyList<CompoundInterestPeriodResult> PathRows
+    {
+        get
+        {
+            var path = Paths.Of(Report.Scenarios, Path);
+            return _monthly && Settings.Period == Period.Month ? path : ScenarioReport<CompoundInterestPeriodResult>.Yearly(path, Settings.Period);
+        }
+    }
+
+    private bool PerMonth => _monthly && Settings.Period == Period.Month;
+
+    private IReadOnlyList<TableColumn<CompoundInterestPeriodResult>> PathColumns
+    {
+        get
+        {
+            decimal V(Amount amount) => Paths.Pick(amount, Real);
+            var columns = new List<TableColumn<CompoundInterestPeriodResult>>
+            {
+                PerMonth
+                    ? new(L["Month"], r => Formats.ShortMonth(Settings.StartYear, r.PeriodNumber))
+                    : new(L["Year"], r => Paths.YearOf(Settings.StartYear, r.PeriodNumber, Settings.Period).ToString(CultureInfo.InvariantCulture)),
+                new(L["At the start"], r => Money(V(r.OpeningBalance)), r => V(r.OpeningBalance)),
+                new(L["Added"], r => Money(V(r.Adjustment)), r => V(r.Adjustment)) { Negative = r => r.Adjustment.Nominal < 0m },
+                new(L["Interest"], r => Money(V(r.Interest)), r => V(r.Interest)) { Negative = r => r.Interest.Nominal < 0m },
+            };
+            if (Settings.Taxed)
+            {
+                columns.Add(new(L["Tax"], r => Money(V(r.Tax)), r => V(r.Tax)));
+            }
+
+            columns.Add(new(L["At the end"], r => Money(V(r.ClosingBalance)), r => V(r.ClosingBalance)));
+            columns.Add(new(L["Return"], r => Formats.Percent(r.InterestRate, 2), r => r.InterestRate * 100m));
+            return columns;
+        }
+    }
+
+    private string PathFoot => Path switch
+    {
+        PathChoice.Worst => L["Amounts in {0}. The worst return of the range, every year.", Settings.Currency],
+        PathChoice.Best => L["Amounts in {0}. The best return of the range, every year.", Settings.Currency],
+        PathChoice.Random => L["Amounts in {0}. One of the futures tried, as it went.", Settings.Currency],
+        _ => Ranged ? L["Amounts in {0}. Typical: the middle of every range, every year.", Settings.Currency] : L["Amounts in {0}.", Settings.Currency],
+    };
+
+    private sealed record SpreadRow(int Year, Percentiles Balance);
+
+    private IReadOnlyList<SpreadRow> SpreadRows
+    {
+        get
+        {
+            var bands = Report.Scenarios.Bands(CompoundInterestReport.Balance);
+            var perYear = Settings.Period.PeriodsPerYear();
+            return
+            [
+                .. Points.Select((period, index) => (period, index))
+                    .Where(point => point.period % perYear == 0)
+                    .Select(point => new SpreadRow(Paths.YearOf(Settings.StartYear, point.period, Settings.Period), Paths.Pick(bands[point.index], Real))),
+            ];
+        }
+    }
+
+    private IReadOnlyList<TableColumn<SpreadRow>> SpreadColumns =>
+    [
+        new(L["Year"], r => r.Year.ToString(CultureInfo.InvariantCulture)),
+        new(L["Low (P10)"], r => Money(r.Balance.P10), r => r.Balance.P10),
+        new("P25", r => Money(r.Balance.P25), r => r.Balance.P25),
+        new(L["Most likely"], r => Money(r.Balance.Median), r => r.Balance.Median),
+        new("P75", r => Money(r.Balance.P75), r => r.Balance.P75),
+        new(L["High (P90)"], r => Money(r.Balance.P90), r => r.Balance.P90),
+    ];
+
+    private void Download()
+    {
+        var csv = Path == PathChoice.Spread ? Csv.Of(SpreadColumns, SpreadRows) : Csv.Of(PathColumns, PathRows);
+        Browser.SaveFile("compound-interest.csv", csv, "text/csv");
+    }
+}

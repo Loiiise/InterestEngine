@@ -1,0 +1,136 @@
+@* A number typed the way the language writes it. A rate is kept as a fraction and shown as a percentage (Scale 100). *@
+@typeparam TValue
+
+<div class="ig @Class @(Invalid || FieldInvalid ? "invalid" : null)">
+    @if (Prefix is not null)
+    {
+        <span class="ad l">@Prefix</span>
+    }
+    <input @key="_version" value="@_text" inputmode="@(Decimals > 0 || Scale != 1m ? "decimal" : "numeric")" placeholder="@Placeholder"
+           aria-label="@AriaLabel" aria-invalid="@(Invalid || FieldInvalid ? "true" : null)" @onchange="OnChange" />
+    @if (Suffix is not null)
+    {
+        <span class="ad">@Suffix</span>
+    }
+    @After
+</div>
+
+@code {
+    [CascadingParameter(Name = "FieldInvalid")] public bool FieldInvalid { get; set; }
+
+    [Parameter] public TValue Value { get; set; } = default!;
+
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+
+    /// <summary>How the value is shown: 100 shows a fraction as a percentage.</summary>
+    [Parameter] public decimal Scale { get; set; } = 1m;
+
+    /// <summary>The decimals always shown; up to two more are kept when typed.</summary>
+    [Parameter] public int Decimals { get; set; }
+
+    /// <summary>Whether thousands are separated; not for a year.</summary>
+    [Parameter] public bool Grouping { get; set; } = true;
+
+    [Parameter] public string? Prefix { get; set; }
+
+    [Parameter] public string? Suffix { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? Placeholder { get; set; }
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    [Parameter] public bool Invalid { get; set; }
+
+    /// <summary>Something after the input inside the box, such as a button for a new seed.</summary>
+    [Parameter] public RenderFragment? After { get; set; }
+
+    private string _text = "";
+    private int _version;
+    private object? _shown;
+    private bool _initialized;
+
+    protected override void OnParametersSet()
+    {
+        // The text is only redrawn when the value changed from outside, so typing isn't reformatted under the cursor.
+        if (!_initialized || !Equals(Value, _shown))
+        {
+            _text = Format(Value);
+            _shown = Value;
+            _initialized = true;
+        }
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        var text = (e.Value as string ?? "").Trim();
+        if (TryParse(text, out var value))
+        {
+            var formatted = Format(value);
+            RedrawIf(formatted == _text);
+            _text = formatted;
+            _shown = value;
+            await ValueChanged.InvokeAsync(value);
+        }
+        else
+        {
+            // Not a number: back to what it was.
+            RedrawIf(true);
+            _text = Format(Value);
+        }
+    }
+
+    // Blazor only writes a value it hasn't written before, so text typed over the same value is redrawn with a new input.
+    private void RedrawIf(bool sameText)
+    {
+        if (sameText)
+        {
+            _version++;
+        }
+    }
+
+    private string Format(TValue value)
+    {
+        if (value is null)
+        {
+            return "";
+        }
+
+        var number = Convert.ToDecimal(value, CultureInfo.InvariantCulture) * Scale;
+        var format = (Grouping ? "#,0" : "0") + (Decimals > 0 ? "." + new string('0', Decimals) + "##" : ".##");
+        return number.ToString(format, CultureInfo.CurrentCulture);
+    }
+
+    private bool TryParse(string text, out TValue value)
+    {
+        value = default!;
+        var type = Nullable.GetUnderlyingType(typeof(TValue)) ?? typeof(TValue);
+        if (text.Length == 0)
+        {
+            // Empty clears an optional value; a required one keeps its value.
+            return Nullable.GetUnderlyingType(typeof(TValue)) is not null;
+        }
+
+        var cleaned = text.Replace('−', '-').Replace("€", "", StringComparison.Ordinal).Replace("%", "", StringComparison.Ordinal).Trim();
+        if (!decimal.TryParse(cleaned, NumberStyles.Number, CultureInfo.CurrentCulture, out var number))
+        {
+            return false;
+        }
+
+        number /= Scale;
+        if (type == typeof(int))
+        {
+            if (number is < int.MinValue or > int.MaxValue)
+            {
+                return false;
+            }
+
+            value = (TValue)(object)(int)Math.Round(number, MidpointRounding.AwayFromZero);
+            return true;
+        }
+
+        value = (TValue)(object)number;
+        return true;
+    }
+}
