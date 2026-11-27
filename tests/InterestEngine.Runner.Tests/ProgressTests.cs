@@ -41,6 +41,16 @@ public class ProgressTests
     }
 
     [Fact]
+    public async Task Without_random_runs_there_are_no_runs_to_report()
+    {
+        var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
+
+        await CompoundInterestRunner.RunAsync(Samples.ScenariosOnly(years: 1), progress, NoProvisionalReports, Test.Ct);
+
+        progress.Reports.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task With_an_interval_of_zero_every_progress_carries_a_provisional_report()
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();

@@ -1,0 +1,81 @@
+@page "/"
+@inject IStringLocalizer<ContentText> C
+@inject IStringLocalizer<UiText> L
+
+<PageTitle>Locorp Interest Engine</PageTitle>
+
+<section class="page">
+    <div class="hero">
+        <div>
+            <span class="eyebrow"><Icon Name="compound" />Locorp Interest Engine</span>
+            <h1>@C["Home.Title"]</h1>
+            <p>@C["Home.Lead"]</p>
+            <div class="actions">
+                <a class="btn primary lg" href="compound-interest"><span>@C["Home.StartSavings"]</span><Icon Name="arrow-right" /></a>
+                <a class="btn secondary lg" href="plan"><span>@C["Home.PlanHousehold"]</span></a>
+                <a class="btn link" href="https://github.com/Loiiise/InterestEngine" target="_blank" rel="noopener"><span>@C["Home.ViewCode"]</span><Icon Name="external" /></a>
+            </div>
+        </div>
+        @* The large logo follows the theme: black in light, white in dark. *@
+        <img class="big logo-light" src="img/logo/a1-large-black.svg" alt="" width="176" height="176" />
+        <img class="big logo-dark" src="img/logo/a1-large-white.svg" alt="" width="176" height="176" />
+    </div>
+
+    <div class="pillars">
+        <Pillar Icon="device" Tint="t-mint" Title="@C["Home.Device.Title"]" Text="@C["Home.Device.Text"]" />
+        <Pillar Icon="waves" Tint="t-sky" Title="@C["Home.Ranges.Title"]" Text="@C["Home.Ranges.Text"]" />
+        <Pillar Icon="receipt" Tint="t-peach" Title="@C["Home.Taxes.Title"]" Text="@C["Home.Taxes.Text"]" />
+        <Pillar Icon="euro" Tint="t-lav" Title="@C["Home.Today.Title"]" Text="@C["Home.Today.Text"]" />
+    </div>
+
+    <h2 class="section-title">@C["Home.WhatYouCan"]</h2>
+    <div class="engine-cards">
+        <EngineCard Href="compound-interest" Icon="compound" Tint="t-mint" Title="@L["Compound interest"]" Text="@C["Home.Compound.Text"]" Open="@C["Home.Compound.Open"]" />
+        <EngineCard Href="mortgage" Icon="mortgage" Tint="t-sky" Title="@L["Mortgage"]" Text="@C["Home.Mortgage.Text"]" Open="@C["Home.Mortgage.Open"]" />
+        <EngineCard Href="pension" Icon="pension" Tint="t-lav" Title="@L["Pension"]" Text="@C["Home.Pension.Text"]" Open="@C["Home.Pension.Open"]" />
+        <EngineCard Href="loan" Icon="loan" Tint="t-peach" Title="@L["Loan"]" Text="@C["Home.Loan.Text"]" Open="@C["Home.Loan.Open"]" />
+        <EngineCard Href="plan" Icon="plan" Tint="t-mint" Title="@C["Home.Plan.Title"]" Text="@C["Home.Plan.Text"]" Open="@C["Home.Plan.Open"]" Wide="true" />
+    </div>
+
+    <div class="two">
+        <div class="prose">
+            <h3>@C["Home.Range.Title"]</h3>
+            <svg class="fan" viewBox="0 0 400 92" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M8 80 C 90 76, 170 62, 250 46 S 350 14, 392 6 L 392 58 C 350 62, 290 66, 250 68 S 90 80, 8 81 Z" style="fill:var(--chart-accent);opacity:.12" />
+                <path d="M8 80.5 C 90 77, 170 66, 250 54 S 350 30, 392 24 L 392 44 C 350 48, 290 56, 250 61 S 90 79, 8 80.6 Z" style="fill:var(--chart-accent);opacity:.24" />
+                <path d="M8 80.5 C 90 78, 170 68, 250 58 S 350 38, 392 34" style="fill:none;stroke:var(--chart-accent);stroke-width:2.4;stroke-linecap:round" />
+            </svg>
+            <p>@C["Home.Range.Text1"]</p>
+            <p>@C["Home.Range.Text2"]</p>
+        </div>
+        <div class="prose" id="run-yourself">
+            <h3>@C["Home.Open.Title"]</h3>
+            <p>@((MarkupString)C["Home.Open.Text1"].Value)</p>
+            <p>@C["Home.Open.Text2"]</p>
+            <details class="dev">
+                <summary>@C["Home.Open.Fold"]</summary>
+                <pre>git clone https://github.com/Loiiise/InterestEngine.git
+cd InterestEngine
+dotnet test --solution InterestEngine.slnx</pre>
+                <p>@((MarkupString)C["Home.Open.Need"].Value)</p>
+            </details>
+        </div>
+    </div>
+
+    <div class="two">
+        <div class="prose">
+            <h3>@C["Home.Coming.Title"]</h3>
+            <ul>
+                @foreach (var key in new[] { "History", "Currencies", "Files", "Taxes", "Selling" })
+                {
+                    <li>@((MarkupString)C[$"Home.Coming.{key}"].Value)</li>
+                }
+            </ul>
+        </div>
+        <div class="prose story">
+            <h3>@C["Home.Story.Title"]</h3>
+            <p>@C["Home.Story.Text1"]</p>
+            <p>@((MarkupString)C["Home.Story.Text2"].Value)</p>
+        </div>
+    </div>
+</section>

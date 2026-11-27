@@ -1,0 +1,264 @@
+@* What a mortgage calculation shows: the payments in a sentence, four tiles, the payments per year, the home against
+   the loan, the range of the payment after the fixed period, and the year-by-year table. *@
+@using InterestEngine.Mortgage
+@inject IStringLocalizer<UiText> L
+@inject BrowserStorage Browser
+
+<div class="card summary">
+    <p class="headline">@((MarkupString)Headline)</p>
+    <div class="tiles">
+        <Tile Label="@L["Monthly payment"]" Value="@Money(Report.FirstPayment)"
+              Hint="@(Settings.Taxed ? L["before tax · about {0} after what you get back, in {1}", Money(Report.FirstYearNetMonthlyPayment), Settings.StartYear] : L["in {0}", Settings.StartYear])" />
+        @if (AfterFixed is { } after)
+        {
+            <Tile Label="@L["From {0}, after the fixed period", AfterFixedYear]" Value="@Money(after.Mid)" Hint="@AfterFixedHint(after)" Spread="@(Ranged ? after : null)" />
+        }
+        <Tile Label="@L["Interest over {0} years", Settings.TermYears]" Value="@Money(Interest.Mid)" Hint="@InterestHint" />
+        <Tile Label="@(Real ? L["Your home in {0}, in today's money", EndYear] : L["Your home in {0}", EndYear])" Value="@Money(Spreads.AtEnd(Report.Scenarios, MortgageReport.Equity, Real).Mid)"
+              Hint="@(Report.Scenarios.Average[^1].ClosingBalance.Nominal <= 0m ? L["all yours by then"] : L["the home's value minus what you still owe"])" />
+    </div>
+</div>
+
+<div class="card chart-card">
+    <div class="card-head">
+        <Seg T="string" Class="tabs" Options="@([("pay", L["Payments per year"]), ("home", L["Your home and the loan"]), ("range", L["Monthly payment range"])])" Value="_tab" ValueChanged="v => _tab = v" />
+        <span class="cur">@L["Amounts in {0}", Settings.Currency]</span>
+    </div>
+    @switch (_tab)
+    {
+        case "home":
+            <BandChart Spec="HomeChart" AriaLabel="@L["Your home and the loan"]" />
+            <ChartLegend Items="@([new LegendItem(L["Still owed"], "var(--s1)", Line: true), new LegendItem(L["What the home is worth"], "var(--s2)", Line: true), new LegendItem(L["What's yours (overwaarde)"], "var(--s3)", Line: true)])" />
+            break;
+        case "range":
+            <BandChart Spec="RangeChart" AriaLabel="@L["Monthly payment range"]" />
+            <ChartLegend Items="RangeLegend" />
+            @if (Kind == SpreadKind.Cases)
+            {
+                <CasesNote OnTryFutures="OnTryFutures" />
+            }
+            break;
+        default:
+            <BandChart Spec="PaymentsChart" AriaLabel="@L["Payments per year"]" />
+            <ChartLegend Items="@([new LegendItem(L["Paying off the loan (aflossing)"], "var(--s1)"), new LegendItem(L["Interest"], "var(--s2)"), .. (Settings.Taxed ? new[] { new LegendItem(L["What it costs you, after taxes"], "var(--ink)", Line: true) } : [])])" />
+            break;
+    }
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3>@L["Year by year"]</h3>
+        <div class="controls">
+            @if (Ranged)
+            {
+                <SelectBox T="PathChoice" Options="PathOptions" Value="Path" ValueChanged="v => _path = v" />
+            }
+            <button type="button" class="btn ghost" @onclick="Download">@L["Download CSV"]</button>
+        </div>
+    </div>
+    <DataTable TRow="MortgagePeriodResult" Columns="Columns" Rows="Rows" />
+    <div class="table-foot">@(Settings.Taxed ? L["Amounts in {0}. What you get back from taxes is settled in the last month of every year; the net payment is the payment minus it.", Settings.Currency] : L["Amounts in {0}.", Settings.Currency])</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MortgageReport Report { get; set; } = null!;
+
+    [Parameter] public bool Real { get; set; }
+
+    /// <summary>Turns random futures on, from the note under a chart without them.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+
+    private string _tab = "pay";
+    private PathChoice _path = PathChoice.Typical;
+
+    private MortgageSettings Settings => Report.Settings;
+
+    private bool Ranged => Report.Scenarios.HasRanges;
+
+    private SpreadKind Kind => Spreads.KindOf(Report.Scenarios);
+
+    // The path the table shows: a random future only exists with random futures.
+    private PathChoice Path => Kind != SpreadKind.Futures && _path == PathChoice.Random ? PathChoice.Typical : _path;
+
+    private Spread Interest => Spreads.AtEnd(Report.Scenarios, MortgageReport.InterestPaid, Real);
+
+    private Spread TaxBenefit => Spreads.AtEnd(Report.Scenarios, MortgageReport.TaxBenefits, Real);
+
+    private int EndYear => Settings.StartYear + (Report.Scenarios.Average.Count / 12) - 1;
+
+    private string Money(decimal amount) => Formats.Money(amount, Settings.Currency);
+
+    private string Short(decimal amount) => Formats.Short(amount, Settings.Currency);
+
+    // The payment in the first recorded month after the fixed period, as the report's PaymentAfterFixedPeriod takes it.
+    private Spread? AfterFixed =>
+        Report.PaymentAfterFixedPeriod is not null && Settings.FixedRateMonths is { } months
+            ? Spreads.At(Report.Scenarios, MortgageReport.Payment, Report.Scenarios.RecordedPeriods.First(period => period > months), Real)
+            : null;
+
+    private string AfterFixedHint(Spread after) => Kind switch
+    {
+        SpreadKind.Futures => L["most likely, a month · 8 in 10 futures: {0} – {1}", Money(after.Low), Money(after.High)],
+        SpreadKind.Cases => L["expected, a month · lowest to highest rate: {0} – {1}", Money(after.Low), Money(after.High)],
+        _ => L["a month"],
+    };
+
+    private string InterestHint => Settings.Taxed
+        ? Kind switch
+        {
+            SpreadKind.Futures => L["most likely · {0} of it comes back through taxes", Short(TaxBenefit.Mid)],
+            SpreadKind.Cases => L["expected · {0} of it comes back through taxes", Short(TaxBenefit.Mid)],
+            _ => L["{0} of it comes back through taxes", Short(TaxBenefit.Mid)],
+        }
+        : SpreadText.Hint(L, Kind, Interest, Short, L["with the rates staying the same"]);
+
+    private int AfterFixedYear => Settings.StartYear + ((Settings.FixedRateMonths ?? 0) / 12);
+
+    private string Headline
+    {
+        get
+        {
+            var text = Settings.Taxed
+                ? L["You'd pay <b>{0} a month</b> at first, or about {1} after what you get back from taxes.", Money(Report.FirstPayment), Money(Report.FirstYearNetMonthlyPayment)].Value
+                : L["You'd pay <b>{0} a month</b> at first.", Money(Report.FirstPayment)].Value;
+            if (AfterFixed is { } after && Settings.FixedRateMonths > 1)
+            {
+                text += " " + Kind switch
+                {
+                    SpreadKind.Futures => L["When your rate is fixed again in {0}, the payment will most likely be around {1}, and in 8 out of 10 futures between {2} and {3}.", AfterFixedYear, Money(after.Mid), Money(after.Low), Money(after.High)].Value,
+                    SpreadKind.Cases => L["When your rate is fixed again in {0}, the payment will be around {1} at the expected rate, and between {2} and {3} from the lowest to the highest rate.", AfterFixedYear, Money(after.Mid), Money(after.Low), Money(after.High)].Value,
+                    _ => L["When your rate is fixed again in {0}, the payment will be around {1}.", AfterFixedYear, Money(after.Mid)].Value,
+                };
+            }
+
+            var interest = Interest.Mid;
+            text += " " + (Settings.Taxed
+                ? L["Over {0} years you'd pay about {1} in interest, of which {2} comes back through taxes.", Settings.TermYears, Formats.About(interest, Settings.Currency), Formats.About(TaxBenefit.Mid, Settings.Currency)].Value
+                : L["Over {0} years you'd pay about {1} in interest.", Settings.TermYears, Formats.About(interest, Settings.Currency)].Value);
+            return text;
+        }
+    }
+
+    private IReadOnlyList<MortgagePeriodResult> Years => ScenarioReport<MortgagePeriodResult>.Yearly(Report.Scenarios.Average, Period.Month);
+
+    private decimal V(Amount amount) => Paths.Pick(amount, Real);
+
+    private IReadOnlyList<string> YearLabels(int count) => [.. Enumerable.Range(Settings.StartYear, count).Select(year => year.ToString(CultureInfo.InvariantCulture))];
+
+    private ChartSpec PaymentsChart
+    {
+        get
+        {
+            var years = Years;
+            var repay = years.Select(year => V(year.Repayment)).ToList();
+            var interest = years.Select(year => V(year.Payment) - V(year.Repayment)).ToList();
+            var net = years.Select(year => (decimal?)V(year.NetPayment)).ToList();
+            return new ChartSpec
+            {
+                X = YearLabels(years.Count),
+                Stacks = [new ChartStack(repay, "var(--s1)"), new ChartStack(interest, "var(--s2)")],
+                Lines = Settings.Taxed ? [new ChartLine(net, "var(--ink)")] : [],
+                Axis = Short,
+                TipTitle = index => (Settings.StartYear + index).ToString(CultureInfo.InvariantCulture),
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(repay[index]), L["Paying off the loan"].ToLowerFirst(), true),
+                    new("var(--s2)", Money(interest[index]), L["Interest"].ToLowerFirst(), true),
+                    .. Settings.Taxed ? new TipRow[] { new("var(--ink)", Money(net[index] ?? 0m), L["What it costs you, after taxes"].ToLowerFirst()) } : [],
+                ],
+            };
+        }
+    }
+
+    private ChartSpec HomeChart
+    {
+        get
+        {
+            var years = Years;
+            var owed = years.Select(year => (decimal?)V(year.ClosingBalance)).ToList();
+            var home = years.Select(year => (decimal?)V(year.HomeValue)).ToList();
+            var equity = years.Select(year => (decimal?)V(year.Equity)).ToList();
+            return new ChartSpec
+            {
+                X = YearLabels(years.Count),
+                Lines = [new ChartLine(owed, "var(--s1)"), new ChartLine(home, "var(--s2)"), new ChartLine(equity, "var(--s3)")],
+                Axis = Short,
+                TipTitle = index => L["End of {0}", Settings.StartYear + index],
+                Tip = index =>
+                [
+                    new("var(--s1)", Money(owed[index] ?? 0m), L["Still owed"].ToLowerFirst()),
+                    new("var(--s2)", Money(home[index] ?? 0m), L["What the home is worth"].ToLowerFirst()),
+                    new("var(--s3)", Money(equity[index] ?? 0m), L["yours (overwaarde)"]),
+                ],
+            };
+        }
+    }
+
+    private ChartSpec RangeChart
+    {
+        get
+        {
+            var spreads = Spreads.Of(Report.Scenarios, MortgageReport.Payment, Real);
+            var points = Report.Scenarios.RecordedPeriods;
+            var marker = Settings.FixedRateMonths is { } months and > 1 ? points.ToList().FindIndex(period => period > months) : -1;
+            var monthly = points.Count > Years.Count;
+            return new ChartSpec
+            {
+                X = [.. points.Select(period => monthly && period % 12 != 0 ? "" : Paths.YearOf(Settings.StartYear, period, Period.Month).ToString(CultureInfo.InvariantCulture))],
+                XEvery = monthly ? 12 : null,
+                Bands = SpreadText.Bands(Kind, spreads, "var(--chart-accent)"),
+                Lines = [SpreadText.Line(spreads, "var(--chart-accent)")],
+                Markers = marker >= 0 ? [new ChartMarker(marker, L["New rate from here"])] : [],
+                Axis = amount => Money(amount),
+                TipTitle = index => Formats.ShortMonth(Settings.StartYear, points[index]),
+                Tip = index =>
+                [
+                    new("var(--chart-accent)", Money(spreads[index].Mid), Kind switch { SpreadKind.Futures => L["most likely, a month"], SpreadKind.Cases => L["expected, a month"], _ => L["a month"] }),
+                    .. SpreadText.RangeRows(L, Kind, spreads[index], "var(--chart-accent)", amount => Money(amount)),
+                ],
+            };
+        }
+    }
+
+    private IReadOnlyList<LegendItem> RangeLegend =>
+    [
+        new LegendItem(Kind switch { SpreadKind.Futures => L["Most likely payment a month, before tax"], SpreadKind.Cases => L["Expected payment a month, before tax"], _ => L["Payment a month, before tax"] }, "var(--chart-accent)", Line: true),
+        .. SpreadText.Legend(L, Kind, "var(--chart-accent)"),
+    ];
+
+    private IReadOnlyList<(PathChoice, string)> PathOptions =>
+    [
+        (PathChoice.Typical, L["Typical: the middle rate every year"]),
+        (PathChoice.Worst, L["The lowest rate every year"]),
+        (PathChoice.Best, L["The highest rate every year"]),
+        .. Kind == SpreadKind.Futures ? new[] { (PathChoice.Random, L["One random future"].Value) } : [],
+    ];
+
+    private IReadOnlyList<MortgagePeriodResult> Rows => ScenarioReport<MortgagePeriodResult>.Yearly(Paths.Of(Report.Scenarios, Path), Period.Month);
+
+    private IReadOnlyList<TableColumn<MortgagePeriodResult>> Columns
+    {
+        get
+        {
+            var columns = new List<TableColumn<MortgagePeriodResult>>
+            {
+                new(L["Year"], r => Paths.YearOf(Settings.StartYear, r.PeriodNumber, Period.Month).ToString(CultureInfo.InvariantCulture)),
+                new(L["Payment"], r => Money(V(r.Payment)), r => V(r.Payment)),
+                new(L["Interest"], r => Money(V(r.Payment) - V(r.Repayment)), r => V(r.Payment) - V(r.Repayment)),
+                new(L["Paid off"], r => Money(V(r.Repayment)), r => V(r.Repayment)),
+            };
+            if (Settings.Taxed)
+            {
+                columns.Add(new(L["Back from taxes"], r => Money(V(r.TaxBenefit)), r => V(r.TaxBenefit)));
+                columns.Add(new(L["Net payment"], r => Money(V(r.NetPayment)), r => V(r.NetPayment)));
+            }
+
+            columns.Add(new(L["Still owed"], r => Money(V(r.ClosingBalance)), r => V(r.ClosingBalance)));
+            columns.Add(new(L["Home value"], r => Money(V(r.HomeValue)), r => V(r.HomeValue)));
+            columns.Add(new(L["Yours"], r => Money(V(r.Equity)), r => V(r.Equity)) { Negative = r => r.Equity.Nominal < 0m });
+            return columns;
+        }
+    }
+
+    private void Download() => Browser.SaveFile("mortgage.csv", Csv.Of(Columns, Rows), "text/csv");
+}

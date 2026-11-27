@@ -80,6 +80,54 @@ public class PlanRunnerTests
     }
 
     [Fact]
+    public async Task Without_random_runs_the_milestones_and_taxes_are_the_average_scenarios()
+    {
+        var settings = PlanSamples.Saver();
+        settings.Scenarios.IncludeRandomRuns = false;
+
+        var report = await PlanRunner.RunAsync(settings, cancellationToken: Test.Ct);
+
+        report.Scenarios.HasRanges.ShouldBeTrue();
+        report.Scenarios.HasRandomRuns.ShouldBeFalse();
+        var goal = report.Mapping.Milestones["goal"];
+        var path = report.Scenarios.Average;
+        var month = path.First(result => result.Milestones.Contains(goal)).PeriodNumber;
+        report.Milestones.ShouldBe([new MilestoneOutcome("goal", "Spaardoel", 1m, Expect.Single(month))]);
+        report.TotalTaxes.ShouldBe(Expect.Single(new Amount(path.Sum(result => result.Taxes.Nominal), path.Sum(result => result.Taxes.Real))));
+    }
+
+    [Fact]
+    public async Task The_month_a_path_reaches_a_milestone_is_its_first_month_with_it()
+    {
+        var settings = PlanSamples.Saver();
+        settings.Scenarios.IncludeRandomRuns = false;
+
+        var report = await PlanRunner.RunAsync(settings, cancellationToken: Test.Ct);
+
+        var goal = report.Mapping.Milestones["goal"];
+        foreach (var path in new[] { report.Scenarios.Minimum!, report.Scenarios.Average, report.Scenarios.Maximum! })
+        {
+            report.MonthReached(path, "goal").ShouldBe(path.First(result => result.Milestones.Contains(goal)).PeriodNumber);
+        }
+    }
+
+    [Fact]
+    public async Task A_path_that_never_reaches_a_milestone_has_no_month_for_it()
+    {
+        var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 1), cancellationToken: Test.Ct);
+
+        report.MonthReached(report.Scenarios.Average, "house").ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_month_of_a_milestone_the_plan_doesnt_have_is_refused()
+    {
+        var report = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 1), cancellationToken: Test.Ct);
+
+        Test.Throws<KeyNotFoundException>(() => report.MonthReached(report.Scenarios.Average, "nope"));
+    }
+
+    [Fact]
     public async Task A_milestone_that_is_never_reached_has_no_month()
     {
         var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 3), cancellationToken: Test.Ct);

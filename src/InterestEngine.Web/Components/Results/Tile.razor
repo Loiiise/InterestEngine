@@ -1,0 +1,46 @@
+@* A headline figure: what it is, the value, a hint, and where the value sits in its range. *@
+<div class="tile">
+    <div class="label">@Label</div>
+    <div class="value">@Value@if (Unit is not null)
+        {
+            <small>&nbsp;@Unit</small>
+        }</div>
+    <div class="hint">@Hint</div>
+    @if (Bar is { } bar)
+    {
+        <div class="range"><span style="left:@P(bar.Low);width:@P(bar.High - bar.Low)"></span><i style="left:calc(@P(bar.Mid) - 2px)"></i></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+
+    /// <summary>A small word after the value, such as "of futures".</summary>
+    [Parameter] public string? Unit { get; set; }
+
+    [Parameter] public string Hint { get; set; } = "";
+
+    /// <summary>The range to draw under it, with its value marked: the wide range, or the worst to the best case.</summary>
+    [Parameter] public Spread? Spread { get; set; }
+
+    private (double Low, double High, double Mid)? Bar
+    {
+        get
+        {
+            if (Spread is not { } spread || spread.High == spread.Low)
+            {
+                return null;
+            }
+
+            // The bar shows a little room on both sides of the range.
+            var low = spread.Low - ((spread.High - spread.Low) * 0.35m);
+            var high = spread.High + ((spread.High - spread.Low) * 0.15m);
+            double At(decimal value) => (double)((value - low) / (high - low)) * 100;
+            return (At(spread.Low), At(spread.High), At(spread.Mid));
+        }
+    }
+
+    private static string P(double value) => value.ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}

@@ -9,16 +9,23 @@ namespace InterestEngine.Runner;
 /// <typeparam name="TResult">The engine's result of one period.</typeparam>
 /// <remarks>
 /// With fixed rates there is one path, <see cref="Average"/>, and every band is that path's value. With a range there are
-/// the three scenarios, calculated in full, and the random runs, calculated one at a time: the same runs as the library's
-/// scenario calculator with the same seed.
+/// the three scenarios, calculated in full, and, when the settings include them, the random runs, calculated one at a
+/// time: the same runs as the library's scenario calculator with the same seed. Without random runs every band is the
+/// average scenario's value, and the range is the one between <see cref="Minimum"/> and <see cref="Maximum"/>.
 /// </remarks>
 public sealed class ScenarioReport<TResult>
     where TResult : PeriodResult
 {
-    /// <summary>Whether any rate was a range, so there are scenarios and random runs.</summary>
+    /// <summary>Whether any rate was a range, so there are scenarios.</summary>
     public bool HasRanges { get; internal init; }
 
-    /// <summary>The number of random runs; 0 with fixed rates.</summary>
+    /// <summary>
+    /// Whether the bands come from random runs. Without them, every band is the average scenario's value (with fixed rates
+    /// the one path's).
+    /// </summary>
+    public bool HasRandomRuns => Runs > 0;
+
+    /// <summary>The number of random runs; 0 with fixed rates, and without random runs.</summary>
     public int Runs { get; internal init; }
 
     /// <summary>The seed of the random runs.</summary>
@@ -33,7 +40,10 @@ public sealed class ScenarioReport<TResult>
     /// <summary>Every period of the maximum scenario; <see langword="null"/> with fixed rates.</summary>
     public IReadOnlyList<TResult>? Maximum { get; internal init; }
 
-    /// <summary>Every period of the first random run, one possible path to show; <see langword="null"/> with fixed rates.</summary>
+    /// <summary>
+    /// Every period of the first random run, one possible path to show; <see langword="null"/> with fixed rates, and
+    /// without random runs.
+    /// </summary>
     public IReadOnlyList<TResult>? ExampleRun { get; internal init; }
 
     /// <summary>
@@ -46,7 +56,10 @@ public sealed class ScenarioReport<TResult>
     internal IReadOnlyDictionary<string, IReadOnlyList<AmountPercentiles>> BandsByFigure { get; init; } =
         new Dictionary<string, IReadOnlyList<AmountPercentiles>>();
 
-    /// <summary>The percentiles of a figure at every recorded period, in the order of <see cref="RecordedPeriods"/>.</summary>
+    /// <summary>
+    /// The percentiles of a figure at every recorded period, in the order of <see cref="RecordedPeriods"/>: over the random
+    /// runs, or all five the average scenario's value without them.
+    /// </summary>
     /// <param name="figure">One of the figures the engine's report records.</param>
     /// <exception cref="ArgumentNullException"><paramref name="figure"/> is <see langword="null"/>.</exception>
     /// <exception cref="KeyNotFoundException">The figure isn't recorded.</exception>

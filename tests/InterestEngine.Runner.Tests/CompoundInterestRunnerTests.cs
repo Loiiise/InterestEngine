@@ -62,6 +62,53 @@ public class CompoundInterestRunnerTests
     }
 
     [Fact]
+    public async Task Without_random_runs_a_range_gives_the_three_scenarios_alone()
+    {
+        var settings = Samples.ScenariosOnly(years: 3);
+
+        var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);
+
+        var options = settings.ToOptions();
+        report.Scenarios.HasRanges.ShouldBeTrue();
+        report.Scenarios.HasRandomRuns.ShouldBeFalse();
+        report.Scenarios.Runs.ShouldBe(0);
+        report.Scenarios.ExampleRun.ShouldBeNull();
+        report.Scenarios.Minimum.ShouldBe(new CompoundInterestCalculator(options, new ScenarioRateSelector(Scenario.Minimum)).CalculatePeriods(10_000m, 36));
+        report.Scenarios.Maximum.ShouldBe(new CompoundInterestCalculator(options, new ScenarioRateSelector(Scenario.Maximum)).CalculatePeriods(10_000m, 36));
+        report.Scenarios.Average.ShouldBe(new CompoundInterestCalculator(options, new ScenarioRateSelector(Scenario.Average)).CalculatePeriods(10_000m, 36));
+    }
+
+    [Fact]
+    public async Task Without_random_runs_every_band_is_the_average_scenarios_value()
+    {
+        var report = await CompoundInterestRunner.RunAsync(Samples.ScenariosOnly(years: 3), cancellationToken: Test.Ct);
+
+        foreach (var figure in CompoundInterestReport.Figures)
+        {
+            var bands = report.Scenarios.Bands(figure);
+            for (var index = 0; index < report.Scenarios.RecordedPeriods.Count; index++)
+            {
+                var period = report.Scenarios.RecordedPeriods[index];
+                bands[index].ShouldBe(Expect.Single(figure.Value(report.Scenarios.Average[period - 1])));
+            }
+        }
+
+        report.FinalBalance.ShouldBe(Expect.Single(report.Scenarios.Average[^1].ClosingBalance));
+    }
+
+    [Fact]
+    public async Task Without_random_runs_the_other_scenario_settings_are_not_used()
+    {
+        var settings = Samples.ScenariosOnly(years: 1);
+        settings.Scenarios.Runs = 0;
+        settings.Scenarios.Movement = (MovementKind)9;
+
+        var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);
+
+        report.Scenarios.Average.Count.ShouldBe(12);
+    }
+
+    [Fact]
     public async Task The_random_runs_are_the_librarys_runs_with_the_same_seed()
     {
         var settings = Samples.Compound(years: 3, runs: 5);
@@ -74,6 +121,7 @@ public class CompoundInterestRunnerTests
                 settings.Scenarios.ToRandomOptions())
             .CalculatePeriods(10_000m, 36);
         report.Scenarios.Runs.ShouldBe(5);
+        report.Scenarios.HasRandomRuns.ShouldBeTrue();
         report.Scenarios.Seed.ShouldBe(settings.Scenarios.Seed);
         report.Scenarios.ExampleRun.ShouldBe(library.Select(result => result.RandomRuns[0]));
         foreach (var figure in CompoundInterestReport.Figures)

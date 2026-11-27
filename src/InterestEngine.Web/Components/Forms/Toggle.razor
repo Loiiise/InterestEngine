@@ -1,0 +1,20 @@
+@* An on/off switch with its label. *@
+
+<div class="switch @(Value ? "on" : null) @Class" role="switch" aria-checked="@(Value ? "true" : "false")" tabindex="0"
+     @onclick="Flip" @onkeydown="OnKey">
+    <span class="knob"></span><span>@ChildContent</span>
+</div>
+
+@code {
+    [Parameter] public bool Value { get; set; }
+
+    [Parameter] public EventCallback<bool> ValueChanged { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private Task Flip() => ValueChanged.InvokeAsync(!Value);
+
+    private Task OnKey(KeyboardEventArgs e) => e.Key is " " or "Enter" ? Flip() : Task.CompletedTask;
+}

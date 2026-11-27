@@ -1,0 +1,236 @@
+@* A chart drawn as SVG: bands, lines, stacked bars and markers on one y axis (never a second one), with a crosshair
+   and a tooltip that show every value at the point under the pointer. *@
+
+<div class="chart-wrap">
+    <div class="chart">
+        <svg class="chart-svg" viewBox="0 0 @W @H" role="img" aria-label="@AriaLabel">
+            @foreach (var tick in _ticks)
+            {
+                var y = Y(tick);
+                <line class="grid" x1="@F(Left)" x2="@F(W - Right)" y1="@F(y)" y2="@F(y)" />
+                @Label(Left - 8, y + 4, "end", Spec.Axis(tick))
+            }
+            <line class="axis" x1="@F(Left)" x2="@F(W - Right)" y1="@F(Y(_low))" y2="@F(Y(_low))" />
+            @for (var i = 0; i < N; i += _every)
+            {
+                @Label(X(i), H - 9, "middle", Spec.X[i])
+            }
+            @foreach (var band in Spec.Bands)
+            {
+                <path d="@BandPath(band)" style="fill:@band.Color;fill-opacity:@band.Opacity" />
+            }
+            @foreach (var bar in _bars)
+            {
+                <rect x="@F(bar.X)" y="@F(bar.Y)" width="@F(bar.Width)" height="@F(Math.Max(0.5, bar.Height))" rx="2" style="fill:@bar.Color" />
+            }
+            @foreach (var line in Spec.Lines)
+            {
+                <path d="@LinePath(line)" style="fill:none;stroke:@line.Color;stroke-width:@F(line.Width);stroke-linejoin:round;stroke-linecap:round" />
+            }
+            @foreach (var marker in Spec.Markers.Where(marker => marker.Index >= 0 && marker.Index < N))
+            {
+                <g class="marker">
+                    <line x1="@F(X(marker.Index))" x2="@F(X(marker.Index))" y1="@F(Top)" y2="@F(H - Bottom)" />
+                    @Label(X(marker.Index) + 5, Top + 10, "start", marker.Label, "")
+                </g>
+            }
+            @if (_hover is { } hover)
+            {
+                <line class="cross" x1="@F(X(hover))" x2="@F(X(hover))" y1="@F(Top)" y2="@F(H - Bottom)" />
+            }
+        </svg>
+        <div class="hover" style="left:@Pct(Left / W);width:@Pct((W - Left - Right) / W);top:@Pct(Top / H);height:@Pct((H - Top - Bottom) / H);display:flex"
+             @onmouseleave="() => _hover = null">
+            @for (var i = 0; i < N; i++)
+            {
+                var index = i;
+                <div style="flex:1" @onmouseenter="() => _hover = index" @onclick="() => _hover = index"></div>
+            }
+        </div>
+        @if (_hover is { } shown)
+        {
+            var right = shown > N / 2;
+            <div class="tip" style="display:block;left:@Pct(X(shown) / W);top:8px;transform:@(right ? "translateX(calc(-100% - 12px))" : "translateX(12px)")">
+                <div class="h">@Spec.TipTitle(shown)</div>
+                @foreach (var row in Spec.Tip(shown))
+                {
+                    <div class="r"><span class="k @(row.Area ? "area" : null)" style="background:@row.Color"></span><b>@row.Value</b><em>@row.Label</em></div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private const double W = 760;
+    private const double H = 300;
+    private const double Left = 64;
+    private const double Right = 16;
+    private const double Top = 16;
+    private const double Bottom = 30;
+
+    [Parameter, EditorRequired] public ChartSpec Spec { get; set; } = null!;
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private int? _hover;
+    private decimal _low;
+    private decimal _high;
+    private List<decimal> _ticks = [];
+    private List<Bar> _bars = [];
+    private int _every = 1;
+
+    private int N => Spec.X.Count;
+
+    private sealed record Bar(double X, double Y, double Width, double Height, string Color);
+
+    protected override void OnParametersSet()
+    {
+        if (_hover >= N)
+        {
+            _hover = null;
+        }
+
+        // The range covers every value, and zero under stacked bars.
+        var values = new List<decimal>();
+        foreach (var band in Spec.Bands)
+        {
+            values.AddRange(band.Low);
+            values.AddRange(band.High);
+        }
+
+        foreach (var line in Spec.Lines)
+        {
+            values.AddRange(line.Values.OfType<decimal>());
+        }
+
+        for (var i = 0; i < N && Spec.Stacks.Count > 0; i++)
+        {
+            values.Add(Spec.Stacks.Sum(stack => Math.Max(0m, stack.Values[i])));
+            values.Add(Spec.Stacks.Sum(stack => Math.Min(0m, stack.Values[i])));
+        }
+
+        if (Spec.Stacks.Count > 0)
+        {
+            values.Add(0m);
+        }
+
+        var low = values.Count > 0 ? values.Min() : 0m;
+        var high = values.Count > 0 ? values.Max() : 1m;
+        (_low, _high, _ticks) = NiceTicks(low, high, 5);
+        _every = Spec.XEvery ?? Math.Max(1, (int)Math.Ceiling(N / 9d));
+        while (N / _every > 12)
+        {
+            _every *= 2;
+        }
+        _bars = BuildBars();
+    }
+
+    private List<Bar> BuildBars()
+    {
+        var bars = new List<Bar>();
+        if (Spec.Stacks.Count == 0)
+        {
+            return bars;
+        }
+
+        var width = Math.Min(22, (W - Left - Right) / N * 0.64);
+        for (var i = 0; i < N; i++)
+        {
+            decimal up = 0m, down = 0m;
+            foreach (var stack in Spec.Stacks)
+            {
+                var value = stack.Values[i];
+                var from = value >= 0m ? up : down;
+                var to = from + value;
+                if (value >= 0m)
+                {
+                    up = to;
+                }
+                else
+                {
+                    down = to;
+                }
+
+                var top = Y(Math.Max(from, to));
+                bars.Add(new Bar(X(i) - (width / 2), top, width, Y(Math.Min(from, to)) - top, stack.Color));
+            }
+        }
+
+        return bars;
+    }
+
+    private double X(int i) => Spec.Stacks.Count > 0
+        ? Left + ((i + 0.5) * (W - Left - Right) / N)
+        : Left + (N == 1 ? (W - Left - Right) / 2 : i * (W - Left - Right) / (N - 1));
+
+    private double Y(decimal value) =>
+        Top + (H - Top - Bottom) - ((double)(value - _low) / (double)(_high - _low) * (H - Top - Bottom));
+
+    private string BandPath(ChartBand band)
+    {
+        var path = new System.Text.StringBuilder();
+        for (var i = 0; i < N; i++)
+        {
+            path.Append(i == 0 ? 'M' : 'L').Append(F(X(i))).Append(',').Append(F(Y(band.High[i])));
+        }
+
+        for (var i = N - 1; i >= 0; i--)
+        {
+            path.Append('L').Append(F(X(i))).Append(',').Append(F(Y(band.Low[i])));
+        }
+
+        return path.Append('Z').ToString();
+    }
+
+    private string LinePath(ChartLine line)
+    {
+        var path = new System.Text.StringBuilder();
+        var drawing = false;
+        for (var i = 0; i < N && i < line.Values.Count; i++)
+        {
+            if (line.Values[i] is not { } value)
+            {
+                drawing = false;
+                continue;
+            }
+
+            path.Append(drawing ? 'L' : 'M').Append(F(X(i))).Append(',').Append(F(Y(value)));
+            drawing = true;
+        }
+
+        return path.ToString();
+    }
+
+    /// <summary>Round tick values that cover the range: steps of 1, 2 or 5 times a power of ten.</summary>
+    private static (decimal Low, decimal High, List<decimal> Ticks) NiceTicks(decimal low, decimal high, int count)
+    {
+        if (high == low)
+        {
+            high = low == 0m ? 1m : low + Math.Abs(low) * 0.1m;
+            low = low == 0m ? 0m : low - Math.Abs(low) * 0.1m;
+        }
+
+        var raw = (double)(high - low) / count;
+        var magnitude = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var normal = raw / magnitude;
+        var step = (decimal)((normal < 1.5 ? 1 : normal < 3 ? 2 : normal < 7 ? 5 : 10) * magnitude);
+        var first = Math.Floor(low / step) * step;
+        var last = Math.Ceiling(high / step) * step;
+        var ticks = new List<decimal>();
+        for (var tick = first; tick <= last + (step / 2); tick += step)
+        {
+            ticks.Add(tick);
+        }
+
+        return (first, last, ticks);
+    }
+
+    // An SVG text element, written as markup: Razor keeps the name "text" for itself.
+    private static MarkupString Label(double x, double y, string anchor, string text, string cssClass = "tick") =>
+        new($"<text class=\"{cssClass}\" x=\"{F(x)}\" y=\"{F(y)}\" text-anchor=\"{anchor}\">{System.Net.WebUtility.HtmlEncode(text)}</text>");
+
+    private static string F(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string Pct(double fraction) => (fraction * 100).ToString("0.###", CultureInfo.InvariantCulture) + "%";
+}

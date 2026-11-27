@@ -1,0 +1,55 @@
+@* One setting: its label, what's typed in, and a hint, or the setting's problem when it has one. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="field @Class">
+    @if (Label is not null)
+    {
+        <label>@Label@if (Help is not null)
+            {
+                <span class="help" title="@Help">?</span>
+            }</label>
+    }
+    <CascadingValue Name="FieldInvalid" Value="Issue is not null">@ChildContent</CascadingValue>
+    @if (Issue is { } issue)
+    {
+        <div class="field-error" role="alert">@IssueText.Message(L, issue, Unit, Currency)</div>
+    }
+    else if (HintContent is not null)
+    {
+        <div class="field-hint">@HintContent</div>
+    }
+    else if (Hint is not null)
+    {
+        <div class="field-hint">@Hint</div>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public IssueSet? Issues { get; set; }
+
+    /// <summary>The label above the field.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    /// <summary>A hint below the field, shown while it has no problem.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>A hint with markup.</summary>
+    [Parameter] public RenderFragment? HintContent { get; set; }
+
+    /// <summary>A short explanation behind a question mark.</summary>
+    [Parameter] public string? Help { get; set; }
+
+    /// <summary>The path of the setting, as the issues name it, such as <c>Years</c>.</summary>
+    [Parameter] public string? Path { get; set; }
+
+    /// <summary>What the field holds, so a problem's limit is written the same way.</summary>
+    [Parameter] public FieldUnit Unit { get; set; }
+
+    [Parameter] public Currency Currency { get; set; } = Currency.EUR;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private SettingsIssue? Issue => Issues?.For(Path);
+}

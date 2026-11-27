@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Locorp Interest Engine</title>
+    <base href="/" />
+    <script>
+        // The theme is set before anything is drawn, so a dark page doesn't flash white while the site loads: the
+        // choice made with the switch, or else the device's own setting. ThemePreference writes the same key.
+        (function () {
+            var stored = null;
+            try { stored = localStorage.getItem('interestengine.theme'); } catch (e) { }
+            var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        })();
+    </script>
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/svg+xml" href="img/logo/c-tab-icon-adaptive.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="img/logo/c-tab-icon-black-32.png" />
+</head>
+
+<body>
+    <div id="app">
+        <div class="splash">
+            <img src="img/logo/d1-splash-app.svg" alt="" width="88" height="88" />
+            <strong>Locorp Interest Engine</strong>
+            <span data-text="loading">Loading. Everything is worked out right here in your browser.</span>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        <span data-text="error">Something went wrong.</span>
+        <a href="." class="reload" data-text="reload">Reload</a>
+    </div>
+
+    <script src="js/site.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        // The language has to be known before the runtime starts: it runs in that culture from start to end. A choice
+        // made at the foot of the menu wins (LanguagePreference writes the key); otherwise the first of the browser's
+        // preferred languages that the site has, and English when there's none. Keep in step with UiLanguage.
+        const supported = ['en', 'nl'];
+        let language = null;
+        try { language = localStorage.getItem('interestengine.language'); } catch { }
+        if (!supported.includes(language)) {
+            language = (navigator.languages || [navigator.language || 'en'])
+                .map(code => code.toLowerCase().split('-')[0])
+                .find(code => supported.includes(code)) || 'en';
+        }
+
+        // The splash is on screen before the resource files have loaded, so its few words are translated here.
+        const splash = {
+            nl: {
+                loading: 'Bezig met laden. Alles wordt hier in je browser uitgerekend.',
+                error: 'Er ging iets mis.',
+                reload: 'Opnieuw laden',
+            },
+        };
+        for (const [key, text] of Object.entries(splash[language] ?? {})) {
+            for (const element of document.querySelectorAll(`[data-text="${key}"]`)) {
+                element.textContent = text;
+            }
+        }
+
+        document.documentElement.lang = language;
+        Blazor.start({ applicationCulture: language });
+    </script>
+</body>
+
+</html>

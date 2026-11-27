@@ -1,0 +1,17 @@
+@* A choice in an "Add" menu: what it adds, in a word and a line. *@
+<button type="button" class="mi" @onclick="OnClick">
+    <span class="ic @Tint"><Icon Name="@Icon" /></span>
+    <span><strong>@Title</strong><span>@Text</span></span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Tint { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string Text { get; set; } = "";
+
+    [Parameter] public EventCallback OnClick { get; set; }
+}

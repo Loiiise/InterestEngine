@@ -1,0 +1,140 @@
+@* A pot, a loan with a term, a debt without one, or a pension: essentials first, the rest under "More options". *@
+@using InterestEngine.Loan
+@using InterestEngine.Tax
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@L["Name"]" Path="@($"{Path}.Name")">
+    <div class="ig"><input value="@Account.Name" @onchange="e => Set(() => Account.Name = e.Value as string ?? string.Empty)" /></div>
+</Field>
+@switch (Account)
+{
+    case PotSetting pot:
+        <Field Label="@L["Balance at the start"]" Path="@($"{Path}.StartingBalance")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="pot.StartingBalance" ValueChanged="v => Set(() => pot.StartingBalance = v)" Prefix="€" />
+        </Field>
+        <Field Label="@L["Expected return"]" Path="@($"{Path}.Return")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="pot.Return.Expected" ValueChanged="v => Set(() => pot.Return.Expected = v)" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+        </Field>
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: varies ± {0}, box 3", Formats.Percent(pot.Return.Variation)]</summary>
+            <div class="editor">
+                <Field Label="@L["The return varies by"]" Path="@($"{Path}.Return")" Unit="FieldUnit.Percent" Hint="@Between(pot.Return)">
+                    <NumberBox TValue="decimal" Value="pot.Return.Variation" ValueChanged="v => Set(() => pot.Return.Variation = v)" Scale="100" Decimals="1" Prefix="±" Suffix="%" />
+                </Field>
+                <Field Label="@L["Box 3"]" Path="@($"{Path}.AssetClass")">
+                    <SelectBox T="AssetClass?" Options="Classes" Value="pot.AssetClass" ValueChanged="v => Set(() => pot.AssetClass = v)" />
+                </Field>
+            </div>
+        </details>
+        break;
+    case LoanAccountSetting loan:
+        <Field Label="@L["Owed now"]" Path="@($"{Path}.Principal")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="loan.Principal" ValueChanged="v => Set(() => loan.Principal = v)" Prefix="€" />
+        </Field>
+        <Field Label="@L["Interest rate (JKP)"]" Path="@($"{Path}.InterestRate")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="loan.InterestRate.Expected" ValueChanged="v => Set(() => loan.InterestRate.Expected = v)" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+        </Field>
+        <Field Label="@L["How you pay it back"]" Path="@($"{Path}.RepaymentType")">
+            <SelectBox T="LoanRepaymentType" Options="LoanTypes" Value="loan.RepaymentType" ValueChanged="v => Set(() => loan.RepaymentType = v)" />
+        </Field>
+        @if (loan.RepaymentType == LoanRepaymentType.FixedPayment)
+        {
+            <Field Label="@L["You pay a month"]" Path="@($"{Path}.Payment")" Unit="FieldUnit.Money">
+                <NumberBox TValue="decimal?" Value="loan.Payment" ValueChanged="v => Set(() => loan.Payment = v)" Prefix="€" />
+            </Field>
+        }
+        else
+        {
+            <Field Label="@L["Months left"]" Path="@($"{Path}.TermInMonths")" Unit="FieldUnit.Months">
+                <NumberBox TValue="int" Value="loan.TermInMonths" ValueChanged="v => Set(() => loan.TermInMonths = v)" Suffix="@L["months"]" />
+            </Field>
+        }
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: whether the rate varies, how it's counted"]</summary>
+            <div class="editor">
+                <Field Label="@L["The rate varies by"]" Path="@($"{Path}.InterestRate")" Unit="FieldUnit.Percent" Hint="@Between(loan.InterestRate)">
+                    <NumberBox TValue="decimal" Value="loan.InterestRate.Variation" ValueChanged="v => Set(() => loan.InterestRate.Variation = v)" Scale="100" Decimals="1" Prefix="±" Suffix="%" />
+                </Field>
+                <Field Label="@L["The rate is"]" Path="@($"{Path}.RateConvention")">
+                    <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Effective, L["Effective (JKP)"]), (AnnualRateConvention.Nominal, L["Nominal (÷ 12)"])])" Value="loan.RateConvention" ValueChanged="v => Set(() => loan.RateConvention = v)" />
+                </Field>
+            </div>
+        </details>
+        break;
+    case DebtSetting debt:
+        <Field Label="@L["Owed now"]" Path="@($"{Path}.Owed")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="debt.Owed" ValueChanged="v => Set(() => debt.Owed = v)" Prefix="€" />
+        </Field>
+        <Field Label="@L["Repaid a month"]" Path="@($"{Path}.MonthlyRepayment")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="debt.MonthlyRepayment" ValueChanged="v => Set(() => debt.MonthlyRepayment = v)" Prefix="€" />
+        </Field>
+        <Field Label="@L["Interest rate"]" Path="@($"{Path}.InterestRate")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="debt.InterestRate.Expected" ValueChanged="v => Set(() => debt.InterestRate.Expected = v)" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+        </Field>
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: how the repayment changes"]</summary>
+            <div class="editor">
+                <GrowthFields Growth="debt.RepaymentGrowth" Label="@L["Each year, the repayment"]" Path="@($"{Path}.RepaymentGrowth")" Changed="Changed" />
+            </div>
+        </details>
+        break;
+    case PensionAccountSetting pension:
+        <Field Label="@L["Balance at the start"]" Path="@($"{Path}.StartingBalance")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="pension.StartingBalance" ValueChanged="v => Set(() => pension.StartingBalance = v)" Prefix="€" />
+        </Field>
+        <Field Label="@L["Expected return"]" Path="@($"{Path}.Return")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="pension.Return.Expected" ValueChanged="v => Set(() => pension.Return.Expected = v)" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+        </Field>
+        <Field Label="@L["Years of saving"]" Path="@($"{Path}.AccumulationYears")" Unit="FieldUnit.Years">
+            <NumberBox TValue="int" Value="pension.AccumulationYears" ValueChanged="v => Set(() => pension.AccumulationYears = v)" Suffix="@L["years"]" />
+        </Field>
+        <Field Label="@L["Years of payouts"]" Path="@($"{Path}.PayoutYears")" Unit="FieldUnit.Years">
+            <NumberBox TValue="int" Value="pension.PayoutYears" ValueChanged="v => Set(() => pension.PayoutYears = v)" Suffix="@L["years"]" />
+        </Field>
+        <details class="more">
+            <summary><Icon Name="chev-right" />@L["More options: varies ± {0}, whose it is", Formats.Percent(pension.Return.Variation)]</summary>
+            <div class="editor">
+                <Field Label="@L["The return varies by"]" Path="@($"{Path}.Return")" Unit="FieldUnit.Percent" Hint="@Between(pension.Return)">
+                    <NumberBox TValue="decimal" Value="pension.Return.Variation" ValueChanged="v => Set(() => pension.Return.Variation = v)" Scale="100" Decimals="1" Prefix="±" Suffix="%" />
+                </Field>
+                <Field Path="@($"{Path}.HeldByPartner")">
+                    <Toggle Value="pension.HeldByPartner" ValueChanged="v => Set(() => pension.HeldByPartner = v)">@L["It's your partner's"]</Toggle>
+                </Field>
+            </div>
+        </details>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public AccountSetting Account { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(AssetClass?, string)> Classes =>
+    [
+        (null, L["Untaxed"]),
+        (AssetClass.Savings, L["Savings"]),
+        (AssetClass.Investments, L["Investments"]),
+        (AssetClass.RealEstate, L["Real estate"]),
+    ];
+
+    private IReadOnlyList<(LoanRepaymentType, string)> LoanTypes =>
+    [
+        (LoanRepaymentType.Annuity, L["Annuity"]),
+        (LoanRepaymentType.Linear, L["Linear"]),
+        (LoanRepaymentType.InterestOnly, L["Interest-only"]),
+        (LoanRepaymentType.FixedPayment, L["A fixed amount until it's paid off"]),
+    ];
+
+    private string Between(RateSetting rate) => rate.IsFixed
+        ? L["With 0 it stays the same."]
+        : L["So between {0} and {1} a year.", Formats.Percent(rate.Minimum), Formats.Percent(rate.Maximum)];
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

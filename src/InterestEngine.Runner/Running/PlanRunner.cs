@@ -6,9 +6,9 @@ namespace InterestEngine.Runner;
 /// <summary>Calculates the plan page, the way <see cref="CompoundInterestRunner"/> calculates an engine page.</summary>
 /// <remarks>
 /// With fixed rates it calculates one path with the plan calculator. With a range it calculates the minimum, maximum and
-/// average scenarios in full, then the random runs one at a time, seeded with <see cref="ScenarioSettings.Seed"/>: the runs
-/// of <see cref="Plan.ScenarioPlanCalculator"/>. Of every run it keeps net worth at the recorded periods, the month each
-/// milestone is reached in, and the run's total taxes.
+/// average scenarios in full, then, when <see cref="ScenarioSettings.IncludeRandomRuns"/>, the random runs one at a time,
+/// seeded with <see cref="ScenarioSettings.Seed"/>: the runs of <see cref="Plan.ScenarioPlanCalculator"/>. Of every run it
+/// keeps net worth at the recorded periods, the month each milestone is reached in, and the run's total taxes.
 /// </remarks>
 public static class PlanRunner
 {
@@ -61,7 +61,7 @@ internal sealed class PlanRun
     {
         var mapping = copy.Map();
         var options = mapping.Options;
-        var runs = copy.HasRanges() ? copy.Scenarios.Runs : 0;
+        var runs = copy.HasRanges() && copy.Scenarios.IncludeRandomRuns ? copy.Scenarios.Runs : 0;
         _mapping = mapping;
         _milestones = [.. options.Milestones];
         _reachedIn = [.. _milestones.Select(_ => new int?[runs])];
@@ -87,7 +87,10 @@ internal sealed class PlanRun
         _realTaxes[run] = taxes.Real;
     }
 
-    /// <summary>The report of the scenarios: with a range, of the runs done so far.</summary>
+    /// <summary>
+    /// The report of the scenarios: of the random runs done so far, or of the average scenario without random runs (the one
+    /// path with fixed rates).
+    /// </summary>
     public PlanReport Report(PlanSettings copy, string snapshot, ScenarioReport<PlanPeriodResult> scenarios)
     {
         var mapping = _mapping ?? throw new InvalidOperationException("The plan is reported before it was mapped.");
@@ -97,8 +100,8 @@ internal sealed class PlanRun
             Snapshot = snapshot,
             Mapping = mapping,
             Scenarios = scenarios,
-            Milestones = scenarios.HasRanges ? OutcomesOfRuns(copy, scenarios.Runs) : OutcomesOfPath(copy, scenarios.Average),
-            TotalTaxes = scenarios.HasRanges
+            Milestones = scenarios.HasRandomRuns ? OutcomesOfRuns(copy, scenarios.Runs) : OutcomesOfPath(copy, scenarios.Average),
+            TotalTaxes = scenarios.HasRandomRuns
                 ? new AmountPercentiles(PercentilesOf(_nominalTaxes, scenarios.Runs), PercentilesOf(_realTaxes, scenarios.Runs))
                 : AmountPercentiles.Single(TotalTaxes(scenarios.Average)),
         };
@@ -118,7 +121,7 @@ internal sealed class PlanRun
         }),
     ];
 
-    /// <summary>Each milestone of the one path: certain in its month when the path reaches it, and never otherwise.</summary>
+    /// <summary>Each milestone of one path: certain in its month when the path reaches it, and never otherwise.</summary>
     private MilestoneOutcome[] OutcomesOfPath(PlanSettings copy, IReadOnlyList<PlanPeriodResult> path)
     {
         var reachedIn = ReachedIn(path);

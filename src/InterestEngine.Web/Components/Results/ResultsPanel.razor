@@ -1,0 +1,177 @@
+@* The right-hand side of an engine page: a header that stays in view with Calculate, the estimate and the progress,
+   then the results, which only appear after Calculate. After a change they stay, dimmed, until Recalculate. *@
+@typeparam TSettings where TSettings : class, IEngineSettings
+@typeparam TReport where TReport : class
+@implements IDisposable
+@inject IStringLocalizer<UiText> L
+
+<div class="results">
+    <div class="card results-head">
+        <div class="rh-main">
+            <div class="rh-title">
+                <h2>@L["Results"]</h2>
+                <span class="rh-status @StatusClass">@StatusText</span>
+            </div>
+            <div class="rh-actions">
+                @if (RealSwitch && Calculation.Shown is not null)
+                {
+                    <Toggle Value="Real" ValueChanged="SetReal">@L["In today's money"]</Toggle>
+                    <span class="help" title="@L["Prices rise over the years. This shows future amounts as what they'd be worth in the first year."]">?</span>
+                }
+                @if (Phase != CalculationPhase.Done)
+                {
+                    <CalculateButton Phase="Phase" OnClick="Calculation.CalculateOrCancelAsync" />
+                }
+            </div>
+        </div>
+        @if (Phase is CalculationPhase.Idle or CalculationPhase.Stale or CalculationPhase.Invalid)
+        {
+            <EstimateNote Settings="Calculation.Settings" Estimate="Calculation.Estimate()" Invalid="Phase == CalculationPhase.Invalid" />
+        }
+        @if (Phase == CalculationPhase.Running)
+        {
+            <div class="rh-progress">
+                <div class="bar"><span style="width: @ProgressPercent%"></span></div>
+                <div class="ptext">@ProgressText</div>
+            </div>
+        }
+    </div>
+    @if (Phase == CalculationPhase.Stale)
+    {
+        <div class="ribbon"><Icon Name="info" /><span>@((MarkupString)(IsPlan
+            ? L["These results are for your previous plan. Press <b>Recalculate</b> to bring them up to date."].Value
+            : L["These results are for your previous settings. Press <b>Recalculate</b> to bring them up to date."].Value))</span></div>
+    }
+    @if (Calculation.Error is { } error)
+    {
+        <div class="card error-card"><b>@L["The calculation stopped"]</b>@error</div>
+    }
+    @if (Calculation.Shown is { } report)
+    {
+        <div class="output @(Phase is CalculationPhase.Stale or CalculationPhase.Invalid || (Phase == CalculationPhase.Running && Calculation.Provisional is null) ? "dim" : null)">
+            @ChildContent(new ResultsView<TReport>(report, Real))
+        </div>
+    }
+    else if (Phase == CalculationPhase.Running)
+    {
+        <div class="skeleton"><div class="sk-tiles"><div class="sk tile"></div><div class="sk tile"></div><div class="sk tile"></div></div><div class="sk chart"></div></div>
+    }
+    else
+    {
+        <div class="card empty">
+            <EmptyArt />
+            <h3>@EmptyTitle</h3>
+            <p>@((MarkupString)EmptyText)</p>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Calculation<TSettings, TReport> Calculation { get; set; } = null!;
+
+    /// <summary>The settings' problems now.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SettingsIssue> Issues { get; set; } = [];
+
+    /// <summary>The title of the empty panel before the first calculation.</summary>
+    [Parameter] public string EmptyTitle { get; set; } = "";
+
+    /// <summary>What you'll get, with a little markup.</summary>
+    [Parameter] public string EmptyText { get; set; } = "";
+
+    /// <summary>Whether the header offers "In today's money".</summary>
+    [Parameter] public bool RealSwitch { get; set; } = true;
+
+    /// <summary>Whether amounts start in today's money.</summary>
+    [Parameter] public bool Real { get; set; }
+
+    [Parameter] public EventCallback<bool> RealChanged { get; set; }
+
+    /// <summary>Whether it is the plan, which speaks of "your plan" rather than "your settings".</summary>
+    [Parameter] public bool IsPlan { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment<ResultsView<TReport>> ChildContent { get; set; } = null!;
+
+    private Calculation<TSettings, TReport>? _subscribed;
+
+    private CalculationPhase Phase => Calculation.PhaseFor(Issues);
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_subscribed, Calculation))
+        {
+            if (_subscribed is not null)
+            {
+                _subscribed.Changed -= Redraw;
+            }
+
+            Calculation.Changed += Redraw;
+            _subscribed = Calculation;
+        }
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+
+    private Task SetReal(bool real) => RealChanged.InvokeAsync(real);
+
+    private double ProgressPercent => Math.Round((Calculation.Progress?.Fraction ?? 0d) * 100d, 1);
+
+    private string StatusClass => Phase switch
+    {
+        CalculationPhase.Done => "ok",
+        CalculationPhase.Stale => "stale",
+        CalculationPhase.Invalid => "bad",
+        _ => "",
+    };
+
+    private string StatusText => Phase switch
+    {
+        CalculationPhase.Idle => L["Not calculated yet"],
+        CalculationPhase.Running => Calculation.Provisional is not null && Calculation.Progress is { } progress
+            ? L["Based on {0} of {1} futures so far", Formats.Number(progress.RunsDone), Formats.Number(progress.TotalRuns)]
+            : L["Calculating…"],
+        CalculationPhase.Stale => IsPlan ? L["Your plan changed"] : L["Your settings changed"],
+        CalculationPhase.Invalid => L["Check the highlighted setting"],
+        _ => DoneText,
+    };
+
+    private string DoneText
+    {
+        get
+        {
+            var took = Calculation.Took.TotalSeconds < 10
+                ? L["{0} s", Calculation.Took.TotalSeconds.ToString("0.0", CultureInfo.CurrentCulture)]
+                : L["{0} s", Math.Round(Calculation.Took.TotalSeconds).ToString(CultureInfo.CurrentCulture)];
+            return !Calculation.Settings.HasRanges() ? L["Up to date · one outcome, the rates stay the same"]
+                : Calculation.Settings.Scenarios.IncludeRandomRuns ? L["Up to date · {0} futures in {1}", Formats.Number(Calculation.Settings.Scenarios.Runs), took]
+                : L["Up to date · the expected, worst and best case"];
+        }
+    }
+
+    private string ProgressText
+    {
+        get
+        {
+            if (Calculation.Progress is not { TotalRuns: > 0 } progress)
+            {
+                return L["Working it out…"];
+            }
+
+            var tried = L["Trying future {0} of {1}", Formats.Number(Math.Max(1, progress.RunsDone)), Formats.Number(progress.TotalRuns)];
+            if (progress.Remaining is not { } remaining)
+            {
+                return tried;
+            }
+
+            var (count, minutes) = Formats.Duration(remaining);
+            return $"{tried} · {(minutes ? L["about {0} min left", count] : L["about {0} s left", count])}";
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_subscribed is not null)
+        {
+            _subscribed.Changed -= Redraw;
+        }
+    }
+}

@@ -18,6 +18,9 @@ public class ScenarioSettingsTests
     };
 
     [Fact]
+    public void The_defaults_leave_the_random_runs_out() => new ScenarioSettings().IncludeRandomRuns.ShouldBeFalse();
+
+    [Fact]
     public void The_defaults_are_1000_runs_from_seed_42_moving_like_markets()
     {
         var scenarios = new ScenarioSettings();
@@ -70,38 +73,43 @@ public class ScenarioSettingsTests
     [Theory]
     [MemberData(nameof(RunsBelowOne))]
     public void Check_reports_fewer_than_one_run(int runs) =>
-        new ScenarioSettings { Runs = runs }.Check("Scenarios")
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = runs }.Check("Scenarios")
             .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)]);
 
     [Fact]
     public void Check_reports_more_runs_than_a_page_accepts() =>
-        new ScenarioSettings { Runs = ScenarioSettings.MaximumRuns + 1 }.Check("Scenarios")
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = ScenarioSettings.MaximumRuns + 1 }.Check("Scenarios")
             .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)]);
 
     [Theory]
     [MemberData(nameof(CorrelationsOutOfRange))]
     public void Check_reports_a_custom_correlation_outside_minus_one_to_one(decimal correlation, IssueKind kind, decimal limit) =>
-        new ScenarioSettings { Movement = MovementKind.Custom, Correlation = correlation }.Check("Scenarios")
+        new ScenarioSettings { IncludeRandomRuns = true, Movement = MovementKind.Custom, Correlation = correlation }.Check("Scenarios")
             .ShouldBe([new SettingsIssue("Scenarios.Correlation", kind, limit)]);
 
     [Theory]
     [MemberData(nameof(PersistencesOutOfRange))]
     public void Check_reports_a_custom_persistence_outside_zero_to_one(decimal persistence, IssueKind kind, decimal limit) =>
-        new ScenarioSettings { Movement = MovementKind.Custom, Persistence = persistence }.Check("Scenarios")
+        new ScenarioSettings { IncludeRandomRuns = true, Movement = MovementKind.Custom, Persistence = persistence }.Check("Scenarios")
             .ShouldBe([new SettingsIssue("Scenarios.Persistence", kind, limit)]);
 
     [Fact]
     public void The_custom_values_are_only_checked_for_a_custom_movement() =>
-        new ScenarioSettings { Movement = MovementKind.Default, Correlation = 7m, Persistence = -7m }.Check("Scenarios")
-            .ShouldBeEmpty();
+        new ScenarioSettings { IncludeRandomRuns = true, Movement = MovementKind.Default, Correlation = 7m, Persistence = -7m }
+            .Check("Scenarios").ShouldBeEmpty();
 
     [Fact]
-    public void The_defaults_have_no_issues() => new ScenarioSettings().Check("Scenarios").ShouldBeEmpty();
+    public void Without_random_runs_nothing_is_checked_as_nothing_is_used() =>
+        new ScenarioSettings { Runs = 0, Movement = (MovementKind)9, Correlation = 7m }.Check("Scenarios").ShouldBeEmpty();
+
+    [Fact]
+    public void The_defaults_have_no_issues() =>
+        new ScenarioSettings { IncludeRandomRuns = true }.Check("Scenarios").ShouldBeEmpty();
 
     [Fact]
     public void Settings_the_engine_would_reject_are_reported_first()
     {
-        var scenarios = new ScenarioSettings { Runs = 0, Movement = MovementKind.Custom, Correlation = 2m };
+        var scenarios = new ScenarioSettings { IncludeRandomRuns = true, Runs = 0, Movement = MovementKind.Custom, Correlation = 2m };
 
         scenarios.Check("Scenarios").Count.ShouldBe(2);
         Expect.Rejects(() => scenarios.ToRandomOptions());

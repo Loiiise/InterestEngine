@@ -1,0 +1,26 @@
+@* A list of choices. *@
+@typeparam T
+
+<select class="sel @Class" aria-label="@AriaLabel" @onchange="OnChange">
+    @for (var index = 0; index < Options.Count; index++)
+    {
+        <option value="@index" selected="@(EqualityComparer<T>.Default.Equals(Options[index].Value, Value))">@Options[index].Label</option>
+    }
+</select>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(T Value, string Label)> Options { get; set; } = [];
+
+    [Parameter] public T Value { get; set; } = default!;
+
+    [Parameter] public EventCallback<T> ValueChanged { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? AriaLabel { get; set; }
+
+    private Task OnChange(ChangeEventArgs e) =>
+        int.TryParse(e.Value as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) && index >= 0 && index < Options.Count
+            ? ValueChanged.InvokeAsync(Options[index].Value)
+            : Task.CompletedTask;
+}

@@ -1,0 +1,25 @@
+@* A rate asked as a range directly, "between 1% and 3% a year", where the essentials have nothing for it. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="vals">
+    <NumberBox TValue="decimal" Value="Rate.Minimum" ValueChanged="v => Change(v, Rate.Maximum)" Scale="100" Decimals="1" Suffix="%"
+               AriaLabel="@L["Lowest"]" />
+    <span class="to">@L["and"]</span>
+    <NumberBox TValue="decimal" Value="Rate.Maximum" ValueChanged="v => Change(Rate.Minimum, v)" Scale="100" Decimals="1"
+               Suffix="@(Suffix ?? L["% a year"])" AriaLabel="@L["Highest"]" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RateSetting Rate { get; set; } = null!;
+
+    [Parameter] public string? Suffix { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task Change(decimal minimum, decimal maximum)
+    {
+        Rate.Minimum = minimum;
+        Rate.Maximum = maximum;
+        return Changed.InvokeAsync();
+    }
+}

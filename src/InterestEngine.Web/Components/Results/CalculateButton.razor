@@ -1,0 +1,38 @@
+@* Calculate, Cancel or Recalculate, as the calculation stands. *@
+@inject IStringLocalizer<UiText> L
+
+<button type="button" class="btn @Class @(Wide ? "wide" : null)" disabled="@(Phase == CalculationPhase.Invalid)" @onclick="OnClick">
+    <Icon Name="@IconName" /><span>@Label</span>
+</button>
+
+@code {
+    [Parameter] public CalculationPhase Phase { get; set; }
+
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    [Parameter] public bool Wide { get; set; }
+
+    /// <summary>Whether there are results already, so an invalid setting reads Recalculate rather than Calculate.</summary>
+    [Parameter] public bool HasResults { get; set; }
+
+    private string Class => Phase switch
+    {
+        CalculationPhase.Running => "secondary",
+        CalculationPhase.Stale => "primary pulse",
+        _ => "primary",
+    };
+
+    private string IconName => Phase switch
+    {
+        CalculationPhase.Running => "stop",
+        CalculationPhase.Stale => "again",
+        _ => HasResults ? "again" : "play",
+    };
+
+    private string Label => Phase switch
+    {
+        CalculationPhase.Running => L["Cancel"],
+        CalculationPhase.Stale => L["Recalculate"],
+        _ => HasResults ? L["Recalculate"] : L["Calculate"],
+    };
+}

@@ -1,0 +1,49 @@
+@* Gross incomes for the taxes: an amount a year, and the calendar years it's earned in. *@
+@inject IStringLocalizer<UiText> L
+
+@for (var index = 0; index < Incomes.Count; index++)
+{
+    var income = Incomes[index];
+    var at = index;
+    var path = $"{Path}[{index}]";
+    <div class="list-item" style="display:grid;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px"><b class="grow">@(Title?.Invoke(index) ?? L["Income {0}", index + 1])</b>
+            <button type="button" class="icon-button" title="@L["Remove"]" @onclick="() => Remove(at)">✕</button></div>
+        <Field Label="@L["Gross, a year"]" Path="@($"{path}.Amount")" Unit="FieldUnit.Money">
+            <NumberBox TValue="decimal" Value="income.Amount" ValueChanged="v => Set(() => income.Amount = v)" Prefix="€" />
+        </Field>
+        <div class="row2">
+            <Field Label="@L["From"]" Path="@($"{path}.FromYear")" Unit="FieldUnit.Year">
+                <NumberBox TValue="int?" Value="income.FromYear" ValueChanged="v => Set(() => income.FromYear = v)" Grouping="false" Placeholder="@L["The start"].ToLowerFirst()" />
+            </Field>
+            <Field Label="@L["Until and with"]" Path="@($"{path}.UntilYear")" Unit="FieldUnit.Year">
+                <NumberBox TValue="int?" Value="income.UntilYear" ValueChanged="v => Set(() => income.UntilYear = v)" Grouping="false" Placeholder="@L["no end"]" />
+            </Field>
+        </div>
+        <GrowthFields Growth="income.Growth" Label="@L["Each year, it"]" Path="@($"{path}.Growth")" Changed="Changed" />
+    </div>
+}
+<button type="button" class="add" @onclick="Add">@AddLabel</button>
+
+@code {
+    [Parameter, EditorRequired] public List<IncomeSetting> Incomes { get; set; } = [];
+
+    [Parameter] public string Path { get; set; } = "";
+
+    [Parameter] public string AddLabel { get; set; } = "";
+
+    /// <summary>The heading of an income by its place; "Income 1", "Income 2" unless set.</summary>
+    [Parameter] public Func<int, string>? Title { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private Task Add() => Set(() => Incomes.Add(new IncomeSetting { Amount = 20_000m }));
+
+    private Task Remove(int index) => Set(() => Incomes.RemoveAt(index));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

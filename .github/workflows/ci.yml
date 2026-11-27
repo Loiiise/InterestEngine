@@ -23,7 +23,8 @@ jobs:
   build-and-test:
     name: Build & test (${{ matrix.configuration }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The Release job also publishes the site compiled ahead of time, which takes a good few minutes.
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
@@ -46,6 +47,10 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      # InterestEngine.Web is published ahead of time (AOT) to WebAssembly, which needs the wasm-tools workload.
+      - name: Install WebAssembly tools
+        run: dotnet workload install wasm-tools
+
       - name: Restore
         run: dotnet restore InterestEngine.slnx
 
@@ -61,6 +66,12 @@ jobs:
           --results-directory ${{ github.workspace }}/TestResults
           --report-xunit-trx
           --report-xunit-markdown
+
+      # The site is served as the published static files. Publishing trims and compiles ahead of time, which a build
+      # doesn't, so only a publish shows that what gets deployed is sound.
+      - name: Verify the published site
+        if: matrix.configuration == 'Release'
+        run: dotnet publish src/InterestEngine.Web --configuration Release --output published
 
       - name: Publish test summary
         if: ${{ !cancelled() }}

@@ -1,8 +1,8 @@
 # InterestEngine.Runner
 
 What a web page needs between its form and the engines: the settings the page edits, the checks on them, the engine
-options they become, a calculation that runs the scenarios and the random runs one at a time while the page stays
-responsive, and a report of what to show. It knows no web framework, so everything that can go wrong without a browser
+options they become, a calculation that runs the scenarios and, when asked, the random runs one at a time while the page
+stays responsive, and a report of what to show. It knows no web framework, so everything that can go wrong without a browser
 is tested with plain xUnit, like the rest of the solution, and the web project on top of it stays thin.
 
 It covers the four engine pages (compound interest, mortgage, pension and loan) and the plan page; the plan's settings
@@ -20,8 +20,8 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
    caught here first, plus a few limits against typing errors.
 3. **Options.** `ToOptions()` turns the settings into the engine's own options record.
 4. **Runner.** `…Runner.RunAsync` calculates. With fixed rates it is one path with the plain calculator. With a range
-   it is the three scenarios in full, then the random runs one at a time.
-5. **Report.** The headline figures, the scenario paths, an example run and percentile bands.
+   it is the three scenarios in full, then, when the settings include them, the random runs one at a time.
+5. **Report.** The headline figures, the scenario paths, and with random runs an example run and percentile bands.
 
 ## Types
 
@@ -32,7 +32,7 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `PlanMapping` | A plan's engine options, with the engine object of every account and milestone by id. |
 | `RateSetting` | A rate as a page edits it (below). |
 | `GrowthSetting` | How an amount changes each year: it stays the same, rises with prices, or a custom increase plus a share of inflation. Becomes an `Indexation`. |
-| `ScenarioSettings` | The random runs: how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
+| `ScenarioSettings` | The random runs: whether to take them at all (off unless set), how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
 | `IncomeSetting` | An income for the taxes: an amount, its growth, and the calendar years it is earned in. |
 | `TaxPreset` | The tax systems a page can choose; for now only `Netherlands`, which is `TaxSystem.Netherlands`. |
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
@@ -52,8 +52,9 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
   range itself (`Minimum`, `Maximum`), and `Expected` and `Variation` are worked out from it: setting one keeps the
   other. So a range that isn't symmetric loses nothing, and a variation of 0 is a fixed rate. Rates are fractions, as
   everywhere: 0.05 is 5 %.
-- **What isn't used isn't checked.** The custom values of a growth that isn't custom, the asset class of an untaxed pot
-  and the incomes of an untaxed mortgage are ignored, so they can't block a calculation.
+- **What isn't used isn't checked.** The custom values of a growth that isn't custom, the asset class of an untaxed pot,
+  the incomes of an untaxed mortgage and the settings of random runs that are off are ignored, so they can't block a
+  calculation.
 - **The pension's incomes follow from the years.** The salary is earned from the start until the year before
   retirement (`RetirementYear()`, the start year plus the years of saving). The state pension (AOW) starts in the state
   pension year, which is the retirement year unless set. So "years until you retire" moves both, and they can't
@@ -83,6 +84,10 @@ no change here.
 
 ## Running
 
+- **Random runs only when asked.** With a range, the three scenarios alone are quick: the middle of every range, and
+  every rate at its worst or at its best every period. Compiled ahead of time, the example pages take milliseconds. The
+  random runs show what is likely between those edges, but a thousand of them take a thousand times as long, so they
+  are off unless `ScenarioSettings.IncludeRandomRuns`, and a page offers them with a word on what they add.
 - **The random runs are the library's.** The runner takes them from the engine's scenario calculator one at a time
   (`ScenarioInterestEngine.CalculateRandomRuns`), seeded with `ScenarioSettings.Seed`, so they are exactly the runs
   `Scenario…Calculator` gives with the same seed. Every run draws from a random source of its own (see
@@ -105,7 +110,7 @@ no change here.
   - Every `ProvisionalInterval` (a second unless set), a progress report also carries a provisional report of the runs
     done so far. Its runs are the first runs of the final report, so it only sharpens.
   - A cancellation stops the calculation before the next run.
-  - With fixed rates there are no runs, and so no progress.
+  - With fixed rates, and without random runs, there are no runs, and so no progress.
 
 ## Reports
 
@@ -114,9 +119,11 @@ no change here.
 | Member | Meaning |
 |---|---|
 | `HasRanges` | Whether any rate was a range. |
+| `HasRandomRuns` | Whether the bands come from random runs. |
 | `Average` | Every period of the average scenario; with fixed rates the one path. |
-| `Minimum`, `Maximum`, `ExampleRun` | Every period of those scenarios and of the first random run; `null` with fixed rates. |
-| `Runs`, `Seed` | The random runs and their seed. |
+| `Minimum`, `Maximum` | Every period of those scenarios; `null` with fixed rates. |
+| `ExampleRun` | Every period of the first random run; `null` with fixed rates and without random runs. |
+| `Runs`, `Seed` | The number of random runs (0 without them) and their seed. |
 | `RecordedPeriods` | The period numbers the bands are recorded at. |
 | `Bands(figure)`, `AtEnd(figure)` | The percentiles of a figure at every recorded period, and at the last one. |
 | `Yearly(path, period)` | A path summarized per year (`Summarize` on every 12 months), for a yearly table. |
@@ -124,7 +131,8 @@ no change here.
 A `Figure` picks an `Amount` from a result. Bands are `AmountPercentiles`: the 10th, 25th, 50th, 75th and 90th
 percentile, nominal and real, as `Distribution.Percentile` works them out (Excel's `PERCENTILE.INC`). A page calls the
 median *most likely*, P25–P75 the *likely range* and P10–P90 the *wide range*. With fixed rates all five are the path's
-value.
+value. Without random runs all five are the average scenario's value, so the headline values are the *expected* case,
+and a page takes the range from the minimum and maximum scenarios: the *worst* and the *best case*.
 
 Each engine's report records its own figures and adds the headline values a page writes its summary sentence from:
 
@@ -140,8 +148,8 @@ Each engine's report records its own figures and adds the headline values a page
 
 `RunEstimate.For(settings, deviceFactor)` says how long a calculation will take, before the visitor presses Calculate.
 
-- **The formula.** It counts the paths (one with fixed rates, otherwise the three scenarios plus the runs), times the
-  periods, times what one period costs in the browser, compiled ahead of time:
+- **The formula.** It counts the paths (one with fixed rates, otherwise the three scenarios, plus the random runs when
+  they are included), times the periods, times what one period costs in the browser, compiled ahead of time:
 
   | Engine | One period |
   |---|---|
@@ -154,8 +162,14 @@ Each engine's report records its own figures and adds the headline values a page
   For the docs' example the plan's parts add up to the 66 µs measured. A plan month costs as much as several engine
   periods, which is why a plan takes 200 runs unless set.
 
-- **The device factor.** `MeasuredFactor(estimated, actual)` gives the device factor from a finished calculation,
-  clamped between 0.25 and 20. The web app remembers it, so the next estimate fits this device.
+- **The device factor** corrects the estimate for this device. It is kept between 0.25 and 250: a development build
+  runs the engines in the interpreter, about a hundred times slower than the published site, and its estimates should
+  fit too.
+  - `MeasureDevice(duration)` measures it before any calculation has: the random runs of a sample (the compound interest
+    example over ten years) for some tens of milliseconds, against what they cost where the engines were measured.
+  - `MeasuredFactor(estimated, actual)` gives it from a finished calculation, and `MeasuredFactor(settings, progress)`
+    from one under way or cancelled: the time so far over the estimate of the scenarios and the runs done.
+  - The web app remembers it, so the next estimate fits this device.
 - **The notice.** `TierOf(estimate)` picks it: up to 15 seconds none (`Quick`), up to 90 seconds an amber one
   (`Long`), and above that a red one that suggests running the calculation on one's own computer (`TooLong`).
 
@@ -221,14 +235,17 @@ The plan builder edits one item at a time, so the settings help it keep the refe
 
 ### The report
 
-`PlanRunner.RunAsync` calculates like the engine runners, with the runs of `ScenarioPlanCalculator`. A plan takes 200
-random runs unless set (`PlanSettings.DefaultRuns`). Of every run it keeps net worth at the recorded periods, and also
-the month each milestone is reached in and the run's total taxes. So the `PlanReport` has:
+`PlanRunner.RunAsync` calculates like the engine runners, with the runs of `ScenarioPlanCalculator`. When random runs
+are included, a plan takes 200 unless set (`PlanSettings.DefaultRuns`). Of every run it keeps net worth at the recorded
+periods, and also the month each milestone is reached in and the run's total taxes. So the `PlanReport` has:
 
 - `Milestones`: for each milestone the share of the runs that reach it, and the percentiles of the month they do
-  (`MilestoneOutcome`). With fixed rates the share is 1 or 0, and the month the path's.
+  (`MilestoneOutcome`). Without random runs the share is 1 or 0, and the month the average scenario's (with fixed rates
+  the one path's).
 - `TotalTaxes`: every run's taxes added up first, refunds counted, and then the percentiles. They describe whole runs,
-  which adding up the months' percentiles wouldn't.
+  which adding up the months' percentiles wouldn't. Without random runs, the average scenario's total.
+- `MonthReached(path, id)`: the month a path reaches a milestone in, so a page can say when the worst and the best case
+  reach it.
 - `FinalNetWorth`, the bands of net worth (`NetWorth`), and the mapping, to find the accounts in the scenario paths and
   the example run.
 
@@ -272,4 +289,4 @@ later what export and import use.
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
 | `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. |

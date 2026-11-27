@@ -14,7 +14,7 @@ public class PlanChecksTests
         new CheckCase<PlanSettings>("too many years", s => s.Years = SettingsLimits.MaximumYears + 1, new("Years", IssueKind.MustBeAtMost, SettingsLimits.MaximumYears)),
         new CheckCase<PlanSettings>("a start year too early", s => s.StartYear = SettingsLimits.FirstYear - 1, new("StartYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
         new CheckCase<PlanSettings>("an inflation range upside down", s => s.Inflation = Samples.Between(0.04m, 0.01m), new("Inflation", IssueKind.MaximumBelowMinimum)),
-        new CheckCase<PlanSettings>("no runs", s => s.Scenarios.Runs = 0, new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
+        new CheckCase<PlanSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
         new CheckCase<PlanSettings>("a currency that isn't defined", s => s.Currency = (Currency)9, new("Currency", IssueKind.NotDefined)),
 
         // Cash

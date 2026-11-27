@@ -1,0 +1,71 @@
+@* Which pots, in order: a chip per pot taken, and the pots not taken yet to add. Rules, goals, purchases and the
+   withdrawals only refer to pots. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@Label" Path="@Path" Class="@Class" Hint="@Hint">
+    <div class="chip-row">
+        @for (var index = 0; index < Ids.Count; index++)
+        {
+            var at = index;
+            <span class="chip">
+                @if (Ordered)
+                {
+                    <span class="n">@(index + 1)</span>
+                }
+                @NameOf(Ids[index])
+                @if (Ordered && index > 0)
+                {
+                    <button type="button" class="icon-button" title="@L["Move up"]" @onclick="() => Move(at)">↑</button>
+                }
+                <button type="button" class="icon-button" title="@L["Remove"]" @onclick="() => Remove(at)">✕</button>
+            </span>
+        }
+        @foreach (var pot in Available)
+        {
+            <button type="button" class="add" @onclick="() => Add(pot.Id)">+ @pot.Name</button>
+        }
+        @if (Ids.Count == 0 && !Available.Any())
+        {
+            <span class="field-hint">@L["Add a savings account or investments first."]</span>
+        }
+    </div>
+</Field>
+
+@code {
+    [Parameter, EditorRequired] public List<string> Ids { get; set; } = [];
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter] public string Label { get; set; } = "";
+
+    [Parameter] public string? Path { get; set; }
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public string? Class { get; set; } = "wide";
+
+    /// <summary>Whether the order matters, as for the withdrawals: it shows the numbers and a way to move one up.</summary>
+    [Parameter] public bool Ordered { get; set; }
+
+    /// <summary>A pot that can't be taken, such as the one a rule saves into.</summary>
+    [Parameter] public string? Except { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IEnumerable<PotSetting> Available =>
+        Plan.Accounts.OfType<PotSetting>().Where(pot => !Ids.Contains(pot.Id) && pot.Id != Except);
+
+    private string NameOf(string id) => Plan.Accounts.FirstOrDefault(account => account.Id == id)?.Name ?? id;
+
+    private Task Add(string id) => Set(() => Ids.Add(id));
+
+    private Task Remove(int index) => Set(() => Ids.RemoveAt(index));
+
+    private Task Move(int index) => Set(() => (Ids[index - 1], Ids[index]) = (Ids[index], Ids[index - 1]));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

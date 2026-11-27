@@ -1,0 +1,44 @@
+@* How an amount changes each year: it stays the same, rises with prices, or rises by a fixed percentage on top of a
+   share of prices. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@Label" Path="@Path">
+    <SelectBox T="GrowthKind" Options="Options" Value="Growth.Kind" ValueChanged="SetKind" AriaLabel="@Label" />
+</Field>
+@if (Growth.Kind == GrowthKind.Custom)
+{
+    <div class="row2">
+        <Field Label="@L["Increase a year"]" Path="@($"{Path}.AnnualIncrease")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="Growth.AnnualIncrease" ValueChanged="v => Set(() => Growth.AnnualIncrease = v)" Scale="100" Decimals="1" Suffix="%" />
+        </Field>
+        <Field Label="@L["Plus this share of prices"]" Path="@($"{Path}.InflationLinkage")" Unit="FieldUnit.Percent">
+            <NumberBox TValue="decimal" Value="Growth.InflationLinkage" ValueChanged="v => Set(() => Growth.InflationLinkage = v)" Scale="100" Suffix="%" />
+        </Field>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public GrowthSetting Growth { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>The path of the growth, such as <c>ContributionGrowth</c>.</summary>
+    [Parameter] public string? Path { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(GrowthKind, string)> Options =>
+    [
+        (GrowthKind.Stays, L["Stays the same"]),
+        (GrowthKind.FollowsInflation, L["Rises with prices"]),
+        (GrowthKind.Custom, L["Rises by a fixed percentage…"]),
+    ];
+
+    private Task SetKind(GrowthKind kind) => Set(() => Growth.Kind = kind);
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

@@ -15,7 +15,10 @@ namespace InterestEngine.Runner;
 /// </remarks>
 public sealed partial class PlanSettings : IEngineSettings
 {
-    /// <summary>The random runs a plan takes unless set: fewer than an engine page, because a plan month costs more.</summary>
+    /// <summary>
+    /// The random runs a plan takes, when they are included, unless set: fewer than an engine page, because a plan month
+    /// costs more.
+    /// </summary>
     public const int DefaultRuns = 200;
 
     /// <inheritdoc />

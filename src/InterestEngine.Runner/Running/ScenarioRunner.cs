@@ -5,7 +5,7 @@ namespace InterestEngine.Runner;
 
 /// <summary>
 /// The calculators of one engine for one calculation: the plain one for fixed rates, one per scenario, and the scenario
-/// calculator whose random runs the runner takes one at a time.
+/// calculator whose random runs the runner takes one at a time, made only when the random runs are included.
 /// </summary>
 internal sealed record EngineCalculators<TResult>(
     Func<IInterestEngine<TResult>> Fixed,
@@ -65,16 +65,29 @@ internal static class ScenarioRunner
                 Seed = copy.Scenarios.Seed,
                 Average = path,
                 RecordedPeriods = recorded,
-                BandsByFigure = figures.ToDictionary(
-                    figure => figure.Name,
-                    figure => (IReadOnlyList<AmountPercentiles>)
-                        [.. recorded.Select(recordedPeriod => AmountPercentiles.Single(figure.Value(path[recordedPeriod - 1])))]),
+                BandsByFigure = BandsOf(figures, recorded, path),
             });
         }
 
         var minimum = engines.ForScenario(Scenario.Minimum).CalculatePeriods(start, periods);
         var maximum = engines.ForScenario(Scenario.Maximum).CalculatePeriods(start, periods);
         var average = engines.ForScenario(Scenario.Average).CalculatePeriods(start, periods);
+        if (!copy.Scenarios.IncludeRandomRuns)
+        {
+            // Without random runs there is no spread to measure: every band is the average scenario's value, and a page
+            // shows the minimum and maximum scenarios as the range.
+            return createReport(copy, snapshot, new ScenarioReport<TResult>
+            {
+                HasRanges = true,
+                Seed = copy.Scenarios.Seed,
+                Average = average,
+                Minimum = minimum,
+                Maximum = maximum,
+                RecordedPeriods = recorded,
+                BandsByFigure = BandsOf(figures, recorded, average),
+            });
+        }
+
         var runs = copy.Scenarios.Runs;
         var recorder = new FigureRecorder<TResult>(figures, recorded, runs);
         IReadOnlyList<TResult>? example = null;
@@ -133,6 +146,15 @@ internal static class ScenarioRunner
 
         return createReport(copy, snapshot, ReportOf(done));
     }
+
+    /// <summary>The bands of one path: all five percentiles are its value at every recorded period.</summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<AmountPercentiles>> BandsOf<TResult>(
+        IReadOnlyList<Figure<TResult>> figures, IReadOnlyList<int> recorded, IReadOnlyList<TResult> path)
+        where TResult : PeriodResult =>
+        figures.ToDictionary(
+            figure => figure.Name,
+            figure => (IReadOnlyList<AmountPercentiles>)
+                [.. recorded.Select(period => AmountPercentiles.Single(figure.Value(path[period - 1])))]);
 
     /// <summary>
     /// The periods at which the bands are recorded: every period of a yearly engine or of a monthly calculation of ten

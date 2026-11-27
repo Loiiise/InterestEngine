@@ -1,0 +1,108 @@
+@page "/compound-interest"
+@using InterestEngine.CompoundInterest
+@inherits EnginePageBase<CompoundInterestSettings, CompoundInterestReport>
+
+<PageTitle>@L["Compound interest"] · Locorp Interest Engine</PageTitle>
+@{ Check(); }
+
+<section class="page">
+    <PageHeader Icon="compound" Tint="t-mint" Title="@L["Compound interest"]" Lead="@C["Compound.Lead"]"
+                How="@([C["Compound.How1"], C["Compound.How2"], C["Compound.How3"], C["Compound.How4"]])" />
+    <div class="engine">
+        <CascadingValue Value="IssueSet">
+            <SettingsCard Summary="@Summary" OnReset="Reset">
+                <Essentials>
+                    <Field Label="@L["What you have now"]" Path="StartingAmount" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal" Value="Settings.StartingAmount" ValueChanged="v => Settings.StartingAmount = v" Prefix="€" />
+                    </Field>
+                    <Field Label="@L["What you add"]" Path="Contribution" Unit="FieldUnit.Money" Hint="@L["Use a minus sign to take money out instead."]">
+                        <div class="ig-row">
+                            <NumberBox TValue="decimal" Value="Settings.Contribution" ValueChanged="v => Settings.Contribution = v" Prefix="€" />
+                            <Seg T="Period" Options="@([(Period.Month, L["a month"]), (Period.Year, L["a year"])])" Value="Settings.Period"
+                                 ValueChanged="v => Settings.Period = v" AriaLabel="@L["How often"]" />
+                        </div>
+                    </Field>
+                    <Field Label="@L["For how many years"]" Path="Years" Unit="FieldUnit.Years">
+                        <NumberBox TValue="int" Value="Settings.Years" ValueChanged="v => Settings.Years = v" Suffix="@L["years"]" Class="w-sm" />
+                    </Field>
+                    <Field Label="@L["Expected return"]" Path="Return" Unit="FieldUnit.Percent"
+                           Hint="@L["A savings account pays a few percent. Investments usually aim higher, but go up and down more."]">
+                        <NumberBox TValue="decimal" Value="Settings.Return.Expected" ValueChanged="v => Settings.Return.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" Class="w-sm" />
+                    </Field>
+                </Essentials>
+                <Advanced>
+                    <Group Title="@L["Ups and downs"]">
+                        <Field Label="@L["The return varies by"]" Path="Return" Unit="FieldUnit.Percent" Hint="@VariationHint(Settings.Return)">
+                            <NumberBox TValue="decimal" Value="Settings.Return.Variation" ValueChanged="v => Settings.Return.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
+                        </Field>
+                        <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["Prices (inflation)"]">
+                        <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
+                            <RangeBox Rate="Settings.Inflation" Changed="Changed" />
+                        </Field>
+                        <GrowthFields Growth="Settings.ContributionGrowth" Label="@L["Each year, what you add"]" Path="ContributionGrowth" Changed="Changed" />
+                    </Group>
+                    <Group Title="@L["Taxes"]">
+                        <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@L["Pay Dutch tax on savings and investments (box 3)"]</Toggle>
+                        @if (Settings.Taxed)
+                        {
+                            <Field Label="@L["Box 3 counts it as"]" Path="AssetClass">
+                                <SelectBox T="InterestEngine.Tax.AssetClass" Options="AssetClasses" Value="Settings.AssetClass" ValueChanged="v => Settings.AssetClass = v" />
+                            </Field>
+                        }
+                        <div class="field-hint">@L["Taxed on its own, with its own tax-free allowance."]</div>
+                    </Group>
+                    <Group Title="@L["Details"]">
+                        <DetailsFields Settings="Settings" Changed="Changed" />
+                        <div class="row2">
+                            <Field Label="@L["The return is"]" Path="RateConvention">
+                                <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Effective, L["Effective a year"]), (AnnualRateConvention.Nominal, L["Nominal (÷ 12)"])])"
+                                           Value="Settings.RateConvention" ValueChanged="v => Settings.RateConvention = v" />
+                            </Field>
+                            <Field Label="@L["Money is added"]" Path="ContributionTiming">
+                                <SelectBox T="ContributionTiming" Options="@([(ContributionTiming.Start, L["At the start of the period"]), (ContributionTiming.End, L["At the end of the period"])])"
+                                           Value="Settings.ContributionTiming" ValueChanged="v => Settings.ContributionTiming = v" />
+                            </Field>
+                        </div>
+                    </Group>
+                </Advanced>
+            </SettingsCard>
+        </CascadingValue>
+
+        <ResultsPanel Calculation="Calculation" Issues="Issues" EmptyTitle="@L["Ready when you are"]" EmptyText="@C["Compound.Empty"]" @bind-Real="Real">
+            <CompoundInterestResults Report="context.Report" Real="context.Real" OnTryFutures="TryFutures" />
+        </ResultsPanel>
+    </div>
+</section>
+
+@code {
+    protected override string Key => "compound-interest";
+
+    protected override CompoundInterestSettings Example() => new();
+
+    protected override Task<CompoundInterestReport> RunAsync(
+        CompoundInterestSettings settings, IProgress<RunProgress<CompoundInterestReport>> progress, RunnerOptions options, CancellationToken cancellationToken) =>
+        CompoundInterestRunner.RunAsync(settings, progress, options, cancellationToken);
+
+    protected override string SnapshotOf(CompoundInterestReport report) => report.Snapshot;
+
+    private IReadOnlyList<(InterestEngine.Tax.AssetClass, string)> AssetClasses =>
+    [
+        (InterestEngine.Tax.AssetClass.Savings, L["Savings"]),
+        (InterestEngine.Tax.AssetClass.Investments, L["Investments"]),
+    ];
+
+    private string VariationHint(RateSetting rate) => rate.IsFixed
+        ? L["With 0 the return is fixed, and there's one outcome."]
+        : L["So between {0} and {1} a year.", Formats.Percent(rate.Minimum), Formats.Percent(rate.Maximum)];
+
+    private string Summary => string.Join(" · ", new[]
+    {
+        Settings.Return.IsFixed ? L["fixed return"] : L["Return varies ± {0}", Formats.Percent(Settings.Return.Variation)],
+        Summaries.Prices(L, Settings.Inflation),
+        Summaries.Growth(L, Settings.ContributionGrowth, L["What you add"].ToLowerFirst()),
+        Settings.Taxed ? L["Box 3"].ToLowerFirst() : L["no taxes"],
+        Summaries.Futures(L, Settings),
+    });
+}

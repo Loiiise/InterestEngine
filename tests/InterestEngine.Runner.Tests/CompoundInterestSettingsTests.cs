@@ -16,7 +16,7 @@ public class CompoundInterestSettingsTests
         new CheckCase<CompoundInterestSettings>("a custom linkage above one", s => s.ContributionGrowth = new() { Kind = GrowthKind.Custom, InflationLinkage = 1.5m }, new("ContributionGrowth.InflationLinkage", IssueKind.MustBeAtMost, 1m)),
         new CheckCase<CompoundInterestSettings>("a start year too early", s => s.StartYear = SettingsLimits.FirstYear - 1, new("StartYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
         new CheckCase<CompoundInterestSettings>("a start year too late", s => s.StartYear = SettingsLimits.LastYear + 1, new("StartYear", IssueKind.MustBeAtMost, SettingsLimits.LastYear)),
-        new CheckCase<CompoundInterestSettings>("no runs", s => s.Scenarios.Runs = 0, new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
+        new CheckCase<CompoundInterestSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
         new CheckCase<CompoundInterestSettings>("a timing that isn't defined", s => s.ContributionTiming = (ContributionTiming)9, new("ContributionTiming", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("a currency that isn't defined", s => s.Currency = (Currency)9, new("Currency", IssueKind.NotDefined)),
@@ -34,7 +34,7 @@ public class CompoundInterestSettingsTests
         new RuleCase<CompoundInterestSettings>("a custom increase at -100 %", s => s.ContributionGrowth = new() { Kind = GrowthKind.Custom, AnnualIncrease = -1m }),
         new RuleCase<CompoundInterestSettings>("a custom linkage above one", s => s.ContributionGrowth = new() { Kind = GrowthKind.Custom, InflationLinkage = 1.5m }),
         new RuleCase<CompoundInterestSettings>("no runs", s => s.Scenarios.Runs = 0),
-        new RuleCase<CompoundInterestSettings>("a custom correlation above one", s => s.Scenarios = new() { Movement = MovementKind.Custom, Correlation = 1.5m }),
+        new RuleCase<CompoundInterestSettings>("a custom correlation above one", s => s.Scenarios = new() { IncludeRandomRuns = true, Movement = MovementKind.Custom, Correlation = 1.5m }),
         new RuleCase<CompoundInterestSettings>("a timing that isn't defined", s => s.ContributionTiming = (ContributionTiming)9),
         new RuleCase<CompoundInterestSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9),
         new RuleCase<CompoundInterestSettings>("taxed with an asset class that isn't defined", s => { s.Taxed = true; s.AssetClass = (AssetClass)9; }),
@@ -59,6 +59,7 @@ public class CompoundInterestSettingsTests
         settings.AssetClass.ShouldBe(AssetClass.Investments);
         settings.StartYear.ShouldBe(2026);
         settings.Currency.ShouldBe(Currency.EUR);
+        settings.Scenarios.IncludeRandomRuns.ShouldBeFalse();
         settings.Scenarios.Runs.ShouldBe(1_000);
     }
 

@@ -1,0 +1,21 @@
+@* A chart's legend, always there for two series or more, so no series is told apart by color alone. *@
+<div class="legend">
+    @foreach (var item in Items)
+    {
+        <span>
+            @if (item.Color is not null)
+            {
+                <i class="swatch @(item.Line ? "line" : null)" style="background:@item.Color;@(item.Opacity is null ? null : $"opacity:{item.Opacity}")"></i>
+            }
+            @item.Label
+        </span>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<LegendItem> Items { get; set; } = [];
+
+    /// <summary>Anything after the entries, such as the checkbox for the extremes.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

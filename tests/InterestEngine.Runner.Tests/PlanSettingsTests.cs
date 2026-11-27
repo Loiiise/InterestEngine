@@ -18,6 +18,7 @@ public class PlanSettingsTests
         plan.StartingCash.ShouldBe(0m);
         (plan.Inflation.Minimum, plan.Inflation.Maximum).ShouldBe((0.01m, 0.03m));
         plan.Currency.ShouldBe(Currency.EUR);
+        plan.Scenarios.IncludeRandomRuns.ShouldBeFalse();
         plan.Scenarios.Runs.ShouldBe(PlanSettings.DefaultRuns);
         plan.Scenarios.Seed.ShouldBe(ScenarioSettings.DefaultSeed);
         plan.Cash.InterestRate.Maximum.ShouldBe(0m);

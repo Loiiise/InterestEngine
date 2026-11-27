@@ -8,6 +8,7 @@
     <Project Path="src/InterestEngine.Plan/InterestEngine.Plan.csproj" />
     <Project Path="src/InterestEngine.Runner/InterestEngine.Runner.csproj" />
     <Project Path="src/InterestEngine.Tax/InterestEngine.Tax.csproj" />
+    <Project Path="src/InterestEngine.Web/InterestEngine.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/InterestEngine.CompoundInterest.Tests/InterestEngine.CompoundInterest.Tests.csproj" />

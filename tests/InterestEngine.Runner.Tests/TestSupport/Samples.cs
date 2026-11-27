@@ -7,7 +7,11 @@ internal static class Samples
 
     public static RateSetting Between(decimal minimum, decimal maximum) => new() { Minimum = minimum, Maximum = maximum };
 
-    public static ScenarioSettings Runs(int runs, int seed = 7) => new() { Runs = runs, Seed = seed };
+    /// <summary>Random runs, included.</summary>
+    public static ScenarioSettings Runs(int runs, int seed = 7) => new() { IncludeRandomRuns = true, Runs = runs, Seed = seed };
+
+    /// <summary>The page's example pot over 3 years, without random runs: the three scenarios only.</summary>
+    public static CompoundInterestSettings ScenariosOnly(int years = 3) => new() { Years = years };
 
     /// <summary>The page's example pot, over 3 years with 20 runs.</summary>
     public static CompoundInterestSettings Compound(int years = 3, int runs = 20) =>

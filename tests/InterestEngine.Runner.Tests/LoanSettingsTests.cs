@@ -19,7 +19,7 @@ public class LoanSettingsTests
         new CheckCase<LoanSettings>("a period that isn't defined", s => s.Period = (Period)9, new("Period", IssueKind.NotDefined)),
         new CheckCase<LoanSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
         new CheckCase<LoanSettings>("a start year too early", s => s.StartYear = SettingsLimits.FirstYear - 1, new("StartYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
-        new CheckCase<LoanSettings>("too many runs", s => s.Scenarios.Runs = ScenarioSettings.MaximumRuns + 1, new("Scenarios.Runs", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)),
+        new CheckCase<LoanSettings>("too many runs", s => s.Scenarios = Samples.Runs(ScenarioSettings.MaximumRuns + 1), new("Scenarios.Runs", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)),
     ];
 
     public static TheoryData<RuleCase<LoanSettings>> EngineRules =>

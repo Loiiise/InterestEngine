@@ -1,0 +1,97 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject IStringLocalizer<UiText> L
+@inject IStringLocalizer<ContentText> C
+@inject ThemePreference Theme
+@inject LanguagePreference Language
+@inject NavigationManager Navigation
+
+<div class="app @(_menuOpen ? "menu-open" : null)">
+    <aside class="sidebar">
+        <a class="brand" href="">
+            <img src="img/logo/b7-nav-white.svg" alt="" width="46" height="46" />
+            <span><strong>Locorp Interest Engine</strong><small>@L["by Locorp"]</small></span>
+        </a>
+        <nav class="nav" aria-label="@L["Pages"]">
+            <NavLink href="" Match="NavLinkMatch.All"><Icon Name="home" /><span>@L["Home"]</span></NavLink>
+            @* The folder always stays open; clicking it opens the first engine. *@
+            <a href="compound-interest" class="folder @(OnEnginePage ? "parent" : null)" title="@L["Opens Compound interest"]">
+                <Icon Name="folder" /><span>@L["Engines"]</span><Icon Name="chev" Class="chev" />
+            </a>
+            <div class="indent">
+                <NavLink href="compound-interest"><Icon Name="compound" /><span>@L["Compound interest"]</span></NavLink>
+                <NavLink href="mortgage"><Icon Name="mortgage" /><span>@L["Mortgage"]</span></NavLink>
+                <NavLink href="pension"><Icon Name="pension" /><span>@L["Pension"]</span></NavLink>
+                <NavLink href="loan"><Icon Name="loan" /><span>@L["Loan"]</span></NavLink>
+            </div>
+            <NavLink href="plan"><Icon Name="plan" /><span>@L["Plan"]</span></NavLink>
+            <a href="https://github.com/Loiiise/InterestEngine" target="_blank" rel="noopener">
+                <Icon Name="code" /><span>GitHub</span><Icon Name="external" Class="ext" />
+            </a>
+        </nav>
+        <div class="sidebar-foot">
+            <div class="foot-row theme-row" role="switch" aria-checked="@(_dark ? "true" : "false")" tabindex="0"
+                 @onclick="ToggleTheme" @onkeydown="OnThemeKey">
+                <Icon Name="moon" /><span>@L["Dark mode"]</span><span class="tswitch"></span>
+            </div>
+            <div class="foot-row">
+                <Icon Name="globe" /><span>@L["Language"]</span>
+                <div class="lang" role="group" aria-label="@L["Interface language"]">
+                    @foreach (var (code, label) in UiLanguage.Supported)
+                    {
+                        <button class="@(code == UiLanguage.Current ? "on" : null)" aria-pressed="@(code == UiLanguage.Current ? "true" : "false")"
+                                @onclick="() => Language.Choose(code)">@label</button>
+                    }
+                </div>
+            </div>
+            <p class="credit">@((MarkupString)C["Credit"].Value)</p>
+        </div>
+    </aside>
+    <div class="backdrop" @onclick="() => _menuOpen = false"></div>
+    <div class="main">
+        <div class="topbar">
+            <img class="logo" src="img/logo/b7-nav-white.svg" alt="" width="32" height="32" />
+            <span class="t"><strong>Locorp Interest Engine</strong><small>@L["by Locorp"]</small></span>
+            <button class="menu" @onclick="() => _menuOpen = true">☰ @L["Menu"]</button>
+        </div>
+        <main class="content">@Body</main>
+        <footer class="disclaimer"><Icon Name="info" /><p>@C["Disclaimer"]</p></footer>
+    </div>
+</div>
+
+@code {
+    private bool _menuOpen;
+    private bool _dark;
+
+    private bool OnEnginePage => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]
+        is "compound-interest" or "mortgage" or "pension" or "loan";
+
+    protected override void OnInitialized()
+    {
+        _dark = Theme.IsDark;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void ToggleTheme()
+    {
+        _dark = !_dark;
+        Theme.Set(_dark);
+    }
+
+    private void OnThemeKey(KeyboardEventArgs e)
+    {
+        if (e.Key is " " or "Enter")
+        {
+            ToggleTheme();
+        }
+    }
+
+    // On a phone the menu slides over the page; a choice in it closes it again.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _menuOpen = false;
+        StateHasChanged();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

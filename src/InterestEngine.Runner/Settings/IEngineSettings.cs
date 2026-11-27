@@ -21,12 +21,12 @@ public interface IEngineSettings
     /// <summary>The currency of every amount.</summary>
     Currency Currency { get; set; }
 
-    /// <summary>How the random runs are calculated when a rate is a range.</summary>
+    /// <summary>Whether, and how, the random runs are calculated when a rate is a range.</summary>
     ScenarioSettings Scenarios { get; set; }
 
     /// <summary>
-    /// Whether any rate is a range. Then the calculation takes the three scenarios and the random runs; otherwise it is
-    /// one path.
+    /// Whether any rate is a range. Then the calculation takes the three scenarios, and the random runs when
+    /// <see cref="ScenarioSettings.IncludeRandomRuns"/>; otherwise it is one path.
     /// </summary>
     bool HasRanges();
 

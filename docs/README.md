@@ -2,8 +2,8 @@
 
 InterestEngine is a C# (.NET 10) library that calculates personal finances over time, the Dutch way: savings and
 investments, loans, mortgages, a private pension (lijfrente), the Dutch income tax and taxes on capital, and a household
-**plan** that combines all of them month by month. It has no user interface of its own; `InterestEngine.Runner`
-prepares the calculations for a web front end that is being built on top of it.
+**plan** that combines all of them month by month. `InterestEngine.Web` is a static website on top of it that runs
+every calculation in the visitor's own browser, through `InterestEngine.Runner`.
 
 Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
 money (purchasing power at the start), and every calculation can run under uncertain rates as four **scenarios**
@@ -26,6 +26,7 @@ stop. The pages name the files to open when you do need the code.
 | [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1, the own home, box 3 and the debts that lower it, and the Dutch preset. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
 | [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
+| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages and the plan builder, how a calculation runs in the browser, remembering, languages, themes and charts. |
 
 ## The solution
 
@@ -39,7 +40,8 @@ InterestEngine.slnx
 │   ├── InterestEngine.Mortgage           mortgages, built from loans                          → Core, Tax, Loan
 │   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
 │   ├── InterestEngine.Plan               household plan combining the engines                 → all of the above
-│   └── InterestEngine.Runner             settings, checks and runs for the web pages           → all of the above
+│   ├── InterestEngine.Runner             settings, checks and runs for the web pages           → all of the above
+│   └── InterestEngine.Web                the website, Blazor WebAssembly                       → Runner
 └── tests/
     └── InterestEngine.<Project>.Tests    one xUnit project per source project
 ```
@@ -170,8 +172,8 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 ## Not covered (yet)
 
-The web interface itself (the Runner below it is ready for all five pages: the four engines and the plan); one
-follow-up issue of the plan: selling a home; and converting money between currencies, or between the money of different years
-beyond the real values every result already has.
+Deploying the website, which comes as a step of its own; one follow-up issue of the plan: selling a home; and
+converting money between currencies, or between the money of different years beyond the real values every result
+already has.
 
 Each page lists what its part leaves out.

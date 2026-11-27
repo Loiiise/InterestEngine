@@ -1,0 +1,30 @@
+@* The settings in two layers: the essentials anyone can fill in, and the advanced ones folded away, with a summary
+   line that says what they're set to, so the assumptions show without opening them. *@
+@inject IStringLocalizer<UiText> L
+
+<aside class="settings card">
+    <div class="card-head">
+        <h2>@L["Your situation"]</h2>
+        <button type="button" class="act" @onclick="OnReset">@L["Reset to example"]</button>
+    </div>
+    <div class="essentials">@Essentials</div>
+    <details class="adv">
+        <summary>
+            <span class="adv-title"><Icon Name="sliders" /><span>@L["Advanced settings"]</span></span>
+            <span class="adv-sum">@Summary</span>
+            <Icon Name="chev" Class="chev" />
+        </summary>
+        <div class="adv-body">@Advanced</div>
+    </details>
+</aside>
+
+@code {
+    [Parameter] public RenderFragment? Essentials { get; set; }
+
+    [Parameter] public RenderFragment? Advanced { get; set; }
+
+    /// <summary>What the advanced settings are set to, in one line.</summary>
+    [Parameter] public string Summary { get; set; } = "";
+
+    [Parameter] public EventCallback OnReset { get; set; }
+}

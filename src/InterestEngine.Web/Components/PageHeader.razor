@@ -1,0 +1,38 @@
+@* A page's header: its icon, one plain sentence on what it's for, and "How does this work?" folding out a few bullets. *@
+@inject IStringLocalizer<UiText> L
+
+<header class="page-head">
+    <div class="ph-icon @Tint"><Icon Name="@Icon" /></div>
+    <div>
+        <h1>@Title</h1>
+        <p class="lead">@Lead</p>
+    </div>
+</header>
+@if (How.Count > 0)
+{
+    <details class="how">
+        <summary><Icon Name="chev-right" /><span>@L["How does this work?"]</span></summary>
+        <div class="how-body">
+            <ul>
+                @foreach (var bullet in How)
+                {
+                    <li>@((MarkupString)bullet)</li>
+                }
+            </ul>
+        </div>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+
+    /// <summary>The engine's tint, such as <c>t-mint</c>.</summary>
+    [Parameter, EditorRequired] public string Tint { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Lead { get; set; } = "";
+
+    /// <summary>The bullets of "How does this work?", which may hold a little markup (Dutch terms in italics).</summary>
+    [Parameter] public IReadOnlyList<string> How { get; set; } = [];
+}

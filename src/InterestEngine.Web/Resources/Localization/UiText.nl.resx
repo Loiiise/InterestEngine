@@ -1,0 +1,2113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Starting in" xml:space="preserve">
+    <value>Vanaf</value>
+  </data>
+  <data name="Currency" xml:space="preserve">
+    <value>Valuta</value>
+  </data>
+  <data name="Increase a year" xml:space="preserve">
+    <value>Stijging per jaar</value>
+  </data>
+  <data name="Plus this share of prices" xml:space="preserve">
+    <value>Plus dit deel van de prijsstijging</value>
+  </data>
+  <data name="Stays the same" xml:space="preserve">
+    <value>Blijft gelijk</value>
+  </data>
+  <data name="Rises with prices" xml:space="preserve">
+    <value>Stijgt mee met de prijzen</value>
+  </data>
+  <data name="Rises by a fixed percentage…" xml:space="preserve">
+    <value>Stijgt met een vast percentage…</value>
+  </data>
+  <data name="Income {0}" xml:space="preserve">
+    <value>Inkomen {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Gross, a year" xml:space="preserve">
+    <value>Bruto, per jaar</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Vanaf</value>
+  </data>
+  <data name="The start" xml:space="preserve">
+    <value>Het begin</value>
+  </data>
+  <data name="Until and with" xml:space="preserve">
+    <value>Tot en met</value>
+  </data>
+  <data name="no end" xml:space="preserve">
+    <value>geen einde</value>
+  </data>
+  <data name="Each year, it" xml:space="preserve">
+    <value>Elk jaar</value>
+  </data>
+  <data name="Loan part {0}" xml:space="preserve">
+    <value>Leningdeel {0}</value>
+  </data>
+  <data name="It borrows" xml:space="preserve">
+    <value>Leent</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="Interest rate" xml:space="preserve">
+    <value>Rente</value>
+  </data>
+  <data name="Term" xml:space="preserve">
+    <value>Looptijd</value>
+  </data>
+  <data name="years" xml:space="preserve">
+    <value>jaar</value>
+  </data>
+  <data name="Fixed for" xml:space="preserve">
+    <value>Rentevast voor</value>
+  </data>
+  <data name="months" xml:space="preserve">
+    <value>maanden</value>
+  </data>
+  <data name="The whole term" xml:space="preserve">
+    <value>De hele looptijd</value>
+  </data>
+  <data name="+ Add a loan part (&lt;i&gt;leningdeel&lt;/i&gt;)" xml:space="preserve">
+    <value>+ Leningdeel toevoegen</value>
+  </data>
+  <data name="For example a second part with another rate or type." xml:space="preserve">
+    <value>Bijvoorbeeld een tweede deel met een andere rente of soort.</value>
+  </data>
+  <data name="Annuity" xml:space="preserve">
+    <value>Annuïteit</value>
+  </data>
+  <data name="Linear" xml:space="preserve">
+    <value>Lineair</value>
+  </data>
+  <data name="Interest-only" xml:space="preserve">
+    <value>Aflossingsvrij</value>
+  </data>
+  <data name="Lowest" xml:space="preserve">
+    <value>Laagste</value>
+  </data>
+  <data name="and" xml:space="preserve">
+    <value>en</value>
+  </data>
+  <data name="% a year" xml:space="preserve">
+    <value>% per jaar</value>
+  </data>
+  <data name="Highest" xml:space="preserve">
+    <value>Hoogste</value>
+  </data>
+  <data name="Futures to try" xml:space="preserve">
+    <value>Toekomsten om te proberen</value>
+  </data>
+  <data name="Seed" xml:space="preserve">
+    <value>Seed</value>
+  </data>
+  <data name="The same seed gives the same futures, so you can compare settings fairly. ↻ picks a new one." xml:space="preserve">
+    <value>Dezelfde seed geeft dezelfde toekomsten, zodat je instellingen eerlijk kunt vergelijken. ↻ kiest een nieuwe.</value>
+  </data>
+  <data name="New seed" xml:space="preserve">
+    <value>Nieuwe seed</value>
+  </data>
+  <data name="How rates move" xml:space="preserve">
+    <value>Hoe rentes bewegen</value>
+  </data>
+  <data name="Moving together" xml:space="preserve">
+    <value>Samen bewegen</value>
+  </data>
+  <data name="From −1 to 1: how much the rates move together from period to period." xml:space="preserve">
+    <value>Van −1 tot 1: hoeveel de rentes van periode tot periode samen bewegen.</value>
+  </data>
+  <data name="Staying put" xml:space="preserve">
+    <value>Blijven staan</value>
+  </data>
+  <data name="From 0 to 1: how much a rate stays where it was." xml:space="preserve">
+    <value>Van 0 tot 1: hoeveel een rente blijft waar hij was.</value>
+  </data>
+  <data name="Together and slowly, like markets (default)" xml:space="preserve">
+    <value>Samen en langzaam, zoals markten (standaard)</value>
+  </data>
+  <data name="Independently, every period" xml:space="preserve">
+    <value>Los van elkaar, elke periode</value>
+  </data>
+  <data name="Custom…" xml:space="preserve">
+    <value>Zelf instellen…</value>
+  </data>
+  <data name="How does this work?" xml:space="preserve">
+    <value>Hoe werkt dit?</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuleren</value>
+  </data>
+  <data name="Recalculate" xml:space="preserve">
+    <value>Opnieuw berekenen</value>
+  </data>
+  <data name="Calculate" xml:space="preserve">
+    <value>Bereken</value>
+  </data>
+  <data name="Fix the highlighted setting to calculate." xml:space="preserve">
+    <value>Pas de gemarkeerde instelling aan om te berekenen.</value>
+  </data>
+  <data name="Instant: the rates stay the same, so there's one outcome" xml:space="preserve">
+    <value>Direct: de rentes blijven gelijk, dus er is één uitkomst</value>
+  </data>
+  <data name="That may take a while. You can keep using the page, and Cancel stops it." xml:space="preserve">
+    <value>Dat kan even duren. Je kunt de pagina blijven gebruiken, en Annuleren stopt het.</value>
+  </data>
+  <data name="That's long for a browser. On your own computer it runs up to twice as fast:" xml:space="preserve">
+    <value>Dat is lang voor een browser. Op je eigen computer gaat het tot twee keer zo snel:</value>
+  </data>
+  <data name="run it yourself" xml:space="preserve">
+    <value>draai het zelf</value>
+  </data>
+  <data name="About {0} minutes on this device" xml:space="preserve">
+    <value>Ongeveer {0} minuten op dit apparaat</value>
+  </data>
+  <data name="About 1 second on this device" xml:space="preserve">
+    <value>Ongeveer 1 seconde op dit apparaat</value>
+  </data>
+  <data name="About {0} seconds on this device" xml:space="preserve">
+    <value>Ongeveer {0} seconden op dit apparaat</value>
+  </data>
+  <data name="Results" xml:space="preserve">
+    <value>Resultaten</value>
+  </data>
+  <data name="In today's money" xml:space="preserve">
+    <value>In het geld van nu</value>
+  </data>
+  <data name="Prices rise over the years. This shows future amounts as what they'd be worth in the first year." xml:space="preserve">
+    <value>Prijzen stijgen in de loop der jaren. Dit toont toekomstige bedragen in wat ze in het eerste jaar waard zouden zijn.</value>
+  </data>
+  <data name="These results are for your previous plan. Press &lt;b&gt;Recalculate&lt;/b&gt; to bring them up to date." xml:space="preserve">
+    <value>Deze resultaten horen bij je vorige plan. Druk op &lt;b&gt;Opnieuw berekenen&lt;/b&gt; om ze bij te werken.</value>
+  </data>
+  <data name="These results are for your previous settings. Press &lt;b&gt;Recalculate&lt;/b&gt; to bring them up to date." xml:space="preserve">
+    <value>Deze resultaten horen bij je vorige instellingen. Druk op &lt;b&gt;Opnieuw berekenen&lt;/b&gt; om ze bij te werken.</value>
+  </data>
+  <data name="The calculation stopped" xml:space="preserve">
+    <value>De berekening is gestopt</value>
+  </data>
+  <data name="Not calculated yet" xml:space="preserve">
+    <value>Nog niet berekend</value>
+  </data>
+  <data name="Based on {0} of {1} futures so far" xml:space="preserve">
+    <value>Tot nu toe op basis van {0} van {1} toekomsten</value>
+  </data>
+  <data name="Calculating…" xml:space="preserve">
+    <value>Bezig met berekenen…</value>
+  </data>
+  <data name="Your plan changed" xml:space="preserve">
+    <value>Je plan is veranderd</value>
+  </data>
+  <data name="Your settings changed" xml:space="preserve">
+    <value>Je instellingen zijn veranderd</value>
+  </data>
+  <data name="Check the highlighted setting" xml:space="preserve">
+    <value>Controleer de gemarkeerde instelling</value>
+  </data>
+  <data name="{0} s" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="Up to date · {0} futures in {1}" xml:space="preserve">
+    <value>Bijgewerkt · {0} toekomsten in {1}</value>
+  </data>
+  <data name="Up to date · one outcome, the rates stay the same" xml:space="preserve">
+    <value>Bijgewerkt · één uitkomst, de rentes blijven gelijk</value>
+  </data>
+  <data name="Working it out…" xml:space="preserve">
+    <value>Bezig met uitrekenen…</value>
+  </data>
+  <data name="Trying future {0} of {1}" xml:space="preserve">
+    <value>Toekomst {0} van {1}</value>
+  </data>
+  <data name="about {0} min left" xml:space="preserve">
+    <value>nog ongeveer {0} min</value>
+  </data>
+  <data name="about {0} s left" xml:space="preserve">
+    <value>nog ongeveer {0} s</value>
+  </data>
+  <data name="Your situation" xml:space="preserve">
+    <value>Jouw situatie</value>
+  </data>
+  <data name="Reset to example" xml:space="preserve">
+    <value>Terug naar het voorbeeld</value>
+  </data>
+  <data name="Advanced settings" xml:space="preserve">
+    <value>Geavanceerde instellingen</value>
+  </data>
+  <data name="At least {0}." xml:space="preserve">
+    <value>Minstens {0}.</value>
+  </data>
+  <data name="At most {0}." xml:space="preserve">
+    <value>Hoogstens {0}.</value>
+  </data>
+  <data name="More than {0}." xml:space="preserve">
+    <value>Meer dan {0}.</value>
+  </data>
+  <data name="The highest is below the lowest." xml:space="preserve">
+    <value>De hoogste is lager dan de laagste.</value>
+  </data>
+  <data name="Whole years only, for a loan paid once a year." xml:space="preserve">
+    <value>Alleen hele jaren, voor een lening die één keer per jaar wordt betaald.</value>
+  </data>
+  <data name="Fill this in." xml:space="preserve">
+    <value>Vul dit in.</value>
+  </data>
+  <data name="The loan parts borrow more than the whole amount." xml:space="preserve">
+    <value>De leningdelen lenen meer dan het hele bedrag.</value>
+  </data>
+  <data name="The first year comes after the last." xml:space="preserve">
+    <value>Het eerste jaar komt na het laatste.</value>
+  </data>
+  <data name="Pick one of the choices." xml:space="preserve">
+    <value>Kies een van de mogelijkheden.</value>
+  </data>
+  <data name="This is used twice." xml:space="preserve">
+    <value>Dit wordt twee keer gebruikt.</value>
+  </data>
+  <data name="Pick one from the list." xml:space="preserve">
+    <value>Kies er een uit de lijst.</value>
+  </data>
+  <data name="Pick a milestone that comes before this one." xml:space="preserve">
+    <value>Kies een mijlpaal die vóór deze komt.</value>
+  </data>
+  <data name="This needs the Dutch taxes switched on." xml:space="preserve">
+    <value>Hiervoor moeten de Nederlandse belastingen aan staan.</value>
+  </data>
+  <data name="This needs a fiscal partner." xml:space="preserve">
+    <value>Hiervoor is een fiscale partner nodig.</value>
+  </data>
+  <data name="You can live in one home at a time: a home can't be sold yet." xml:space="preserve">
+    <value>Je kunt in één huis tegelijk wonen: een huis verkopen kan nog niet.</value>
+  </data>
+  <data name="Exactly one mortgage should borrow the rest of the price." xml:space="preserve">
+    <value>Precies één hypotheek moet de rest van de prijs lenen.</value>
+  </data>
+  <data name="Set an amount or a target, or it would take everything those pots hold." xml:space="preserve">
+    <value>Stel een bedrag of een doel in, anders neemt het alles wat in die potten zit.</value>
+  </data>
+  <data name="It can't take from the pot it saves into." xml:space="preserve">
+    <value>Het kan niet nemen uit de pot waarin het spaart.</value>
+  </data>
+  <data name="With a target, this rises with prices." xml:space="preserve">
+    <value>Met een doelbedrag stijgt dit mee met de prijzen.</value>
+  </data>
+  <data name="Check this setting." xml:space="preserve">
+    <value>Controleer deze instelling.</value>
+  </data>
+  <data name="{0} years" xml:space="preserve">
+    <value>{0} jaar</value>
+  </data>
+  <data name="{0} months" xml:space="preserve">
+    <value>{0} maanden</value>
+  </data>
+  <data name="by Locorp" xml:space="preserve">
+    <value>door Locorp</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pagina's</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Opens Compound interest" xml:space="preserve">
+    <value>Opent Rente op rente</value>
+  </data>
+  <data name="Engines" xml:space="preserve">
+    <value>Rekenmodules</value>
+  </data>
+  <data name="Compound interest" xml:space="preserve">
+    <value>Rente op rente</value>
+  </data>
+  <data name="Mortgage" xml:space="preserve">
+    <value>Hypotheek</value>
+  </data>
+  <data name="Pension" xml:space="preserve">
+    <value>Pensioen</value>
+  </data>
+  <data name="Loan" xml:space="preserve">
+    <value>Lening</value>
+  </data>
+  <data name="Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Dark mode" xml:space="preserve">
+    <value>Donkere modus</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Taal</value>
+  </data>
+  <data name="Interface language" xml:space="preserve">
+    <value>Taal van de site</value>
+  </data>
+  <data name="Menu" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="What you have now" xml:space="preserve">
+    <value>Wat je nu hebt</value>
+  </data>
+  <data name="What you add" xml:space="preserve">
+    <value>Wat je inlegt</value>
+  </data>
+  <data name="Use a minus sign to take money out instead." xml:space="preserve">
+    <value>Gebruik een minteken om juist geld op te nemen.</value>
+  </data>
+  <data name="a month" xml:space="preserve">
+    <value>per maand</value>
+  </data>
+  <data name="a year" xml:space="preserve">
+    <value>per jaar</value>
+  </data>
+  <data name="How often" xml:space="preserve">
+    <value>Hoe vaak</value>
+  </data>
+  <data name="For how many years" xml:space="preserve">
+    <value>Hoeveel jaar</value>
+  </data>
+  <data name="Expected return" xml:space="preserve">
+    <value>Verwacht rendement</value>
+  </data>
+  <data name="A savings account pays a few percent. Investments usually aim higher, but go up and down more." xml:space="preserve">
+    <value>Een spaarrekening geeft een paar procent. Beleggingen mikken meestal hoger, maar gaan meer op en neer.</value>
+  </data>
+  <data name="Ups and downs" xml:space="preserve">
+    <value>Op en neer</value>
+  </data>
+  <data name="The return varies by" xml:space="preserve">
+    <value>Het rendement varieert met</value>
+  </data>
+  <data name="Prices (inflation)" xml:space="preserve">
+    <value>Prijzen (inflatie)</value>
+  </data>
+  <data name="Prices rise by between" xml:space="preserve">
+    <value>Prijzen stijgen tussen</value>
+  </data>
+  <data name="Each year, what you add" xml:space="preserve">
+    <value>Elk jaar, wat je inlegt</value>
+  </data>
+  <data name="Taxes" xml:space="preserve">
+    <value>Belastingen</value>
+  </data>
+  <data name="Pay Dutch tax on savings and investments (box 3)" xml:space="preserve">
+    <value>Nederlandse belasting op sparen en beleggen betalen (box 3)</value>
+  </data>
+  <data name="Box 3 counts it as" xml:space="preserve">
+    <value>Box 3 telt het als</value>
+  </data>
+  <data name="Taxed on its own, with its own tax-free allowance." xml:space="preserve">
+    <value>Los belast, met een eigen heffingsvrij vermogen.</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="The return is" xml:space="preserve">
+    <value>Het rendement is</value>
+  </data>
+  <data name="Effective a year" xml:space="preserve">
+    <value>Effectief per jaar</value>
+  </data>
+  <data name="Nominal (÷ 12)" xml:space="preserve">
+    <value>Nominaal (÷ 12)</value>
+  </data>
+  <data name="Money is added" xml:space="preserve">
+    <value>Geld wordt ingelegd</value>
+  </data>
+  <data name="At the start of the period" xml:space="preserve">
+    <value>Aan het begin van de periode</value>
+  </data>
+  <data name="At the end of the period" xml:space="preserve">
+    <value>Aan het eind van de periode</value>
+  </data>
+  <data name="Ready when you are" xml:space="preserve">
+    <value>Klaar als jij het bent</value>
+  </data>
+  <data name="Savings" xml:space="preserve">
+    <value>Sparen</value>
+  </data>
+  <data name="Investments" xml:space="preserve">
+    <value>Beleggingen</value>
+  </data>
+  <data name="With 0 the return is fixed, and there's one outcome." xml:space="preserve">
+    <value>Met 0 staat het rendement vast, en is er één uitkomst.</value>
+  </data>
+  <data name="So between {0} and {1} a year." xml:space="preserve">
+    <value>Dus tussen {0} en {1} per jaar.</value>
+  </data>
+  <data name="fixed return" xml:space="preserve">
+    <value>vast rendement</value>
+  </data>
+  <data name="Return varies ± {0}" xml:space="preserve">
+    <value>Rendement varieert ± {0}</value>
+  </data>
+  <data name="Box 3" xml:space="preserve">
+    <value>Box 3</value>
+  </data>
+  <data name="no taxes" xml:space="preserve">
+    <value>geen belastingen</value>
+  </data>
+  <data name="After {0} years, in today's money" xml:space="preserve">
+    <value>Na {0} jaar, in het geld van nu</value>
+  </data>
+  <data name="After {0} years" xml:space="preserve">
+    <value>Na {0} jaar</value>
+  </data>
+  <data name="You put in" xml:space="preserve">
+    <value>Je legt in</value>
+  </data>
+  <data name="{0} at the start, plus what you add" xml:space="preserve">
+    <value>{0} aan het begin, plus wat je inlegt</value>
+  </data>
+  <data name="Interest earned" xml:space="preserve">
+    <value>Rente ontvangen</value>
+  </data>
+  <data name="Your balance" xml:space="preserve">
+    <value>Je saldo</value>
+  </data>
+  <data name="Put in and interest" xml:space="preserve">
+    <value>Inleg en rente</value>
+  </data>
+  <data name="Amounts in {0}" xml:space="preserve">
+    <value>Bedragen in {0}</value>
+  </data>
+  <data name="Show the extremes (the worst or best return every year)" xml:space="preserve">
+    <value>Toon de uitersten (elk jaar het slechtste of beste rendement)</value>
+  </data>
+  <data name="Put in so far" xml:space="preserve">
+    <value>Tot nu toe ingelegd</value>
+  </data>
+  <data name="Interest so far" xml:space="preserve">
+    <value>Tot nu toe aan rente</value>
+  </data>
+  <data name="Year by year" xml:space="preserve">
+    <value>Jaar voor jaar</value>
+  </data>
+  <data name="Per year" xml:space="preserve">
+    <value>Per jaar</value>
+  </data>
+  <data name="Per month" xml:space="preserve">
+    <value>Per maand</value>
+  </data>
+  <data name="Download CSV" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="Amounts in {0}. The balance at the end of each year across {1} futures. Each column is a level, not one future's path." xml:space="preserve">
+    <value>Bedragen in {0}. Het saldo aan het eind van elk jaar over {1} toekomsten. Elke kolom is een niveau, niet het verloop van één toekomst.</value>
+  </data>
+  <data name="most likely · 8 in 10 futures: {0} – {1}" xml:space="preserve">
+    <value>meest waarschijnlijk · 8 op de 10 toekomsten: {0} – {1}</value>
+  </data>
+  <data name="with the rates staying the same" xml:space="preserve">
+    <value>als de rentes gelijk blijven</value>
+  </data>
+  <data name=" in today's money" xml:space="preserve">
+    <value> in het geld van nu</value>
+  </data>
+  <data name="After {0} years you'd most likely have about &lt;b&gt;{1}&lt;/b&gt;{2}. In 8 out of 10 futures it's somewhere between {3} and {4}." xml:space="preserve">
+    <value>Na {0} jaar heb je waarschijnlijk ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}. In 8 van de 10 toekomsten ligt het ergens tussen {3} en {4}.</value>
+  </data>
+  <data name="After {0} years you'd have about &lt;b&gt;{1}&lt;/b&gt;{2}." xml:space="preserve">
+    <value>Na {0} jaar heb je ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}.</value>
+  </data>
+  <data name="About {0} of that is money you put in yourself; the rest is interest." xml:space="preserve">
+    <value>Ongeveer {0} daarvan is geld dat je zelf inlegt; de rest is rente.</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Start, {0}" xml:space="preserve">
+    <value>Start, {0}</value>
+  </data>
+  <data name="End of {0}" xml:space="preserve">
+    <value>Eind {0}</value>
+  </data>
+  <data name="End of {0} · after {1} years" xml:space="preserve">
+    <value>Eind {0} · na {1} jaar</value>
+  </data>
+  <data name="Most likely" xml:space="preserve">
+    <value>Meest waarschijnlijk</value>
+  </data>
+  <data name="Balance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="Likely range" xml:space="preserve">
+    <value>Waarschijnlijke bandbreedte</value>
+  </data>
+  <data name="wide range" xml:space="preserve">
+    <value>brede bandbreedte</value>
+  </data>
+  <data name="Likely range: half of the futures" xml:space="preserve">
+    <value>Waarschijnlijke bandbreedte: de helft van de toekomsten</value>
+  </data>
+  <data name="Wide range: 8 in 10 futures" xml:space="preserve">
+    <value>Brede bandbreedte: 8 op de 10 toekomsten</value>
+  </data>
+  <data name="Typical: the middle return every year" xml:space="preserve">
+    <value>Gemiddeld: elk jaar het middelste rendement</value>
+  </data>
+  <data name="Spread across the futures" xml:space="preserve">
+    <value>Spreiding over de toekomsten</value>
+  </data>
+  <data name="The worst return every year" xml:space="preserve">
+    <value>Elk jaar het slechtste rendement</value>
+  </data>
+  <data name="The best return every year" xml:space="preserve">
+    <value>Elk jaar het beste rendement</value>
+  </data>
+  <data name="One random future" xml:space="preserve">
+    <value>Eén willekeurige toekomst</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Maand</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Jaar</value>
+  </data>
+  <data name="At the start" xml:space="preserve">
+    <value>Aan het begin</value>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>Ingelegd</value>
+  </data>
+  <data name="Interest" xml:space="preserve">
+    <value>Rente</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>Belasting</value>
+  </data>
+  <data name="At the end" xml:space="preserve">
+    <value>Aan het eind</value>
+  </data>
+  <data name="Return" xml:space="preserve">
+    <value>Rendement</value>
+  </data>
+  <data name="Amounts in {0}. The worst return of the range, every year." xml:space="preserve">
+    <value>Bedragen in {0}. Elk jaar het slechtste rendement van de bandbreedte.</value>
+  </data>
+  <data name="Amounts in {0}. The best return of the range, every year." xml:space="preserve">
+    <value>Bedragen in {0}. Elk jaar het beste rendement van de bandbreedte.</value>
+  </data>
+  <data name="Amounts in {0}. One of the futures tried, as it went." xml:space="preserve">
+    <value>Bedragen in {0}. Eén van de geprobeerde toekomsten, zoals die verliep.</value>
+  </data>
+  <data name="Amounts in {0}. Typical: the middle of every range, every year." xml:space="preserve">
+    <value>Bedragen in {0}. Gemiddeld: elk jaar het midden van elke bandbreedte.</value>
+  </data>
+  <data name="Amounts in {0}." xml:space="preserve">
+    <value>Bedragen in {0}.</value>
+  </data>
+  <data name="Low (P10)" xml:space="preserve">
+    <value>Laag (P10)</value>
+  </data>
+  <data name="High (P90)" xml:space="preserve">
+    <value>Hoog (P90)</value>
+  </data>
+  <data name="How much you borrow" xml:space="preserve">
+    <value>Hoeveel je leent</value>
+  </data>
+  <data name="How long" xml:space="preserve">
+    <value>Hoe lang</value>
+  </data>
+  <data name="You pay a year" xml:space="preserve">
+    <value>Je betaalt per jaar</value>
+  </data>
+  <data name="You pay a month" xml:space="preserve">
+    <value>Je betaalt per maand</value>
+  </data>
+  <data name="Lenders have to show this rate as the JKP (&lt;i&gt;jaarlijks kostenpercentage&lt;/i&gt;)." xml:space="preserve">
+    <value>Geldverstrekkers moeten deze rente tonen als het jaarlijks kostenpercentage (JKP).</value>
+  </data>
+  <data name="How you pay it back" xml:space="preserve">
+    <value>Hoe je terugbetaalt</value>
+  </data>
+  <data name="Payments" xml:space="preserve">
+    <value>Betalingen</value>
+  </data>
+  <data name="Paid every" xml:space="preserve">
+    <value>Betaald per</value>
+  </data>
+  <data name="The rate is" xml:space="preserve">
+    <value>De rente is</value>
+  </data>
+  <data name="Effective (JKP)" xml:space="preserve">
+    <value>Effectief (JKP)</value>
+  </data>
+  <data name="The rate varies by" xml:space="preserve">
+    <value>De rente varieert met</value>
+  </data>
+  <data name="With 0 the rate stays the same, so there's one outcome and nothing to wait for." xml:space="preserve">
+    <value>Met 0 blijft de rente gelijk, dus er is één uitkomst en niets om op te wachten.</value>
+  </data>
+  <data name="Prices and details" xml:space="preserve">
+    <value>Prijzen en details</value>
+  </data>
+  <data name="Prices rise by" xml:space="preserve">
+    <value>Prijzen stijgen met</value>
+  </data>
+  <data name="Only used to show amounts in today's money." xml:space="preserve">
+    <value>Alleen gebruikt om bedragen in het geld van nu te tonen.</value>
+  </data>
+  <data name="The same amount every month" xml:space="preserve">
+    <value>Elke maand hetzelfde bedrag</value>
+  </data>
+  <data name="annuity · the most common" xml:space="preserve">
+    <value>annuïteit · het meest gebruikelijk</value>
+  </data>
+  <data name="The same part of the loan every month, plus interest" xml:space="preserve">
+    <value>Elke maand hetzelfde deel van de lening, plus rente</value>
+  </data>
+  <data name="linear · starts higher, then goes down" xml:space="preserve">
+    <value>lineair · begint hoger, daarna omlaag</value>
+  </data>
+  <data name="Only interest, and everything back at the end" xml:space="preserve">
+    <value>Alleen rente, en alles terug aan het eind</value>
+  </data>
+  <data name="A fixed amount until it's paid off" xml:space="preserve">
+    <value>Een vast bedrag tot het is afgelost</value>
+  </data>
+  <data name="for example revolving credit (&lt;i&gt;doorlopend krediet&lt;/i&gt;)" xml:space="preserve">
+    <value>bijvoorbeeld een doorlopend krediet</value>
+  </data>
+  <data name="1 year" xml:space="preserve">
+    <value>1 jaar</value>
+  </data>
+  <data name="paid every month" xml:space="preserve">
+    <value>elke maand betaald</value>
+  </data>
+  <data name="paid every year" xml:space="preserve">
+    <value>elk jaar betaald</value>
+  </data>
+  <data name="the rate is effective (JKP) and stays the same" xml:space="preserve">
+    <value>de rente is effectief (JKP) en blijft gelijk</value>
+  </data>
+  <data name="the rate is nominal and stays the same" xml:space="preserve">
+    <value>de rente is nominaal en blijft gelijk</value>
+  </data>
+  <data name="the rate varies ± {0}" xml:space="preserve">
+    <value>de rente varieert ± {0}</value>
+  </data>
+  <data name="Yearly payment" xml:space="preserve">
+    <value>Jaarbedrag</value>
+  </data>
+  <data name="Monthly payment" xml:space="preserve">
+    <value>Maandbedrag</value>
+  </data>
+  <data name="Interest in total" xml:space="preserve">
+    <value>Rente in totaal</value>
+  </data>
+  <data name="what the loan costs you" xml:space="preserve">
+    <value>wat de lening je kost</value>
+  </data>
+  <data name="Total you pay back" xml:space="preserve">
+    <value>Totaal terug te betalen</value>
+  </data>
+  <data name="{0} borrowed, plus the interest" xml:space="preserve">
+    <value>{0} geleend, plus de rente</value>
+  </data>
+  <data name="Paid off" xml:space="preserve">
+    <value>Afgelost</value>
+  </data>
+  <data name="Not yet" xml:space="preserve">
+    <value>Nog niet</value>
+  </data>
+  <data name="after {0} payments" xml:space="preserve">
+    <value>na {0} betalingen</value>
+  </data>
+  <data name="within the {0} calculated" xml:space="preserve">
+    <value>binnen de berekende {0}</value>
+  </data>
+  <data name="What you still owe" xml:space="preserve">
+    <value>Wat je nog schuldig bent</value>
+  </data>
+  <data name="Payments per year" xml:space="preserve">
+    <value>Betalingen per jaar</value>
+  </data>
+  <data name="What you still owe at the end of each year" xml:space="preserve">
+    <value>Wat je aan het eind van elk jaar nog schuldig bent</value>
+  </data>
+  <data name="What you still owe at the end of each month" xml:space="preserve">
+    <value>Wat je aan het eind van elke maand nog schuldig bent</value>
+  </data>
+  <data name="Paying off the loan" xml:space="preserve">
+    <value>Aflossing</value>
+  </data>
+  <data name="Amounts in {0}. The payment comes at the end of every year." xml:space="preserve">
+    <value>Bedragen in {0}. De betaling komt aan het eind van elk jaar.</value>
+  </data>
+  <data name="Amounts in {0}. The payment comes at the end of every month." xml:space="preserve">
+    <value>Bedragen in {0}. De betaling komt aan het eind van elke maand.</value>
+  </data>
+  <data name="at first, then less as you pay it off" xml:space="preserve">
+    <value>in het begin, daarna minder naarmate je aflost</value>
+  </data>
+  <data name="only the interest, and the whole loan at the end" xml:space="preserve">
+    <value>alleen de rente, en de hele lening aan het eind</value>
+  </data>
+  <data name="the same until it's paid off" xml:space="preserve">
+    <value>hetzelfde tot het is afgelost</value>
+  </data>
+  <data name="at first; it moves with the rate" xml:space="preserve">
+    <value>in het begin; het beweegt mee met de rente</value>
+  </data>
+  <data name="the same every time" xml:space="preserve">
+    <value>elke keer hetzelfde</value>
+  </data>
+  <data name=" at first" xml:space="preserve">
+    <value> in het begin</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a year&lt;/b&gt;{1}, until it's paid off in {2}." xml:space="preserve">
+    <value>Je betaalt &lt;b&gt;{0} per jaar&lt;/b&gt;{1}, tot het in {2} is afgelost.</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a month&lt;/b&gt;{1}, until it's paid off in {2}." xml:space="preserve">
+    <value>Je betaalt &lt;b&gt;{0} per maand&lt;/b&gt;{1}, tot het in {2} is afgelost.</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a year&lt;/b&gt;{1}, and it isn't paid off within {2}." xml:space="preserve">
+    <value>Je betaalt &lt;b&gt;{0} per jaar&lt;/b&gt;{1}, en het is binnen {2} niet afgelost.</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a month&lt;/b&gt;{1}, and it isn't paid off within {2}." xml:space="preserve">
+    <value>Je betaalt &lt;b&gt;{0} per maand&lt;/b&gt;{1}, en het is binnen {2} niet afgelost.</value>
+  </data>
+  <data name="That's {0} in total, so borrowing {1} costs you &lt;b&gt;{2}&lt;/b&gt; in interest." xml:space="preserve">
+    <value>Dat is {0} in totaal, dus {1} lenen kost je &lt;b&gt;{2}&lt;/b&gt; aan rente.</value>
+  </data>
+  <data name="Still owed" xml:space="preserve">
+    <value>Nog schuldig</value>
+  </data>
+  <data name="Owed at the start" xml:space="preserve">
+    <value>Schuld aan het begin</value>
+  </data>
+  <data name="You pay" xml:space="preserve">
+    <value>Je betaalt</value>
+  </data>
+  <data name="Type of mortgage" xml:space="preserve">
+    <value>Soort hypotheek</value>
+  </data>
+  <data name="What the home is worth" xml:space="preserve">
+    <value>Wat het huis waard is</value>
+  </data>
+  <data name="Your gross income" xml:space="preserve">
+    <value>Je bruto-inkomen</value>
+  </data>
+  <data name="Your income is used to work out what you get back on the interest." xml:space="preserve">
+    <value>Met je inkomen wordt uitgerekend wat je terugkrijgt op de rente.</value>
+  </data>
+  <data name="The loan" xml:space="preserve">
+    <value>De lening</value>
+  </data>
+  <data name="Interest deductible for" xml:space="preserve">
+    <value>Rente aftrekbaar gedurende</value>
+  </data>
+  <data name="the usual" xml:space="preserve">
+    <value>het gebruikelijke</value>
+  </data>
+  <data name="After the fixed period" xml:space="preserve">
+    <value>Na de rentevaste periode</value>
+  </data>
+  <data name="Nobody knows the new rate yet: try a range" xml:space="preserve">
+    <value>Niemand weet de nieuwe rente nog: probeer een bandbreedte</value>
+  </data>
+  <data name="The new rate will be between" xml:space="preserve">
+    <value>De nieuwe rente ligt tussen</value>
+  </data>
+  <data name="Nobody knows yet, so every future picks its own rate in this range." xml:space="preserve">
+    <value>Niemand weet het nog, dus elke toekomst kiest zijn eigen rente binnen deze bandbreedte.</value>
+  </data>
+  <data name="Each part is fixed again at its own agreed rate." xml:space="preserve">
+    <value>Elk deel wordt opnieuw vastgezet tegen zijn eigen afgesproken rente.</value>
+  </data>
+  <data name="The home and prices" xml:space="preserve">
+    <value>Het huis en de prijzen</value>
+  </data>
+  <data name="Each year, the home's value" xml:space="preserve">
+    <value>Elk jaar, de waarde van het huis</value>
+  </data>
+  <data name="Mortgage interest deduction (&lt;i&gt;hypotheekrenteaftrek&lt;/i&gt;)" xml:space="preserve">
+    <value>Hypotheekrenteaftrek</value>
+  </data>
+  <data name="Tax rules" xml:space="preserve">
+    <value>Belastingregels</value>
+  </data>
+  <data name="Netherlands (2026)" xml:space="preserve">
+    <value>Nederland (2026)</value>
+  </data>
+  <data name="State pension age from" xml:space="preserve">
+    <value>AOW-leeftijd vanaf</value>
+  </data>
+  <data name="year, optional" xml:space="preserve">
+    <value>jaar, optioneel</value>
+  </data>
+  <data name="+ Add another income" xml:space="preserve">
+    <value>+ Nog een inkomen toevoegen</value>
+  </data>
+  <data name="Nominal (÷ 12), as lenders charge" xml:space="preserve">
+    <value>Nominaal (÷ 12), zoals geldverstrekkers rekenen</value>
+  </data>
+  <data name="Linear: you pay off the same part every month, so your payments start higher and go down." xml:space="preserve">
+    <value>Lineair: je lost elke maand hetzelfde deel af, dus je maandlasten beginnen hoger en gaan omlaag.</value>
+  </data>
+  <data name="Interest-only: you pay only the interest each month, and the whole loan back at the end." xml:space="preserve">
+    <value>Aflossingsvrij: je betaalt elke maand alleen de rente, en de hele lening aan het eind terug.</value>
+  </data>
+  <data name="Annuity: the same payment every month, as long as the rate stays the same." xml:space="preserve">
+    <value>Annuïteit: elke maand hetzelfde bedrag, zolang de rente gelijk blijft.</value>
+  </data>
+  <data name="Not fixed (variable)" xml:space="preserve">
+    <value>Niet vast (variabel)</value>
+  </data>
+  <data name="after the fixed period: {0}–{1}" xml:space="preserve">
+    <value>na de rentevaste periode: {0}–{1}</value>
+  </data>
+  <data name="the rate stays fixed" xml:space="preserve">
+    <value>de rente blijft vast</value>
+  </data>
+  <data name="the home's value" xml:space="preserve">
+    <value>de waarde van het huis</value>
+  </data>
+  <data name="Dutch taxes" xml:space="preserve">
+    <value>Nederlandse belastingen</value>
+  </data>
+  <data name="before tax · about {0} after what you get back, in {1}" xml:space="preserve">
+    <value>voor belasting · ongeveer {0} na wat je terugkrijgt, in {1}</value>
+  </data>
+  <data name="in {0}" xml:space="preserve">
+    <value>in {0}</value>
+  </data>
+  <data name="From {0}, after the fixed period" xml:space="preserve">
+    <value>Vanaf {0}, na de rentevaste periode</value>
+  </data>
+  <data name="most likely, a month · 8 in 10 futures: {0} – {1}" xml:space="preserve">
+    <value>meest waarschijnlijk, per maand · 8 op de 10 toekomsten: {0} – {1}</value>
+  </data>
+  <data name="Interest over {0} years" xml:space="preserve">
+    <value>Rente over {0} jaar</value>
+  </data>
+  <data name="most likely · {0} of it comes back through taxes" xml:space="preserve">
+    <value>meest waarschijnlijk · {0} daarvan krijg je terug via de belasting</value>
+  </data>
+  <data name="Your home in {0}, in today's money" xml:space="preserve">
+    <value>Je huis in {0}, in het geld van nu</value>
+  </data>
+  <data name="Your home in {0}" xml:space="preserve">
+    <value>Je huis in {0}</value>
+  </data>
+  <data name="all yours by then" xml:space="preserve">
+    <value>dan helemaal van jou</value>
+  </data>
+  <data name="the home's value minus what you still owe" xml:space="preserve">
+    <value>de waarde van het huis min wat je nog schuldig bent</value>
+  </data>
+  <data name="Your home and the loan" xml:space="preserve">
+    <value>Je huis en de lening</value>
+  </data>
+  <data name="Monthly payment range" xml:space="preserve">
+    <value>Bandbreedte van het maandbedrag</value>
+  </data>
+  <data name="What's yours (overwaarde)" xml:space="preserve">
+    <value>Wat van jou is (overwaarde)</value>
+  </data>
+  <data name="Most likely payment a month, before tax" xml:space="preserve">
+    <value>Meest waarschijnlijke maandlast, voor belasting</value>
+  </data>
+  <data name="Paying off the loan (aflossing)" xml:space="preserve">
+    <value>Aflossing</value>
+  </data>
+  <data name="What it costs you, after taxes" xml:space="preserve">
+    <value>Wat het je kost, na belasting</value>
+  </data>
+  <data name="Amounts in {0}. What you get back from taxes is settled in the last month of every year; the net payment is the payment minus it." xml:space="preserve">
+    <value>Bedragen in {0}. Wat je terugkrijgt van de belasting wordt in de laatste maand van elk jaar verrekend; de netto maandlast is de betaling min dat bedrag.</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a month&lt;/b&gt; at first, or about {1} after what you get back from taxes." xml:space="preserve">
+    <value>Je betaalt in het begin &lt;b&gt;{0} per maand&lt;/b&gt;, of ongeveer {1} na wat je terugkrijgt van de belasting.</value>
+  </data>
+  <data name="You'd pay &lt;b&gt;{0} a month&lt;/b&gt; at first." xml:space="preserve">
+    <value>Je betaalt in het begin &lt;b&gt;{0} per maand&lt;/b&gt;.</value>
+  </data>
+  <data name="When your rate is fixed again in {0}, the payment will most likely be around {1}, and in 8 out of 10 futures between {2} and {3}." xml:space="preserve">
+    <value>Als je rente in {0} opnieuw wordt vastgezet, is het maandbedrag waarschijnlijk rond {1}, en in 8 van de 10 toekomsten tussen {2} en {3}.</value>
+  </data>
+  <data name="When your rate is fixed again in {0}, the payment will be around {1}." xml:space="preserve">
+    <value>Als je rente in {0} opnieuw wordt vastgezet, is het maandbedrag rond {1}.</value>
+  </data>
+  <data name="Over {0} years you'd pay about {1} in interest, of which {2} comes back through taxes." xml:space="preserve">
+    <value>Over {0} jaar betaal je ongeveer {1} aan rente, waarvan je {2} terugkrijgt via de belasting.</value>
+  </data>
+  <data name="Over {0} years you'd pay about {1} in interest." xml:space="preserve">
+    <value>Over {0} jaar betaal je ongeveer {1} aan rente.</value>
+  </data>
+  <data name="yours (overwaarde)" xml:space="preserve">
+    <value>van jou (overwaarde)</value>
+  </data>
+  <data name="New rate from here" xml:space="preserve">
+    <value>Nieuwe rente vanaf hier</value>
+  </data>
+  <data name="most likely, a month" xml:space="preserve">
+    <value>meest waarschijnlijk, per maand</value>
+  </data>
+  <data name="Typical: the middle rate every year" xml:space="preserve">
+    <value>Gemiddeld: elk jaar de middelste rente</value>
+  </data>
+  <data name="The lowest rate every year" xml:space="preserve">
+    <value>Elk jaar de laagste rente</value>
+  </data>
+  <data name="The highest rate every year" xml:space="preserve">
+    <value>Elk jaar de hoogste rente</value>
+  </data>
+  <data name="Payment" xml:space="preserve">
+    <value>Betaling</value>
+  </data>
+  <data name="Back from taxes" xml:space="preserve">
+    <value>Terug van de belasting</value>
+  </data>
+  <data name="Net payment" xml:space="preserve">
+    <value>Netto maandlast</value>
+  </data>
+  <data name="Home value" xml:space="preserve">
+    <value>Waarde huis</value>
+  </data>
+  <data name="Yours" xml:space="preserve">
+    <value>Van jou</value>
+  </data>
+  <data name="What you put in each year" xml:space="preserve">
+    <value>Wat je elk jaar inlegt</value>
+  </data>
+  <data name="Years until you retire" xml:space="preserve">
+    <value>Jaren tot je pensioen</value>
+  </data>
+  <data name="Years of payouts" xml:space="preserve">
+    <value>Jaren van uitkering</value>
+  </data>
+  <data name="Your gross income now" xml:space="preserve">
+    <value>Je bruto-inkomen nu</value>
+  </data>
+  <data name="You get tax back on what you put in, at your own rate." xml:space="preserve">
+    <value>Je krijgt belasting terug over wat je inlegt, tegen je eigen tarief.</value>
+  </data>
+  <data name="The same for both: the pension, and investing it yourself." xml:space="preserve">
+    <value>Voor allebei hetzelfde: de lijfrente, en het zelf beleggen.</value>
+  </data>
+  <data name="Each year, what you put in" xml:space="preserve">
+    <value>Elk jaar, wat je inlegt</value>
+  </data>
+  <data name="When you retire" xml:space="preserve">
+    <value>Als je met pensioen gaat</value>
+  </data>
+  <data name="State pension (AOW)" xml:space="preserve">
+    <value>AOW</value>
+  </data>
+  <data name="Dutch tax treatment" xml:space="preserve">
+    <value>Nederlandse belastingregels</value>
+  </data>
+  <data name="Pension built up elsewhere" xml:space="preserve">
+    <value>Elders opgebouwd pensioen</value>
+  </data>
+  <data name="What you build up each year through work (factor A). It lowers how much you may put in with tax back." xml:space="preserve">
+    <value>Wat je elk jaar via je werk opbouwt (factor A). Het verlaagt hoeveel je met belastingvoordeel mag inleggen.</value>
+  </data>
+  <data name="Investing it yourself is taxed as" xml:space="preserve">
+    <value>Zelf beleggen wordt belast als</value>
+  </data>
+  <data name="Already saved" xml:space="preserve">
+    <value>Al gespaard</value>
+  </data>
+  <data name="state pension {0} a year from {1}" xml:space="preserve">
+    <value>AOW {0} per jaar vanaf {1}</value>
+  </data>
+  <data name="Pension pot in {0}, in today's money" xml:space="preserve">
+    <value>Pensioenpot in {0}, in het geld van nu</value>
+  </data>
+  <data name="Pension pot in {0}" xml:space="preserve">
+    <value>Pensioenpot in {0}</value>
+  </data>
+  <data name="most likely, when you retire · 8 in 10 futures: {0} – {1}" xml:space="preserve">
+    <value>meest waarschijnlijk, bij je pensioen · 8 op de 10 toekomsten: {0} – {1}</value>
+  </data>
+  <data name="at retirement" xml:space="preserve">
+    <value>bij je pensioen</value>
+  </data>
+  <data name="Payout a year" xml:space="preserve">
+    <value>Uitkering per jaar</value>
+  </data>
+  <data name="before tax, from {0} · {1} after tax" xml:space="preserve">
+    <value>voor belasting, vanaf {0} · {1} na belasting</value>
+  </data>
+  <data name="from {0}" xml:space="preserve">
+    <value>vanaf {0}</value>
+  </data>
+  <data name="Better off than investing yourself" xml:space="preserve">
+    <value>Beter af dan zelf beleggen</value>
+  </data>
+  <data name="Worse off than investing yourself" xml:space="preserve">
+    <value>Slechter af dan zelf beleggen</value>
+  </data>
+  <data name="most likely, after all taxes · 8 in 10 futures: {0} – {1}" xml:space="preserve">
+    <value>meest waarschijnlijk, na alle belastingen · 8 op de 10 toekomsten: {0} – {1}</value>
+  </data>
+  <data name="after all taxes" xml:space="preserve">
+    <value>na alle belastingen</value>
+  </data>
+  <data name="Tax back while saving" xml:space="preserve">
+    <value>Belasting terug tijdens het sparen</value>
+  </data>
+  <data name="over {0} years of putting money in" xml:space="preserve">
+    <value>over {0} jaar inleggen</value>
+  </data>
+  <data name="Pension or investing yourself" xml:space="preserve">
+    <value>Lijfrente of zelf beleggen</value>
+  </data>
+  <data name="In and out of your pocket" xml:space="preserve">
+    <value>In en uit je portemonnee</value>
+  </data>
+  <data name="Pension pot, most likely" xml:space="preserve">
+    <value>Pensioenpot, meest waarschijnlijk</value>
+  </data>
+  <data name="Pension pot: likely and wide range" xml:space="preserve">
+    <value>Pensioenpot: waarschijnlijke en brede bandbreedte</value>
+  </data>
+  <data name="Investing yourself, most likely" xml:space="preserve">
+    <value>Zelf beleggen, meest waarschijnlijk</value>
+  </data>
+  <data name="Investing yourself: likely range" xml:space="preserve">
+    <value>Zelf beleggen: waarschijnlijke bandbreedte</value>
+  </data>
+  <data name="What you put in, after the tax back (out of your pocket)" xml:space="preserve">
+    <value>Wat je inlegt, na de belasting terug (uit je portemonnee)</value>
+  </data>
+  <data name="Payout after tax (into your pocket)" xml:space="preserve">
+    <value>Uitkering na belasting (in je portemonnee)</value>
+  </data>
+  <data name="Amounts in {0}. What you put in comes at the start of a year; payouts and taxes at its end." xml:space="preserve">
+    <value>Bedragen in {0}. De inleg komt aan het begin van een jaar; uitkeringen en belastingen aan het eind.</value>
+  </data>
+  <data name="When you retire in {0}, your pension pot would most likely hold about &lt;b&gt;{1}&lt;/b&gt;{2}." xml:space="preserve">
+    <value>Als je in {0} met pensioen gaat, zit er waarschijnlijk ongeveer &lt;b&gt;{1}&lt;/b&gt;{2} in je pensioenpot.</value>
+  </data>
+  <data name="That pays out around {0} a year before tax ({1} after) for {2} years." xml:space="preserve">
+    <value>Dat keert {2} jaar lang rond {0} per jaar uit voor belasting ({1} na belasting).</value>
+  </data>
+  <data name="That pays out around {0} a year for {1} years." xml:space="preserve">
+    <value>Dat keert {1} jaar lang rond {0} per jaar uit.</value>
+  </data>
+  <data name="Compared with investing the same money yourself, you'd most likely end up about &lt;b&gt;{0}&lt;/b&gt;{1} better off, after all taxes." xml:space="preserve">
+    <value>Vergeleken met hetzelfde geld zelf beleggen, ben je waarschijnlijk ongeveer &lt;b&gt;{0}&lt;/b&gt;{1} beter af, na alle belastingen.</value>
+  </data>
+  <data name="Investing the same money yourself would most likely leave you about &lt;b&gt;{0}&lt;/b&gt;{1} better off, after all taxes." xml:space="preserve">
+    <value>Hetzelfde geld zelf beleggen maakt je waarschijnlijk ongeveer &lt;b&gt;{0}&lt;/b&gt;{1} beter af, na alle belastingen.</value>
+  </data>
+  <data name="Payouts start ({0})" xml:space="preserve">
+    <value>Uitkeringen starten ({0})</value>
+  </data>
+  <data name="Pension pot" xml:space="preserve">
+    <value>Pensioenpot</value>
+  </data>
+  <data name="Investing yourself" xml:space="preserve">
+    <value>Zelf beleggen</value>
+  </data>
+  <data name="put in, after the tax back" xml:space="preserve">
+    <value>ingelegd, na de belasting terug</value>
+  </data>
+  <data name="payout after tax" xml:space="preserve">
+    <value>uitkering na belasting</value>
+  </data>
+  <data name="Put in" xml:space="preserve">
+    <value>Inleg</value>
+  </data>
+  <data name="Tax back" xml:space="preserve">
+    <value>Belasting terug</value>
+  </data>
+  <data name="Payout" xml:space="preserve">
+    <value>Uitkering</value>
+  </data>
+  <data name="Tax on it" xml:space="preserve">
+    <value>Belasting erover</value>
+  </data>
+  <data name="Net payout" xml:space="preserve">
+    <value>Netto uitkering</value>
+  </data>
+  <data name="Difference" xml:space="preserve">
+    <value>Verschil</value>
+  </data>
+  <data name="prices rise {0}" xml:space="preserve">
+    <value>prijzen stijgen {0}</value>
+  </data>
+  <data name="prices rise {0}–{1}" xml:space="preserve">
+    <value>prijzen stijgen {0}–{1}</value>
+  </data>
+  <data name="{0} stays the same" xml:space="preserve">
+    <value>{0} blijft gelijk</value>
+  </data>
+  <data name="{0} rises with prices" xml:space="preserve">
+    <value>{0} stijgt mee met de prijzen</value>
+  </data>
+  <data name="{0} rises by {1} a year" xml:space="preserve">
+    <value>{0} stijgt met {1} per jaar</value>
+  </data>
+  <data name="one outcome" xml:space="preserve">
+    <value>één uitkomst</value>
+  </data>
+  <data name="This page doesn't exist" xml:space="preserve">
+    <value>Deze pagina bestaat niet</value>
+  </data>
+  <data name="The address may be mistyped, or the page has moved." xml:space="preserve">
+    <value>Het adres is misschien verkeerd getypt, of de pagina is verhuisd.</value>
+  </data>
+  <data name="Go to the main page" xml:space="preserve">
+    <value>Naar de hoofdpagina</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Naam</value>
+  </data>
+  <data name="Balance at the start" xml:space="preserve">
+    <value>Saldo aan het begin</value>
+  </data>
+  <data name="More options: varies ± {0}, box 3" xml:space="preserve">
+    <value>Meer opties: varieert ± {0}, box 3</value>
+  </data>
+  <data name="Owed now" xml:space="preserve">
+    <value>Nu schuldig</value>
+  </data>
+  <data name="Interest rate (JKP)" xml:space="preserve">
+    <value>Rente (JKP)</value>
+  </data>
+  <data name="Months left" xml:space="preserve">
+    <value>Resterende maanden</value>
+  </data>
+  <data name="More options: whether the rate varies, how it's counted" xml:space="preserve">
+    <value>Meer opties: of de rente varieert, hoe die wordt gerekend</value>
+  </data>
+  <data name="Repaid a month" xml:space="preserve">
+    <value>Aflossing per maand</value>
+  </data>
+  <data name="More options: how the repayment changes" xml:space="preserve">
+    <value>Meer opties: hoe de aflossing verandert</value>
+  </data>
+  <data name="Each year, the repayment" xml:space="preserve">
+    <value>Elk jaar, de aflossing</value>
+  </data>
+  <data name="Years of saving" xml:space="preserve">
+    <value>Jaren van sparen</value>
+  </data>
+  <data name="More options: varies ± {0}, whose it is" xml:space="preserve">
+    <value>Meer opties: varieert ± {0}, van wie het is</value>
+  </data>
+  <data name="It's your partner's" xml:space="preserve">
+    <value>Het is van je partner</value>
+  </data>
+  <data name="Untaxed" xml:space="preserve">
+    <value>Onbelast</value>
+  </data>
+  <data name="Real estate" xml:space="preserve">
+    <value>Vastgoed</value>
+  </data>
+  <data name="With 0 it stays the same." xml:space="preserve">
+    <value>Met 0 blijft het gelijk.</value>
+  </data>
+  <data name="Amount a month" xml:space="preserve">
+    <value>Bedrag per maand</value>
+  </data>
+  <data name="Until" xml:space="preserve">
+    <value>Tot</value>
+  </data>
+  <data name="More options: how it grows" xml:space="preserve">
+    <value>Meer opties: hoe het groeit</value>
+  </data>
+  <data name="It grows to an amount in today's money" xml:space="preserve">
+    <value>Het groeit naar een bedrag in het geld van nu</value>
+  </data>
+  <data name="Up to, a month" xml:space="preserve">
+    <value>Tot, per maand</value>
+  </data>
+  <data name="In today's money; it gets there in equal steps on top of prices." xml:space="preserve">
+    <value>In het geld van nu; het komt daar in gelijke stappen bovenop de prijsstijging.</value>
+  </data>
+  <data name="In" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="yearly raises" xml:space="preserve">
+    <value>jaarlijkse verhogingen</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Bedrag</value>
+  </data>
+  <data name="In money of {0}." xml:space="preserve">
+    <value>In geld van {0}.</value>
+  </data>
+  <data name="Counted in" xml:space="preserve">
+    <value>Geteld in</value>
+  </data>
+  <data name="Not before" xml:space="preserve">
+    <value>Niet vóór</value>
+  </data>
+  <data name="More options: how the amount changes" xml:space="preserve">
+    <value>Meer opties: hoe het bedrag verandert</value>
+  </data>
+  <data name="Each year, the amount" xml:space="preserve">
+    <value>Elk jaar, het bedrag</value>
+  </data>
+  <data name="What it's worth now" xml:space="preserve">
+    <value>Wat het nu waard is</value>
+  </data>
+  <data name="Its price, in money of {0}" xml:space="preserve">
+    <value>De prijs, in geld van {0}</value>
+  </data>
+  <data name="Running costs a year" xml:space="preserve">
+    <value>Woonlasten per jaar</value>
+  </data>
+  <data name="Maintenance, insurance and OZB, as a share of the value." xml:space="preserve">
+    <value>Onderhoud, verzekering en OZB, als deel van de waarde.</value>
+  </data>
+  <data name="% of the value" xml:space="preserve">
+    <value>% van de waarde</value>
+  </data>
+  <data name="You live in it" xml:space="preserve">
+    <value>Je woont er zelf in</value>
+  </data>
+  <data name="Down payment" xml:space="preserve">
+    <value>Eigen inbreng</value>
+  </data>
+  <data name="% of the price" xml:space="preserve">
+    <value>% van de prijs</value>
+  </data>
+  <data name="Buying costs (kosten koper)" xml:space="preserve">
+    <value>Kosten koper</value>
+  </data>
+  <data name="Paid from" xml:space="preserve">
+    <value>Betaald uit</value>
+  </data>
+  <data name="More options: how its value changes" xml:space="preserve">
+    <value>Meer opties: hoe de waarde verandert</value>
+  </data>
+  <data name="Each year, its value" xml:space="preserve">
+    <value>Elk jaar, de waarde</value>
+  </data>
+  <data name="Mortgages" xml:space="preserve">
+    <value>Hypotheken</value>
+  </data>
+  <data name="Empty: the rest of the price." xml:space="preserve">
+    <value>Leeg: de rest van de prijs.</value>
+  </data>
+  <data name="the rest" xml:space="preserve">
+    <value>de rest</value>
+  </data>
+  <data name="After that, between" xml:space="preserve">
+    <value>Daarna tussen</value>
+  </data>
+  <data name="The new rate is unknown: try a range" xml:space="preserve">
+    <value>De nieuwe rente is onbekend: probeer een bandbreedte</value>
+  </data>
+  <data name="Keep the agreed rate instead" xml:space="preserve">
+    <value>Houd liever de afgesproken rente</value>
+  </data>
+  <data name="+ Add a mortgage" xml:space="preserve">
+    <value>+ Hypotheek toevoegen</value>
+  </data>
+  <data name="Milestone" xml:space="preserve">
+    <value>Mijlpaal</value>
+  </data>
+  <data name="A specific month" xml:space="preserve">
+    <value>Een bepaalde maand</value>
+  </data>
+  <data name="A calendar year" xml:space="preserve">
+    <value>Een kalenderjaar</value>
+  </data>
+  <data name="A milestone" xml:space="preserve">
+    <value>Een mijlpaal</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nooit</value>
+  </data>
+  <data name="Pick a milestone" xml:space="preserve">
+    <value>Kies een mijlpaal</value>
+  </data>
+  <data name="Move up" xml:space="preserve">
+    <value>Omhoog</value>
+  </data>
+  <data name="Move down" xml:space="preserve">
+    <value>Omlaag</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Klaar</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Bewerken</value>
+  </data>
+  <data name="{0} is used by: {1}. Removing it changes those too." xml:space="preserve">
+    <value>{0} wordt gebruikt door: {1}. Verwijderen verandert die ook.</value>
+  </data>
+  <data name="Remove it" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Keep it" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="Build" xml:space="preserve">
+    <value>Opbouwen</value>
+  </data>
+  <data name="Start from" xml:space="preserve">
+    <value>Begin met</value>
+  </data>
+  <data name="The example" xml:space="preserve">
+    <value>Het voorbeeld</value>
+  </data>
+  <data name="An empty plan" xml:space="preserve">
+    <value>Een leeg plan</value>
+  </data>
+  <data name="This replaces your plan." xml:space="preserve">
+    <value>Dit vervangt je plan.</value>
+  </data>
+  <data name="Replace it" xml:space="preserve">
+    <value>Vervangen</value>
+  </data>
+  <data name="The basics" xml:space="preserve">
+    <value>De basis</value>
+  </data>
+  <data name="Start year" xml:space="preserve">
+    <value>Beginjaar</value>
+  </data>
+  <data name="How many years" xml:space="preserve">
+    <value>Hoeveel jaar</value>
+  </data>
+  <data name="Cash at the start" xml:space="preserve">
+    <value>Geld op je rekening aan het begin</value>
+  </data>
+  <data name="Plan currency" xml:space="preserve">
+    <value>Valuta van het plan</value>
+  </data>
+  <data name="Household and taxes" xml:space="preserve">
+    <value>Huishouden en belastingen</value>
+  </data>
+  <data name="Dutch taxes (2026 figures)" xml:space="preserve">
+    <value>Nederlandse belastingen (cijfers 2026)</value>
+  </data>
+  <data name="You" xml:space="preserve">
+    <value>Jij</value>
+  </data>
+  <data name="Your fiscal partner" xml:space="preserve">
+    <value>Je fiscale partner</value>
+  </data>
+  <data name="Add a fiscal partner" xml:space="preserve">
+    <value>Fiscale partner toevoegen</value>
+  </data>
+  <data name="Their own incomes and state pension age. You keep one household, with one cash account and one set of rules; only the taxes change." xml:space="preserve">
+    <value>Eigen inkomens en AOW-leeftijd. Je houdt één huishouden, met één betaalrekening en één set regels; alleen de belastingen veranderen.</value>
+  </data>
+  <data name="Without taxes, the plan pays no income tax and no box 3." xml:space="preserve">
+    <value>Zonder belastingen betaalt het plan geen inkomstenbelasting en geen box 3.</value>
+  </data>
+  <data name="Income and spending" xml:space="preserve">
+    <value>Inkomsten en uitgaven</value>
+  </data>
+  <data name="+ Add ▾" xml:space="preserve">
+    <value>+ Toevoegen ▾</value>
+  </data>
+  <data name="Net salary" xml:space="preserve">
+    <value>Nettosalaris</value>
+  </data>
+  <data name="Worked out from your gross income, every month" xml:space="preserve">
+    <value>Elke maand, berekend uit je bruto-inkomen</value>
+  </data>
+  <data name="An income" xml:space="preserve">
+    <value>Een inkomen</value>
+  </data>
+  <data name="A side job, a benefit, rent you receive" xml:space="preserve">
+    <value>Een bijbaan, een uitkering, huur die je ontvangt</value>
+  </data>
+  <data name="Rent" xml:space="preserve">
+    <value>Huur</value>
+  </data>
+  <data name="Stops in months you own your home" xml:space="preserve">
+    <value>Stopt in maanden dat je een eigen huis hebt</value>
+  </data>
+  <data name="Living costs" xml:space="preserve">
+    <value>Levensonderhoud</value>
+  </data>
+  <data name="Food, energy, insurance: always paid" xml:space="preserve">
+    <value>Eten, energie, verzekeringen: altijd betaald</value>
+  </data>
+  <data name="Another expense" xml:space="preserve">
+    <value>Een andere uitgave</value>
+  </data>
+  <data name="Childcare, a car, a subscription" xml:space="preserve">
+    <value>Kinderopvang, een auto, een abonnement</value>
+  </data>
+  <data name="worked out from your gross income" xml:space="preserve">
+    <value>berekend uit je bruto-inkomen</value>
+  </data>
+  <data name="What your gross income leaves after income tax, a twelfth every month" xml:space="preserve">
+    <value>Wat je bruto-inkomen na inkomstenbelasting overlaat, elke maand een twaalfde</value>
+  </data>
+  <data name="Income" xml:space="preserve">
+    <value>Inkomen</value>
+  </data>
+  <data name="Expense" xml:space="preserve">
+    <value>Uitgave</value>
+  </data>
+  <data name="Nothing comes in or goes out yet. Add an income and your spending." xml:space="preserve">
+    <value>Er komt nog niets binnen of gaat niets uit. Voeg een inkomen en je uitgaven toe.</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Rekeningen</value>
+  </data>
+  <data name="cash + {0}" xml:space="preserve">
+    <value>betaalrekening + {0}</value>
+  </data>
+  <data name="+ Add an account ▾" xml:space="preserve">
+    <value>+ Rekening toevoegen ▾</value>
+  </data>
+  <data name="Savings account" xml:space="preserve">
+    <value>Spaarrekening</value>
+  </data>
+  <data name="Interest on a balance; box 3 as savings" xml:space="preserve">
+    <value>Rente op een saldo; in box 3 als sparen</value>
+  </data>
+  <data name="A return that goes up and down; box 3 as investments" xml:space="preserve">
+    <value>Een rendement dat op en neer gaat; in box 3 als beleggingen</value>
+  </data>
+  <data name="Loan with a term" xml:space="preserve">
+    <value>Lening met een looptijd</value>
+  </data>
+  <data name="Personal loan, car loan: pays itself every month" xml:space="preserve">
+    <value>Persoonlijke lening, autolening: betaalt zichzelf elke maand</value>
+  </data>
+  <data name="Debt without a term" xml:space="preserve">
+    <value>Schuld zonder looptijd</value>
+  </data>
+  <data name="A debt to family: repaid by a monthly amount" xml:space="preserve">
+    <value>Een schuld aan familie: afgelost met een bedrag per maand</value>
+  </data>
+  <data name="Pension (lijfrente)" xml:space="preserve">
+    <value>Pensioen (lijfrente)</value>
+  </data>
+  <data name="Yours or your partner's; paid into by a rule below" xml:space="preserve">
+    <value>Van jou of je partner; inleg via een regel hieronder</value>
+  </data>
+  <data name="Cash" xml:space="preserve">
+    <value>Betaalrekening</value>
+  </data>
+  <data name="current account" xml:space="preserve">
+    <value>lopende rekening</value>
+  </data>
+  <data name="Interest on cash" xml:space="preserve">
+    <value>Rente op je rekening</value>
+  </data>
+  <data name="Keeps before saving" xml:space="preserve">
+    <value>Buffer voor het sparen</value>
+  </data>
+  <data name="A reserve the rules leave alone; it doesn't hold back spending." xml:space="preserve">
+    <value>Een buffer die de regels laten staan; uitgaven houdt die niet tegen.</value>
+  </data>
+  <data name="Each year, the reserve" xml:space="preserve">
+    <value>Elk jaar, de buffer</value>
+  </data>
+  <data name="Homes" xml:space="preserve">
+    <value>Huizen</value>
+  </data>
+  <data name="+ A home you own now" xml:space="preserve">
+    <value>+ Een huis dat je nu hebt</value>
+  </data>
+  <data name="+ A home to buy" xml:space="preserve">
+    <value>+ Een huis om te kopen</value>
+  </data>
+  <data name="No homes yet. Add one you own now, or one to buy once you've saved enough." xml:space="preserve">
+    <value>Nog geen huizen. Voeg er een toe die je nu hebt, of een om te kopen zodra je genoeg hebt gespaard.</value>
+  </data>
+  <data name="Milestones" xml:space="preserve">
+    <value>Mijlpalen</value>
+  </data>
+  <data name="checked every month, in this order" xml:space="preserve">
+    <value>elke maand gecontroleerd, in deze volgorde</value>
+  </data>
+  <data name="+ Add a savings goal" xml:space="preserve">
+    <value>+ Spaardoel toevoegen</value>
+  </data>
+  <data name="goal" xml:space="preserve">
+    <value>doel</value>
+  </data>
+  <data name="buy {0}" xml:space="preserve">
+    <value>{0} kopen</value>
+  </data>
+  <data name="No milestones yet: a savings goal, or buying a home under Homes." xml:space="preserve">
+    <value>Nog geen mijlpalen: een spaardoel, of een huis kopen onder Huizen.</value>
+  </data>
+  <data name="Where the money goes" xml:space="preserve">
+    <value>Waar het geld heen gaat</value>
+  </data>
+  <data name="your choices, in order" xml:space="preserve">
+    <value>jouw keuzes, op volgorde</value>
+  </data>
+  <data name="+ Add a rule ▾" xml:space="preserve">
+    <value>+ Regel toevoegen ▾</value>
+  </data>
+  <data name="Save into a pot" xml:space="preserve">
+    <value>Sparen in een pot</value>
+  </data>
+  <data name="What cash holds above the reserve, or part of it" xml:space="preserve">
+    <value>Wat er boven de buffer op je rekening staat, of een deel ervan</value>
+  </data>
+  <data name="Pay into a pension" xml:space="preserve">
+    <value>Inleggen in een pensioen</value>
+  </data>
+  <data name="Every January, an amount or as much as you may" xml:space="preserve">
+    <value>Elke januari, een bedrag of zoveel als mag</value>
+  </data>
+  <data name="Always first, automatically: spending, repayments of debts without a term, and loan and mortgage payments." xml:space="preserve">
+    <value>Altijd eerst, vanzelf: uitgaven, aflossingen van schulden zonder looptijd, en betalingen van leningen en hypotheken.</value>
+  </data>
+  <data name="When cash runs short, take from" xml:space="preserve">
+    <value>Als je rekening tekortkomt, neem uit</value>
+  </data>
+  <data name="Nothing calculated yet" xml:space="preserve">
+    <value>Nog niets berekend</value>
+  </data>
+  <data name="seed {0}" xml:space="preserve">
+    <value>seed {0}</value>
+  </data>
+  <data name="Debt" xml:space="preserve">
+    <value>Schuld</value>
+  </data>
+  <data name="owned now" xml:space="preserve">
+    <value>nu in bezit</value>
+  </data>
+  <data name="to buy · milestone {0}" xml:space="preserve">
+    <value>te kopen · mijlpaal {0}</value>
+  </data>
+  <data name="House" xml:space="preserve">
+    <value>Huis</value>
+  </data>
+  <data name="{0} bought" xml:space="preserve">
+    <value>{0} gekocht</value>
+  </data>
+  <data name="Savings goal" xml:space="preserve">
+    <value>Spaardoel</value>
+  </data>
+  <data name="{0} futures × {1} months, plus the three scenarios." xml:space="preserve">
+    <value>{0} toekomsten × {1} maanden, plus de drie scenario's.</value>
+  </data>
+  <data name="One path of {0} months: the rates stay the same." xml:space="preserve">
+    <value>Eén verloop van {0} maanden: de rentes blijven gelijk.</value>
+  </data>
+  <data name="Up to date · see the results" xml:space="preserve">
+    <value>Bijgewerkt · bekijk de resultaten</value>
+  </data>
+  <data name="Your plan in words" xml:space="preserve">
+    <value>Je plan in woorden</value>
+  </data>
+  <data name="Checks" xml:space="preserve">
+    <value>Controles</value>
+  </data>
+  <data name="No problems found" xml:space="preserve">
+    <value>Geen problemen gevonden</value>
+  </data>
+  <data name="And {0} more." xml:space="preserve">
+    <value>En nog {0}.</value>
+  </data>
+  <data name="Net worth in {0}, in today's money" xml:space="preserve">
+    <value>Vermogen in {0}, in het geld van nu</value>
+  </data>
+  <data name="Net worth in {0}" xml:space="preserve">
+    <value>Vermogen in {0}</value>
+  </data>
+  <data name="of futures" xml:space="preserve">
+    <value>van de toekomsten</value>
+  </data>
+  <data name="most likely in {0}" xml:space="preserve">
+    <value>waarschijnlijk in {0}</value>
+  </data>
+  <data name="Not within the plan" xml:space="preserve">
+    <value>Niet binnen het plan</value>
+  </data>
+  <data name="Taxes over {0} years" xml:space="preserve">
+    <value>Belastingen over {0} jaar</value>
+  </data>
+  <data name="Net worth" xml:space="preserve">
+    <value>Vermogen</value>
+  </data>
+  <data name="What it's made of" xml:space="preserve">
+    <value>Waaruit het bestaat</value>
+  </data>
+  <data name="Money in and out" xml:space="preserve">
+    <value>Geld in en uit</value>
+  </data>
+  <data name="The typical path: the middle of every range, every month. A band can't be split into parts." xml:space="preserve">
+    <value>Het gemiddelde verloop: elke maand het midden van elke bandbreedte. Een bandbreedte kun je niet in delen opsplitsen.</value>
+  </data>
+  <data name="Spending (with buying costs)" xml:space="preserve">
+    <value>Uitgaven (met kosten koper)</value>
+  </data>
+  <data name="Taxes (tax back above zero)" xml:space="preserve">
+    <value>Belastingen (terugbetaling boven nul)</value>
+  </data>
+  <data name="The typical path: the middle of every range, every month." xml:space="preserve">
+    <value>Het gemiddelde verloop: elke maand het midden van elke bandbreedte.</value>
+  </data>
+  <data name="Most likely net worth" xml:space="preserve">
+    <value>Meest waarschijnlijk vermogen</value>
+  </data>
+  <data name="Amounts in {0}, in today's money. Accounts below zero are debts." xml:space="preserve">
+    <value>Bedragen in {0}, in het geld van nu. Rekeningen onder nul zijn schulden.</value>
+  </data>
+  <data name="Amounts in {0}. Accounts below zero are debts." xml:space="preserve">
+    <value>Bedragen in {0}. Rekeningen onder nul zijn schulden.</value>
+  </data>
+  <data name="In none of the futures do you reach {0} within the plan." xml:space="preserve">
+    <value>In geen enkele toekomst haal je {0} binnen het plan.</value>
+  </data>
+  <data name="You don't reach {0} within the plan." xml:space="preserve">
+    <value>Je haalt {0} niet binnen het plan.</value>
+  </data>
+  <data name="You reach {0} in &lt;b&gt;{1}&lt;/b&gt;." xml:space="preserve">
+    <value>Je haalt {0} in &lt;b&gt;{1}&lt;/b&gt;.</value>
+  </data>
+  <data name="In every future we tried" xml:space="preserve">
+    <value>In elke toekomst die we probeerden</value>
+  </data>
+  <data name="In {0} of the futures" xml:space="preserve">
+    <value>In {0} van de toekomsten</value>
+  </data>
+  <data name="{0}, you reach {1}, most likely around &lt;b&gt;{2}&lt;/b&gt;." xml:space="preserve">
+    <value>{0} haal je {1}, waarschijnlijk rond &lt;b&gt;{2}&lt;/b&gt;.</value>
+  </data>
+  <data name="After {0} years your net worth is most likely about &lt;b&gt;{1}&lt;/b&gt;{2}, and in 8 out of 10 futures between {3} and {4}." xml:space="preserve">
+    <value>Na {0} jaar is je vermogen waarschijnlijk ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}, en in 8 van de 10 toekomsten tussen {3} en {4}.</value>
+  </data>
+  <data name="After {0} years your net worth is about &lt;b&gt;{1}&lt;/b&gt;{2}." xml:space="preserve">
+    <value>Na {0} jaar is je vermogen ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}.</value>
+  </data>
+  <data name="Cash and savings" xml:space="preserve">
+    <value>Rekening en sparen</value>
+  </data>
+  <data name="Pensions" xml:space="preserve">
+    <value>Pensioenen</value>
+  </data>
+  <data name="Debts" xml:space="preserve">
+    <value>Schulden</value>
+  </data>
+  <data name="Spending" xml:space="preserve">
+    <value>Uitgaven</value>
+  </data>
+  <data name="Typical: middle rates every year" xml:space="preserve">
+    <value>Gemiddeld: elk jaar de middelste rentes</value>
+  </data>
+  <data name="The worst rates every year" xml:space="preserve">
+    <value>Elk jaar de slechtste rentes</value>
+  </data>
+  <data name="The best rates every year" xml:space="preserve">
+    <value>Elk jaar de beste rentes</value>
+  </data>
+  <data name="always" xml:space="preserve">
+    <value>altijd</value>
+  </data>
+  <data name="until {0}" xml:space="preserve">
+    <value>tot {0}</value>
+  </data>
+  <data name="from {0} until {1}" xml:space="preserve">
+    <value>vanaf {0} tot {1}</value>
+  </data>
+  <data name="rises {0} a year" xml:space="preserve">
+    <value>stijgt {0} per jaar</value>
+  </data>
+  <data name="{0} a year" xml:space="preserve">
+    <value>{0} per jaar</value>
+  </data>
+  <data name="about {0} a year ({1}–{2})" xml:space="preserve">
+    <value>ongeveer {0} per jaar ({1}–{2})</value>
+  </data>
+  <data name="{0} a month" xml:space="preserve">
+    <value>{0} per maand</value>
+  </data>
+  <data name="no income" xml:space="preserve">
+    <value>geen inkomen</value>
+  </data>
+  <data name="gross {0} a year" xml:space="preserve">
+    <value>bruto {0} per jaar</value>
+  </data>
+  <data name="state pension from {0}" xml:space="preserve">
+    <value>AOW vanaf {0}</value>
+  </data>
+  <data name="state pension age: not set" xml:space="preserve">
+    <value>AOW-leeftijd: niet ingesteld</value>
+  </data>
+  <data name="{0} pension built up elsewhere" xml:space="preserve">
+    <value>{0} elders opgebouwd pensioen</value>
+  </data>
+  <data name="no pension built up elsewhere" xml:space="preserve">
+    <value>geen elders opgebouwd pensioen</value>
+  </data>
+  <data name="{0} interest" xml:space="preserve">
+    <value>{0} rente</value>
+  </data>
+  <data name="keeps a reserve of {0} before saving" xml:space="preserve">
+    <value>houdt een buffer van {0} aan voor het sparen</value>
+  </data>
+  <data name="box 3: {0}" xml:space="preserve">
+    <value>box 3: {0}</value>
+  </data>
+  <data name="untaxed in box 3" xml:space="preserve">
+    <value>onbelast in box 3</value>
+  </data>
+  <data name="pension · your partner's" xml:space="preserve">
+    <value>pensioen · van je partner</value>
+  </data>
+  <data name="pension · yours" xml:space="preserve">
+    <value>pensioen · van jou</value>
+  </data>
+  <data name="used by {0}" xml:space="preserve">
+    <value>gebruikt door {0}</value>
+  </data>
+  <data name="starts at {0}" xml:space="preserve">
+    <value>begint op {0}</value>
+  </data>
+  <data name="{0} owed now" xml:space="preserve">
+    <value>{0} nu schuldig</value>
+  </data>
+  <data name="{0} (JKP)" xml:space="preserve">
+    <value>{0} (JKP)</value>
+  </data>
+  <data name="{0} a month until it's paid off" xml:space="preserve">
+    <value>{0} per maand tot het is afgelost</value>
+  </data>
+  <data name="{0} over {1} months" xml:space="preserve">
+    <value>{0} over {1} maanden</value>
+  </data>
+  <data name="pays itself from cash" xml:space="preserve">
+    <value>betaalt zichzelf van je rekening</value>
+  </data>
+  <data name="repaid by {0} a month" xml:space="preserve">
+    <value>afgelost met {0} per maand</value>
+  </data>
+  <data name="{0} years of saving from {1}, then {2} years of payouts" xml:space="preserve">
+    <value>{0} jaar sparen vanaf {1}, daarna {2} jaar uitkering</value>
+  </data>
+  <data name="a fixed amount" xml:space="preserve">
+    <value>een vast bedrag</value>
+  </data>
+  <data name="{0} (in money of {1}), its value {2}" xml:space="preserve">
+    <value>{0} (in geld van {1}), de waarde {2}</value>
+  </data>
+  <data name="{0} now, its value {1}" xml:space="preserve">
+    <value>nu {0}, de waarde {1}</value>
+  </data>
+  <data name="running costs {0} of the value a year" xml:space="preserve">
+    <value>woonlasten {0} van de waarde per jaar</value>
+  </data>
+  <data name="no mortgage" xml:space="preserve">
+    <value>geen hypotheek</value>
+  </data>
+  <data name="1 mortgage" xml:space="preserve">
+    <value>1 hypotheek</value>
+  </data>
+  <data name="{0} mortgages" xml:space="preserve">
+    <value>{0} hypotheken</value>
+  </data>
+  <data name="{0} holds {1} ({2})" xml:space="preserve">
+    <value>{0} bevat {1} ({2})</value>
+  </data>
+  <data name="{0} hold {1} ({2})" xml:space="preserve">
+    <value>{0} bevatten samen {1} ({2})</value>
+  </data>
+  <data name="not before {0}" xml:space="preserve">
+    <value>niet vóór {0}</value>
+  </data>
+  <data name="once {0} holds the money you need" xml:space="preserve">
+    <value>zodra {0} het benodigde geld bevat</value>
+  </data>
+  <data name="once {0} hold the money you need" xml:space="preserve">
+    <value>zodra {0} samen het benodigde geld bevatten</value>
+  </data>
+  <data name="edited under Homes" xml:space="preserve">
+    <value>bewerkt onder Huizen</value>
+  </data>
+  <data name="Save into {0}" xml:space="preserve">
+    <value>Sparen in {0}</value>
+  </data>
+  <data name="Pay into {0}" xml:space="preserve">
+    <value>Inleggen in {0}</value>
+  </data>
+  <data name="everything above the reserve" xml:space="preserve">
+    <value>alles boven de buffer</value>
+  </data>
+  <data name="{0} of what's above the reserve" xml:space="preserve">
+    <value>{0} van wat boven de buffer staat</value>
+  </data>
+  <data name="at most {0} a month" xml:space="preserve">
+    <value>hoogstens {0} per maand</value>
+  </data>
+  <data name="until it holds {0}" xml:space="preserve">
+    <value>tot er {0} in zit</value>
+  </data>
+  <data name="also from {0} when cash is short" xml:space="preserve">
+    <value>ook uit {0} als je rekening tekortkomt</value>
+  </data>
+  <data name="{0} each January" xml:space="preserve">
+    <value>{0} elke januari</value>
+  </data>
+  <data name="as much as you may with tax back (jaarruimte), each January" xml:space="preserve">
+    <value>zoveel als je met belastingvoordeel mag (jaarruimte), elke januari</value>
+  </data>
+  <data name="nothing yet" xml:space="preserve">
+    <value>nog niets</value>
+  </data>
+  <data name="no pots yet" xml:space="preserve">
+    <value>nog geen potten</value>
+  </data>
+  <data name="rule {0}" xml:space="preserve">
+    <value>regel {0}</value>
+  </data>
+  <data name="the withdrawals" xml:space="preserve">
+    <value>de opnames</value>
+  </data>
+  <data name="Futures" xml:space="preserve">
+    <value>Toekomsten</value>
+  </data>
+  <data name="Prices" xml:space="preserve">
+    <value>Prijzen</value>
+  </data>
+  <data name="You start in {0} with {1} in cash, for {2}." xml:space="preserve">
+    <value>Je begint in {0} met {1} op je rekening, voor {2}.</value>
+  </data>
+  <data name="your net salary" xml:space="preserve">
+    <value>je nettosalaris</value>
+  </data>
+  <data name="Every month {0} comes in." xml:space="preserve">
+    <value>Elke maand komt {0} binnen.</value>
+  </data>
+  <data name="Every month {0} come in." xml:space="preserve">
+    <value>Elke maand komen {0} binnen.</value>
+  </data>
+  <data name="{0} rent until you own a home" xml:space="preserve">
+    <value>{0} huur tot je een eigen huis hebt</value>
+  </data>
+  <data name="{0} living costs" xml:space="preserve">
+    <value>{0} aan levensonderhoud</value>
+  </data>
+  <data name="{0} for {1}" xml:space="preserve">
+    <value>{0} voor {1}</value>
+  </data>
+  <data name="You pay {0}." xml:space="preserve">
+    <value>Je betaalt {0}.</value>
+  </data>
+  <data name="{0} ({1}) is paid off by {2} a month." xml:space="preserve">
+    <value>{0} ({1}) wordt afgelost met {2} per maand.</value>
+  </data>
+  <data name="{0} ({1}) is paid off in {2} months." xml:space="preserve">
+    <value>{0} ({1}) wordt in {2} maanden afgelost.</value>
+  </data>
+  <data name="{0} ({1}) is repaid by {2} a month." xml:space="preserve">
+    <value>{0} ({1}) wordt terugbetaald met {2} per maand.</value>
+  </data>
+  <data name="You own {0}, worth {1}." xml:space="preserve">
+    <value>Je hebt {0}, met een waarde van {1}.</value>
+  </data>
+  <data name="Everything above the reserve goes to {0}{1}." xml:space="preserve">
+    <value>Alles boven de buffer gaat naar {0}{1}.</value>
+  </data>
+  <data name="Part of what's above the reserve goes to {0}{1}." xml:space="preserve">
+    <value>Een deel van wat boven de buffer staat gaat naar {0}{1}.</value>
+  </data>
+  <data name="As much as you may goes into {0} every January{1}." xml:space="preserve">
+    <value>Zoveel als mag gaat elke januari naar {0}{1}.</value>
+  </data>
+  <data name="{0} goes into {1} every January{2}." xml:space="preserve">
+    <value>{0} gaat elke januari naar {1}{2}.</value>
+  </data>
+  <data name="Once {0} holds {1}, that's {2}." xml:space="preserve">
+    <value>Zodra {0} {1} bevat, is dat {2}.</value>
+  </data>
+  <data name="Once {0} hold {1}, that's {2}." xml:space="preserve">
+    <value>Zodra {0} samen {1} bevatten, is dat {2}.</value>
+  </data>
+  <data name="After {0}, you buy" xml:space="preserve">
+    <value>Na {0} koop je</value>
+  </data>
+  <data name="You buy" xml:space="preserve">
+    <value>Je koopt</value>
+  </data>
+  <data name="{0} {1} for {2}: {3} down and {4} costs from {5}." xml:space="preserve">
+    <value>{0} {1} voor {2}: {3} eigen inbreng en {4} kosten uit {5}.</value>
+  </data>
+  <data name="Short on cash? It comes from {0}." xml:space="preserve">
+    <value>Tekort op je rekening? Dat komt uit {0}.</value>
+  </data>
+  <data name="Short on cash? {0}, in that order." xml:space="preserve">
+    <value>Tekort op je rekening? {0}, in die volgorde.</value>
+  </data>
+  <data name="No taxes." xml:space="preserve">
+    <value>Geen belastingen.</value>
+  </data>
+  <data name="Taxes: Dutch, one taxpayer." xml:space="preserve">
+    <value>Belastingen: Nederlands, één belastingbetaler.</value>
+  </data>
+  <data name="Taxes: Dutch, two fiscal partners." xml:space="preserve">
+    <value>Belastingen: Nederlands, twee fiscale partners.</value>
+  </data>
+  <data name="{0} and {1}" xml:space="preserve">
+    <value>{0} en {1}</value>
+  </data>
+  <data name="Add a savings account or investments first." xml:space="preserve">
+    <value>Voeg eerst een spaarrekening of beleggingen toe.</value>
+  </data>
+  <data name="Save into" xml:space="preserve">
+    <value>Sparen in</value>
+  </data>
+  <data name="Share of what's above the reserve" xml:space="preserve">
+    <value>Deel van wat boven de buffer staat</value>
+  </data>
+  <data name="At most, a month" xml:space="preserve">
+    <value>Hoogstens, per maand</value>
+  </data>
+  <data name="no limit" xml:space="preserve">
+    <value>geen grens</value>
+  </data>
+  <data name="Until it holds" xml:space="preserve">
+    <value>Tot er in zit</value>
+  </data>
+  <data name="no target" xml:space="preserve">
+    <value>geen doel</value>
+  </data>
+  <data name="When cash is short, also from" xml:space="preserve">
+    <value>Bij een tekort op je rekening, ook uit</value>
+  </data>
+  <data name="More options: how the amounts change" xml:space="preserve">
+    <value>Meer opties: hoe de bedragen veranderen</value>
+  </data>
+  <data name="Each year, the amount and target" xml:space="preserve">
+    <value>Elk jaar, het bedrag en het doel</value>
+  </data>
+  <data name="Pay into" xml:space="preserve">
+    <value>Inleggen in</value>
+  </data>
+  <data name="Each year" xml:space="preserve">
+    <value>Elk jaar</value>
+  </data>
+  <data name="Empty: as much as you may with tax back (jaarruimte)." xml:space="preserve">
+    <value>Leeg: zoveel als je met belastingvoordeel mag (jaarruimte).</value>
+  </data>
+  <data name="as much as you may" xml:space="preserve">
+    <value>zoveel als mag</value>
+  </data>
+  <data name="Pick one" xml:space="preserve">
+    <value>Kies er een</value>
+  </data>
+  <data name="+ Add a gross income" xml:space="preserve">
+    <value>+ Bruto-inkomen toevoegen</value>
+  </data>
+  <data name="Gross salary" xml:space="preserve">
+    <value>Brutosalaris</value>
+  </data>
+  <data name="With fixed rates there's one outcome, so there are no random futures to try." xml:space="preserve">
+    <value>Met vaste rentes is er één uitkomst, dus er zijn geen willekeurige toekomsten om te proberen.</value>
+  </data>
+  <data name="Try random futures" xml:space="preserve">
+    <value>Probeer willekeurige toekomsten</value>
+  </data>
+  <data name="Without them you see three cases: every rate in the middle of its range, or at its worst or best edge every single year. Random futures give each year its own rates within your ranges, many times over, to show what's most likely. That takes longer." xml:space="preserve">
+    <value>Zonder zie je drie gevallen: elke rente in het midden van zijn bandbreedte, of elk jaar aan de slechtste of beste rand. Willekeurige toekomsten geven elk jaar eigen rentes binnen je bandbreedtes, vele keren opnieuw, om te laten zien wat het meest waarschijnlijk is. Dat duurt langer.</value>
+  </data>
+  <data name="Up to date · the expected, worst and best case" xml:space="preserve">
+    <value>Bijgewerkt · het verwachte, slechtste en beste geval</value>
+  </data>
+  <data name="Less than a second on this device" xml:space="preserve">
+    <value>Minder dan een seconde op dit apparaat</value>
+  </data>
+  <data name="The worst and best case keep every rate at the edge of its range, every single year, which hardly ever happens. Random futures show what's likely in between." xml:space="preserve">
+    <value>In het slechtste en beste geval staat elke rente elk jaar aan de rand van zijn bandbreedte, en dat gebeurt bijna nooit. Willekeurige toekomsten laten zien wat daartussen waarschijnlijk is.</value>
+  </data>
+  <data name="Turn on random futures" xml:space="preserve">
+    <value>Zet willekeurige toekomsten aan</value>
+  </data>
+  <data name="{0} random futures" xml:space="preserve">
+    <value>{0} willekeurige toekomsten</value>
+  </data>
+  <data name="no random futures" xml:space="preserve">
+    <value>geen willekeurige toekomsten</value>
+  </data>
+  <data name="After {0} years you'd have about &lt;b&gt;{1}&lt;/b&gt;{2} with the expected return. With the worst return every year it would be about {3}, and with the best about {4}." xml:space="preserve">
+    <value>Na {0} jaar heb je ongeveer &lt;b&gt;{1}&lt;/b&gt;{2} met het verwachte rendement. Met elk jaar het slechtste rendement is het ongeveer {3}, en met het beste ongeveer {4}.</value>
+  </data>
+  <data name="Expected: the middle of every range" xml:space="preserve">
+    <value>Verwacht: het midden van elke bandbreedte</value>
+  </data>
+  <data name="expected, a month · lowest to highest rate: {0} – {1}" xml:space="preserve">
+    <value>verwacht, per maand · laagste tot hoogste rente: {0} – {1}</value>
+  </data>
+  <data name="expected · {0} of it comes back through taxes" xml:space="preserve">
+    <value>verwacht · {0} daarvan krijg je terug via de belasting</value>
+  </data>
+  <data name="{0} of it comes back through taxes" xml:space="preserve">
+    <value>{0} daarvan krijg je terug via de belasting</value>
+  </data>
+  <data name="When your rate is fixed again in {0}, the payment will be around {1} at the expected rate, and between {2} and {3} from the lowest to the highest rate." xml:space="preserve">
+    <value>Als je rente in {0} opnieuw wordt vastgezet, is het maandbedrag rond {1} bij de verwachte rente, en tussen {2} en {3} van de laagste tot de hoogste rente.</value>
+  </data>
+  <data name="expected, a month" xml:space="preserve">
+    <value>verwacht, per maand</value>
+  </data>
+  <data name="Expected payment a month, before tax" xml:space="preserve">
+    <value>Verwachte maandlast, voor belasting</value>
+  </data>
+  <data name="Payment a month, before tax" xml:space="preserve">
+    <value>Maandlast, voor belasting</value>
+  </data>
+  <data name="expected, when you retire · worst to best case: {0} – {1}" xml:space="preserve">
+    <value>verwacht, bij je pensioen · slechtste tot beste geval: {0} – {1}</value>
+  </data>
+  <data name="expected, after all taxes · worst to best case: {0} – {1}" xml:space="preserve">
+    <value>verwacht, na alle belastingen · slechtste tot beste geval: {0} – {1}</value>
+  </data>
+  <data name="When you retire in {0}, your pension pot would hold about &lt;b&gt;{1}&lt;/b&gt;{2} with the expected return, and between {3} and {4} from the worst to the best case." xml:space="preserve">
+    <value>Als je in {0} met pensioen gaat, zit er met het verwachte rendement ongeveer &lt;b&gt;{1}&lt;/b&gt;{2} in je pensioenpot, en van het slechtste tot het beste geval tussen {3} en {4}.</value>
+  </data>
+  <data name="When you retire in {0}, your pension pot would hold about &lt;b&gt;{1}&lt;/b&gt;{2}." xml:space="preserve">
+    <value>Als je in {0} met pensioen gaat, zit er ongeveer &lt;b&gt;{1}&lt;/b&gt;{2} in je pensioenpot.</value>
+  </data>
+  <data name="Compared with investing the same money yourself, you'd end up about &lt;b&gt;{0}&lt;/b&gt;{1} better off, after all taxes." xml:space="preserve">
+    <value>Vergeleken met hetzelfde geld zelf beleggen, ben je ongeveer &lt;b&gt;{0}&lt;/b&gt;{1} beter af, na alle belastingen.</value>
+  </data>
+  <data name="Investing the same money yourself would leave you about &lt;b&gt;{0}&lt;/b&gt;{1} better off, after all taxes." xml:space="preserve">
+    <value>Hetzelfde geld zelf beleggen maakt je ongeveer &lt;b&gt;{0}&lt;/b&gt;{1} beter af, na alle belastingen.</value>
+  </data>
+  <data name="Pension pot, expected" xml:space="preserve">
+    <value>Pensioenpot, verwacht</value>
+  </data>
+  <data name="Worst to best case" xml:space="preserve">
+    <value>Slechtste tot beste geval</value>
+  </data>
+  <data name="Investing yourself, expected" xml:space="preserve">
+    <value>Zelf beleggen, verwacht</value>
+  </data>
+  <data name="Pension pot: worst to best case" xml:space="preserve">
+    <value>Pensioenpot: slechtste tot beste geval</value>
+  </data>
+  <data name="Expected" xml:space="preserve">
+    <value>Verwacht</value>
+  </data>
+  <data name="expected · worst to best case: {0} – {1}" xml:space="preserve">
+    <value>verwacht · slechtste tot beste geval: {0} – {1}</value>
+  </data>
+  <data name="Worst to best case: the worst or best rates every year" xml:space="preserve">
+    <value>Slechtste tot beste geval: elk jaar de slechtste of beste rentes</value>
+  </data>
+  <data name="The expected, worst and best case, {0} months each. Random futures are under Advanced settings in The basics." xml:space="preserve">
+    <value>Het verwachte, slechtste en beste geval, elk {0} maanden. Willekeurige toekomsten staan onder Geavanceerde instellingen bij De basis.</value>
+  </data>
+  <data name="Expected net worth" xml:space="preserve">
+    <value>Verwacht vermogen</value>
+  </data>
+  <data name="expected · with the worst rates {0}, with the best {1}" xml:space="preserve">
+    <value>verwacht · met de slechtste rentes {0}, met de beste {1}</value>
+  </data>
+  <data name="With the expected rates you don't reach {0} within the plan." xml:space="preserve">
+    <value>Met de verwachte rentes haal je {0} niet binnen het plan.</value>
+  </data>
+  <data name="You reach {0} in &lt;b&gt;{1}&lt;/b&gt; with the expected rates; with the worst rates every year {2}, and with the best {3}." xml:space="preserve">
+    <value>Met de verwachte rentes haal je {0} in &lt;b&gt;{1}&lt;/b&gt;; met elk jaar de slechtste rentes {2}, en met de beste {3}.</value>
+  </data>
+  <data name="After {0} years your net worth is about &lt;b&gt;{1}&lt;/b&gt;{2} with the expected rates, and between {3} and {4} from the worst to the best case." xml:space="preserve">
+    <value>Na {0} jaar is je vermogen met de verwachte rentes ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}, en van het slechtste tot het beste geval tussen {3} en {4}.</value>
+  </data>
+</root>

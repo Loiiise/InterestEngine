@@ -1,0 +1,62 @@
+@* A mortgage's other loan parts (leningdelen), each with its own principal, type, rate and term. *@
+@using InterestEngine.Mortgage
+@inject IStringLocalizer<UiText> L
+
+@for (var index = 0; index < Parts.Count; index++)
+{
+    var part = Parts[index];
+    var at = index;
+    var path = $"{Path}[{index}]";
+    <div class="list-item" style="display:grid;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px"><b class="grow">@L["Loan part {0}", index + 2]</b>
+            <button type="button" class="icon-button" title="@L["Remove"]" @onclick="() => Remove(at)">✕</button></div>
+        <div class="row2">
+            <Field Label="@L["It borrows"]" Path="@($"{path}.Principal")" Unit="FieldUnit.Money">
+                <NumberBox TValue="decimal" Value="part.Principal" ValueChanged="v => Set(() => part.Principal = v)" Prefix="€" />
+            </Field>
+            <Field Label="@L["Type"]" Path="@($"{path}.RepaymentType")">
+                <SelectBox T="MortgageRepaymentType" Options="Types" Value="part.RepaymentType" ValueChanged="v => Set(() => part.RepaymentType = v)" />
+            </Field>
+        </div>
+        <div class="row2">
+            <Field Label="@L["Interest rate"]" Path="@($"{path}.InterestRate")" Unit="FieldUnit.Percent">
+                <NumberBox TValue="decimal" Value="part.InterestRate" ValueChanged="v => Set(() => part.InterestRate = v)" Scale="100" Decimals="2" Suffix="%" />
+            </Field>
+            <Field Label="@L["Term"]" Path="@($"{path}.TermYears")" Unit="FieldUnit.Years">
+                <NumberBox TValue="int" Value="part.TermYears" ValueChanged="v => Set(() => part.TermYears = v)" Suffix="@L["years"]" />
+            </Field>
+        </div>
+        <Field Label="@L["Fixed for"]" Path="@($"{path}.FixedRateMonths")" Unit="FieldUnit.Months">
+            <NumberBox TValue="int?" Value="part.FixedRateMonths" ValueChanged="v => Set(() => part.FixedRateMonths = v)" Suffix="@L["months"]" Placeholder="@L["The whole term"].ToLowerFirst()" />
+        </Field>
+    </div>
+}
+<Field Path="@Path">
+    <button type="button" class="add" @onclick="Add">@((MarkupString)L["+ Add a loan part (<i>leningdeel</i>)"].Value)</button>
+</Field>
+<div class="field-hint">@L["For example a second part with another rate or type."]</div>
+
+@code {
+    [Parameter, EditorRequired] public List<MortgagePartSetting> Parts { get; set; } = [];
+
+    [Parameter] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(MortgageRepaymentType, string)> Types =>
+    [
+        (MortgageRepaymentType.Annuity, L["Annuity"]),
+        (MortgageRepaymentType.Linear, L["Linear"]),
+        (MortgageRepaymentType.InterestOnly, L["Interest-only"]),
+    ];
+
+    private Task Add() => Set(() => Parts.Add(new MortgagePartSetting { Principal = 50_000m, InterestRate = 0.04m }));
+
+    private Task Remove(int index) => Set(() => Parts.RemoveAt(index));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

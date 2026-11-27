@@ -1,0 +1,18 @@
+@* Under a chart without random futures: what the worst and best case are, and a way to see what's likely instead. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="cases-note">
+    <Icon Name="info" />
+    <span>
+        @L["The worst and best case keep every rate at the edge of its range, every single year, which hardly ever happens. Random futures show what's likely in between."]
+        @if (OnTryFutures.HasDelegate)
+        {
+            <button type="button" class="link-button" @onclick="OnTryFutures">@L["Turn on random futures"]</button>
+        }
+    </span>
+</div>
+
+@code {
+    /// <summary>Turns random futures on in the page's settings.</summary>
+    [Parameter] public EventCallback OnTryFutures { get; set; }
+}

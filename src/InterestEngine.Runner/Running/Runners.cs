@@ -10,8 +10,8 @@ namespace InterestEngine.Runner;
 /// <remarks>
 /// <para>
 /// With fixed rates it calculates one path with the plain calculator. With a range it calculates the minimum, maximum
-/// and average scenarios in full, then the random runs one at a time
-/// (<see cref="ScenarioInterestEngine{TResult}.CalculateRandomRuns(decimal, int)"/>), seeded with
+/// and average scenarios in full, then, when <see cref="ScenarioSettings.IncludeRandomRuns"/>, the random runs one at a
+/// time (<see cref="ScenarioInterestEngine{TResult}.CalculateRandomRuns(decimal, int)"/>), seeded with
 /// <see cref="ScenarioSettings.Seed"/>: the runs of the library's scenario calculator. It keeps the first run in full and
 /// only the recorded figures of the others.
 /// </para>

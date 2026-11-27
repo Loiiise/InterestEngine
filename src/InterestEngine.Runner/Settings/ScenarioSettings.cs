@@ -3,9 +3,14 @@ using InterestEngine.Core;
 namespace InterestEngine.Runner;
 
 /// <summary>
-/// How a calculation with a range takes its random runs ("futures to try"): how many, from which seed, and how the
-/// rates move.
+/// How a calculation with a range goes beyond its three scenarios: whether it takes random runs ("random futures") at
+/// all, how many, from which seed, and how the rates move.
 /// </summary>
+/// <remarks>
+/// The three scenarios alone are quick: the middle of every range, and every rate at its worst or its best every period.
+/// The random runs show what is likely between those edges, and take far longer, so a page asks for them
+/// (<see cref="IncludeRandomRuns"/>).
+/// </remarks>
 public sealed class ScenarioSettings
 {
     /// <summary>The most random runs a page accepts.</summary>
@@ -13,6 +18,12 @@ public sealed class ScenarioSettings
 
     /// <summary>The seed a page starts with.</summary>
     public const int DefaultSeed = 42;
+
+    /// <summary>
+    /// Whether a calculation with a range also takes the random runs, after the three scenarios. Off unless set: without
+    /// them, the scenarios are the whole calculation, and the other settings here aren't used.
+    /// </summary>
+    public bool IncludeRandomRuns { get; set; }
 
     /// <summary>The number of random runs, from 1 to <see cref="MaximumRuns"/>; 1,000 unless set.</summary>
     public int Runs { get; set; } = RandomScenarioOptions.DefaultRuns;
@@ -54,12 +65,17 @@ public sealed class ScenarioSettings
 
     /// <summary>
     /// Checks the runs (1 to <see cref="MaximumRuns"/>) and, for a custom movement, the correlation (−1 to 1) and the
-    /// persistence (0 to 1).
+    /// persistence (0 to 1). Without random runs nothing here is used, so nothing is checked.
     /// </summary>
     /// <param name="field">The path of the scenario settings, such as <c>Scenarios</c>.</param>
     public IReadOnlyList<SettingsIssue> Check(string field)
     {
         var issues = new List<SettingsIssue>();
+        if (!IncludeRandomRuns)
+        {
+            return issues;
+        }
+
         Checks.Between(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns);
         Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
         if (Movement == MovementKind.Custom)

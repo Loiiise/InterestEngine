@@ -31,13 +31,14 @@ public class RunnerJsonTests
             Taxed = true,
             AssetClass = AssetClass.Savings,
             ContributionTiming = ContributionTiming.End,
-            Scenarios = new() { Runs = 300, Seed = -9, Movement = MovementKind.Custom, Correlation = -0.2m, Persistence = 0.5m },
+            Scenarios = new() { IncludeRandomRuns = true, Runs = 300, Seed = -9, Movement = MovementKind.Custom, Correlation = -0.2m, Persistence = 0.5m },
         };
 
         var copy = RoundTrips(settings);
 
         copy.Return.Minimum.ShouldBe(-0.02m);
         copy.ContributionGrowth.InflationLinkage.ShouldBe(0.25m);
+        copy.Scenarios.IncludeRandomRuns.ShouldBeTrue();
         copy.Scenarios.Seed.ShouldBe(-9);
     }
 

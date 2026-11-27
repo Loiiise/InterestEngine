@@ -1,0 +1,35 @@
+@* A savings goal: some pots together hold at least an amount, not before a moment. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@L["Name"]" Path="@($"{Path}.Name")">
+    <div class="ig"><input value="@Goal.Name" @onchange="e => Set(() => Goal.Name = e.Value as string ?? string.Empty)" /></div>
+</Field>
+<Field Label="@L["Amount"]" Path="@($"{Path}.Amount")" Unit="FieldUnit.Money" Hint="@L["In money of {0}.", Plan.StartYear]">
+    <NumberBox TValue="decimal" Value="Goal.Amount" ValueChanged="v => Set(() => Goal.Amount = v)" Prefix="€" />
+</Field>
+<PotPicker Ids="Goal.AccountIds" Plan="Plan" Label="@L["Counted in"]" Path="@($"{Path}.AccountIds")" Changed="Changed" />
+<MomentPicker Moment="Goal.NotBefore" Plan="Plan" Label="@L["Not before"]" Path="@($"{Path}.NotBefore")" MilestonesBefore="Index" Changed="Changed" />
+<details class="more">
+    <summary><Icon Name="chev-right" />@L["More options: how the amount changes"]</summary>
+    <div class="editor">
+        <GrowthFields Growth="Goal.AmountGrowth" Label="@L["Each year, the amount"]" Path="@($"{Path}.AmountGrowth")" Changed="Changed" />
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public GoalSetting Goal { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private int Index => Plan.Milestones.IndexOf(Goal);
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

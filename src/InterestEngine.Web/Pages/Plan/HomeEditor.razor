@@ -1,0 +1,143 @@
+@* A home, owned now or bought by a milestone, with its mortgages. A purchase also says what it puts down, what the
+   buying costs (kosten koper) are, which pots pay them, and when it may happen at the earliest. *@
+@using InterestEngine.Mortgage
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@L["Name"]" Path="@($"{Path}.Name")">
+    <div class="ig"><input value="@Home.Name" @onchange="e => Set(() => Home.Name = e.Value as string ?? string.Empty)" /></div>
+</Field>
+<Field Label="@(Purchase is null ? L["What it's worth now"] : L["Its price, in money of {0}", Plan.StartYear])" Path="@($"{Path}.Value")" Unit="FieldUnit.Money">
+    <NumberBox TValue="decimal" Value="Home.Value" ValueChanged="v => Set(() => Home.Value = v)" Prefix="€" />
+</Field>
+<Field Label="@L["Running costs a year"]" Path="@($"{Path}.YearlyCostShare")" Unit="FieldUnit.Percent" Hint="@L["Maintenance, insurance and OZB, as a share of the value."]">
+    <NumberBox TValue="decimal" Value="Home.YearlyCostShare" ValueChanged="v => Set(() => Home.YearlyCostShare = v)" Scale="100" Decimals="1" Suffix="@L["% of the value"]" />
+</Field>
+<Field Path="@($"{Path}.IsOwnHome")">
+    <Toggle Value="Home.IsOwnHome" ValueChanged="v => Set(() => Home.IsOwnHome = v)">@L["You live in it"]</Toggle>
+</Field>
+@if (Purchase is { } purchase)
+{
+    <Field Label="@L["Down payment"]" Path="@($"{PurchasePath}.DownPaymentShare")" Unit="FieldUnit.Percent">
+        <NumberBox TValue="decimal" Value="purchase.DownPaymentShare" ValueChanged="v => Set(() => purchase.DownPaymentShare = v)" Scale="100" Decimals="1" Suffix="@L["% of the price"]" />
+    </Field>
+    <Field Label="@L["Buying costs (kosten koper)"]" Path="@($"{PurchasePath}.CostsShare")" Unit="FieldUnit.Percent">
+        <NumberBox TValue="decimal" Value="purchase.CostsShare" ValueChanged="v => Set(() => purchase.CostsShare = v)" Scale="100" Decimals="1" Suffix="@L["% of the price"]" />
+    </Field>
+    <PotPicker Ids="purchase.PaidFromIds" Plan="Plan" Label="@L["Paid from"]" Path="@($"{PurchasePath}.PaidFromIds")" Ordered="true" Changed="Changed" />
+    <MomentPicker Moment="purchase.NotBefore" Plan="Plan" Label="@L["Not before"]" Path="@($"{PurchasePath}.NotBefore")" MilestonesBefore="PurchaseIndex" Changed="Changed" />
+}
+<details class="more">
+    <summary><Icon Name="chev-right" />@L["More options: how its value changes"]</summary>
+    <div class="editor">
+        <GrowthFields Growth="Home.ValueGrowth" Label="@L["Each year, its value"]" Path="@($"{Path}.ValueGrowth")" Changed="Changed" />
+    </div>
+</details>
+<div class="field wide">
+    <div class="label" style="font-size:13px;font-weight:600;color:var(--ink-2)">@L["Mortgages"]</div>
+    @for (var index = 0; index < Home.Mortgages.Count; index++)
+    {
+        var mortgage = Home.Mortgages[index];
+        var at = index;
+        var path = $"{Path}.Mortgages[{index}]";
+        <div class="list-item" style="display:grid;gap:10px;margin-top:8px">
+            <div style="display:flex;align-items:center;gap:8px"><b class="grow">@mortgage.Name</b>
+                <button type="button" class="icon-button" title="@L["Remove"]" @onclick="() => Set(() => Home.Mortgages.RemoveAt(at))">✕</button></div>
+            <div class="editor" style="margin:0;padding:0;border:0">
+                <Field Label="@L["Name"]" Path="@($"{path}.Name")">
+                    <div class="ig"><input value="@mortgage.Name" @onchange="e => Set(() => mortgage.Name = e.Value as string ?? string.Empty)" /></div>
+                </Field>
+                @if (Purchase is null)
+                {
+                    <Field Label="@L["Still owed"]" Path="@($"{path}.Principal")" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal?" Value="mortgage.Principal" ValueChanged="v => Set(() => mortgage.Principal = v)" Prefix="€" />
+                    </Field>
+                }
+                else
+                {
+                    <Field Label="@L["It borrows"]" Path="@($"{path}.Principal")" Unit="FieldUnit.Money" Hint="@L["Empty: the rest of the price."]">
+                        <NumberBox TValue="decimal?" Value="mortgage.Principal" ValueChanged="v => Set(() => mortgage.Principal = v)" Prefix="€" Placeholder="@L["the rest"]" />
+                    </Field>
+                }
+                <Field Label="@L["Type"]" Path="@($"{path}.RepaymentType")">
+                    <SelectBox T="MortgageRepaymentType" Options="Types" Value="mortgage.RepaymentType" ValueChanged="v => Set(() => mortgage.RepaymentType = v)" />
+                </Field>
+                <Field Label="@L["Interest rate"]" Path="@($"{path}.InterestRate")" Unit="FieldUnit.Percent">
+                    <NumberBox TValue="decimal" Value="mortgage.InterestRate" ValueChanged="v => Set(() => mortgage.InterestRate = v)" Scale="100" Decimals="2" Suffix="%" />
+                </Field>
+                <Field Label="@L["Term"]" Path="@($"{path}.TermYears")" Unit="FieldUnit.Years">
+                    <NumberBox TValue="int" Value="mortgage.TermYears" ValueChanged="v => Set(() => mortgage.TermYears = v)" Suffix="@L["years"]" />
+                </Field>
+                <Field Label="@L["Fixed for"]" Path="@($"{path}.FixedRateMonths")" Unit="FieldUnit.Months">
+                    <NumberBox TValue="int?" Value="mortgage.FixedRateMonths" ValueChanged="v => Set(() => mortgage.FixedRateMonths = v)" Suffix="@L["months"]" Placeholder="@L["The whole term"].ToLowerFirst()" />
+                </Field>
+                @if (mortgage.FixedRateMonths is not null)
+                {
+                    <Field Path="@($"{path}.FollowUpRate")" Label="@L["After that, between"]" Unit="FieldUnit.Percent" Class="wide">
+                        @if (mortgage.FollowUpRate is { } followUp)
+                        {
+                            <RangeBox Rate="followUp" Changed="Changed" />
+                        }
+                        <button type="button" class="link-button" @onclick="() => Set(() => mortgage.FollowUpRate = mortgage.FollowUpRate is null ? new RateSetting { Minimum = 0.03m, Maximum = 0.06m } : null)">
+                            @(mortgage.FollowUpRate is null ? L["The new rate is unknown: try a range"] : L["Keep the agreed rate instead"])
+                        </button>
+                    </Field>
+                }
+            </div>
+        </div>
+    }
+    <button type="button" class="add" style="margin-top:8px" @onclick="AddMortgage">@L["+ Add a mortgage"]</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public HomeSetting Home { get; set; } = null!;
+
+    [Parameter, EditorRequired] public PlanSettings Plan { get; set; } = null!;
+
+    /// <summary>The path of the home, such as <c>Homes[0]</c> or <c>Milestones[1].Home</c>.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    /// <summary>The purchase that buys it, or <see langword="null"/> for a home owned now.</summary>
+    [Parameter] public PurchaseSetting? Purchase { get; set; }
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private int PurchaseIndex => Purchase is null ? 0 : Plan.Milestones.IndexOf(Purchase);
+
+    private string PurchasePath => $"Milestones[{PurchaseIndex}]";
+
+    private IReadOnlyList<(MortgageRepaymentType, string)> Types =>
+    [
+        (MortgageRepaymentType.Annuity, L["Annuity"]),
+        (MortgageRepaymentType.Linear, L["Linear"]),
+        (MortgageRepaymentType.InterestOnly, L["Interest-only"]),
+    ];
+
+    private Task AddMortgage() => Set(() =>
+    {
+        // A purchase's first mortgage borrows the rest of the price; any next one borrows an amount of its own.
+        var rest = Purchase is not null && Home.Mortgages.All(mortgage => mortgage.Principal is not null);
+        Home.Mortgages.Add(new MortgageSetting
+        {
+            Name = NewName(),
+            Principal = rest ? null : Purchase is null ? 200_000m : 30_000m,
+        });
+    });
+
+    private string NewName()
+    {
+        var used = Plan.Accounts.Select(account => account.Name).Concat(Plan.Homes.SelectMany(home => home.Mortgages).Concat(Plan.Milestones.OfType<PurchaseSetting>().SelectMany(purchase => purchase.Home.Mortgages)).Select(mortgage => mortgage.Name)).ToHashSet();
+        var name = L["Mortgage"].Value;
+        for (var number = 2; used.Contains(name); number++)
+        {
+            name = $"{L["Mortgage"].Value} {number}";
+        }
+
+        return name;
+    }
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

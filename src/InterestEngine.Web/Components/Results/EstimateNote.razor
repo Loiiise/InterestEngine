@@ -1,0 +1,53 @@
+@* How long a calculation will take on this device, and the note that goes with it: none up to 15 seconds, an amber one
+   up to 90, and above that a red one that suggests running it on your own computer. Calculate always works. *@
+@inject IStringLocalizer<UiText> L
+
+@if (Invalid)
+{
+    <div class="rh-sub bad"><Icon Name="warn" /><span>@L["Fix the highlighted setting to calculate."]</span></div>
+}
+else if (!Settings.HasRanges())
+{
+    <div class="rh-sub"><Icon Name="clock" /><span>@L["Instant: the rates stay the same, so there's one outcome"]</span></div>
+}
+else
+{
+    <div class="rh-sub"><Icon Name="clock" /><span>@AboutText</span></div>
+    @switch (RunEstimate.TierOf(Estimate))
+    {
+        case EstimateTier.Long:
+            <div class="estimate warn"><Icon Name="warn" /><span>@L["That may take a while. You can keep using the page, and Cancel stops it."]</span></div>
+            break;
+        case EstimateTier.TooLong:
+            <div class="estimate danger"><Icon Name="warn" /><span>@L["That's long for a browser. On your own computer it runs up to twice as fast:"] <a href="#run-yourself" @onclick:preventDefault @onclick="RunYourself">@L["run it yourself"]</a>.</span></div>
+            break;
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public IEngineSettings Settings { get; set; } = null!;
+
+    [Parameter] public TimeSpan Estimate { get; set; }
+
+    [Parameter] public bool Invalid { get; set; }
+
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+
+    private string AboutText
+    {
+        get
+        {
+            if (Estimate < TimeSpan.FromSeconds(1))
+            {
+                return L["Less than a second on this device"];
+            }
+
+            var (count, minutes) = Formats.Duration(Estimate);
+            return minutes
+                ? L["About {0} minutes on this device", count]
+                : count == 1 ? L["About 1 second on this device"] : L["About {0} seconds on this device", count];
+        }
+    }
+
+    private void RunYourself() => Navigation.NavigateTo("#run-yourself".Insert(0, Navigation.BaseUri));
+}

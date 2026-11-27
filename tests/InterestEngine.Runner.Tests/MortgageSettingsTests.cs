@@ -30,7 +30,7 @@ public class MortgageSettingsTests
         new CheckCase<MortgageSettings>("a state pension year too early", s => s.StatePensionYear = SettingsLimits.FirstYear - 1, new("StatePensionYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
         new CheckCase<MortgageSettings>("a repayment type that isn't defined", s => s.RepaymentType = (MortgageRepaymentType)9, new("RepaymentType", IssueKind.NotDefined)),
         new CheckCase<MortgageSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
-        new CheckCase<MortgageSettings>("a custom persistence above one", s => s.Scenarios = new() { Movement = MovementKind.Custom, Persistence = 2m }, new("Scenarios.Persistence", IssueKind.MustBeAtMost, 1m)),
+        new CheckCase<MortgageSettings>("a custom persistence above one", s => s.Scenarios = new() { IncludeRandomRuns = true, Movement = MovementKind.Custom, Persistence = 2m }, new("Scenarios.Persistence", IssueKind.MustBeAtMost, 1m)),
     ];
 
     public static TheoryData<RuleCase<MortgageSettings>> EngineRules =>

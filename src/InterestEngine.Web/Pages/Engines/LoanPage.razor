@@ -1,0 +1,142 @@
+@page "/loan"
+@using InterestEngine.Loan
+@inherits EnginePageBase<LoanSettings, LoanReport>
+
+<PageTitle>@L["Loan"] · Locorp Interest Engine</PageTitle>
+@{ Check(); }
+
+<section class="page">
+    <PageHeader Icon="loan" Tint="t-peach" Title="@L["Loan"]" Lead="@C["Loan.Lead"]"
+                How="@([C["Loan.How1"], C["Loan.How2"], C["Loan.How3"], C["Loan.How4"]])" />
+    <div class="engine">
+        <CascadingValue Value="IssueSet">
+            <SettingsCard Summary="@Summary" OnReset="Reset">
+                <Essentials>
+                    <Field Label="@L["How much you borrow"]" Path="Amount" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal" Value="Settings.Amount" ValueChanged="v => Settings.Amount = v" Prefix="€" Class="w-sm" />
+                    </Field>
+                    <div class="row2">
+                        <Field Label="@L["Interest rate"]" Path="InterestRate" Unit="FieldUnit.Percent">
+                            <NumberBox TValue="decimal" Value="Settings.InterestRate.Expected" ValueChanged="v => Settings.InterestRate.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
+                        </Field>
+                        @if (Settings.RepaymentType != LoanRepaymentType.FixedPayment)
+                        {
+                            <Field Label="@L["How long"]" Path="TermInMonths" Unit="FieldUnit.Months">
+                                <SelectBox T="int" Options="TermOptions(Settings.TermInMonths)" Value="Settings.TermInMonths" ValueChanged="v => Settings.TermInMonths = v" />
+                            </Field>
+                        }
+                        else
+                        {
+                            <Field Label="@(Settings.Period == Period.Year ? L["You pay a year"] : L["You pay a month"])" Path="Payment" Unit="FieldUnit.Money">
+                                <NumberBox TValue="decimal?" Value="Settings.Payment" ValueChanged="v => Settings.Payment = v" Prefix="€" />
+                            </Field>
+                        }
+                    </div>
+                    <div class="field-hint">@((MarkupString)L["Lenders have to show this rate as the JKP (<i>jaarlijks kostenpercentage</i>)."].Value)</div>
+                    <Field Label="@L["How you pay it back"]" Path="RepaymentType">
+                        <div class="choices" role="radiogroup">
+                            @foreach (var (type, title, note) in Types)
+                            {
+                                var on = Settings.RepaymentType == type;
+                                <div class="choice @(on ? "on" : null)" role="radio" aria-checked="@(on ? "true" : "false")" tabindex="0"
+                                     @onclick="() => SetType(type)" @onkeydown="e => OnTypeKey(e, type)">
+                                    <span class="dot"></span><span><b>@title</b><small>@((MarkupString)note)</small></span>
+                                </div>
+                            }
+                        </div>
+                    </Field>
+                </Essentials>
+                <Advanced>
+                    <Group Title="@L["Payments"]">
+                        <div class="row2">
+                            <Field Label="@L["Paid every"]" Path="Period">
+                                <SelectBox T="Period" Options="@([(Period.Month, L["Month"]), (Period.Year, L["Year"])])" Value="Settings.Period" ValueChanged="v => Settings.Period = v" />
+                            </Field>
+                            <Field Label="@L["The rate is"]" Path="RateConvention">
+                                <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Effective, L["Effective (JKP)"]), (AnnualRateConvention.Nominal, L["Nominal (÷ 12)"])])"
+                                           Value="Settings.RateConvention" ValueChanged="v => Settings.RateConvention = v" />
+                            </Field>
+                        </div>
+                    </Group>
+                    <Group Title="@L["Ups and downs"]">
+                        <Field Label="@L["The rate varies by"]" Path="InterestRate" Unit="FieldUnit.Percent"
+                               Hint="@(Settings.InterestRate.IsFixed ? L["With 0 the rate stays the same, so there's one outcome and nothing to wait for."] : L["So between {0} and {1} a year.", Formats.Percent(Settings.InterestRate.Minimum), Formats.Percent(Settings.InterestRate.Maximum)])">
+                            <NumberBox TValue="decimal" Value="Settings.InterestRate.Variation" ValueChanged="v => Settings.InterestRate.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
+                        </Field>
+                        @if (!Settings.InterestRate.IsFixed)
+                        {
+                            <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
+                        }
+                    </Group>
+                    <Group Title="@L["Prices and details"]">
+                        <Field Label="@L["Prices rise by"]" Path="Inflation" Unit="FieldUnit.Percent" Help="@L["Only used to show amounts in today's money."]">
+                            <NumberBox TValue="decimal" Value="Settings.Inflation.Expected" ValueChanged="v => Settings.Inflation.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" Class="w-sm" />
+                        </Field>
+                        <DetailsFields Settings="Settings" Changed="Changed" />
+                    </Group>
+                </Advanced>
+            </SettingsCard>
+        </CascadingValue>
+
+        <ResultsPanel Calculation="Calculation" Issues="Issues" EmptyTitle="@L["Ready when you are"]" EmptyText="@C["Loan.Empty"]" RealSwitch="false">
+            <LoanResults Report="context.Report" OnTryFutures="TryFutures" />
+        </ResultsPanel>
+    </div>
+</section>
+
+@code {
+    protected override string Key => "loan";
+
+    protected override LoanSettings Example() => new();
+
+    protected override Task<LoanReport> RunAsync(
+        LoanSettings settings, IProgress<RunProgress<LoanReport>> progress, RunnerOptions options, CancellationToken cancellationToken) =>
+        LoanRunner.RunAsync(settings, progress, options, cancellationToken);
+
+    protected override string SnapshotOf(LoanReport report) => report.Snapshot;
+
+    private IReadOnlyList<(LoanRepaymentType Type, string Title, string Note)> Types =>
+    [
+        (LoanRepaymentType.Annuity, L["The same amount every month"], L["annuity · the most common"]),
+        (LoanRepaymentType.Linear, L["The same part of the loan every month, plus interest"], L["linear · starts higher, then goes down"]),
+        (LoanRepaymentType.InterestOnly, L["Only interest, and everything back at the end"], L["Interest-only"].ToLowerFirst()),
+        (LoanRepaymentType.FixedPayment, L["A fixed amount until it's paid off"], L["for example revolving credit (<i>doorlopend krediet</i>)"]),
+    ];
+
+    private void SetType(LoanRepaymentType type)
+    {
+        Settings.RepaymentType = type;
+        if (type == LoanRepaymentType.FixedPayment && Settings.Payment is null)
+        {
+            Settings.Payment = Math.Round(Settings.Amount * 0.02m);
+        }
+    }
+
+    private void OnTypeKey(KeyboardEventArgs e, LoanRepaymentType type)
+    {
+        if (e.Key is " " or "Enter")
+        {
+            SetType(type);
+        }
+    }
+
+    private IReadOnlyList<(int, string)> TermOptions(int current)
+    {
+        var options = new[] { 1, 2, 3, 4, 5, 7, 10, 15 }.Select(years => (years * 12, years == 1 ? L["1 year"].Value : L["{0} years", years].Value)).ToList();
+        if (!options.Any(option => option.Item1 == current))
+        {
+            options.Insert(0, (current, current % 12 == 0 ? L["{0} years", current / 12] : L["{0} months", current]));
+        }
+
+        return options;
+    }
+
+    private string Summary => string.Join(" · ", new string[]
+    {
+        Settings.Period == Period.Month ? L["paid every month"] : L["paid every year"],
+        Settings.InterestRate.IsFixed
+            ? (Settings.RateConvention == AnnualRateConvention.Effective ? L["the rate is effective (JKP) and stays the same"] : L["the rate is nominal and stays the same"])
+            : L["the rate varies ± {0}", Formats.Percent(Settings.InterestRate.Variation)],
+        Summaries.Prices(L, Settings.Inflation),
+    });
+}

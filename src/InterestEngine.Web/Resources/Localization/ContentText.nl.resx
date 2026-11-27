@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Credit" xml:space="preserve">
+    <value>Deze tool is gemaakt door Locorp. Heb je vragen over hoe het werkt, of wil je andere software op maat laten bouwen? Meer (contact)informatie vind je op &lt;a href="https://locorp.nl" target="_blank" rel="noopener"&gt;Locorp.nl&lt;/a&gt; ;)</value>
+  </data>
+  <data name="Disclaimer" xml:space="preserve">
+    <value>Ik heb deze tool alleen gemaakt omdat ik het interessant vind om over deze getallen te speculeren. Zie het niet als financieel advies, en ook niet als garantie of aanwijzing voor hoe de toekomst er echt uit zal zien.</value>
+  </data>
+  <data name="Home.Title" xml:space="preserve">
+    <value>Wat kan je geld doen in de loop der jaren?</value>
+  </data>
+  <data name="Home.Lead" xml:space="preserve">
+    <value>Speel met sparen, hypotheken, pensioenen en leningen, en zie hoe ze kunnen uitpakken: in een reeks goede jaren, een slechte, en alles daartussen. Alles wordt hier in je browser uitgerekend, dus niets van wat je invult verlaat je apparaat.</value>
+  </data>
+  <data name="Home.StartSavings" xml:space="preserve">
+    <value>Begin met je spaargeld</value>
+  </data>
+  <data name="Home.PlanHousehold" xml:space="preserve">
+    <value>Plan je huishouden</value>
+  </data>
+  <data name="Home.ViewCode" xml:space="preserve">
+    <value>Bekijk de code op GitHub</value>
+  </data>
+  <data name="Home.Device.Title" xml:space="preserve">
+    <value>Blijft op je apparaat</value>
+  </data>
+  <data name="Home.Device.Text" xml:space="preserve">
+    <value>Alles wordt hier in je browser uitgerekend. Niets van wat je invult wordt ergens heen gestuurd, en je hoeft geen account te maken.</value>
+  </data>
+  <data name="Home.Ranges.Title" xml:space="preserve">
+    <value>Goede jaren en slechte jaren</value>
+  </data>
+  <data name="Home.Ranges.Text" xml:space="preserve">
+    <value>Niemand weet wat rentes en prijzen gaan doen. Dus in plaats van één antwoord zie je wat je kunt verwachten, en hoe goed of slecht het kan uitpakken.</value>
+  </data>
+  <data name="Home.Taxes.Title" xml:space="preserve">
+    <value>Inclusief Nederlandse belastingen</value>
+  </data>
+  <data name="Home.Taxes.Text" xml:space="preserve">
+    <value>Hypotheekrenteaftrek, belasting op sparen en beleggen (box 3) en de regels voor lijfrentes, met de cijfers van dit jaar.</value>
+  </data>
+  <data name="Home.Today.Title" xml:space="preserve">
+    <value>In het geld van nu</value>
+  </data>
+  <data name="Home.Today.Text" xml:space="preserve">
+    <value>Voor honderd euro koop je over dertig jaar een stuk minder dan vandaag. Met één schakelaar zie je elk bedrag in wat het nu waard is.</value>
+  </data>
+  <data name="Home.WhatYouCan" xml:space="preserve">
+    <value>Wat je kunt uitrekenen</value>
+  </data>
+  <data name="Home.Compound.Text" xml:space="preserve">
+    <value>Zet elke maand geld opzij en zie hoe het groeit, doordat de rente die je krijgt zelf ook weer rente gaat opleveren.</value>
+  </data>
+  <data name="Home.Compound.Open" xml:space="preserve">
+    <value>Reken je spaargeld uit →</value>
+  </data>
+  <data name="Home.Mortgage.Text" xml:space="preserve">
+    <value>Zie wat je elke maand betaalt, wat je terugkrijgt van de Belastingdienst, en hoeveel van je huis in de loop der jaren echt van jou is.</value>
+  </data>
+  <data name="Home.Mortgage.Open" xml:space="preserve">
+    <value>Reken een hypotheek uit →</value>
+  </data>
+  <data name="Home.Pension.Text" xml:space="preserve">
+    <value>Benieuwd of een lijfrente de moeite waard is? Vergelijk het met hetzelfde geld zelf beleggen.</value>
+  </data>
+  <data name="Home.Pension.Open" xml:space="preserve">
+    <value>Vergelijk pensioensparen →</value>
+  </data>
+  <data name="Home.Loan.Text" xml:space="preserve">
+    <value>Lenen voor een auto of een nieuwe keuken? Zie wat je elke maand betaalt en wat de lening je in totaal kost.</value>
+  </data>
+  <data name="Home.Loan.Open" xml:space="preserve">
+    <value>Reken een lening uit →</value>
+  </data>
+  <data name="Home.Plan.Title" xml:space="preserve">
+    <value>Plan: je hele huishouden</value>
+  </data>
+  <data name="Home.Plan.Text" xml:space="preserve">
+    <value>Zet alles bij elkaar, maand voor maand: inkomsten en uitgaven, sparen, leningen, een pensioen en een huis kopen. Stel doelen als “een huis kopen zodra we € 50.000 hebben gespaard” en zie wanneer je daar zou zijn, en hoe zeker dat is.</value>
+  </data>
+  <data name="Home.Plan.Open" xml:space="preserve">
+    <value>Maak een plan →</value>
+  </data>
+  <data name="Home.Range.Title" xml:space="preserve">
+    <value>Waarom een bandbreedte in plaats van één getal?</value>
+  </data>
+  <data name="Home.Range.Text1" xml:space="preserve">
+    <value>Niemand weet wat rentes en prijzen de komende jaren gaan doen. Dus stel je een bandbreedte in, en Interest Engine rekent het midden daarvan uit, en het slechtste en het beste geval: elke rente elk jaar aan de rand van zijn bandbreedte.</value>
+  </data>
+  <data name="Home.Range.Text2" xml:space="preserve">
+    <value>Echte jaren gaan op en neer, dus die randen worden bijna nooit gehaald. Zet willekeurige toekomsten aan om er duizend te proberen, elk met rentes die net iets anders stijgen en dalen, en je ziet de meest waarschijnlijke uitkomst en de bandbreedte waarin de meeste toekomsten uitkomen. Hoe breder die is, hoe minder iemand met zekerheid kan zeggen.</value>
+  </data>
+  <data name="Home.Open.Title" xml:space="preserve">
+    <value>Gratis, open, en zelf te draaien</value>
+  </data>
+  <data name="Home.Open.Text1" xml:space="preserve">
+    <value>Alle code achter deze site staat openbaar op &lt;a href="https://github.com/Loiiise/InterestEngine" target="_blank" rel="noopener"&gt;GitHub&lt;/a&gt;, dus iedereen kan precies nagaan hoe de getallen worden berekend.</value>
+  </data>
+  <data name="Home.Open.Text2" xml:space="preserve">
+    <value>Grote berekeningen, zoals een huishoudplan met duizenden toekomsten, duren even in een browser, en langer op een telefoon. Op je eigen computer gaan ze tot twee keer zo snel, zonder de grenzen van de browser.</value>
+  </data>
+  <data name="Home.Open.Fold" xml:space="preserve">
+    <value>Thuis in de terminal? Draai het zelf</value>
+  </data>
+  <data name="Home.Open.Need" xml:space="preserve">
+    <value>Je hebt de .NET 10 SDK nodig. Begin daarna met het voorbeeld in &lt;code&gt;docs/README.md&lt;/code&gt;.</value>
+  </data>
+  <data name="Home.Coming.Title" xml:space="preserve">
+    <value>Binnenkort</value>
+  </data>
+  <data name="Home.Coming.History" xml:space="preserve">
+    <value>&lt;b&gt;Echte geschiedenis:&lt;/b&gt; rentes, rendementen en inflatie uit het verleden, om je aannames op te baseren.</value>
+  </data>
+  <data name="Home.Coming.Currencies" xml:space="preserve">
+    <value>&lt;b&gt;Meer valuta:&lt;/b&gt; elk bedrag laat zijn valuta al zien; omrekenen tussen valuta komt later.</value>
+  </data>
+  <data name="Home.Coming.Files" xml:space="preserve">
+    <value>&lt;b&gt;Instellingen opslaan en laden:&lt;/b&gt; bewaar een plan in een bestand, deel het, of pak het later weer op.</value>
+  </data>
+  <data name="Home.Coming.Taxes" xml:space="preserve">
+    <value>&lt;b&gt;Je eigen belastingregels:&lt;/b&gt; pas de belastingcijfers aan in plaats van die van dit jaar te gebruiken.</value>
+  </data>
+  <data name="Home.Coming.Selling" xml:space="preserve">
+    <value>&lt;b&gt;Een huis verkopen&lt;/b&gt; in een plan.</value>
+  </data>
+  <data name="Home.Story.Title" xml:space="preserve">
+    <value>Waarom ik dit heb gemaakt</value>
+  </data>
+  <data name="Home.Story.Text1" xml:space="preserve">
+    <value>Ik vind het altijd al interessant om over dit soort getallen te speculeren. Wat doet elke maand iets meer sparen over dertig jaar? Is een lijfrente echt de moeite waard? Wat gebeurt er met een hypotheek als de rente na tien jaar stijgt?</value>
+  </data>
+  <data name="Home.Story.Text2" xml:space="preserve">
+    <value>Interest Engine begon als een paar kleine berekeningen en groeide uit tot iets dat een heel huishouden kan doorrekenen, belastingen inbegrepen. Het is een hobbyproject, gebouwd in mijn vrije tijd. Mijn andere projecten vind je op &lt;a href="https://locorp.nl" target="_blank" rel="noopener"&gt;locorp.nl&lt;/a&gt;.</value>
+  </data>
+  <data name="Compound.Lead" xml:space="preserve">
+    <value>Zie hoe je spaargeld of beleggingen in de loop der jaren kunnen groeien, doordat de rente die je krijgt zelf ook rente gaat opleveren.</value>
+  </data>
+  <data name="Compound.How1" xml:space="preserve">
+    <value>Elke maand levert je geld rente op. De maand daarna krijg je ook rente over die rente. Over veel jaren laat dat spaargeld steeds sneller groeien.</value>
+  </data>
+  <data name="Compound.How2" xml:space="preserve">
+    <value>Wat je elke maand inlegt kan elk jaar meestijgen met de prijzen, zodat het evenveel waard blijft.</value>
+  </data>
+  <data name="Compound.How3" xml:space="preserve">
+    <value>Niemand weet wat het rendement wordt. Dus zie je het verwachte rendement, en het slechtste en beste geval. Willekeurige toekomsten, onder Geavanceerde instellingen, proberen 1.000 verlopen met ups en downs en laten zien wat waarschijnlijk is.</value>
+  </data>
+  <data name="Compound.How4" xml:space="preserve">
+    <value>Onder Geavanceerde instellingen kun je de Nederlandse belasting op sparen en beleggen (box 3) meenemen.</value>
+  </data>
+  <data name="Compound.Empty" xml:space="preserve">
+    <value>Vul links je situatie in en druk op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet waar je spaargeld naartoe kan groeien, hoeveel daarvan rente is, en hoe goed of slecht het kan uitpakken.</value>
+  </data>
+  <data name="Mortgage.Lead" xml:space="preserve">
+    <value>Zie wat een hypotheek je elke maand kost, wat je terugkrijgt van de Belastingdienst, en hoeveel van je huis in de loop der jaren van jou is.</value>
+  </data>
+  <data name="Mortgage.How1" xml:space="preserve">
+    <value>Elke maand betaal je rente over wat je nog schuldig bent, plus een deel van de lening zelf. Bij een annuïteitenhypotheek komt dat elke maand op hetzelfde bedrag uit. Bij een lineaire hypotheek los je elke maand hetzelfde deel af, dus begin je hoger en gaan je maandlasten omlaag.</value>
+  </data>
+  <data name="Mortgage.How2" xml:space="preserve">
+    <value>Je rente staat een tijd vast (de rentevaste periode). Daarna krijg je de rente van dat moment (de vervolgrente), en die weet nog niemand, dus zie je het midden, de laagste en de hoogste rente van je bandbreedte, of 1.000 willekeurige toekomsten als je die aanzet.</value>
+  </data>
+  <data name="Mortgage.How3" xml:space="preserve">
+    <value>In Nederland mag je de hypotheekrente aftrekken van je inkomen (hypotheekrenteaftrek), min een kleine bijtelling voor het bezit van je huis (eigenwoningforfait). Wat je dat bespaart, krijg je één keer per jaar terug.</value>
+  </data>
+  <data name="Mortgage.How4" xml:space="preserve">
+    <value>De waarde van je huis stijgt met de prijzen, dus het deel dat van jou is (de overwaarde) groeit terwijl je de lening aflost.</value>
+  </data>
+  <data name="Mortgage.Empty" xml:space="preserve">
+    <value>Vul links je situatie in en druk op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet je maandlasten, wat je terugkrijgt van de belasting, hoeveel rente je in totaal betaalt, en hoeveel van je huis in de loop der tijd van jou is.</value>
+  </data>
+  <data name="Pension.Lead" xml:space="preserve">
+    <value>Ontdek wat sparen in een lijfrente je kan opleveren als je met pensioen gaat, vergeleken met hetzelfde geld zelf beleggen.</value>
+  </data>
+  <data name="Pension.How1" xml:space="preserve">
+    <value>Wat je in een lijfrente stopt, mag je aftrekken van je inkomen, dus krijg je nu belasting terug. Later worden de uitkeringen belast als inkomen.</value>
+  </data>
+  <data name="Pension.How2" xml:space="preserve">
+    <value>We vergelijken het met het zelf doen: hetzelfde geld na belasting beleggen, en elk jaar belasting betalen over sparen en beleggen (box 3).</value>
+  </data>
+  <data name="Pension.How3" xml:space="preserve">
+    <value>Allebei groeien ze met hetzelfde rendement, dus het verschil zit in de belastingen.</value>
+  </data>
+  <data name="Pension.How4" xml:space="preserve">
+    <value>Als je met pensioen gaat, keert de lijfrente elk jaar een bedrag uit, elk jaar opnieuw berekend, tot hij leeg is.</value>
+  </data>
+  <data name="Pension.Empty" xml:space="preserve">
+    <value>Vul links je situatie in en druk op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet hoe groot je pensioenpot kan zijn als je met pensioen gaat, wat die elk jaar uitkeert, en hoe het zich verhoudt tot het geld zelf beleggen.</value>
+  </data>
+  <data name="Loan.Lead" xml:space="preserve">
+    <value>Zie wat een lening je kost: wat je elke maand betaalt, wanneer hij is afgelost, en hoeveel rente je in totaal betaalt.</value>
+  </data>
+  <data name="Loan.How1" xml:space="preserve">
+    <value>Elke maand betaal je rente over wat je nog schuldig bent, plus een deel van de lening zelf.</value>
+  </data>
+  <data name="Loan.How2" xml:space="preserve">
+    <value>Bij een annuïteit betaal je elke maand hetzelfde. Bij lineair begin je hoger en gaat het omlaag.</value>
+  </data>
+  <data name="Loan.How3" xml:space="preserve">
+    <value>Geldverstrekkers moeten een jaarrente tonen waarin hun kosten zijn meegenomen: het jaarlijks kostenpercentage (JKP). Dat is de rente om in te vullen.</value>
+  </data>
+  <data name="Loan.How4" xml:space="preserve">
+    <value>Rente op een persoonlijke lening is niet aftrekbaar, dus hier spelen belastingen geen rol. In een Plan telt wat je schuldig bent wel mee voor box 3.</value>
+  </data>
+  <data name="Loan.Empty" xml:space="preserve">
+    <value>Vul links je situatie in en druk op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet je maandbedrag, wanneer de lening is afgelost, en hoeveel rente die je kost.</value>
+  </data>
+  <data name="Plan.Lead" xml:space="preserve">
+    <value>Zet je hele financiële plaatje bij elkaar: inkomsten, uitgaven, sparen, leningen, een pensioen en een huis kopen. Zie hoe het zou kunnen uitpakken, maand voor maand.</value>
+  </data>
+  <data name="Plan.How1" xml:space="preserve">
+    <value>Een plan rekent je huishouden maand voor maand door: er komt geld binnen, rekeningen en aflossingen gaan eruit, en wat overblijft gaat waar jouw regels zeggen.</value>
+  </data>
+  <data name="Plan.How2" xml:space="preserve">
+    <value>Mijlpalen worden elke maand gecontroleerd, op volgorde. Zodra je genoeg hebt gespaard, koop je het huis, en vanaf dan kunnen je regels veranderen.</value>
+  </data>
+  <data name="Plan.How3" xml:space="preserve">
+    <value>Je belastingen worden één keer per jaar voor het hele huishouden samen berekend, voor één belastingbetaler of twee fiscale partners.</value>
+  </data>
+  <data name="Plan.How4" xml:space="preserve">
+    <value>Al je rekeningen delen dezelfde markt: als de rente hoog is, is die hoog voor je spaargeld en je hypotheek allebei. Zet willekeurige toekomsten aan, onder Geavanceerde instellingen bij De basis, om veel van die markten te proberen.</value>
+  </data>
+  <data name="Plan.Empty" xml:space="preserve">
+    <value>Bouw je plan op het tabblad &lt;b&gt;Opbouwen&lt;/b&gt; en druk dan op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet wanneer je je mijlpalen haalt, hoe je vermogen zich ontwikkelt, en waar je geld naartoe gaat.</value>
+  </data>
+</root>

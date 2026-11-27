@@ -10,7 +10,7 @@ Core  ←  Loan
 Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
 all of the above  ←  Plan
-all of the above, Plan included  ←  Runner
+all of the above, Plan included  ←  Runner  ←  Web
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
@@ -21,10 +21,13 @@ all of the above, Plan included  ←  Runner
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
 - **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
-  they become, calculations that take the random runs one at a time, and reports (see [runner.md](runner.md)). It knows
-  no web framework, so it is tested like the rest. It covers the four engines and the plan.
+  they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
+  (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
+  the plan.
+- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
+  problems in the visitor's language, and draw its reports. It depends on Runner only.
 
-Nothing depends on Runner, only Runner depends on Plan, and the engines don't depend on each other, with one
+Nothing depends on Web, only Web depends on Runner and only Runner depends on Plan, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
