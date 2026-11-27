@@ -27,8 +27,11 @@ dotnet publish src/InterestEngine.Web -c Release -o published
 
 `published/wwwroot` is the whole site. The publish compiles the engines ahead of time (AOT) to WebAssembly, so they
 run at 1.4–2× their native time instead of 10–16× in the interpreter. That needs the `wasm-tools` workload
-(`dotnet workload install wasm-tools`) and takes a few minutes. CI installs it and publishes the site in its Release
-job, because only a publish trims and compiles ahead of time, so only a publish shows that what gets deployed is sound.
+(`dotnet workload install wasm-tools`) and takes a few minutes. The workload belongs to the SDK that installs it, so
+`global.json` pins the .NET 10 SDK: where a newer SDK is installed as well, a CI runner for example, it would
+otherwise be picked and ask for the WebAssembly tools of its own band (`wasm-tools-net10`), though every project
+targets net10.0. CI installs it and publishes the site in its Release job, because only a publish trims and compiles
+ahead of time, so only a publish shows that what gets deployed is sound.
 
 ## The pages
 
