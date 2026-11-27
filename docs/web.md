@@ -38,7 +38,11 @@ Every engine page has the same anatomy:
   a few bullets.
 - **The settings**, in two layers. "Your situation" holds the essentials anyone can fill in, with the page's worked
   example as the defaults. "Advanced settings" are folded away, with a summary line that says what they're set to, so
-  the assumptions are visible without opening them. A rate is asked as an expected rate in the essentials, and how
+  the assumptions are visible without opening them: what the rates vary by, how prices rise, what grows with them,
+  what is taxed and how many random futures, joined with "·" and worded the same on every page (`Summaries`). Opened,
+  they stand in groups under a heading each, named by what the page has to assume: compound interest asks about the
+  ups and downs, prices, taxes and the details; a mortgage about the loan, what happens after the fixed period, the
+  home and prices; a pension about when you retire. A rate is asked as an expected rate in the essentials, and how
   much it varies under Advanced; together they make the engine's range (a `RateSetting`).
 - **The results**, which only appear after Calculate. Their header stays in view and holds the button, the time
   estimate and the progress. After a calculation, changing a setting doesn't recalculate: the results dim, a line says
@@ -62,13 +66,14 @@ range across the futures. The pages word and draw the three kinds alike (`Spread
 rates, the cases, or the futures.
 
 **The plan builder** edits a `PlanSettings` in sections: the basics, the household and its taxes, income and spending,
-accounts, homes, milestones (in order), and where the money goes (the rules, in order, and the withdrawals). Each item
-is a one-line summary that opens into its editor, with its essentials first and the rest under "More options".
-Pickers only offer what's valid: a rule saves into a pot, a "not before" offers only earlier milestones. Removing an
-item that others use asks first and lists them (`PlanSettings.UsesOf`), and then takes out what can't stay without it
-(`PlanSettings.Remove`). The rail beside the builder holds Calculate with its estimate first, so it's always in reach,
-then the checks, then the plan written out in words, generated from the settings so you can check it says what you
-meant. The Results tab stays empty until you calculate.
+accounts, homes, milestones (in order), and where the money goes (the rules, in order, and the withdrawals). The basics
+carry the same "Advanced settings" fold as an engine page, with prices, the plan's currency, the random futures and
+their seed behind its summary line. Each item is a one-line summary that opens into its editor, with its essentials
+first and the rest under "More options". Pickers only offer what's valid: a rule saves into a pot, a "not before" offers
+only earlier milestones. Removing an item that others use asks first and lists them (`PlanSettings.UsesOf`), and then
+takes out what can't stay without it (`PlanSettings.Remove`). The rail beside the builder holds Calculate with its
+estimate first, so it's always in reach, then the checks, then the plan written out in words, generated from the
+settings so you can check it says what you meant. The Results tab stays empty until you calculate.
 
 ## How a calculation runs
 
@@ -99,11 +104,11 @@ suggests running it on your own computer. It is only as good as what it knows of
 
 ## Remembering
 
-Every page remembers its settings in the browser's own storage (`localStorage`), as the versioned JSON of
-`RunnerJson`, random futures on or off included, and "Reset to example" puts the example back. Results are never remembered: a returning visitor finds
-their numbers filled in and the page waiting for Calculate. Settings that can't be read, such as JSON written by a
-later version, give the example. The language, the theme and the device factor are remembered the same way. A browser
-may refuse storage, in a private window for example; the site then works on and simply doesn't remember.
+Every page remembers its settings in the browser's own storage (`localStorage`), as the versioned JSON of `RunnerJson`,
+random futures on or off included, and "Reset to example" puts the example back. Results are never remembered: a
+returning visitor finds their numbers filled in and the page waiting for Calculate. Settings that can't be read, such as
+JSON written by a later version, give the example. The language, the theme and the device factor are remembered the same
+way. A browser may refuse storage, in a private window for example; the site then works on and simply doesn't remember.
 
 ## Languages
 
