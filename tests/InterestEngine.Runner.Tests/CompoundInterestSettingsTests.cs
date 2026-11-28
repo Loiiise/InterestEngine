@@ -21,7 +21,7 @@ public class CompoundInterestSettingsTests
         new CheckCase<CompoundInterestSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("a currency that isn't defined", s => s.Currency = (Currency)9, new("Currency", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("taxed with an asset class that isn't defined", s => { s.Taxed = true; s.AssetClass = (AssetClass)9; }, new("AssetClass", IssueKind.NotDefined)),
-        new CheckCase<CompoundInterestSettings>("taxed with a preset that isn't defined", s => { s.Taxed = true; s.TaxPreset = (TaxPreset)9; }, new("TaxPreset", IssueKind.NotDefined)),
+        new CheckCase<CompoundInterestSettings>("taxed with tax rules that break a rule", s => { s.Taxed = true; s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m; }, new("TaxRules.IncomeTax[0].Brackets[1].Rate", IssueKind.MustBeAtMost, 1m)),
     ];
 
     // Each is a rule of the engine or of its options, so the page must catch it before the engine sees it.
@@ -39,6 +39,7 @@ public class CompoundInterestSettingsTests
         new RuleCase<CompoundInterestSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9),
         new RuleCase<CompoundInterestSettings>("taxed with an asset class that isn't defined", s => { s.Taxed = true; s.AssetClass = (AssetClass)9; }),
         new RuleCase<CompoundInterestSettings>("taxed from year 0", s => { s.Taxed = true; s.StartYear = 0; }),
+        new RuleCase<CompoundInterestSettings>("taxed with tax rules that break a rule", s => { s.Taxed = true; s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m; }),
     ];
 
     [Fact]
@@ -144,7 +145,7 @@ public class CompoundInterestSettingsTests
         var options = new CompoundInterestSettings { Taxed = true, StartYear = 2030, AssetClass = AssetClass.Savings }.ToOptions();
 
         var taxation = options.Taxation.ShouldNotBeNull();
-        taxation.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
+        taxation.System.ShouldHaveTheRulesOf(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2030);
         taxation.Income.ShouldBeEmpty();
         options.AssetClass.ShouldBe(AssetClass.Savings);
@@ -202,6 +203,6 @@ public class CompoundInterestSettingsTests
 
     [Fact]
     public void Values_that_the_choices_ignore_are_not_checked() =>
-        new CompoundInterestSettings { Taxed = false, AssetClass = (AssetClass)9, TaxPreset = (TaxPreset)9 }.Check()
+        new CompoundInterestSettings { Taxed = false, AssetClass = (AssetClass)9, TaxRules = new TaxSystemData { IncomeTax = null! } }.Check()
             .ShouldBeEmpty();
 }

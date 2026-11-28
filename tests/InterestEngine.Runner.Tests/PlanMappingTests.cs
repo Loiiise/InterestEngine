@@ -286,12 +286,12 @@ public class PlanMappingTests
         }.ToOptions();
 
         var taxation = options.Taxation.ShouldNotBeNull();
-        taxation.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
+        taxation.System.ShouldHaveTheRulesOf(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2027);
         taxation.Income.ShouldBe([new Income { Amount = 70_000m, UntilYear = 2055 }]);
         (taxation.StatePensionYear, taxation.PensionAccrual).ShouldBe((2060, 1_000m));
         var partner = options.FiscalPartner.ShouldNotBeNull();
-        partner.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
+        partner.System.ShouldBeSameAs(taxation.System);
         partner.StartYear.ShouldBe(2027);
         partner.Income.ShouldBe([new Income { Amount = 30_000m }]);
         (partner.StatePensionYear, partner.PensionAccrual).ShouldBe((2058, 0m));

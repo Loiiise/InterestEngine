@@ -7,19 +7,19 @@ namespace InterestEngine.Runner;
 /// can bind to them, remembered by the browser as JSON (<see cref="RunnerJson"/>), checked before any engine sees them
 /// (<see cref="Check"/>), and turned into the engine's own options by the runner.
 /// </summary>
-public interface IEngineSettings
+public interface IEngineSettings : ISettings
 {
     /// <summary>The engine these settings are for.</summary>
     EngineKind Engine { get; }
-
-    /// <summary>The version of the settings format, written into the JSON (<see cref="RunnerJson.CurrentVersion"/>).</summary>
-    int Version { get; set; }
 
     /// <summary>The calendar year of the first year of the calculation. It labels the years and starts the taxes.</summary>
     int StartYear { get; set; }
 
     /// <summary>The currency of every amount.</summary>
     Currency Currency { get; set; }
+
+    /// <summary>Inflation per year, as a range or a fixed rate.</summary>
+    RateSetting Inflation { get; set; }
 
     /// <summary>Whether, and how, the random runs are calculated when a rate is a range.</summary>
     ScenarioSettings Scenarios { get; set; }

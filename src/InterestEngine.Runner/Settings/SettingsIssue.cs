@@ -71,4 +71,25 @@ public enum IssueKind
 
     /// <summary>An item with a real target must rise with prices.</summary>
     MustFollowInflation,
+
+    /// <summary>The first bracket of a list doesn't start at 0.</summary>
+    MustStartAtZero,
+
+    /// <summary>A bracket doesn't start above the one before it.</summary>
+    MustRise,
+
+    /// <summary>
+    /// Two rules of a timeline apply in the same year where only one may, such as two income tax rules, or two rules on
+    /// what one asset class holds when a plan taxes a household's holdings together.
+    /// </summary>
+    Overlaps,
+
+    /// <summary>A capital tax has a setting its base doesn't use, such as counter-evidence on a tax on wealth.</summary>
+    NotUsedByBase,
+
+    /// <summary>
+    /// The rules on holdings of two asset classes differ in more than their deemed return in a year they both apply in,
+    /// while a plan taxes a household's holdings together, with one allowance and one tariff.
+    /// </summary>
+    RulesDisagree,
 }

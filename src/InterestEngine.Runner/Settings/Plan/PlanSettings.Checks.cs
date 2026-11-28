@@ -16,7 +16,7 @@ public sealed partial class PlanSettings
     /// Ids are unique among the accounts and milestones, names among the accounts and mortgages, among the homes, and among
     /// the milestones; the second of two is reported. Rules, goals, purchases and withdrawals refer to pots (a debt only
     /// pays itself off), and a moment's calendar year can't come before <see cref="StartYear"/>. An untaxed plan leaves out
-    /// what only the taxes use: the preset, the taxpayers and the asset classes.
+    /// what only the taxes use: the tax rules, the taxpayers and the asset classes.
     /// </para>
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check() => new Checker(this).Check();
@@ -99,7 +99,6 @@ public sealed partial class PlanSettings
                 return;
             }
 
-            Checks.Defined(_issues, nameof(TaxPreset), _plan.TaxPreset);
             CheckTaxpayer(nameof(You), _plan.You);
             if (_plan.Partner is { } partner)
             {

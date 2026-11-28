@@ -31,6 +31,7 @@ public class MortgageSettingsTests
         new CheckCase<MortgageSettings>("a repayment type that isn't defined", s => s.RepaymentType = (MortgageRepaymentType)9, new("RepaymentType", IssueKind.NotDefined)),
         new CheckCase<MortgageSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
         new CheckCase<MortgageSettings>("a custom persistence above one", s => s.Scenarios = new() { IncludeRandomRuns = true, Movement = MovementKind.Custom, Persistence = 2m }, new("Scenarios.Persistence", IssueKind.MustBeAtMost, 1m)),
+        new CheckCase<MortgageSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m, new("TaxRules.IncomeTax[0].Brackets[1].Rate", IssueKind.MustBeAtMost, 1m)),
     ];
 
     public static TheoryData<RuleCase<MortgageSettings>> EngineRules =>
@@ -54,6 +55,7 @@ public class MortgageSettingsTests
         new RuleCase<MortgageSettings>("a state pension year before year 1", s => s.StatePensionYear = 0),
         new RuleCase<MortgageSettings>("a repayment type that isn't defined", s => s.RepaymentType = (MortgageRepaymentType)9),
         new RuleCase<MortgageSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9),
+        new RuleCase<MortgageSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m),
     ];
 
     [Fact]
@@ -170,7 +172,7 @@ public class MortgageSettingsTests
 
         var taxation = settings.ToOptions().Taxation.ShouldNotBeNull();
 
-        taxation.System.ShouldBeSameAs(TaxSystemPresets.Newest(Country.Netherlands));
+        taxation.System.ShouldHaveTheRulesOf(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2028);
         taxation.Income.ShouldBe([
             new Income { Amount = 70_000m, UntilYear = 2050 },
@@ -237,6 +239,6 @@ public class MortgageSettingsTests
 
     [Fact]
     public void Untaxed_the_incomes_are_not_checked() =>
-        new MortgageSettings { Taxed = false, Income = new() { Amount = -1m }, StatePensionYear = 0, TaxPreset = (TaxPreset)9 }
+        new MortgageSettings { Taxed = false, Income = new() { Amount = -1m }, StatePensionYear = 0, TaxRules = new TaxSystemData { IncomeTax = null! } }
             .Check().ShouldBeEmpty();
 }

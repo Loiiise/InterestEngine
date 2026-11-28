@@ -111,8 +111,79 @@ public class RunnerJsonTests
         Test.Throws<ArgumentNullException>(() => RunnerJson.Deserialize<LoanSettings>(null!));
     }
 
+    [Fact]
+    public void The_general_settings_survive_a_round_trip()
+    {
+        var settings = new GeneralSettings
+        {
+            StartYear = 2030,
+            Inflation = Samples.Between(0.015m, 0.035m),
+            Scenarios = new() { IncludeRandomRuns = true, Runs = 500, Seed = 3 },
+            PlanRuns = 80,
+            TaxChoice = TaxChoice.Own("Mine"),
+            TaxRulesChanged = true,
+        };
+        settings.TaxRules.Savings[0].Allowance = 1m;
+        settings.TaxRules.IncomeTax[0].Contributions.Add(new SocialContributionData
+        {
+            Name = "Premie",
+            Brackets = [new BracketData { Rate = 0.1m }],
+            DeductibleShare = 0.5m,
+        });
+
+        var copy = RoundTrips(settings);
+
+        copy.TaxChoice.ShouldBe(TaxChoice.Own("Mine"));
+        copy.TaxRulesChanged.ShouldBeTrue();
+        copy.PlanRuns.ShouldBe(80);
+        copy.TaxRules.Savings[0].Allowance.ShouldBe(1m);
+        copy.TaxRules.IncomeTax[0].Contributions[0].Name.ShouldBe("Premie");
+    }
+
+    [Fact]
+    public void The_presets_of_ones_own_survive_a_round_trip()
+    {
+        var presets = new OwnTaxPresets
+        {
+            Presets =
+            [
+                new OwnTaxPreset
+                {
+                    Name = "Mine",
+                    BasedOn = TaxChoice.Of(Country.Netherlands, 2025),
+                    Saved = new DateOnly(2026, 11, 28),
+                    Rules = TaxSystemPresets.Version(Country.Netherlands, 2025).Rules,
+                },
+                new OwnTaxPreset { Name = "From scratch", Saved = new DateOnly(2026, 12, 1) },
+            ],
+        };
+
+        var copy = RoundTrips(presets);
+
+        copy.Presets.Select(preset => preset.Name).ShouldBe(["Mine", "From scratch"]);
+        copy.Presets[0].BasedOn.ShouldBe(TaxChoice.Of(Country.Netherlands, 2025));
+        copy.Presets[0].Saved.ShouldBe(new DateOnly(2026, 11, 28));
+        copy.Presets[1].BasedOn.ShouldBeNull();
+        copy.Presets[0].Rules.ToTaxSystem().ShouldHaveTheRulesOf(TaxSystemPresets.For(Country.Netherlands, 2025));
+    }
+
+    [Fact]
+    public void A_page_remembered_before_the_tax_rules_reads_with_the_newest_dutch_rules()
+    {
+        var page = RunnerJson.Deserialize<MortgageSettings>(
+            "{\"version\":1,\"taxed\":true,\"taxPreset\":\"Netherlands\",\"amount\":250000}");
+
+        page.Amount.ShouldBe(250_000m);
+        page.TaxRules.ToTaxSystem().ShouldHaveTheRulesOf(TaxSystemPresets.Newest(Country.Netherlands));
+    }
+
+    [Fact]
+    public void A_later_version_of_the_general_settings_is_not_read() =>
+        Test.Throws<NotSupportedException>(() =>
+            RunnerJson.Deserialize<GeneralSettings>($"{{\"version\":{RunnerJson.CurrentVersion + 1}}}"));
+
     private static TSettings RoundTrips<TSettings>(TSettings settings)
-        where TSettings : class, IEngineSettings
+        where TSettings : class, ISettings
     {
         var json = RunnerJson.Serialize(settings);
 

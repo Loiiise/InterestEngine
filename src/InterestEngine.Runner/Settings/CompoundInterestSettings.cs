@@ -1,5 +1,6 @@
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
+using InterestEngine.Data.TaxSystems;
 using InterestEngine.Tax;
 
 namespace InterestEngine.Runner;
@@ -8,7 +9,7 @@ namespace InterestEngine.Runner;
 /// The settings of the compound interest page. The defaults are the page's example: €10,000 now and €200 a month that
 /// rises with prices, for 30 years, at 5 % ± 3 percentage points a year with 1–3 % inflation, untaxed.
 /// </summary>
-public sealed class CompoundInterestSettings : IEngineSettings
+public sealed class CompoundInterestSettings : ITaxedSettings
 {
     /// <inheritdoc />
     public EngineKind Engine => EngineKind.CompoundInterest;
@@ -40,11 +41,15 @@ public sealed class CompoundInterestSettings : IEngineSettings
     /// <summary>How the contribution changes each year; it rises with prices unless set.</summary>
     public GrowthSetting ContributionGrowth { get; set; } = new();
 
-    /// <summary>Whether the pot pays the taxes on capital (box 3) of <see cref="TaxPreset"/>; off unless set.</summary>
+    /// <summary>Whether the pot pays the taxes on capital (box 3) of <see cref="TaxRules"/>; off unless set.</summary>
     public bool Taxed { get; set; }
 
-    /// <summary>The tax system when <see cref="Taxed"/>.</summary>
-    public TaxPreset TaxPreset { get; set; } = TaxPreset.Netherlands;
+    /// <inheritdoc />
+    /// <remarks>
+    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="Taxed"/>.
+    /// </remarks>
+    public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();
 
     /// <summary>What the pot holds for the taxes on capital when <see cref="Taxed"/>; investments unless set.</summary>
     public AssetClass AssetClass { get; set; } = AssetClass.Investments;
@@ -66,7 +71,7 @@ public sealed class CompoundInterestSettings : IEngineSettings
 
     /// <summary>
     /// The engine's options. The contribution's growth becomes <see cref="CompoundInterestOptions.AnnualContributionIncrease"/>
-    /// and <see cref="CompoundInterestOptions.ContributionInflationLinkage"/>; when taxed, the taxation has the preset's
+    /// and <see cref="CompoundInterestOptions.ContributionInflationLinkage"/>; when taxed, the taxation has the system of the
     /// system and <see cref="StartYear"/>, and the asset class is set.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
@@ -83,7 +88,7 @@ public sealed class CompoundInterestSettings : IEngineSettings
             ContributionTiming = ContributionTiming,
             AnnualContributionIncrease = growth.AnnualIncrease,
             ContributionInflationLinkage = growth.InflationLinkage,
-            Taxation = Taxed ? new Taxation { System = TaxPreset.ToTaxSystem(), StartYear = StartYear } : null,
+            Taxation = Taxed ? new Taxation { System = TaxRules.ToTaxSystem(), StartYear = StartYear } : null,
             AssetClass = Taxed ? AssetClass : null,
             Currency = Currency,
         };
@@ -114,7 +119,6 @@ public sealed class CompoundInterestSettings : IEngineSettings
         issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
         if (Taxed)
         {
-            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
             Checks.Defined(issues, nameof(AssetClass), AssetClass);
         }
 

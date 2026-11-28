@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Data.TaxSystems;
 using InterestEngine.Pension;
 using InterestEngine.Tax;
 
@@ -9,7 +10,7 @@ namespace InterestEngine.Runner;
 /// years and then 20 years of payouts, at 5 % ± 3 percentage points with 1–3 % inflation, with the Dutch taxes on a
 /// salary of €60,000 until retirement and a state pension of €19,500 from then on.
 /// </summary>
-public sealed class PensionSettings : IEngineSettings
+public sealed class PensionSettings : ITaxedSettings
 {
     /// <inheritdoc />
     public EngineKind Engine => EngineKind.Pension;
@@ -53,8 +54,12 @@ public sealed class PensionSettings : IEngineSettings
     /// <summary>Whether the Dutch tax treatment applies; on unless set. Without it both routes come out the same.</summary>
     public bool Taxed { get; set; } = true;
 
-    /// <summary>The tax system when <see cref="Taxed"/>.</summary>
-    public TaxPreset TaxPreset { get; set; } = TaxPreset.Netherlands;
+    /// <inheritdoc />
+    /// <remarks>
+    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="Taxed"/>.
+    /// </remarks>
+    public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();
 
     /// <summary>Pension built up elsewhere each year (factor A), which lowers the room to deduct (<i>jaarruimte</i>).</summary>
     public decimal PensionAccrual { get; set; }
@@ -81,7 +86,7 @@ public sealed class PensionSettings : IEngineSettings
     public int RetirementYear() => StartYear + AccumulationYears;
 
     /// <summary>
-    /// The engine's options. When taxed, the taxation has the preset's system, <see cref="StartYear"/>, the salary until
+    /// The engine's options. When taxed, the taxation has the system of the <see cref="TaxRules"/>, <see cref="StartYear"/>, the salary until
     /// the year before retirement, the state pension from the state pension year, the other incomes, the state pension
     /// year and the pension accrual.
     /// </summary>
@@ -121,7 +126,7 @@ public sealed class PensionSettings : IEngineSettings
         var statePensionYear = StatePensionYear ?? retirementYear;
         return new Taxation
         {
-            System = TaxPreset.ToTaxSystem(),
+            System = TaxRules.ToTaxSystem(),
             StartYear = StartYear,
             Income =
             [
@@ -152,7 +157,6 @@ public sealed class PensionSettings : IEngineSettings
         issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
         if (Taxed)
         {
-            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
             Checks.AtLeast(issues, nameof(Salary), Salary, 0m);
             Checks.AtLeast(issues, nameof(StatePension), StatePension, 0m);
             Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);

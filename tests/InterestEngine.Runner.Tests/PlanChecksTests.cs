@@ -24,7 +24,9 @@ public class PlanChecksTests
         new CheckCase<PlanSettings>("a cash asset class that isn't defined", s => s.Cash.AssetClass = (AssetClass)9, new("Cash.AssetClass", IssueKind.NotDefined)),
 
         // Taxes
-        new CheckCase<PlanSettings>("a tax preset that isn't defined", s => s.TaxPreset = (TaxPreset)9, new("TaxPreset", IssueKind.NotDefined)),
+        new CheckCase<PlanSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m, new("TaxRules.IncomeTax[0].Brackets[1].Rate", IssueKind.MustBeAtMost, 1m)),
+        new CheckCase<PlanSettings>("box 3 rules of two classes that differ in more than their deemed return", s => s.TaxRules.Investments[0].Allowance = 1m, new("TaxRules.Investments[0]", IssueKind.RulesDisagree)),
+        new CheckCase<PlanSettings>("two box 3 rules on savings in the same year", s => s.TaxRules.Savings[1].FromYear = 2028, new("TaxRules.Savings[1]", IssueKind.Overlaps)),
         new CheckCase<PlanSettings>("a negative income", s => s.You.Incomes[0].Amount = -1m, new("You.Incomes[0].Amount", IssueKind.MustBeAtLeast, 0m)),
         new CheckCase<PlanSettings>("a negative pension accrual", s => s.You.PensionAccrual = -1m, new("You.PensionAccrual", IssueKind.MustBeAtLeast, 0m)),
         new CheckCase<PlanSettings>("a partner's state pension year too early", s => s.Partner = new() { StatePensionYear = SettingsLimits.FirstYear - 1 }, new("Partner.StatePensionYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
@@ -175,6 +177,9 @@ public class PlanChecksTests
         new RuleCase<PlanSettings>("paying into a pension from a pot twice", s => s.MaxOut().PaidFromIds = ["investments", "investments"]),
         new RuleCase<PlanSettings>("withdrawals from an unknown pot", s => s.Withdrawals = ["savings", "nope"]),
         new RuleCase<PlanSettings>("withdrawals from a pot twice", s => s.Withdrawals = ["savings", "savings"]),
+        new RuleCase<PlanSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m),
+        new RuleCase<PlanSettings>("box 3 rules of two classes that differ in more than their deemed return", s => s.TaxRules.Investments[0].Allowance = 1m),
+        new RuleCase<PlanSettings>("two box 3 rules on savings in the same year", s => s.TaxRules.Savings[1].FromYear = 2028),
     ];
 
     [Theory]
@@ -204,7 +209,7 @@ public class PlanChecksTests
     public void Values_an_untaxed_plan_ignores_are_not_checked()
     {
         var plan = PlanSamples.Saver();
-        plan.TaxPreset = (TaxPreset)9;
+        plan.TaxRules = new TaxSystemData { IncomeTax = null! };
         plan.Cash.AssetClass = (AssetClass)9;
         plan.Partner = new TaxpayerSetting { StatePensionYear = 0, PensionAccrual = -1m };
         plan.You.Incomes = [new IncomeSetting { Amount = -1m }];

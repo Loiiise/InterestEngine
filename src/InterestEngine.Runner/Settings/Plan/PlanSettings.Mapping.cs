@@ -32,6 +32,9 @@ public sealed partial class PlanSettings
     /// </summary>
     private sealed class Mapper(PlanSettings plan)
     {
+        // One system for both taxpayers: the plan checks that a fiscal partner is taxed under the first taxpayer's.
+        private TaxSystem? _taxSystem;
+
         private readonly Dictionary<string, PlanAccount> _accounts = new(StringComparer.Ordinal);
         private readonly Dictionary<string, PotAccount> _pots = new(StringComparer.Ordinal);
         private readonly Dictionary<string, PensionAccount> _pensions = new(StringComparer.Ordinal);
@@ -278,7 +281,7 @@ public sealed partial class PlanSettings
             plan.Taxed && taxpayer is not null
                 ? new Taxation
                 {
-                    System = plan.TaxPreset.ToTaxSystem(),
+                    System = _taxSystem ??= plan.TaxRules.ToTaxSystem(),
                     StartYear = plan.StartYear,
                     Income = [.. taxpayer.Incomes.Select(income => income.ToIncome(plan.Currency))],
                     StatePensionYear = taxpayer.StatePensionYear,
