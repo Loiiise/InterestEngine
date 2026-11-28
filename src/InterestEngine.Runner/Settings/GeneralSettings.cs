@@ -69,12 +69,88 @@ public sealed class GeneralSettings : ISettings
     /// </summary>
     /// <param name="settings">A page's settings; it gets copies, so changing these settings later leaves it as it is.</param>
     /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>.</exception>
-    public void ApplyTo(IEngineSettings settings) => throw new NotImplementedException();
+    public void ApplyTo(IEngineSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        settings.StartYear = StartYear;
+        settings.Currency = Currency;
+        settings.Inflation = settings is LoanSettings
+            ? new RateSetting { Minimum = Inflation.Expected, Maximum = Inflation.Expected }
+            : new RateSetting { Minimum = Inflation.Minimum, Maximum = Inflation.Maximum };
+        settings.Scenarios = new ScenarioSettings
+        {
+            IncludeRandomRuns = Scenarios.IncludeRandomRuns,
+            Runs = settings is PlanSettings ? PlanRuns : Scenarios.Runs,
+            Seed = Scenarios.Seed,
+            Movement = Scenarios.Movement,
+            Correlation = Scenarios.Correlation,
+            Persistence = Scenarios.Persistence,
+        };
+        if (settings is ITaxedSettings taxed)
+        {
+            taxed.TaxRules = TaxRules?.Copy()!;
+        }
+    }
 
     /// <summary>
     /// Checks the settings: the start year, the currency, inflation, the random futures and the plan's runs when they are
     /// included, where the rules come from, and every value of the tax rules (<see cref="TaxRulesChecks"/>).
     /// </summary>
     /// <returns>The problems; none when every calculation can use these settings.</returns>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Defined(issues, nameof(Currency), Currency);
+        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        if (Scenarios.IncludeRandomRuns)
+        {
+            Checks.Between(issues, nameof(PlanRuns), PlanRuns, 1, ScenarioSettings.MaximumRuns);
+        }
+
+        CheckTaxChoice(issues);
+        issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
+        return issues;
+    }
+
+    /// <summary>
+    /// Where the rules come from: a defined kind; for a country, one with figures, and a year from its first figures up to
+    /// <see cref="SettingsLimits.LastYear"/>; for a preset of one's own, a name. What a kind doesn't use isn't checked.
+    /// </summary>
+    private void CheckTaxChoice(List<SettingsIssue> issues)
+    {
+        if (TaxChoice is not { } choice)
+        {
+            issues.Add(new SettingsIssue(nameof(TaxChoice), IssueKind.Required));
+            return;
+        }
+
+        switch (choice.Kind)
+        {
+            case TaxChoiceKind.Country when !Enum.IsDefined(choice.Country):
+                issues.Add(new SettingsIssue($"{nameof(TaxChoice)}.{nameof(TaxChoice.Country)}", IssueKind.NotDefined));
+                break;
+            case TaxChoiceKind.Country:
+                var years = TaxSystemPresets.Years(choice.Country);
+                if (years.Count == 0)
+                {
+                    issues.Add(new SettingsIssue($"{nameof(TaxChoice)}.{nameof(TaxChoice.Country)}", IssueKind.UnknownReference));
+                }
+                else if (choice.Year is { } year)
+                {
+                    Checks.Between(issues, $"{nameof(TaxChoice)}.{nameof(TaxChoice.Year)}", year, years[0], SettingsLimits.LastYear);
+                }
+
+                break;
+            case TaxChoiceKind.Own when string.IsNullOrWhiteSpace(choice.Name):
+                issues.Add(new SettingsIssue($"{nameof(TaxChoice)}.{nameof(TaxChoice.Name)}", IssueKind.Required));
+                break;
+            case TaxChoiceKind.Own or TaxChoiceKind.Blank:
+                break;
+            default:
+                issues.Add(new SettingsIssue($"{nameof(TaxChoice)}.{nameof(TaxChoice.Kind)}", IssueKind.NotDefined));
+                break;
+        }
+    }
 }

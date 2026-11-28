@@ -107,7 +107,7 @@ public sealed class CompoundInterestSettings : ITaxedSettings
     /// <inheritdoc />
     /// <remarks>
     /// Checks the years, the period, both rates, the contribution's growth, the start year, the scenarios, and that every
-    /// choice is a defined value.
+    /// choice is a defined value. When taxed, it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check()
     {
@@ -120,6 +120,7 @@ public sealed class CompoundInterestSettings : ITaxedSettings
         if (Taxed)
         {
             Checks.Defined(issues, nameof(AssetClass), AssetClass);
+            issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
         }
 
         Checks.Year(issues, nameof(StartYear), StartYear);

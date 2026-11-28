@@ -27,7 +27,8 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
 - **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
   they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
   (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
-  the plan.
+  the plan, and the settings they share: the tax rules (presets of one's own included), prices, random futures, the
+  start year and the currency, which every page takes a copy of.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
   problems in the visitor's language, and draw its reports. It depends on Runner only.
 

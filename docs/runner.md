@@ -27,14 +27,17 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 
 | Type | What it is |
 |---|---|
-| `CompoundInterestSettings`, `MortgageSettings`, `PensionSettings`, `LoanSettings`, `PlanSettings` | One page's settings each; they implement `IEngineSettings`. |
+| `CompoundInterestSettings`, `MortgageSettings`, `PensionSettings`, `LoanSettings`, `PlanSettings` | One page's settings each; they implement `IEngineSettings`, and all but the loan `ITaxedSettings`, which carries the page's own copy of the tax rules. |
+| `GeneralSettings` | What every calculation shares, edited on the Settings page: the start year, the currency, inflation, the random futures (with a number of its own for the plan) and the tax rules, with where they came from. `ApplyTo` copies them into a page's settings (see [Shared settings](#shared-settings)). |
+| `TaxChoice` | Where the tax rules come from: a country's figures of a year, or its newest; a preset of one's own; or blank. |
+| `TaxPresetCatalog`, `TaxPresetEntry`, `PresetOrigin`, `OwnTaxPreset`, `OwnTaxPresets` | Every set of tax rules a page can pick, each saying who made it, and the presets of one's own the browser keeps (see [Tax presets](#tax-presets)). |
+| `TaxRulesChecks` | The checks on tax rules as plain values, at the path of every value. |
 | `CashSetting`, `TaxpayerSetting`, `CashFlowSetting`, `RealTargetSetting`, `MomentSetting`, `AccountSetting` (`PotSetting`, `LoanAccountSetting`, `DebtSetting`, `PensionAccountSetting`), `HomeSetting`, `MortgageSetting`, `MilestoneSetting` (`GoalSetting`, `PurchaseSetting`), `RuleSetting` (`SaveSetting`, `ContributeSetting`) | What a plan holds (see [The plan](#the-plan)). |
 | `PlanMapping` | A plan's engine options, with the engine object of every account and milestone by id. |
 | `RateSetting` | A rate as a page edits it (below). |
 | `GrowthSetting` | How an amount changes each year: it stays the same, rises with prices, or a custom increase plus a share of inflation. Becomes an `Indexation`. |
 | `ScenarioSettings` | The random runs: whether to take them at all (off unless set), how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
 | `IncomeSetting` | An income for the taxes: an amount, its growth, and the calendar years it is earned in. |
-| `TaxPreset` | The tax systems a page can choose; for now only `Netherlands`, the newest Dutch version of the presets (`TaxSystemPresets.Newest(Country.Netherlands)`, see [data.md](data.md)). |
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
 | `InvalidSettingsException` | Thrown when settings with problems are calculated. |
 | `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner`, `PlanRunner` | Calculate one page's settings. |
@@ -43,7 +46,7 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `ScenarioReport<TResult>`, `Figure<TResult>`, `Percentiles`, `AmountPercentiles` | What a calculation gives, for any engine. |
 | `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport`, `PlanReport` | One page's report: its figures and headline values. |
 | `MilestoneOutcome` | How likely a plan's milestone is, and when it comes. |
-| `RunnerJson` | Settings as JSON, versioned. |
+| `ISettings`, `RunnerJson` | What the browser keeps, and settings as JSON, versioned. |
 
 ## Settings
 
@@ -64,6 +67,51 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
   The other repayment types take the term in periods: whole years for a loan paid yearly.
 - **The defaults match the engines'** wherever the engine has one: rate conventions (effective, but nominal for the
   mortgage), contribution timing, the mortgage's 30-year term, the alternative's asset class.
+- **The tax rules are values.** A page that can pay taxes holds its tax rules as `TaxRules`, a `TaxSystemData` (see
+  [data.md](data.md)): the newest Dutch figures unless set, built into the engine's `TaxSystem` when it calculates. The
+  plan builds that system once, for both taxpayers, as the engine checks that a fiscal partner is taxed under the same
+  system.
+
+## Shared settings
+
+The start year, the currency, inflation, the random futures and the tax rules are the same for every calculation, so
+the Settings page edits them once, as `GeneralSettings`, and a page takes them over before it checks or calculates:
+`ApplyTo(settings)` copies them into the page's own settings.
+
+- **Copies, not references.** Every page keeps its own copy, so its settings stay a whole description of the
+  calculation: the runners, the estimate and the reports work as before, a report's snapshot tells when a change on the
+  Settings page put its results out of date, and a page's settings can be exported on their own. Changing the general
+  settings afterwards doesn't reach a page until it applies them again.
+- **The loan** only uses inflation for amounts in today's money, so it takes the expected rate, fixed, and keeps a
+  single outcome.
+- **The plan** takes `PlanRuns` random futures (200 unless set) instead of a calculator's 1,000, as a plan month costs
+  as much as several engine periods.
+- **The tax rules** go to every page that can pay taxes, also one that is untaxed for now, so switching its taxes on
+  uses them.
+- **`Check()`** covers the start year, the currency, inflation, the random futures (and the plan's number of them when
+  they're on), where the rules come from (a defined kind; a country with figures and a year from its first figures; a
+  name for one's own) and every value of the rules.
+
+## Tax presets
+
+`TaxPresetCatalog` lists every set of tax rules a page can pick, each with who made it (`PresetOrigin`): the countries'
+versions and blank rules, made by the site, and presets of one's own, made by a visitor. The countries' figures always
+come from the site itself (`InterestEngine.Data`), so a correction or a newer year reaches everyone; only what a visitor
+made is kept, as `OwnTaxPresets`, which the web app stores in the browser.
+
+- **The rules and where they came from.** `GeneralSettings` keeps the rules in use (`TaxRules`), the preset they came
+  from (`TaxChoice`) and whether they were changed since (`TaxRulesChanged`, which a page sets on every edit).
+- **`Pick(settings, choice)`** takes a preset's rules, unchanged. `RulesOf(choice)` gives a copy of them every time.
+- **`Refresh(settings)`**, when the site starts, brings rules that weren't changed in line with their preset, so the
+  newest figures move on with the site; changed rules stay as they are. When the preset is gone, such as one's own
+  deleted in another window, the rules stay too, as changed ones.
+- **`Revert(settings)`** undoes the changes.
+- **`SaveAs(settings, name, today)`** keeps a copy of the rules under a name and picks it; it remembers the preset it
+  was made from (`BasedOn`) and the date. **`Save`** writes over one's own preset; a country's figures are never written
+  over. **`Rename`** and **`Delete`** follow into settings that had picked the preset; a deleted preset's rules stay, as
+  changed rules of the preset it was made from, or of blank rules, so nothing is lost before a page asks.
+- **Names** are compared without regard to case or the spaces around them. `CheckName(name, except)` reports a missing
+  name, one over 60 characters, or one that's taken.
 
 ## Checks
 
@@ -76,6 +124,12 @@ no change here.
   fixed-payment loan without a payment, additional mortgage parts that borrow more than the whole mortgage, negative
   incomes, an undefined choice, and so on. The tests pair every such check with the engine (or its options) rejecting
   the same settings.
+- **The tax rules** of a taxed page are checked value by value (`TaxRulesChecks`), with paths such as
+  `TaxRules.IncomeTax[0].Brackets[1].Rate`: lists, rules and brackets that are missing (`Required`), brackets that
+  don't start at 0 (`MustStartAtZero`) or don't rise (`MustRise`), rates and amounts out of range, years that end before
+  they start, timelines that overlap (`Overlaps`), a capital tax with a setting its base doesn't use (`NotUsedByBase`),
+  the deduction formula and the indexation. The tests pair every one with `TaxSystemData.ToTaxSystem()` rejecting the
+  same rules. An untaxed page doesn't check them.
 - **A few limits against typing errors** go further than the engines:
   - rates at most 100 % a year;
   - at most 100 years (a mortgage or a loan part at most 50);
@@ -196,8 +250,8 @@ is an empty plan, and `PlanSettings.Example()` is that page's example of saving 
   milestone is reached, or never (`MomentSetting`). The mapping counts the calendar year and month from `StartYear`: in
   a plan from 2026, March 2027 is plan month 15 and 2030 is plan year 5. A moment can't come before the start year.
 - **Taxes.** With `Taxed` (on unless set), the first taxpayer (`You`) and the fiscal partner (`Partner`, if any) are
-  taxed under the preset from the start year. An untaxed plan has no taxation, and leaves out what only the taxes use:
-  the preset, the taxpayers and the asset classes aren't checked. Who holds a pension only matters for the taxes, so in
+  taxed under the plan's `TaxRules` from the start year, both under one system built from them. An untaxed plan has no
+  taxation, and leaves out what only the taxes use: the tax rules, the taxpayers and the asset classes aren't checked. Who holds a pension only matters for the taxes, so in
   an untaxed plan a pension the partner holds is simply the household's. The net income worked out by the taxes, and a
   contribution that pays as much as can be deducted (the *jaarruimte*), need the taxes.
 
@@ -220,7 +274,10 @@ the same settings:
 - a rule that also takes from pots has an amount or a target (`RequiresAmountOrTarget`), and doesn't take from the pot
   it saves into (`PaysFromItself`);
 - an item with a real target rises with prices (`MustFollowInflation`);
-- what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them.
+- what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them;
+- the tax rules can tax the household's holdings together, as the plan's box 3 does: in every year at most one rule on
+  holdings per asset class (`Overlaps`), and the rules of the classes alike but for their deemed return
+  (`RulesDisagree`), reported at the later rule of a pair.
 
 ### Editing
 
@@ -253,11 +310,13 @@ A provisional report covers the runs done so far, its milestones and taxes inclu
 
 ## JSON
 
-`RunnerJson.Serialize` and `Deserialize` write and read settings as JSON. That is what the browser remembers, and
-later what export and import use.
+`RunnerJson.Serialize` and `Deserialize` write and read settings as JSON: a page's settings, the `GeneralSettings` and
+the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers, and later what export and import use.
 
 - **What's in it:** property names in camelCase, choices by name, and the format's `Version` (`CurrentVersion`, now 1).
-  A later version is refused with `NotSupportedException`, and a setting missing from the JSON keeps its default.
+  A later version is refused with `NotSupportedException`, and a setting missing from the JSON keeps its default. The
+  tax rules are written as the files of `InterestEngine.Data` write them. A page remembered before the tax rules came
+  still reads: its old `taxPreset` is passed over, and its rules are the newest Dutch figures.
 - **What's left out:** worked-out values, such as a rate's expected value.
 - **How it's built:** the JSON code is generated at compile time (`RunnerJsonContext`), and the project is marked
   `IsAotCompatible`, because the web app runs it compiled ahead of time in WebAssembly, where reflection is out.
@@ -269,7 +328,7 @@ later what export and import use.
   account's own figures for the scenarios and the example run only.
 - Paying off a debt faster than its repayment: the engine's `Save` into a pot below zero wouldn't stop at zero. A loan
   or debt taken out during the plan isn't covered either, as no milestone borrows.
-- Tax rules of one's own: only the Dutch preset, readable but not editable.
+- Presets of one's own on the website itself: the Runner has them, and the Settings page comes next.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be split without changing a
   number.
 - A memory limit. Every recorded value is kept, as a `decimal` nominal and real, for every run. A monthly calculation
@@ -282,11 +341,12 @@ later what export and import use.
 
 | Location | What's there |
 |---|---|
-| `Settings/` | The settings classes, `RateSetting`, `GrowthSetting`, `ScenarioSettings`, `IncomeSetting`, `TaxPreset`, the issues, `RunnerJson`, and `Checks.cs` with the rules every settings class uses. |
+| `Settings/` | The settings classes, `GeneralSettings`, `RateSetting`, `GrowthSetting`, `ScenarioSettings`, `IncomeSetting`, the issues, `RunnerJson`, and `Checks.cs` with the rules every settings class uses. |
+| `Settings/Taxes/` | `TaxChoice`, `TaxPresetCatalog` with the presets of one's own, `TaxRulesChecks`, and `TaxDefaults` (the newest Dutch rules every page starts with). |
 | `Settings/Plan/` | The plan's settings: `PlanSettings.cs` (the values, the example, ranges and periods), `PlanSettings.Mapping.cs` (`Map`), `PlanSettings.Checks.cs` (`Check`), `PlanSettings.Editing.cs` (`UsesOf`, `Remove`, `NextId`), the items (`PlanItems.cs`, `PlanAccounts.cs`, `PlanHomes.cs`, `PlanMilestones.cs`, `PlanRules.cs`) and `PlanMapping`. |
 | `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling. |
 | `Running/Runners.cs` | Each engine's runner: its calculators, starting amount, period and report. |
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
 | `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), and the catalog (`TaxPresetCatalogTests`). |

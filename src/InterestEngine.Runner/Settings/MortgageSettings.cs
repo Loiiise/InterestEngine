@@ -137,7 +137,8 @@ public sealed class MortgageSettings : ITaxedSettings
     /// <remarks>
     /// Checks the amount, the agreed rate, the terms, the fixed-rate and deduction months, every additional part and that
     /// together they don't borrow more than the amount, the follow-up rate, inflation, the home value and its growth, the
-    /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value.
+    /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value. When taxed,
+    /// it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check()
     {
@@ -176,6 +177,7 @@ public sealed class MortgageSettings : ITaxedSettings
         issues.AddRange(HomeValueGrowth.Check(nameof(HomeValueGrowth)));
         if (Taxed)
         {
+            issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
             issues.AddRange(Income.Check(nameof(Income)));
             for (var index = 0; index < OtherIncomes.Count; index++)
             {

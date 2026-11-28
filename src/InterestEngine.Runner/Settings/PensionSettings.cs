@@ -143,7 +143,7 @@ public sealed class PensionSettings : ITaxedSettings
     /// <remarks>
     /// Checks the contribution, the years, the salary, both rates, the contribution's growth, the state pension and its
     /// year, the pension accrual, the other incomes, what is saved already, the start year, the scenarios, and that every
-    /// choice is a defined value.
+    /// choice is a defined value. When taxed, it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check()
     {
@@ -157,6 +157,7 @@ public sealed class PensionSettings : ITaxedSettings
         issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
         if (Taxed)
         {
+            issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
             Checks.AtLeast(issues, nameof(Salary), Salary, 0m);
             Checks.AtLeast(issues, nameof(StatePension), StatePension, 0m);
             Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);

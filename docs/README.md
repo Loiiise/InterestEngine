@@ -26,7 +26,7 @@ stop. The pages name the files to open when you do need the code.
 | [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1 with its social contributions and deductions, the own home, box 3 and the debts that lower it. |
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; for now the Netherlands, 2025 and 2026. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
-| [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
+| [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, the settings they share and the tax presets, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
 | [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages and the plan builder, how a calculation runs in the browser, remembering, languages, themes and charts. |
 
 ## The solution
