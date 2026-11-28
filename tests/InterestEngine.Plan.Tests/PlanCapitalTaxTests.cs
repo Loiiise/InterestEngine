@@ -41,6 +41,24 @@ public class PlanCapitalTaxTests
         });
     }
 
+    // Rules that differ across the classes are taxes of their own: 1 % of the savings, and 2 % of the investments above
+    // 50,000, each paid from cash at the end of the year.
+    [Fact]
+    public void Savings_and_investments_under_rules_that_differ_each_pay_their_own_tax()
+    {
+        var investments = Plans.Pot("Beleggen", startingBalance: 100_000m).Taxed(AssetClass.Investments);
+        var system = OnSavings with { Investments = [PlanTaxes.Wealth(0.02m, allowance: 50_000m)] };
+
+        var results = Calculate(Taxed(system) with { Accounts = [Savings, investments] }, 0m, 12);
+
+        results[11].CapitalTax.ShouldBe(new PlanCapitalTax
+        {
+            Capital = new Amount(200_000m, 200_000m),
+            TaxableAmount = new Amount(150_000m, 150_000m),
+            Tax = new Amount(2_000m, 2_000m),
+        });
+    }
+
     [Fact]
     public void A_taxed_plan_without_holdings_reports_a_capital_tax_of_nothing() =>
         Calculate(Taxed(OnSavings), 100_000m, 12)[11].CapitalTax.ShouldBe(new PlanCapitalTax());

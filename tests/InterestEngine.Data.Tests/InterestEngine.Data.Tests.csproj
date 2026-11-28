@@ -31,6 +31,11 @@
     <Compile Include="..\InterestEngine.Tax.Tests\TestSupport\Dutch2026.cs" Link="TestSupport\Shared\Dutch2026.cs" />
   </ItemGroup>
 
+  <!-- OECD Taxing Wages, the independent figures the versions are compared with. -->
+  <ItemGroup>
+    <EmbeddedResource Include="TestSupport\TaxingWages.csv" LogicalName="TaxingWages.csv" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\InterestEngine.Data\InterestEngine.Data.csproj" />
   </ItemGroup>

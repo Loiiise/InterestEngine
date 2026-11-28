@@ -16,14 +16,24 @@ public class TaxPresetCatalogTests
     public void It_lists_every_country_newest_first_then_blank_rules_then_ones_own()
     {
         var catalog = Catalog(Own("Mine", TaxChoice.Of(Country.Netherlands, 2025)), Own("Also mine", null));
+        TaxPresetEntry[] countries =
+        [
+            .. from country in TaxSystemPresets.Countries
+               from choice in TaxSystemPresets.Years(country).Reverse().Select(year => TaxChoice.Of(country, year))
+                   .Prepend(TaxChoice.Newest(country))
+               select new TaxPresetEntry(choice, PresetOrigin.System),
+        ];
 
         catalog.Entries.ShouldBe([
-            new TaxPresetEntry(TaxChoice.Newest(Country.Netherlands), PresetOrigin.System),
-            new TaxPresetEntry(TaxChoice.Of(Country.Netherlands, 2026), PresetOrigin.System),
-            new TaxPresetEntry(TaxChoice.Of(Country.Netherlands, 2025), PresetOrigin.System),
+            .. countries,
             new TaxPresetEntry(TaxChoice.Blank(), PresetOrigin.System),
             new TaxPresetEntry(TaxChoice.Own("Mine"), PresetOrigin.User),
             new TaxPresetEntry(TaxChoice.Own("Also mine"), PresetOrigin.User),
+        ]);
+        countries.Where(entry => entry.Choice.Country == Country.Netherlands).Take(3).ShouldBe([
+            new TaxPresetEntry(TaxChoice.Newest(Country.Netherlands), PresetOrigin.System),
+            new TaxPresetEntry(TaxChoice.Of(Country.Netherlands, 2026), PresetOrigin.System),
+            new TaxPresetEntry(TaxChoice.Of(Country.Netherlands, 2025), PresetOrigin.System),
         ]);
     }
 
@@ -73,7 +83,7 @@ public class TaxPresetCatalogTests
         var catalog = Catalog();
 
         Should.Throw<ArgumentException>(() => catalog.RulesOf(TaxChoice.Own("Nobody's")));
-        Should.Throw<ArgumentException>(() => catalog.RulesOf(TaxChoice.Of(Country.Netherlands, 2024)));
+        Should.Throw<ArgumentException>(() => catalog.RulesOf(TaxChoice.Of(Country.Netherlands, 2000)));
         Should.Throw<ArgumentNullException>(() => catalog.RulesOf(null!));
     }
 

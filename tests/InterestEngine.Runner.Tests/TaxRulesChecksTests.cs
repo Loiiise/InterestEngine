@@ -76,10 +76,38 @@ public class TaxRulesChecksTests
 
     public static TheoryData<int> DutchYears => [2025, 2026];
 
+    public static TheoryData<Country, int> EveryPreset
+    {
+        get
+        {
+            var data = new TheoryData<Country, int>();
+            foreach (var country in TaxSystemPresets.Countries)
+            {
+                foreach (var year in TaxSystemPresets.Years(country))
+                {
+                    data.Add(country, year);
+                }
+            }
+
+            return data;
+        }
+    }
+
     [Theory]
     [MemberData(nameof(DutchYears))]
     public void The_dutch_rules_have_no_issues(int year) =>
         TaxRulesChecks.Check(Dutch(year), "TaxRules").ShouldBeEmpty();
+
+    // Every country's figures, as the Settings page shows them: nothing to fix, and a plan can tax a household under them.
+    [Theory]
+    [MemberData(nameof(EveryPreset))]
+    public void Every_preset_has_no_issues(Country country, int year) =>
+        TaxRulesChecks.Check(TaxSystemPresets.Version(country, year).Rules, "TaxRules").ShouldBeEmpty();
+
+    [Theory]
+    [MemberData(nameof(EveryPreset))]
+    public void Every_preset_can_tax_a_household_together(Country country, int year) =>
+        TaxRulesChecks.CheckJoint(TaxSystemPresets.Version(country, year).Rules, "TaxRules").ShouldBeEmpty();
 
     [Fact]
     public void Blank_rules_have_no_issues() => TaxRulesChecks.Check(new TaxSystemData(), "TaxRules").ShouldBeEmpty();
@@ -126,8 +154,10 @@ public class TaxRulesChecksTests
     public void The_dutch_rules_can_tax_a_household_together(int year) =>
         TaxRulesChecks.CheckJoint(Dutch(year), "TaxRules").ShouldBeEmpty();
 
+    // Debts count against capital taxed as one, as box 3 does, so where a debt rule applies the rules of the classes may
+    // differ in their deemed return alone. The Dutch rules have one in every year.
     [Fact]
-    public void Rules_on_holdings_of_two_classes_may_differ_only_in_their_deemed_return()
+    public void Where_debts_count_rules_on_holdings_of_two_classes_may_differ_only_in_their_deemed_return()
     {
         var rules = Dutch(2026);
         rules.Investments[0].Allowance = 1m;
@@ -139,12 +169,37 @@ public class TaxRulesChecksTests
     }
 
     [Fact]
-    public void Two_rules_on_holdings_of_one_class_may_not_apply_in_the_same_year()
+    public void Where_debts_count_two_rules_on_holdings_of_one_class_may_not_apply_in_the_same_year()
     {
         var rules = Dutch(2026);
         rules.Savings[1].FromYear = 2028;
 
         TaxRulesChecks.CheckJoint(rules, "TaxRules").ShouldContain(new SettingsIssue("TaxRules.Savings[1]", IssueKind.Overlaps));
+    }
+
+    // Without debts, rules that differ are taxes of their own, each on the holdings of its classes, and a class may have
+    // more than one.
+    [Fact]
+    public void Without_debts_rules_on_holdings_may_differ_across_the_classes_and_share_a_class()
+    {
+        var rules = Dutch(2026);
+        rules.Debts.Clear();
+        rules.Investments[0].Allowance = 1m;
+        rules.Savings[1].FromYear = 2028;
+
+        TaxRulesChecks.CheckJoint(rules, "TaxRules").ShouldBeEmpty();
+    }
+
+    // A plan keeps one pool of losses carried forward, so two taxes that carry losses forward may not apply in the same
+    // year: from 2029 the actual return on savings and on investments, which differ in their loss threshold.
+    [Fact]
+    public void Two_taxes_that_carry_losses_forward_may_not_apply_in_the_same_year()
+    {
+        var rules = Dutch(2026);
+        rules.Debts.Clear();
+        rules.Investments[1].LossThreshold = 0m;
+
+        TaxRulesChecks.CheckJoint(rules, "TaxRules").ShouldBe([new SettingsIssue("TaxRules.Investments[1]", IssueKind.RulesDisagree)]);
     }
 
     [Fact]

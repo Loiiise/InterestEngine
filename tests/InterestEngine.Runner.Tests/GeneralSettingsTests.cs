@@ -16,7 +16,7 @@ public class GeneralSettingsTests
         new CheckCase<GeneralSettings>("too many runs for a plan", s => { s.Scenarios.IncludeRandomRuns = true; s.PlanRuns = ScenarioSettings.MaximumRuns + 1; }, new("PlanRuns", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)),
         new CheckCase<GeneralSettings>("a kind of choice that isn't defined", s => s.TaxChoice = new TaxChoice { Kind = (TaxChoiceKind)9 }, new("TaxChoice.Kind", IssueKind.NotDefined)),
         new CheckCase<GeneralSettings>("a country that isn't defined", s => s.TaxChoice = TaxChoice.Newest((Country)99), new("TaxChoice.Country", IssueKind.NotDefined)),
-        new CheckCase<GeneralSettings>("a year before the first figures", s => s.TaxChoice = TaxChoice.Of(Country.Netherlands, 2024), new("TaxChoice.Year", IssueKind.MustBeAtLeast, 2025m)),
+        new CheckCase<GeneralSettings>("a year before the first figures", s => s.TaxChoice = TaxChoice.Of(Country.Netherlands, 2000), new("TaxChoice.Year", IssueKind.MustBeAtLeast, 2001m)),
         new CheckCase<GeneralSettings>("a preset of one's own without a name", s => s.TaxChoice = TaxChoice.Own(" "), new("TaxChoice.Name", IssueKind.Required)),
         new CheckCase<GeneralSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m, new(BrokenRate, IssueKind.MustBeAtMost, 1m)),
     ];

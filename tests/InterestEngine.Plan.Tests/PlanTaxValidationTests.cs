@@ -90,20 +90,67 @@ public class PlanTaxValidationTests
             Accounts = [Plans.Pot("Beleggen").Taxed((AssetClass)99)],
         }));
 
-    // Box 3 taxes the household's holdings together, with one allowance and one tariff, so the rules on holdings that
-    // apply in the same year may differ in their deemed return alone.
+    // Rules on holdings that differ across the asset classes are taxes of their own, each on the holdings of its classes.
     [Fact]
-    public void Rejects_rules_on_holdings_that_differ_across_the_asset_classes() =>
-        Reject<ArgumentException>(Full() with
+    public void Accepts_rules_on_holdings_that_differ_across_the_asset_classes() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
         {
             Taxation = PlanTaxes.Of(System with { Investments = [PlanTaxes.Wealth(0.02m)] }),
+        }));
+
+    [Fact]
+    public void Accepts_two_rules_on_holdings_of_one_asset_class_in_the_same_year() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with { Savings = [PlanTaxes.Wealth(0.01m), PlanTaxes.ActualReturn(0.3m)] }),
+        }));
+
+    // Debts count against capital taxed as one, as box 3 does with one allowance and one tariff, so in a year with a debt
+    // rule the rules on holdings may differ in their deemed return alone.
+    [Fact]
+    public void Rejects_rules_on_holdings_that_differ_across_the_asset_classes_in_a_year_debts_count() =>
+        Reject<ArgumentException>(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with
+            {
+                Investments = [PlanTaxes.Wealth(0.02m)],
+                Debts = [new DebtDeduction { Threshold = 5_000m }],
+            }),
         });
 
     [Fact]
-    public void Rejects_two_rules_on_holdings_of_one_asset_class_in_the_same_year() =>
+    public void Rejects_two_rules_on_holdings_of_one_asset_class_in_a_year_debts_count() =>
         Reject<ArgumentException>(Full() with
         {
-            Taxation = PlanTaxes.Of(System with { Savings = [PlanTaxes.Wealth(0.01m), PlanTaxes.Wealth(0.01m)] }),
+            Taxation = PlanTaxes.Of(System with
+            {
+                Savings = [PlanTaxes.Wealth(0.01m), PlanTaxes.Wealth(0.01m)],
+                Debts = [new DebtDeduction { Threshold = 5_000m }],
+            }),
+        });
+
+    [Fact]
+    public void Accepts_rules_on_holdings_that_differ_in_years_without_a_debt_rule() =>
+        Should.NotThrow(() => new PlanCalculator(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with
+            {
+                Investments = [PlanTaxes.Wealth(0.02m) with { FromYear = 2030 }],
+                Debts = [new DebtDeduction { Threshold = 5_000m, UntilYear = 2029 }],
+            }),
+        }));
+
+    // The household keeps one pool of losses carried forward, so two taxes that carry losses forward can't apply in the
+    // same year.
+    [Fact]
+    public void Rejects_two_taxes_that_carry_losses_forward_in_the_same_year() =>
+        Reject<ArgumentException>(Full() with
+        {
+            Taxation = PlanTaxes.Of(System with
+            {
+                Savings = [PlanTaxes.ActualReturn(0.3m) with { CarryForwardLosses = true }],
+                Investments = [PlanTaxes.ActualReturn(0.25m) with { CarryForwardLosses = true }],
+            }),
         });
 
     [Fact]

@@ -9,6 +9,8 @@ public class TaxSystemPresetsTests
     // A calendar year and the year of the Dutch version in force in it.
     public static TheoryData<int, int> DutchVersions => new()
     {
+        { 2001, 2001 },
+        { 2015, 2015 },
         { 2025, 2025 },
         { 2026, 2026 },
         { 2027, 2026 },
@@ -42,7 +44,7 @@ public class TaxSystemPresetsTests
     }
 
     [Fact]
-    public void The_years_come_oldest_first() => TaxSystemPresets.Years(Country.Netherlands).ShouldBe([2025, 2026]);
+    public void The_years_come_oldest_first() => TaxSystemPresets.Years(Country.Netherlands).ShouldBe([.. Enumerable.Range(2001, 26)]);
 
     [Fact]
     public void An_undefined_country_is_rejected()
@@ -66,8 +68,8 @@ public class TaxSystemPresetsTests
     [Fact]
     public void A_year_before_the_oldest_version_is_rejected()
     {
-        Should.Throw<ArgumentOutOfRangeException>(() => TaxSystemPresets.For(Country.Netherlands, 2024));
-        Should.Throw<ArgumentOutOfRangeException>(() => TaxSystemPresets.Version(Country.Netherlands, 2024));
+        Should.Throw<ArgumentOutOfRangeException>(() => TaxSystemPresets.For(Country.Netherlands, 2000));
+        Should.Throw<ArgumentOutOfRangeException>(() => TaxSystemPresets.Version(Country.Netherlands, 2000));
     }
 
     [Fact]
@@ -109,6 +111,30 @@ public class TaxSystemPresetsTests
         version.Notes.ShouldNotBeEmpty();
         version.Notes.Concat(version.LeftOut).ShouldAllBe(note => !string.IsNullOrWhiteSpace(note.En));
         version.KnownOn.Year.ShouldBeGreaterThanOrEqualTo(year);
+    }
+
+    // A plan taxes a household's holdings together, every year from the version's own to well after its last decided rule.
+    [Theory]
+    [MemberData(nameof(EveryVersion))]
+    public void Every_version_can_tax_a_households_holdings_together(Country country, int year)
+    {
+        var system = TaxSystemPresets.For(country, year);
+        var items = new CapitalTaxItems
+        {
+            Holdings =
+            [
+                new(AssetClass.Savings, new CapitalTaxYear { OpeningBalance = 100_000m, Return = 2_000m }),
+                new(AssetClass.Investments, new CapitalTaxYear { OpeningBalance = 200_000m, Return = 10_000m }),
+                new(AssetClass.RealEstate, new CapitalTaxYear { OpeningBalance = 300_000m, Return = 12_000m }),
+            ],
+            Debts = 50_000m,
+            DebtInterest = 2_000m,
+        };
+
+        for (var taxYear = year; taxYear <= Math.Max(year, 2026) + 10; taxYear++)
+        {
+            Should.NotThrow(() => system.CapitalTaxOn(taxYear, items), $"{country} {year}, in {taxYear}");
+        }
     }
 
     [Theory]
