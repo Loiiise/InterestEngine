@@ -2,8 +2,9 @@
 
 Ready-made tax systems (presets): a JSON file per country, with a version for every year whose figures were published.
 `TaxSystemPresets.For(Country.Netherlands, 2026)` gives the `TaxSystem` the engines take, so an engine never needs to
-know where its rules came from. For now the files hold the Netherlands, with the figures of 2025 and 2026; the other
-countries that use the euro, and the tax the European Union levies on its own staff, follow.
+know where its rules came from. The files hold Belgium, France, Germany, Luxembourg and the Netherlands, each with a
+version for every year from 1999, or from the first year its complete figures go back to; the other countries that use
+the euro, and the tax the European Union levies on its own staff, follow (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
 code. The Runner uses it for its defaults and for the rules a page can pick.
@@ -34,11 +35,11 @@ prices twice. A year in which nothing changed needs no version of its own.
 
 `For(country, year)` finds the newest version from that year or before it:
 
-| Asked for | Gets, with versions of 2025 and 2026 |
+| Asked for | Gets, with the Dutch versions of 2001 to 2026 |
 |---|---|
-| 2025 | the version of 2025 |
+| 2001, 2015, 2025 | the version of that year |
 | 2026, 2030, 2100 | the version of 2026: the newest, whose rules already hold what's decided for later years |
-| 2024 | `ArgumentOutOfRangeException`: there are no figures that early, and later ones would mislead |
+| 2000 | `ArgumentOutOfRangeException`: there are no figures that early, and later ones would mislead |
 
 A country without figures gives an `ArgumentException`, and an undefined `Country` an `ArgumentOutOfRangeException`.
 Amounts from before a country used the euro are converted at its fixed conversion rate, which is exact.
@@ -85,7 +86,8 @@ of time in WebAssembly, where reflection is out. Every version is built into a `
   Dutch where there's a Dutch text (`LocalizedText.In(language)` gives the English otherwise). Every version names its
   sources.
 - **The tests read every file**: each version loads, passes the engines' own validation, has a date, sources and
-  English notes, and builds the same rules from its plain values as `For` gives.
+  English notes, builds the same rules from its plain values as `For` gives, and can tax a household's holdings in a
+  plan. Every version from 2000 to 2025 is also compared with OECD's own calculation (see [Coverage](#coverage)).
 
 ## The rules as plain values: `TaxSystemData`
 
@@ -130,6 +132,13 @@ the same system twice, such as a plan with a fiscal partner, should build it onc
 
 ## The Dutch versions
 
+The versions of 2001 to 2024 have the shape of the box system of their year: box 1 with the national insurance premiums
+in its brackets, its own rates from the state pension age and the heffingskortingen of that year; the WW premium
+employees paid until 2008; the own home with the imputed rent and, until 2018, the full deduction of the excess (*Wet
+Hillen*), and the deduction cap from 2014; box 3 at a deemed return of 4 % taxed at 30 % until 2016, a deemed return
+rising with the capital from 2017, and the savings, other assets and debts of the bridging law in 2023 and 2024; and the
+jaarruimte of each year. The two newest versions:
+
 | | 2025 (known on 1 January 2025) | 2026 (known on 20 November 2026) |
 |---|---|---|
 | Box 1 | 35.82 % to €38,441, 37.48 % to €76,817, 49.50 % above; algemene heffingskorting (€3,068) and arbeidskorting. From the state pension age 17.92 % in the first bracket, with its own general credit and the ouderenkorting. | 35.75 % to €38,883, 37.56 % to €78,426, 49.50 % above; algemene heffingskorting (€3,115) and arbeidskorting. From the state pension age 17.85 % in the first bracket, with its own general credit and the ouderenkorting. |
@@ -155,12 +164,62 @@ Left out of both:
 Every amount is read in money of the calculation's first year, so for a calculation that starts before 2029, the
 amounts of the 2029 rules come out slightly high.
 
+## Coverage
+
+Every country goes back to 1999, the start of the euro, or to the first year its complete figures can be established
+from reliable sources, with a version for every year to 2026. The figures of earlier years are indicative: they show
+the taxes of their time, without being exact to the cent. A version holds every part of the rules for its year; where
+the own home, a capital tax or the pension deduction of an earlier year couldn't be sourced and wasn't known to have
+changed, it carries over from the next year, as the notes say.
+
+| Country | Years | Why it starts there | Against OECD |
+|---|---|---|---|
+| Belgium | 1999–2026 | the start of the euro | to the euro, 2000–2025 |
+| France | 1999–2026 | the start of the euro | within €2, except 2001 |
+| Germany | 2000–2026 | before 2009 every health fund set its own rate, and no reliable average exists before 2000 | within €3 |
+| Luxembourg | 1999–2026 | the start of the euro | within 0.05 % in 22 of 26 years; 2011 and 2023 are known gaps |
+| Netherlands | 2001–2026 | before 2001, under the Wet IB 1964, not every part could be sourced | to the euro 2006–2025; 2001–2005 at the lowest wage and 2004 are known gaps |
+
+**The comparison with OECD.** OECD Taxing Wages calculates the income tax and employee contributions of a single person
+without children at 67, 100 and 167 % of the average wage, every year since 2000, independently of these files. The
+tests take each version of those years, apply its income tax to OECD's wage, and want OECD's total within half a percent
+of the wage. The table (`TestSupport/TaxingWages.csv`) also holds what depends on the person or the employer rather than
+on the tax system: the occupational pension contribution of OECD's Dutch worker (from 2006), the Dutch employer's refund
+of the Zvw contribution (2006–2012), the German inflation bonus (2023–2024) and energy allowance (2022). The rest is a
+known gap, listed with its reason in `TestSupport/KnownGaps.cs`: where OECD departs from the law or counts what the
+format can't hold.
+
+- **France 2001**: OECD leaves out the 5 % cut of the 2001 tax, voted afterwards in August 2002.
+- **Luxembourg 2011** (and, within the margin, 2015–2016): OECD charges the crisis contribution (the IEBT) on the whole
+  wage, where the law exempts the minimum wage. **2023**: OECD counts one month of the crédit d'impôt conjoncture, which
+  the law grants for every month.
+- **The Netherlands 2001–2005**, at the lowest wage: OECD counts the ziekenfonds premium of employees below its wage
+  limit, and a contribution can't stop above an income, so the versions leave health premiums out, as from 2006 on.
+  **2004**: OECD charges the premiums up to the ceiling of 2005.
+
+**What each country approximates**, as its notes say:
+
+- **Belgium:** a single taxpayer in Brussels, with OECD's average municipal surcharge; 1999 indexed between 1998 and
+  2000; the own home before 2005 as deductible interest without a taxed cadastral income; pension savings, a tax credit,
+  left out; the withholding tax on dividends left out, as the engines can't tell dividends from price gains; real estate
+  untaxed, as its tax follows the cadastral income rather than the value.
+- **France:** one part of the quotient familial; 2026 from the budget bill for 2027 (the law is voted in December); the
+  wealth tax (ISF, IFI) left out; the home-loan credit of 2007–2010 as a capped deduction.
+- **Germany:** the tariff formula of §32a EStG as about 45 brackets a year, within a euro; the solidarity surcharge in
+  the rates; the Riester limit as the pension deduction; no own-home rule, as an owner-occupied home plays no part;
+  rental income and gains on property held ten years untaxed.
+- **Luxembourg:** tax class 1, 1a from the state pension age; interest before 2006 at a flat rate; the pension deduction
+  at the limit under 40 in 2002–2016; amounts not indexed, as the tariff wasn't for long stretches.
+- **The Netherlands:** health premiums left out (the ziekenfonds premium before 2006, the Zvw contribution after); a few
+  figures of 2002 and 2004 estimated; the villataks left out.
+
 ## Left out
 
-- The other countries that use the euro, and the tax on the EU's own staff: their files come next, as far back as
-  complete figures go.
+- The other countries that use the euro (Austria, Bulgaria, Croatia, Cyprus, Estonia, Finland, Greece, Ireland, Italy,
+  Latvia, Lithuania, Malta, Portugal, Slovakia, Slovenia, Spain), and the tax on the EU's own staff: their files come
+  next.
 - Countries with a currency of their own: they come with other currencies.
-- Older Dutch versions than 2025.
+- Years before 1999, and the Dutch years before 2001.
 
 ## Where to look in the code
 
@@ -176,6 +235,7 @@ amounts of the 2029 rules come out slightly high.
 | `TaxSystems/PensionDeductionData.cs` | The deduction limit as a formula. |
 | `TaxSystems/Countries/` | The files. |
 
-The tests in `tests/InterestEngine.Data.Tests` check every file and version, the Dutch figures of both years against
+The tests in `tests/InterestEngine.Data.Tests` check every file and version, the Dutch figures of 2025 and 2026 against
 the rules written out in `TestSupport` (`Dutch2025`, and `Dutch2026` shared with the Tax tests), and the version of 2026
-against the old preset (`Preset2026`).
+against the old preset (`Preset2026`). `TaxingWagesTests` checks every country's years (`TestSupport/Coverage.cs`) and
+compares each version with OECD (`TestSupport/TaxingWages.csv` and its loader, `TestSupport/KnownGaps.cs`).

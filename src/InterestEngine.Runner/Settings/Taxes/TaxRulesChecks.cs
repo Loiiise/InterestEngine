@@ -47,15 +47,16 @@ public static class TaxRulesChecks
     }
 
     /// <summary>
-    /// Checks that the rules can tax a household's holdings together, as a plan does: in every year, at most one rule on
-    /// holdings per asset class, and the rules of the classes alike apart from their deemed return, as box 3 has one
-    /// allowance and one tariff.
+    /// Checks that the rules can tax a household's holdings together, as a plan does. Rules on holdings that differ are
+    /// taxes of their own, except in a year with a debt rule: debts count against capital taxed as one, so then there is at
+    /// most one rule per asset class, alike apart from the deemed return, as box 3 has one allowance and one tariff. And
+    /// as a plan keeps one pool of losses carried forward, two taxes that carry losses forward can't apply in one year.
     /// </summary>
     /// <param name="rules">The rules, already checked with <see cref="Check"/>.</param>
     /// <param name="field">The path of the rules in their settings, such as <c>TaxRules</c>.</param>
     /// <returns>
     /// The problems, at the later rule of each pair: <see cref="IssueKind.Overlaps"/> for two rules of one class,
-    /// <see cref="IssueKind.RulesDisagree"/> for rules of two classes that differ.
+    /// <see cref="IssueKind.RulesDisagree"/> for rules of two classes that can't be taxed beside each other.
     /// </returns>
     public static IReadOnlyList<SettingsIssue> CheckJoint(TaxSystemData rules, string field)
     {
@@ -87,14 +88,19 @@ public static class TaxRulesChecks
             {
                 var (firstClass, firstRule, _) = holdings[first];
                 var (secondClass, secondRule, secondPath) = holdings[second];
-                if (!Overlap(firstRule.FromYear, firstRule.UntilYear, secondRule.FromYear, secondRule.UntilYear))
+                if (!Overlap(firstRule.FromYear, firstRule.UntilYear, secondRule.FromYear, secondRule.UntilYear)
+                    || (firstClass != secondClass && AlikeButForTheDeemedReturn(firstRule, secondRule)))
                 {
                     continue;
                 }
 
-                var issue = firstClass == secondClass
-                    ? new SettingsIssue(secondPath, IssueKind.Overlaps)
-                    : AlikeButForTheDeemedReturn(firstRule, secondRule) ? null : new SettingsIssue(secondPath, IssueKind.RulesDisagree);
+                // Two taxes in the same years: a problem where debts count, or when both carry losses forward.
+                var from = Math.Max(firstRule.FromYear ?? int.MinValue, secondRule.FromYear ?? int.MinValue);
+                var until = Math.Min(firstRule.UntilYear ?? int.MaxValue, secondRule.UntilYear ?? int.MaxValue);
+                var debtsCount = (rules.Debts ?? []).Exists(debts => debts is not null && Overlap(debts.FromYear, debts.UntilYear, from, until));
+                var issue = !debtsCount && !(firstRule.CarryForwardLosses && secondRule.CarryForwardLosses)
+                    ? null
+                    : new SettingsIssue(secondPath, firstClass == secondClass ? IssueKind.Overlaps : IssueKind.RulesDisagree);
                 if (issue is not null && !issues.Contains(issue))
                 {
                     issues.Add(issue);

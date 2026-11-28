@@ -91,20 +91,24 @@ public static class TaxText
             return L["none"];
         }
 
-        var parts = new List<string> { L["{0} brackets, {1}", first.Brackets?.Count ?? 0, Rates(L, first.Brackets)] };
+        var brackets = first.Brackets?.Count ?? 0;
+        var parts = new List<string>
+        {
+            brackets == 1 ? L["1 bracket, {0}", Rates(L, first.Brackets)] : L["{0} brackets, {1}", brackets, Rates(L, first.Brackets)],
+        };
         if (first.Credits is { Count: > 0 } credits)
         {
-            parts.Add(L["{0} credits", credits.Count]);
+            parts.Add(credits.Count == 1 ? L["1 credit"] : L["{0} credits", credits.Count]);
         }
 
         if (first.Contributions is { Count: > 0 } contributions)
         {
-            parts.Add(L["{0} contributions", contributions.Count]);
+            parts.Add(contributions.Count == 1 ? L["1 contribution"] : L["{0} contributions", contributions.Count]);
         }
 
         if (first.IncomeDeductions is { Count: > 0 } deductions)
         {
-            parts.Add(L["{0} deductions", deductions.Count]);
+            parts.Add(deductions.Count == 1 ? L["1 deduction"] : L["{0} deductions", deductions.Count]);
         }
 
         if (rules.Count > 1)

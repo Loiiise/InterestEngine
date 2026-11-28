@@ -297,7 +297,9 @@ fiscal partners adds the partner's calculation (see Fiscal partners below).
   What that changes in the tax on the own income alone (the settlement) is paid from cash, or refunded into it.
   Mortgages of other homes aren't deductible.
 - **Taxes on capital (box 3).** One calculation a year for the household (`TaxSystem.CapitalTaxOn`, see
-  [tax.md](tax.md)), with one allowance and one tariff, paid from cash. It is reported in `PlanPeriodResult.CapitalTax`.
+  [tax.md](tax.md)), paid from cash: each rule over the asset classes it covers, and rules alike across the classes as
+  one tax with one allowance and one tariff, as box 3 is. It is reported in `PlanPeriodResult.CapitalTax`, with what the
+  tariffs applied to and the taxes added up.
   - **Holdings.** Every pot and cash with an asset class, and every home that isn't the own home, from the first
     1 January it is owned. Each counts with what it held on 1 January and its return of the year: its interest, or for a
     home its change in value. Money the plan moves in and out isn't a return. Cash calculates December after the taxes,
@@ -434,8 +436,9 @@ Beyond each account's own options:
 - **Rules.** A `Save` with `PaidFrom` has an amount or a target.
 - **Taxes.**
   - The taxation is valid.
-  - Its rules on holdings that apply in the same year agree across the asset classes, as box 3 shares one allowance and
-    one tariff: one per class, differing only in their deemed return. Rules on realized gains aren't checked.
+  - In a year with a debt rule, its rules on holdings agree across the asset classes, as debts count against capital
+    taxed as one: one per class, differing only in their deemed return. In any year, at most one tax that carries losses
+    forward, as the household keeps one pool of losses. Rules on realized gains aren't checked.
   - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit.
   - Asset classes are defined values (checked only in a taxed plan).
   - A fiscal partner needs a taxation, is a valid taxation, and has the same system and start year; two systems are

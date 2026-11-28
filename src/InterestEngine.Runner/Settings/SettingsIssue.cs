@@ -88,8 +88,9 @@ public enum IssueKind
     NotUsedByBase,
 
     /// <summary>
-    /// The rules on holdings of two asset classes differ in more than their deemed return in a year they both apply in,
-    /// while a plan taxes a household's holdings together, with one allowance and one tariff.
+    /// A plan can't tax two rules on holdings of different asset classes beside each other: they differ in more than
+    /// their deemed return in a year debts count in, where the holdings are taxed as one, or both carry losses forward,
+    /// where a plan keeps one pool of losses.
     /// </summary>
     RulesDisagree,
 }

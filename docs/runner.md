@@ -275,9 +275,10 @@ the same settings:
   it saves into (`PaysFromItself`);
 - an item with a real target rises with prices (`MustFollowInflation`);
 - what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them;
-- the tax rules can tax the household's holdings together, as the plan's box 3 does: in every year at most one rule on
-  holdings per asset class (`Overlaps`), and the rules of the classes alike but for their deemed return
-  (`RulesDisagree`), reported at the later rule of a pair.
+- the tax rules can tax the household's holdings, as the plan does: in a year with a debt rule at most one rule on
+  holdings per asset class (`Overlaps`) and the rules of the classes alike but for their deemed return
+  (`RulesDisagree`), as debts count against capital taxed as one; and in any year at most one tax that carries losses
+  forward. Reported at the later rule of a pair.
 
 ### Editing
 

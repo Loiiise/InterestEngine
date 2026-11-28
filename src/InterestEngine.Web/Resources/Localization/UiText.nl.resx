@@ -2146,8 +2146,8 @@
   <data name="A plan month takes as long as several periods of a calculator, so a plan tries fewer." xml:space="preserve">
     <value>Een maand van een plan kost zoveel tijd als meerdere perioden van een rekenmodule, dus een plan probeert er minder.</value>
   </data>
-  <data name="A plan taxes all its savings and investments together, so these rules may only differ from the others in their deemed return." xml:space="preserve">
-    <value>Een plan belast al zijn spaargeld en beleggingen samen, dus deze regels mogen alleen in hun forfaitaire rendement van de andere verschillen.</value>
+  <data name="A plan can't tax this beside another rule of the same years: where debts count, the rules may only differ in their deemed return, and only one tax may carry losses forward." xml:space="preserve">
+    <value>Een plan kan dit niet naast een andere regel van dezelfde jaren belasten: waar schulden meetellen, mogen de regels alleen in hun forfaitaire rendement verschillen, en mag maar één belasting verliezen verrekenen.</value>
   </data>
   <data name="A plan&#x27;s moments are calendar years, so a later start can come after one of them; the plan then says so." xml:space="preserve">
     <value>De momenten van een plan zijn kalenderjaren, dus een later startjaar kan na een ervan vallen; het plan zegt dat dan.</value>
@@ -2679,5 +2679,17 @@
   </data>
   <data name="Fixed amount" xml:space="preserve">
     <value>Vast bedrag</value>
+  </data>
+  <data name="1 bracket, {0}" xml:space="preserve">
+    <value>1 schijf, {0}</value>
+  </data>
+  <data name="1 credit" xml:space="preserve">
+    <value>1 heffingskorting</value>
+  </data>
+  <data name="1 contribution" xml:space="preserve">
+    <value>1 premie</value>
+  </data>
+  <data name="1 deduction" xml:space="preserve">
+    <value>1 aftrekpost</value>
   </data>
 </root>

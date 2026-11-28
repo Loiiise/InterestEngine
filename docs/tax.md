@@ -4,8 +4,8 @@ Tax rules and tax calculations:
 - an income tax (box 1) with brackets and credits, and the social contributions and deductions that follow from the own
   income, where a country has them;
 - the own home (imputed rent, interest deduction, Wet Hillen, the deduction cap);
-- taxes on capital (box 3, or box 2 if you build it), on one pot or on a household's holdings together, lowered by its
-  debts;
+- taxes on capital (box 3, or box 2 if you build it), on one pot or on a household's holdings, each tax over the kinds
+  of capital it covers, lowered by its debts where they count;
 - the deductible part of a pension contribution.
 
 The ready-made systems, the Dutch one among them, are presets in `InterestEngine.Data` (see [data.md](data.md)). The
@@ -28,7 +28,7 @@ already decided.
 | `PensionDeductionLimit` | `Func<DeductionLimitContext, decimal>?`, the *jaarruimte* formula, in money of year 1; `null` makes every contribution deductible. |
 | `AmountsIndexation` | How every amount of the rules grows from year to year (inflation unless set); rates stay as they are. |
 | `IncomeTaxIn(year, atStatePensionAge)`, `OwnHomeIn(year)`, `CapitalTaxes(assetClass)`, `DebtsIn(year)` | Look up the rules that apply. |
-| `CapitalTaxOn(year, items, index)` | The taxes on a household's holdings together, minus its debts (see Box 3 below). |
+| `CapitalTaxOn(year, items, index)` | The taxes on a household's holdings: each rule over the classes it covers, rules alike across the classes as one tax, minus its debts (see below). |
 | `Validate(paramName)` | Checks every rule. |
 
 A ready-made system comes from `TaxSystemPresets.For(Country.Netherlands, 2026)` (see [data.md](data.md)). Change it with
@@ -160,10 +160,17 @@ position, and it is carried in the engine's results. Over a pot's life it goes:
 
 ### A household's holdings together: `CapitalTaxOn`
 
-Box 3 counts a taxpayer's capital as one, with one allowance and one tariff, and lowers it by the debts.
-`TaxSystem.CapitalTaxOn(year, items, index)` does that for the taxes on holdings (`Wealth`, `DeemedReturn`,
-`ActualReturn`) and returns a `CapitalTaxResult`. The taxes on realized gains stay with each pot. The plan uses it once a
-year for the household.
+`TaxSystem.CapitalTaxOn(year, items, index)` taxes what a household's holdings hold in a year, for the taxes on holdings
+(`Wealth`, `DeemedReturn`, `ActualReturn`), and returns a `CapitalTaxResult`. The taxes on realized gains stay with each
+pot. The plan uses it once a year for the household.
+
+Every rule on holdings that applies in the year taxes the holdings of the classes that have it, with its own allowance
+and tariff. Rules of different classes that are alike apart from their deemed return are one tax over those classes
+together: box 3 counts a taxpayer's capital as one, with one allowance and one tariff, and lowers it by the debts. Other
+rules are taxes of their own, because most countries tax their kinds of capital apart: Belgium, for instance, charges 15
+% on the interest of savings above an allowance, and a tax on the value of a securities account above a million. The
+rules are taken by class and then in list order, and a rule joins the first tax it is alike with that has no rule of its
+class yet, so a class with two rules pays two taxes. What the tariffs applied to and the taxes add up.
 
 **`CapitalTaxItems`**, in money of the year:
 - `Holdings`: a `CapitalHolding(AssetClass, CapitalTaxYear)` each, with its opening balance and its return of the year,
@@ -172,7 +179,8 @@ year for the household.
 - `DebtInterest`: the interest paid on them during the year;
 - `LossesCarriedForward`: those of earlier years.
 
-With C the opening balances of the holdings, D the debts above the threshold and F the allowance:
+For each tax, with C the opening balances of the holdings of its classes, D the debts above the threshold and F the
+allowance:
 
 | Base | Taxes |
 |---|---|
@@ -180,9 +188,12 @@ With C the opening balances of the holdings, D the debts above the threshold and
 | `DeemedReturn` | Each class's deemed return on its opening balances times k = (C − D − F) / (C − D), minus the debts' deemed return on D times k, and nothing when C − D is F or less. With flat rates that is Dutch box 3 since 2023: the deemed return of the holdings minus that of the debts, over C − D, times C − D − F. With counter-evidence, the returns minus the interest on all debts instead when that is lower. |
 | `ActualReturn` | The returns minus the interest on the debts, above F and after the losses carried forward; the part of a loss above the loss threshold is carried forward. |
 
-- **The rules must agree.** The rules on holdings of the asset classes that apply in a year may differ only in their
-  deemed return, with at most one per class; otherwise it throws `InvalidOperationException`. A holding of a class
-  without such a rule that year doesn't count, as real estate under the bill.
+- **Where debts count, the rules must agree.** Debts count against capital taxed as one, so in a year with a debt rule
+  the rules on holdings may differ only in their deemed return, with at most one per class; otherwise it throws
+  `InvalidOperationException`.
+- **One pool of losses.** A household keeps one amount of losses carried forward, so at most one tax in a year may carry
+  losses forward, or it throws `InvalidOperationException`. The losses go to that tax, or else to the first one.
+- A holding of a class without a rule on holdings that year doesn't count, as real estate under the bill.
 - **One holding without debts** is taxed exactly as `CapitalTax.Calculate` taxes it.
 - **Without holdings** the interest on debts is still a loss under the actual return.
 
@@ -196,7 +207,7 @@ on its own through a `CapitalTaxPosition` has no debts to set against it.
 
 ## The Dutch rules
 
-The Dutch system is a preset of `InterestEngine.Data`, with a version for the figures of 2025 and of 2026: see
+The Dutch system is a preset of `InterestEngine.Data`, with a version for every year from 2001 to 2026: see
 [data.md](data.md) for the figures, the changes already decided (the Wet Hillen until 2041, the new box 3 from 2029)
 and what they leave out. Box 2 isn't in it, because no engine calculates a company; build it as a `RealizedGain`
 capital tax.
@@ -227,7 +238,7 @@ income or a holding in another currency yet.
 | `IncomeTax.cs` | The box 1 calculation. |
 | `SocialContribution.cs`, `IncomeDeduction.cs` | The contributions and the deductions that follow from the own income. |
 | `CapitalTax.cs`, `CapitalTaxPosition.cs` | Box 3 on one pot. |
-| `CapitalTaxItems.cs`, `CapitalHolding.cs`, `DebtDeduction.cs` | Box 3 on a household's holdings and debts together; the calculation itself is `TaxSystem.CapitalTaxOn`. |
+| `CapitalTaxItems.cs`, `CapitalHolding.cs`, `DebtDeduction.cs` | A household's holdings and debts for its capital taxes; the calculation itself is `TaxSystem.CapitalTaxOn`. |
 | `Validation.cs` | Shared checks. |
 
 The tests in `tests/InterestEngine.Tax.Tests` have the 2026 figures in `TestSupport/Dutch2026.cs`.

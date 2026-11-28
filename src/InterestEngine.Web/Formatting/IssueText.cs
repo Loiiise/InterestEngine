@@ -40,7 +40,7 @@ public static class IssueText
             IssueKind.MustRise => L["Each bracket starts above the one before it."],
             IssueKind.Overlaps => L["This applies in a year another rule of the same kind does too."],
             IssueKind.NotUsedByBase => L["What this tax taxes doesn't use this."],
-            IssueKind.RulesDisagree => L["A plan taxes all its savings and investments together, so these rules may only differ from the others in their deemed return."],
+            IssueKind.RulesDisagree => L["A plan can't tax this beside another rule of the same years: where debts count, the rules may only differ in their deemed return, and only one tax may carry losses forward."],
             _ => L["Check this setting."],
         };
     }
