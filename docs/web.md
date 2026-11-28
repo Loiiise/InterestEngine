@@ -2,8 +2,8 @@
 
 The website: a static Blazor WebAssembly site that runs every calculation in the visitor's own browser. There's no
 server code, so `dotnet publish` writes plain files that any static host can serve, and nothing anyone types ever
-leaves their device. It has six pages: Home, the four engines (compound interest, mortgage, pension and loan) and the
-plan.
+leaves their device. It has seven pages: Home, the four engines (compound interest, mortgage, pension and loan), the
+plan, and Settings, where everything the others share is set once.
 
 The site holds no financial logic of its own. Everything that can go wrong without a browser lives in
 `InterestEngine.Runner` (see [runner.md](runner.md)): the settings, their checks, the calculations and the reports.
@@ -40,13 +40,16 @@ Every engine page has the same anatomy:
 - **A header** with the engine's icon, one plain sentence on what it's for, and "How does this work?", which folds out
   a few bullets.
 - **The settings**, in two layers. "Your situation" holds the essentials anyone can fill in, with the page's worked
-  example as the defaults. "Advanced settings" are folded away, with a summary line that says what they're set to, so
-  the assumptions are visible without opening them: what the rates vary by, how prices rise, what grows with them,
-  what is taxed and how many random futures, joined with "·" and worded the same on every page (`Summaries`). Opened,
-  they stand in groups under a heading each, named by what the page has to assume: compound interest asks about the
-  ups and downs, prices, taxes and the details; a mortgage about the loan, what happens after the fixed period, the
-  home and prices; a pension about when you retire. A rate is asked as an expected rate in the essentials, and how
-  much it varies under Advanced; together they make the engine's range (a `RateSetting`).
+  example as the defaults. Under them, **the shared line** says what the page takes from the Settings page: how prices
+  rise, the tax rules when the page pays taxes, the start year and the random futures, with a link there. When a
+  setting there has a problem, the line says so instead, as the page can't calculate until it's fixed there.
+  "Advanced settings" are folded away, with a summary line that says what they're set to, so the assumptions are
+  visible without opening them: what the rates vary by, what grows with prices and what is taxed, joined with "·" and
+  worded the same on every page (`Summaries`). Opened, they stand in groups under a heading each, named by what the
+  page has to assume: compound interest asks about the ups and downs, what you add, taxes and the details; a mortgage
+  about the loan, what happens after the fixed period, the home and taxes; a pension about when you retire. A rate is
+  asked as an expected rate in the essentials, and how much it varies under Advanced; together they make the engine's
+  range (a `RateSetting`).
 - **The results**, which only appear after Calculate. Their header stays in view and holds the button, the time
   estimate and the progress. After a calculation, changing a setting doesn't recalculate: the results dim, a line says
   they belong to the previous settings, and the button says Recalculate.
@@ -62,21 +65,55 @@ year. A plan starts in today's money, since over forty years nominal amounts say
 
 **Random futures are optional.** With a range, a page shows three cases unless asked for more: the *expected* case,
 with every rate in the middle of its range, between the *worst* and the *best case*, with every rate at its edge every
-single year. That's quick on any device. "Try random futures" under Advanced turns on the random runs, with a few
-lines on what they add; so does "Turn on random futures" in the note under a chart without them, which says how rarely
-the edges are reached. With random futures the results speak of what's *most likely*, and of the likely and the wide
-range across the futures. The pages word and draw the three kinds alike (`Spread`, `SpreadText`): one outcome with fixed
-rates, the cases, or the futures.
+single year. That's quick on any device. "Try random futures" on the Settings page turns on the random runs, for
+every page and the plan, with a few lines on what they add; so does "Turn on random futures" in the note under a chart
+without them, which says how rarely the edges are reached, and which turns them on on the Settings page too. With
+random futures the results speak of what's *most likely*, and of the likely and the wide range across the futures. The
+pages word and draw the three kinds alike (`Spread`, `SpreadText`): one outcome with fixed rates, the cases, or the
+futures.
 
 **The plan builder** edits a `PlanSettings` in sections: the basics, the household and its taxes, income and spending,
 accounts, homes, milestones (in order), and where the money goes (the rules, in order, and the withdrawals). The basics
-carry the same "Advanced settings" fold as an engine page, with prices, the plan's currency, the random futures and
-their seed behind its summary line. Each item is a one-line summary that opens into its editor, with its essentials
-first and the rest under "More options". Pickers only offer what's valid: a rule saves into a pot, a "not before" offers
-only earlier milestones. Removing an item that others use asks first and lists them (`PlanSettings.UsesOf`), and then
+carry the same shared line as an engine page: prices, the tax rules, the start year, the currency and the random
+futures come from the Settings page, so a plan assumes what the calculators do. Each item is a one-line summary that
+opens into its editor, with its essentials first and the rest under "More options". Pickers only offer what's valid: a
+rule saves into a pot, a "not before" offers only earlier milestones. Removing an item that others use asks first and lists them (`PlanSettings.UsesOf`), and then
 takes out what can't stay without it (`PlanSettings.Remove`). The rail beside the builder holds Calculate with its
 estimate first, so it's always in reach, then the checks, then the plan written out in words, generated from the
-settings so you can check it says what you meant. The Results tab stays empty until you calculate.
+settings so you can check it says what you meant, the tax rules it uses included. The Results tab stays empty until
+you calculate.
+
+## The Settings page
+
+What every calculation shares is set here once, so the calculators and the plan all assume the same prices, start year
+and tax rules, and a tax rule changed here reaches every page. It edits the Runner's `GeneralSettings` (see
+[runner.md](runner.md)), and every page takes a copy of them when it opens (`ApplyTo`), which keeps each page's own
+settings a whole description of its calculation. The menu has Settings below Plan, as it applies to the plan too.
+
+**Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the random futures,
+with the number a plan tries, and the details: the start year and the currency. "Reset to defaults" puts this card back
+and leaves the tax rules as they are, as those have a way back of their own that asks first.
+
+**Tax rules.** The second card starts with the newest Dutch figures.
+
+- **The picker** offers the countries with figures, your presets, and blank rules to fill in from scratch. For a
+  country, "Figures of" picks a year, or the newest, which moves on as newer figures reach the site.
+- **A status line** under it says where the rules come from: for a country, the date its figures were known on, with
+  what they hold and leave out and their sources folded away; for a preset of one's own, what it was made from and when
+  it was saved, with Rename and Delete; for blank rules, that nothing is taxed until rules are added.
+- **Every value can be changed**, and the calculators use the change at once. The status line then says the rules were
+  changed, and offers to save them as a preset of one's own under a name, to save over the preset of one's own they
+  came from, or to undo them. Picking other rules asks before it replaces changes, and deleting a preset of one's own
+  keeps its rules in use, as changes of what it was made from, so nothing is lost by accident.
+- **The rules editor** shows every rule, folded by kind with a summary line as the advanced settings are: the income tax
+  (box 1) with its brackets, tax credits (*heffingskortingen*), social contributions and deductions; the income tax
+  from the state pension age; the own home; the taxes on capital (box 3) per kind of asset; how debts lower them; the
+  pension deduction limit (*jaarruimte*); and how the amounts grow. A rule holds for the years it names, always when it
+  names none, so "Rules for other years" adds the rules of a later span. Every value shows its own problem, by the same
+  paths as the Runner's checks (`TaxRulesChecks`).
+
+A page that has its taxes switched off doesn't mention them in its shared line, but it still takes the rules, so
+switching its taxes on uses them.
 
 ## How a calculation runs
 
@@ -108,10 +145,16 @@ suggests running it on your own computer. It is only as good as what it knows of
 ## Remembering
 
 Every page remembers its settings in the browser's own storage (`localStorage`), as the versioned JSON of `RunnerJson`,
-random futures on or off included, and "Reset to example" puts the example back. Results are never remembered: a
-returning visitor finds their numbers filled in and the page waiting for Calculate. Settings that can't be read, such as
-JSON written by a later version, give the example. The language, the theme and the device factor are remembered the same
-way. A browser may refuse storage, in a private window for example; the site then works on and simply doesn't remember.
+and "Reset to example" puts the example back, with the shared settings taken over again. Results are never remembered:
+a returning visitor finds their numbers filled in and the page waiting for Calculate. Settings that can't be read, such
+as JSON written by a later version, give the example. The language, the theme and the device factor are remembered the
+same way. A browser may refuse storage, in a private window for example; the site then works on and simply doesn't
+remember.
+
+The shared settings are remembered under `interestengine.settings.general`, and the presets of one's own under
+`interestengine.taxpresets` (`SharedSettings`). The countries' figures are never stored: they always come from the site
+itself, so when it starts, rules that weren't changed are brought in line with the preset they came from
+(`TaxPresetCatalog.Refresh`), and a correction or a newer year reaches every visitor. Changed rules stay as they are.
 
 ## Languages
 
@@ -160,8 +203,10 @@ around the expected line. A legend is there whenever a chart has two series or m
 - An account's own engine table in the plan's results: the table shows each account's balance, not its engine's
   figures.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
-- Import and export of settings: the JSON is ready, the buttons aren't.
-- Historical data, other currencies and tax rules of one's own: they wait for the engines and the Runner.
+- Import and export of settings and of presets of one's own: the JSON is ready, the buttons aren't.
+- The other countries' figures: the picker offers every country with a file in `InterestEngine.Data`, so they appear
+  as their files come.
+- Historical data and other currencies: they wait for the engines and the Runner.
 
 ## Where to look in the code
 
@@ -170,14 +215,16 @@ around the expected line. A legend is there whenever a chart has two series or m
 | Location | What's there |
 |---|---|
 | `Program.cs`, `App.razor`, `_Imports.razor` | Startup, routing and the shared usings. |
-| `Layout/MainLayout.razor` | The menu (with the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
+| `Layout/MainLayout.razor` | The menu (with Settings below Plan, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
 | `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page. |
-| `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced). |
+| `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
+| `Pages/SettingsPage.razor` | The Settings page: the shared settings, the picker, the status line, saving, renaming and deleting presets. |
+| `Pages/Taxes/` | The rules editor: `TaxRulesEditor` (the folded sections), `IncomeTaxEditor`, `CapitalTaxEditor`, `BracketsEditor` and `YearsFields`, and `TaxText` (the countries' names, where the rules come from, and the summary lines). |
 | `Pages/Plan/` | The plan builder: `PlanPage`, the item and its editors, the moment and pot pickers, `PlanRail`, `PlanWords` (the plan in words), `PlanText` (summaries, item names, "used by") and `PlanResults`. |
-| `Components/` | The page header, the settings card and its groups, the form fields (`Components/Forms`, random futures in `ScenarioFields`), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |
+| `Components/` | The page header, the settings card and its groups, the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |
 | `Formatting/` | `Formats` (amounts, rates, months), `IssueText` (the check messages) and `FieldUnit`. |
 | `Localization/` | The languages, the marker classes of the resource files, and `TextCasing`. |
-| `Browser/` | Storage, the theme, the language, the remembered settings and the device factor (`DeviceSpeed`). |
+| `Browser/` | Storage, the theme, the language, the remembered settings, the shared settings and the presets of one's own (`SharedSettings`), and the device factor (`DeviceSpeed`). |
 | `Resources/Localization/` | `UiText.nl.resx`, `ContentText.resx` and `ContentText.nl.resx`. |
 | `wwwroot/` | `index.html` (theme and language before the runtime starts), `css/app.css`, `js/site.js` and the logos under `img/logo`. |
 

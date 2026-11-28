@@ -29,8 +29,9 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
   (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
   the plan, and the settings they share: the tax rules (presets of one's own included), prices, random futures, the
   start year and the currency, which every page takes a copy of.
-- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
-  problems in the visitor's language, and draw its reports. It depends on Runner only.
+- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
+  Settings page for the ones they share, show their problems in the visitor's language, and draw its reports. It
+  depends on Runner only.
 
 Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.

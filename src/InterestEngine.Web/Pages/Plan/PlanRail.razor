@@ -2,6 +2,7 @@
    the checks and the plan in words. *@
 @implements IDisposable
 @inject IStringLocalizer<UiText> L
+@inject SharedSettings Shared
 
 <aside class="rail">
     <div class="card">
@@ -46,7 +47,7 @@
     </div>
     <div class="card">
         <div class="card-head"><h3>@L["Your plan in words"]</h3></div>
-        <div class="card-body words">@((MarkupString)PlanWords.Of(Plan, L))</div>
+        <div class="card-body words">@((MarkupString)PlanWords.Of(Plan, L, TaxText.Choice(L, Shared.General.TaxChoice, Shared.General.TaxRulesChanged)))</div>
     </div>
     <div class="card">
         <div class="card-head"><h3>@L["Checks"]</h3></div>

@@ -27,7 +27,7 @@ stop. The pages name the files to open when you do need the code.
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; for now the Netherlands, 2025 and 2026. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
 | [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, the settings they share and the tax presets, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
-| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages and the plan builder, how a calculation runs in the browser, remembering, languages, themes and charts. |
+| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder and the Settings page with the tax rules, how a calculation runs in the browser, remembering, languages, themes and charts. |
 
 ## The solution
 
@@ -176,6 +176,7 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 Deploying the website, which comes as a step of its own; one follow-up issue of the plan: selling a home; converting
 money between currencies, or between the money of different years beyond the real values every result already has; and
-the tax systems of other countries than the Netherlands, with tax rules of one's own on the website, which come next.
+the tax systems of other countries than the Netherlands, which come next. Tax rules of one's own can already be made on
+the website's Settings page, from a country's figures or from scratch.
 
 Each page lists what its part leaves out.

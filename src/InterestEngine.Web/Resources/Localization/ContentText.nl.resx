@@ -226,4 +226,16 @@
   <data name="Plan.Empty" xml:space="preserve">
     <value>Bouw je plan op het tabblad &lt;b&gt;Opbouwen&lt;/b&gt; en druk dan op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet wanneer je je mijlpalen haalt, hoe je vermogen zich ontwikkelt, en waar je geld naartoe gaat.</value>
   </data>
+  <data name="Settings.Lead" xml:space="preserve">
+    <value>Wat elke rekenmodule aanneemt: de belastingregels, hoe de prijzen stijgen, het startjaar en de valuta, en of je willekeurige toekomsten probeert. Een wijziging hier geldt voor allemaal, en voor je plan.</value>
+  </data>
+  <data name="Settings.How1" xml:space="preserve">
+    <value>Elke rekenmodule en je plan nemen deze instellingen over als ze openen, dus ze gaan allemaal uit van dezelfde prijzen, hetzelfde startjaar en dezelfde belastingregels.</value>
+  </data>
+  <data name="Settings.How2" xml:space="preserve">
+    <value>De belastingregels beginnen als de nieuwste Nederlandse cijfers. Kies een jaar om met oudere cijfers te rekenen, pas elke waarde aan, en bewaar het resultaat als eigen voorinstelling.</value>
+  </data>
+  <data name="Settings.How3" xml:space="preserve">
+    <value>Je voorinstellingen en instellingen blijven in deze browser; er wordt niets verstuurd. De cijfers van de landen komen altijd van de site zelf, dus ze zijn nooit verouderd.</value>
+  </data>
 </root>

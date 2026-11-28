@@ -328,7 +328,6 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
   account's own figures for the scenarios and the example run only.
 - Paying off a debt faster than its repayment: the engine's `Save` into a pot below zero wouldn't stop at zero. A loan
   or debt taken out during the plan isn't covered either, as no milestone borrows.
-- Presets of one's own on the website itself: the Runner has them, and the Settings page comes next.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be split without changing a
   number.
 - A memory limit. Every recorded value is kept, as a `decimal` nominal and real, for every run. A monthly calculation

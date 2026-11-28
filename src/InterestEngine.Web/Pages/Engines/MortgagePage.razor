@@ -36,6 +36,9 @@
                     </div>
                     <div class="field-hint">@L["Your income is used to work out what you get back on the interest."]</div>
                 </Essentials>
+                <Shared>
+                    <SharedLine Settings="Settings" Issues="Issues" />
+                </Shared>
                 <Advanced>
                     <Group Title="@L["The loan"]">
                         <div class="row2">
@@ -60,31 +63,21 @@
                         {
                             <div class="field-hint">@L["Each part is fixed again at its own agreed rate."]</div>
                         }
-                        <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
                     </Group>
-                    <Group Title="@L["The home and prices"]">
+                    <Group Title="@L["The home"]">
                         <GrowthFields Growth="Settings.HomeValueGrowth" Label="@L["Each year, the home's value"]" Path="HomeValueGrowth" Changed="Changed" />
-                        <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
-                            <RangeBox Rate="Settings.Inflation" Changed="Changed" />
-                        </Field>
                     </Group>
                     <Group Title="@L["Taxes"]">
                         <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@((MarkupString)L["Mortgage interest deduction (<i>hypotheekrenteaftrek</i>)"].Value)</Toggle>
                         @if (Settings.Taxed)
                         {
-                            <div class="row2">
-                                <Field Label="@L["Tax rules"]">
-                                    <div class="ro">@L["Netherlands (2026)"]</div>
-                                </Field>
-                                <Field Label="@L["State pension age from"]" Path="StatePensionYear" Unit="FieldUnit.Year">
-                                    <NumberBox TValue="int?" Value="Settings.StatePensionYear" ValueChanged="v => Settings.StatePensionYear = v" Grouping="false" Placeholder="@L["year, optional"]" />
-                                </Field>
-                            </div>
+                            <Field Label="@L["State pension age from"]" Path="StatePensionYear" Unit="FieldUnit.Year">
+                                <NumberBox TValue="int?" Value="Settings.StatePensionYear" ValueChanged="v => Settings.StatePensionYear = v" Grouping="false" Placeholder="@L["year, optional"]" Class="w-sm" />
+                            </Field>
                             <IncomeList Incomes="Settings.OtherIncomes" Path="OtherIncomes" AddLabel="@L["+ Add another income"]" Changed="Changed" />
                         }
                     </Group>
                     <Group Title="@L["Details"]">
-                        <DetailsFields Settings="Settings" Changed="Changed" />
                         <Field Label="@L["The rate is"]" Path="RateConvention">
                             <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Nominal, L["Nominal (÷ 12), as lenders charge"]), (AnnualRateConvention.Effective, L["Effective a year"])])"
                                        Value="Settings.RateConvention" ValueChanged="v => Settings.RateConvention = v" />
@@ -151,7 +144,6 @@
             ? L["after the fixed period: {0}–{1}", Formats.Percent(followUp.Minimum).TrimEnd('%'), Formats.Percent(followUp.Maximum)]
             : L["the rate stays fixed"],
         Summaries.Growth(L, Settings.HomeValueGrowth, L["the home's value"]),
-        Settings.Taxed ? L["Dutch taxes"] : L["no taxes"],
-        Summaries.Futures(L, Settings),
+        Settings.Taxed ? L["taxed"] : L["no taxes"],
     });
 }

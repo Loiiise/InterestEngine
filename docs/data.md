@@ -89,7 +89,7 @@ of time in WebAssembly, where reflection is out. Every version is built into a `
 
 ## The rules as plain values: `TaxSystemData`
 
-A file holds `TaxSystemData`, and so will a preset of one's own on the website: plain values that can be changed and
+A file holds `TaxSystemData`, and so does a preset of one's own on the website: plain values that can be changed and
 can hold any combination, also one the engines would reject, such as a bracket that doesn't yet start above the one
 before it while it's being typed. A class per kind of rule mirrors the engine's record (`IncomeTaxData`,
 `TaxCreditData`, `SocialContributionData`, `IncomeDeductionData`, `BracketData`, `OwnHomeData`, `CapitalTaxData`,

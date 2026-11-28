@@ -215,7 +215,8 @@ public sealed partial class PlanText(PlanSettings plan, IStringLocalizer<UiText>
             "Scenarios" => L["Futures"],
             "Inflation" => L["Prices"],
             "NetIncomeFromTaxation" => L["Net salary"],
-            "TaxPreset" => L["Taxes"],
+            "TaxRules" => L["Tax rules (Settings)"],
+            "StartYear" => L["Start year (Settings)"],
             _ => L["The basics"],
         };
         var mortgage = MortgagePattern().Match(path);

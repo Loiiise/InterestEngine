@@ -42,9 +42,6 @@
                         <div class="card-head"><h2><Icon Name="basics" />@L["The basics"]</h2></div>
                         <div class="card-body">
                             <div class="editor" style="margin:0;padding:0;border:0">
-                                <Field Label="@L["Start year"]" Path="StartYear" Unit="FieldUnit.Year">
-                                    <NumberBox TValue="int" Value="Settings.StartYear" ValueChanged="v => Settings.StartYear = v" Grouping="false" />
-                                </Field>
                                 <Field Label="@L["How many years"]" Path="Years" Unit="FieldUnit.Years">
                                     <NumberBox TValue="int" Value="Settings.Years" ValueChanged="v => Settings.Years = v" Suffix="@L["years"]" />
                                 </Field>
@@ -53,31 +50,14 @@
                                 </Field>
                             </div>
                         </div>
-                        <details class="adv">
-                            <summary>
-                                <span class="adv-title"><Icon Name="sliders" /><span>@L["Advanced settings"]</span></span>
-                                <span class="adv-sum">@BasicsSummary</span>
-                                <Icon Name="chev" Class="chev" />
-                            </summary>
-                            <div class="adv-body">
-                                <div class="group">
-                                    <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent">
-                                        <RangeBox Rate="Settings.Inflation" Changed="Changed" />
-                                    </Field>
-                                    <Field Label="@L["Plan currency"]" Path="Currency">
-                                        <SelectBox T="Currency" Options="@([(Currency.EUR, "EUR (€)")])" Value="Settings.Currency" ValueChanged="v => Settings.Currency = v" />
-                                    </Field>
-                                    <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
-                                </div>
-                            </div>
-                        </details>
+                        <SharedLine Settings="Settings" Issues="Issues" />
                     </div>
 
                     @* Household and taxes *@
                     <div class="card psec">
                         <div class="card-head">
                             <h2><Icon Name="household" />@L["Household and taxes"]</h2>
-                            <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@L["Dutch taxes (2026 figures)"]</Toggle>
+                            <Toggle Value="Settings.Taxed" ValueChanged="v => Settings.Taxed = v">@L["Taxes"]</Toggle>
                         </div>
                         <div class="pitems">
                             @if (Settings.Taxed)
@@ -137,7 +117,7 @@
                             @if (Settings.NetIncomeFromTaxation)
                             {
                                 <PlanItem Symbol="+" Tint="t-mint" Name="@L["Net salary"]" Pills="@([(L["worked out from your gross income"].Value, true)])"
-                                          Description="@(Settings.Taxed ? L["What your gross income leaves after income tax, a twelfth every month"] : L["This needs the Dutch taxes switched on."])"
+                                          Description="@(Settings.Taxed ? L["What your gross income leaves after income tax, a twelfth every month"] : L["This needs the taxes switched on."])"
                                           OnRemove="() => Settings.NetIncomeFromTaxation = false" />
                             }
                             @for (var index = 0; index < Settings.Incomes.Count; index++)
@@ -389,13 +369,6 @@
 
     private void ToggleMenu(string menu) => _menu = _menu == menu ? null : menu;
 
-    private string BasicsSummary => string.Join(" · ", new string[]
-    {
-        Summaries.Prices(L, Settings.Inflation),
-        Settings.Currency.ToString(),
-        Summaries.Futures(L, Settings),
-        L["seed {0}", Settings.Scenarios.Seed],
-    });
 
     private async Task CalculateFromRail()
     {

@@ -2110,4 +2110,574 @@
   <data name="After {0} years your net worth is about &lt;b&gt;{1}&lt;/b&gt;{2} with the expected rates, and between {3} and {4} from the worst to the best case." xml:space="preserve">
     <value>Na {0} jaar is je vermogen met de verwachte rentes ongeveer &lt;b&gt;{1}&lt;/b&gt;{2}, en van het slechtste tot het beste geval tussen {3} en {4}.</value>
   </data>
+  <data name="+ A limit" xml:space="preserve">
+    <value>+ Een maximum</value>
+  </data>
+  <data name="+ Add a bracket" xml:space="preserve">
+    <value>+ Schijf toevoegen</value>
+  </data>
+  <data name="+ Add a contribution" xml:space="preserve">
+    <value>+ Premie toevoegen</value>
+  </data>
+  <data name="+ Add a credit" xml:space="preserve">
+    <value>+ Heffingskorting toevoegen</value>
+  </data>
+  <data name="+ Add a deduction" xml:space="preserve">
+    <value>+ Aftrekpost toevoegen</value>
+  </data>
+  <data name="+ Add a rule" xml:space="preserve">
+    <value>+ Regel toevoegen</value>
+  </data>
+  <data name="+ Nothing deductible" xml:space="preserve">
+    <value>+ Niets aftrekbaar</value>
+  </data>
+  <data name="+ Rules for other years" xml:space="preserve">
+    <value>+ Regels voor andere jaren</value>
+  </data>
+  <data name="+ Rules from the state pension age" xml:space="preserve">
+    <value>+ Regels vanaf de AOW-leeftijd</value>
+  </data>
+  <data name="A ceiling is a bracket at 0 %." xml:space="preserve">
+    <value>Een maximum is een schijf van 0 %.</value>
+  </data>
+  <data name="A deemed return" xml:space="preserve">
+    <value>Een forfaitair rendement</value>
+  </data>
+  <data name="A plan month takes as long as several periods of a calculator, so a plan tries fewer." xml:space="preserve">
+    <value>Een maand van een plan kost zoveel tijd als meerdere perioden van een rekenmodule, dus een plan probeert er minder.</value>
+  </data>
+  <data name="A plan taxes all its savings and investments together, so these rules may only differ from the others in their deemed return." xml:space="preserve">
+    <value>Een plan belast al zijn spaargeld en beleggingen samen, dus deze regels mogen alleen in hun forfaitaire rendement van de andere verschillen.</value>
+  </data>
+  <data name="A plan&#x27;s moments are calendar years, so a later start can come after one of them; the plan then says so." xml:space="preserve">
+    <value>De momenten van een plan zijn kalenderjaren, dus een later startjaar kan na een ervan vallen; het plan zegt dat dan.</value>
+  </data>
+  <data name="Applies from" xml:space="preserve">
+    <value>Geldt vanaf</value>
+  </data>
+  <data name="At a deemed return of" xml:space="preserve">
+    <value>Tegen een forfaitair rendement van</value>
+  </data>
+  <data name="At an income of 0" xml:space="preserve">
+    <value>Bij een inkomen van 0</value>
+  </data>
+  <data name="At least" xml:space="preserve">
+    <value>Minstens</value>
+  </data>
+  <data name="At most" xml:space="preserve">
+    <value>Hoogstens</value>
+  </data>
+  <data name="Austria" xml:space="preserve">
+    <value>Oostenrijk</value>
+  </data>
+  <data name="Back to the newest Dutch figures" xml:space="preserve">
+    <value>Terug naar de nieuwste Nederlandse cijfers</value>
+  </data>
+  <data name="Based on" xml:space="preserve">
+    <value>Op basis van</value>
+  </data>
+  <data name="Belgium" xml:space="preserve">
+    <value>België</value>
+  </data>
+  <data name="Blank" xml:space="preserve">
+    <value>Leeg</value>
+  </data>
+  <data name="Blank rules: nothing is taxed until you add rules below. Save them as a preset of your own to keep them." xml:space="preserve">
+    <value>Lege regels: er wordt niets belast tot je hieronder regels toevoegt. Bewaar ze als eigen voorinstelling om ze te houden.</value>
+  </data>
+  <data name="Brackets on the taxable income" xml:space="preserve">
+    <value>Schijven over het belastbaar inkomen</value>
+  </data>
+  <data name="Brackets, allowances and credits are in money of a calculation&#x27;s first year, and grow like this after it; the rates stay as they are." xml:space="preserve">
+    <value>Schijven, vrijstellingen en heffingskortingen zijn in geld van het eerste jaar van een berekening en groeien daarna zo; de tarieven blijven gelijk.</value>
+  </data>
+  <data name="Bulgaria" xml:space="preserve">
+    <value>Bulgarije</value>
+  </data>
+  <data name="Carry losses forward" xml:space="preserve">
+    <value>Verliezen voorwaarts verrekenen</value>
+  </data>
+  <data name="Change per euro" xml:space="preserve">
+    <value>Verandering per euro</value>
+  </data>
+  <data name="Countries" xml:space="preserve">
+    <value>Landen</value>
+  </data>
+  <data name="Croatia" xml:space="preserve">
+    <value>Kroatië</value>
+  </data>
+  <data name="Custom" xml:space="preserve">
+    <value>Eigen</value>
+  </data>
+  <data name="Cyprus" xml:space="preserve">
+    <value>Cyprus</value>
+  </data>
+  <data name="Debts count above" xml:space="preserve">
+    <value>Schulden tellen boven</value>
+  </data>
+  <data name="Deducted again (Wet Hillen)" xml:space="preserve">
+    <value>Weer afgetrokken (Wet Hillen)</value>
+  </data>
+  <data name="Deductions save at most" xml:space="preserve">
+    <value>Aftrekposten leveren hoogstens op</value>
+  </data>
+  <data name="Deductions that follow from the own income" xml:space="preserve">
+    <value>Aftrekposten die uit het eigen inkomen volgen</value>
+  </data>
+  <data name="Deemed return" xml:space="preserve">
+    <value>Forfaitair rendement</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Verwijderen</value>
+  </data>
+  <data name="Delete “{0}”? Its rules stay in use, as changes you can save again." xml:space="preserve">
+    <value>“{0}” verwijderen? De regels blijven in gebruik, als wijzigingen die je opnieuw kunt bewaren.</value>
+  </data>
+  <data name="Each bracket starts above the one before it." xml:space="preserve">
+    <value>Elke schijf begint boven de vorige.</value>
+  </data>
+  <data name="Estonia" xml:space="preserve">
+    <value>Estland</value>
+  </data>
+  <data name="European Union institutions" xml:space="preserve">
+    <value>Instellingen van de Europese Unie</value>
+  </data>
+  <data name="Every calculation follows its own path through this range, so what rises with prices does so alike everywhere. A loan takes the middle." xml:space="preserve">
+    <value>Elke berekening volgt haar eigen pad door deze bandbreedte, dus wat met de prijzen meestijgt, doet dat overal op dezelfde manier. Een lening neemt het midden.</value>
+  </data>
+  <data name="Every calculator" xml:space="preserve">
+    <value>Elke rekenmodule</value>
+  </data>
+  <data name="Every contribution is deductible in full." xml:space="preserve">
+    <value>Elke inleg is volledig aftrekbaar.</value>
+  </data>
+  <data name="Figures of" xml:space="preserve">
+    <value>Cijfers van</value>
+  </data>
+  <data name="Finland" xml:space="preserve">
+    <value>Finland</value>
+  </data>
+  <data name="First year" xml:space="preserve">
+    <value>Eerste jaar</value>
+  </data>
+  <data name="For the taxes it counts as" xml:space="preserve">
+    <value>Voor de belasting telt het als</value>
+  </data>
+  <data name="France" xml:space="preserve">
+    <value>Frankrijk</value>
+  </data>
+  <data name="From the state pension age" xml:space="preserve">
+    <value>Vanaf de AOW-leeftijd</value>
+  </data>
+  <data name="Futures to try in a plan" xml:space="preserve">
+    <value>Toekomsten om te proberen in een plan</value>
+  </data>
+  <data name="Germany" xml:space="preserve">
+    <value>Duitsland</value>
+  </data>
+  <data name="Greece" xml:space="preserve">
+    <value>Griekenland</value>
+  </data>
+  <data name="How debts lower the taxes on capital where a household&#x27;s holdings are taxed together, as in a plan." xml:space="preserve">
+    <value>Hoe schulden de belasting op vermogen verlagen waar het vermogen van een huishouden samen wordt belast, zoals in een plan.</value>
+  </data>
+  <data name="How the amounts grow" xml:space="preserve">
+    <value>Hoe de bedragen groeien</value>
+  </data>
+  <data name="Imputed rent (eigenwoningforfait), on the home value" xml:space="preserve">
+    <value>Eigenwoningforfait, over de WOZ-waarde</value>
+  </data>
+  <data name="Income tax" xml:space="preserve">
+    <value>Inkomstenbelasting</value>
+  </data>
+  <data name="Ireland" xml:space="preserve">
+    <value>Ierland</value>
+  </data>
+  <data name="It builds up and phases out with" xml:space="preserve">
+    <value>Bouwt op en af met</value>
+  </data>
+  <data name="It taxes" xml:space="preserve">
+    <value>Belast</value>
+  </data>
+  <data name="Italy" xml:space="preserve">
+    <value>Italië</value>
+  </data>
+  <data name="Keep them" xml:space="preserve">
+    <value>Houden</value>
+  </data>
+  <data name="Kind of asset" xml:space="preserve">
+    <value>Soort bezit</value>
+  </data>
+  <data name="Last year" xml:space="preserve">
+    <value>Laatste jaar</value>
+  </data>
+  <data name="Last year&#x27;s income" xml:space="preserve">
+    <value>Het inkomen van vorig jaar</value>
+  </data>
+  <data name="Latvia" xml:space="preserve">
+    <value>Letland</value>
+  </data>
+  <data name="Left out" xml:space="preserve">
+    <value>Weggelaten</value>
+  </data>
+  <data name="Less, × pension built up elsewhere" xml:space="preserve">
+    <value>Min, × elders opgebouwd pensioen</value>
+  </data>
+  <data name="Lithuania" xml:space="preserve">
+    <value>Litouwen</value>
+  </data>
+  <data name="Lowers the taxable income by" xml:space="preserve">
+    <value>Verlaagt het belastbaar inkomen met</value>
+  </data>
+  <data name="Luxembourg" xml:space="preserve">
+    <value>Luxemburg</value>
+  </data>
+  <data name="Make every contribution deductible" xml:space="preserve">
+    <value>Maak elke inleg aftrekbaar</value>
+  </data>
+  <data name="Malta" xml:space="preserve">
+    <value>Malta</value>
+  </data>
+  <data name="Name of the preset" xml:space="preserve">
+    <value>Naam van de voorinstelling</value>
+  </data>
+  <data name="Name, such as My rules" xml:space="preserve">
+    <value>Naam, zoals Mijn regels</value>
+  </data>
+  <data name="Netherlands" xml:space="preserve">
+    <value>Nederland</value>
+  </data>
+  <data name="New name" xml:space="preserve">
+    <value>Nieuwe naam</value>
+  </data>
+  <data name="Newest ({0})" xml:space="preserve">
+    <value>Nieuwste ({0})</value>
+  </data>
+  <data name="No income tax." xml:space="preserve">
+    <value>Geen inkomstenbelasting.</value>
+  </data>
+  <data name="None, such as a fixed allowance for the costs of work." xml:space="preserve">
+    <value>Geen, zoals een vast bedrag voor de kosten van werk.</value>
+  </data>
+  <data name="None. In the Netherlands the national insurance contributions are part of the brackets." xml:space="preserve">
+    <value>Geen. In Nederland zitten de premies volksverzekeringen in de schijven.</value>
+  </data>
+  <data name="Not counting the first" xml:space="preserve">
+    <value>Zonder de eerste</value>
+  </data>
+  <data name="Of the income up to" xml:space="preserve">
+    <value>Van het inkomen tot</value>
+  </data>
+  <data name="Only the part of a loss above" xml:space="preserve">
+    <value>Alleen het deel van een verlies boven</value>
+  </data>
+  <data name="Own home" xml:space="preserve">
+    <value>Eigen woning</value>
+  </data>
+  <data name="Pay tax on what it holds" xml:space="preserve">
+    <value>Betaal belasting over wat erin zit</value>
+  </data>
+  <data name="Pension deduction limit (jaarruimte)" xml:space="preserve">
+    <value>Jaarruimte</value>
+  </data>
+  <data name="Picking other rules replaces your changes." xml:space="preserve">
+    <value>Andere regels kiezen vervangt je wijzigingen.</value>
+  </data>
+  <data name="Plus a fixed amount" xml:space="preserve">
+    <value>Plus een vast bedrag</value>
+  </data>
+  <data name="Plus, per euro" xml:space="preserve">
+    <value>Plus, per euro</value>
+  </data>
+  <data name="Portugal" xml:space="preserve">
+    <value>Portugal</value>
+  </data>
+  <data name="Random futures" xml:space="preserve">
+    <value>Willekeurige toekomsten</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Tarief</value>
+  </data>
+  <data name="Realized gains" xml:space="preserve">
+    <value>Gerealiseerde winst</value>
+  </data>
+  <data name="Remove these rules" xml:space="preserve">
+    <value>Deze regels verwijderen</value>
+  </data>
+  <data name="Remove this contribution" xml:space="preserve">
+    <value>Deze premie verwijderen</value>
+  </data>
+  <data name="Remove this credit" xml:space="preserve">
+    <value>Deze heffingskorting verwijderen</value>
+  </data>
+  <data name="Remove this deduction" xml:space="preserve">
+    <value>Deze aftrekpost verwijderen</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Hernoemen</value>
+  </data>
+  <data name="Replace them" xml:space="preserve">
+    <value>Vervangen</value>
+  </data>
+  <data name="Reset to defaults" xml:space="preserve">
+    <value>Terug naar de standaard</value>
+  </data>
+  <data name="Rules" xml:space="preserve">
+    <value>Regels</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Bewaren</value>
+  </data>
+  <data name="Save as preset" xml:space="preserve">
+    <value>Bewaar als voorinstelling</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Instellingen</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Deel</value>
+  </data>
+  <data name="Slovakia" xml:space="preserve">
+    <value>Slowakije</value>
+  </data>
+  <data name="Slovenia" xml:space="preserve">
+    <value>Slovenië</value>
+  </data>
+  <data name="Social contributions on the own income" xml:space="preserve">
+    <value>Premies over het eigen inkomen</value>
+  </data>
+  <data name="Sources ({0})" xml:space="preserve">
+    <value>Bronnen ({0})</value>
+  </data>
+  <data name="Spain" xml:space="preserve">
+    <value>Spanje</value>
+  </data>
+  <data name="Start year (Settings)" xml:space="preserve">
+    <value>Startjaar (Instellingen)</value>
+  </data>
+  <data name="Tax credits" xml:space="preserve">
+    <value>Heffingskortingen</value>
+  </data>
+  <data name="Tax rules (Settings)" xml:space="preserve">
+    <value>Belastingregels (Instellingen)</value>
+  </data>
+  <data name="Tax treatment" xml:space="preserve">
+    <value>Belastingbehandeling</value>
+  </data>
+  <data name="Tax-free" xml:space="preserve">
+    <value>Vrijgesteld</value>
+  </data>
+  <data name="Taxes on capital" xml:space="preserve">
+    <value>Belasting op vermogen</value>
+  </data>
+  <data name="Taxes: {0}, one taxpayer." xml:space="preserve">
+    <value>Belastingen: {0}, één belastingplichtige.</value>
+  </data>
+  <data name="Taxes: {0}, two fiscal partners." xml:space="preserve">
+    <value>Belastingen: {0}, twee fiscale partners.</value>
+  </data>
+  <data name="The Settings page has something to fix first." xml:space="preserve">
+    <value>Op de pagina Instellingen moet eerst iets worden verbeterd.</value>
+  </data>
+  <data name="The actual return" xml:space="preserve">
+    <value>Het werkelijke rendement</value>
+  </data>
+  <data name="The actual return instead, when lower (tegenbewijs)" xml:space="preserve">
+    <value>Het werkelijke rendement als dat lager is (tegenbewijs)</value>
+  </data>
+  <data name="The calculators use your changes. Keep them as a preset of your own, or undo them." xml:space="preserve">
+    <value>De rekenmodules gebruiken je wijzigingen. Bewaar ze als eigen voorinstelling, of maak ze ongedaan.</value>
+  </data>
+  <data name="The first bracket starts at 0." xml:space="preserve">
+    <value>De eerste schijf begint bij 0.</value>
+  </data>
+  <data name="The home" xml:space="preserve">
+    <value>De woning</value>
+  </data>
+  <data name="The income tax above applies at every age." xml:space="preserve">
+    <value>De inkomstenbelasting hierboven geldt op elke leeftijd.</value>
+  </data>
+  <data name="The own income alone" xml:space="preserve">
+    <value>Alleen het eigen inkomen</value>
+  </data>
+  <data name="The part that stays untaxed (heffingsvrij vermogen, or heffingsvrij resultaat)." xml:space="preserve">
+    <value>Het deel dat onbelast blijft (heffingsvrij vermogen, of heffingsvrij resultaat).</value>
+  </data>
+  <data name="The schuldendrempel." xml:space="preserve">
+    <value>De schuldendrempel.</value>
+  </data>
+  <data name="The share of the contribution that is deducted before the income tax." xml:space="preserve">
+    <value>Het deel van de premie dat vóór de inkomstenbelasting wordt afgetrokken.</value>
+  </data>
+  <data name="The share of the imputed rent above the deductible interest that is deducted again." xml:space="preserve">
+    <value>Het deel van het eigenwoningforfait boven de aftrekbare rente dat weer wordt afgetrokken.</value>
+  </data>
+  <data name="The taxable income" xml:space="preserve">
+    <value>Het belastbaar inkomen</value>
+  </data>
+  <data name="They stay the same" xml:space="preserve">
+    <value>Ze blijven gelijk</value>
+  </data>
+  <data name="This applies in a year another rule of the same kind does too." xml:space="preserve">
+    <value>Dit geldt in een jaar waarin ook een andere regel van dezelfde soort geldt.</value>
+  </data>
+  <data name="This needs the taxes switched on." xml:space="preserve">
+    <value>Hiervoor moeten de belastingen aan staan.</value>
+  </data>
+  <data name="This year&#x27;s income" xml:space="preserve">
+    <value>Het inkomen van dit jaar</value>
+  </data>
+  <data name="Under the tax rules in Settings, taxed on its own, with its own tax-free allowance." xml:space="preserve">
+    <value>Volgens de belastingregels in Instellingen, apart belast, met een eigen vrijstelling.</value>
+  </data>
+  <data name="Undo changes" xml:space="preserve">
+    <value>Wijzigingen ongedaan maken</value>
+  </data>
+  <data name="Untaxed." xml:space="preserve">
+    <value>Onbelast.</value>
+  </data>
+  <data name="Wealth" xml:space="preserve">
+    <value>Vermogen</value>
+  </data>
+  <data name="Wet Hillen {0}" xml:space="preserve">
+    <value>Wet Hillen {0}</value>
+  </data>
+  <data name="What they hold and leave out ({0})" xml:space="preserve">
+    <value>Wat ze bevatten en weglaten ({0})</value>
+  </data>
+  <data name="What this tax taxes doesn&#x27;t use this." xml:space="preserve">
+    <value>Wat deze belasting belast, gebruikt dit niet.</value>
+  </data>
+  <data name="What you put in" xml:space="preserve">
+    <value>Wat je inlegt</value>
+  </data>
+  <data name="With neither, only their interest lowers an actual return." xml:space="preserve">
+    <value>Zonder beide verlaagt alleen hun rente een werkelijk rendement.</value>
+  </data>
+  <data name="With prices" xml:space="preserve">
+    <value>Met de prijzen</value>
+  </data>
+  <data name="With {0} of income and nothing built up elsewhere, you can deduct {1} a year." xml:space="preserve">
+    <value>Met {0} inkomen en niets elders opgebouwd kun je {1} per jaar aftrekken.</value>
+  </data>
+  <data name="Without own-home rules, the home plays no part in the income tax." xml:space="preserve">
+    <value>Zonder regels voor de eigen woning speelt de woning geen rol in de inkomstenbelasting.</value>
+  </data>
+  <data name="You changed these rules." xml:space="preserve">
+    <value>Je hebt deze regels gewijzigd.</value>
+  </data>
+  <data name="Your own, from scratch" xml:space="preserve">
+    <value>Je eigen, vanaf nul</value>
+  </data>
+  <data name="Your preset, made from scratch · saved {0}" xml:space="preserve">
+    <value>Je eigen voorinstelling, vanaf nul gemaakt · bewaard op {0}</value>
+  </data>
+  <data name="Your preset, made from {0} · saved {1}" xml:space="preserve">
+    <value>Je eigen voorinstelling, gemaakt van {0} · bewaard op {1}</value>
+  </data>
+  <data name="Your presets" xml:space="preserve">
+    <value>Je voorinstellingen</value>
+  </data>
+  <data name="all of it" xml:space="preserve">
+    <value>alles</value>
+  </data>
+  <data name="at most {0}" xml:space="preserve">
+    <value>hoogstens {0}</value>
+  </data>
+  <data name="blank rules" xml:space="preserve">
+    <value>lege regels</value>
+  </data>
+  <data name="debts don&#x27;t count" xml:space="preserve">
+    <value>schulden tellen niet mee</value>
+  </data>
+  <data name="deductions save at most {0}" xml:space="preserve">
+    <value>aftrekposten leveren hoogstens {0} op</value>
+  </data>
+  <data name="every contribution is deductible" xml:space="preserve">
+    <value>elke inleg is aftrekbaar</value>
+  </data>
+  <data name="every year" xml:space="preserve">
+    <value>elk jaar</value>
+  </data>
+  <data name="from {0} {1}" xml:space="preserve">
+    <value>vanaf {0} {1}</value>
+  </data>
+  <data name="imputed rent {0}" xml:space="preserve">
+    <value>eigenwoningforfait {0}</value>
+  </data>
+  <data name="no maximum" xml:space="preserve">
+    <value>geen maximum</value>
+  </data>
+  <data name="none" xml:space="preserve">
+    <value>geen</value>
+  </data>
+  <data name="none: the home plays no part" xml:space="preserve">
+    <value>geen: de woning speelt geen rol</value>
+  </data>
+  <data name="nothing" xml:space="preserve">
+    <value>niets</value>
+  </data>
+  <data name="nothing is deductible" xml:space="preserve">
+    <value>niets is aftrekbaar</value>
+  </data>
+  <data name="taxed" xml:space="preserve">
+    <value>belast</value>
+  </data>
+  <data name="taxes: {0}" xml:space="preserve">
+    <value>belastingen: {0}</value>
+  </data>
+  <data name="the same as before it" xml:space="preserve">
+    <value>hetzelfde als daarvoor</value>
+  </data>
+  <data name="with prices, every year" xml:space="preserve">
+    <value>met de prijzen, elk jaar</value>
+  </data>
+  <data name="{0} a year, plus {1} of the rise in prices" xml:space="preserve">
+    <value>{0} per jaar, plus {1} van de prijsstijging</value>
+  </data>
+  <data name="{0} brackets, {1}" xml:space="preserve">
+    <value>{0} schijven, {1}</value>
+  </data>
+  <data name="{0} contributions" xml:space="preserve">
+    <value>{0} premies</value>
+  </data>
+  <data name="{0} credits" xml:space="preserve">
+    <value>{0} heffingskortingen</value>
+  </data>
+  <data name="{0} deductions" xml:space="preserve">
+    <value>{0} aftrekposten</value>
+  </data>
+  <data name="{0} of the income above {1}" xml:space="preserve">
+    <value>{0} van het inkomen boven {1}</value>
+  </data>
+  <data name="{0} rules over time" xml:space="preserve">
+    <value>{0} regels door de tijd</value>
+  </data>
+  <data name="{0} to {1}" xml:space="preserve">
+    <value>{0} tot {1}</value>
+  </data>
+  <data name="{0}, changed" xml:space="preserve">
+    <value>{0}, gewijzigd</value>
+  </data>
+  <data name="{0}, newest ({1})" xml:space="preserve">
+    <value>{0}, nieuwste ({1})</value>
+  </data>
+  <data name="{0}, {1}" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="{0}: above {1}, at {2}" xml:space="preserve">
+    <value>{0}: boven {1}, tegen {2}</value>
+  </data>
+  <data name="{0}: the figures of {1}, as known on {2}." xml:space="preserve">
+    <value>{0}: de cijfers van {1}, zoals bekend op {2}.</value>
+  </data>
+  <data name="{0}: their interest lowers the return" xml:space="preserve">
+    <value>{0}: hun rente verlaagt het rendement</value>
+  </data>
+  <data name="“{0}”" xml:space="preserve">
+    <value>“{0}”</value>
+  </data>
+  <data name="Fixed amount" xml:space="preserve">
+    <value>Vast bedrag</value>
+  </data>
 </root>

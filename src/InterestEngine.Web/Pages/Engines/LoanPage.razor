@@ -46,6 +46,9 @@
                         </div>
                     </Field>
                 </Essentials>
+                <Shared>
+                    <SharedLine Settings="Settings" Issues="Issues" />
+                </Shared>
                 <Advanced>
                     <Group Title="@L["Payments"]">
                         <div class="row2">
@@ -63,16 +66,6 @@
                                Hint="@(Settings.InterestRate.IsFixed ? L["With 0 the rate stays the same, so there's one outcome and nothing to wait for."] : L["So between {0} and {1} a year.", Formats.Percent(Settings.InterestRate.Minimum), Formats.Percent(Settings.InterestRate.Maximum)])">
                             <NumberBox TValue="decimal" Value="Settings.InterestRate.Variation" ValueChanged="v => Settings.InterestRate.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
                         </Field>
-                        @if (!Settings.InterestRate.IsFixed)
-                        {
-                            <ScenarioFields Scenarios="Settings.Scenarios" Ranged="Settings.HasRanges()" Changed="Changed" />
-                        }
-                    </Group>
-                    <Group Title="@L["Prices and details"]">
-                        <Field Label="@L["Prices rise by"]" Path="Inflation" Unit="FieldUnit.Percent" Help="@L["Only used to show amounts in today's money."]">
-                            <NumberBox TValue="decimal" Value="Settings.Inflation.Expected" ValueChanged="v => Settings.Inflation.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" Class="w-sm" />
-                        </Field>
-                        <DetailsFields Settings="Settings" Changed="Changed" />
                     </Group>
                 </Advanced>
             </SettingsCard>
@@ -137,6 +130,5 @@
         Settings.InterestRate.IsFixed
             ? (Settings.RateConvention == AnnualRateConvention.Effective ? L["the rate is effective (JKP) and stays the same"] : L["the rate is nominal and stays the same"])
             : L["the rate varies ± {0}", Formats.Percent(Settings.InterestRate.Variation)],
-        Summaries.Prices(L, Settings.Inflation),
     });
 }

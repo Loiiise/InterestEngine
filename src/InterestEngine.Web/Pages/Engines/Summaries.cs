@@ -1,6 +1,8 @@
+using System.Globalization;
 using InterestEngine.Runner;
 using InterestEngine.Web.Formatting;
 using InterestEngine.Web.Localization;
+using InterestEngine.Web.Pages.Taxes;
 using Microsoft.Extensions.Localization;
 
 namespace InterestEngine.Web.Pages.Engines;
@@ -26,4 +28,21 @@ public static class Summaries
         !settings.HasRanges() ? L["one outcome"]
         : settings.Scenarios.IncludeRandomRuns ? L["{0} random futures", Formats.Number(settings.Scenarios.Runs)]
         : L["no random futures"];
+
+    /// <summary>
+    /// The line under a page's essentials that names what it takes from the Settings page: "prices rise 1–3% · taxes:
+    /// Netherlands, newest (2026) · from 2026 · no random futures". The taxes show only when the page is taxed.
+    /// </summary>
+    public static string Shared(IStringLocalizer<UiText> L, GeneralSettings general, IEngineSettings settings)
+    {
+        var parts = new List<string> { Prices(L, settings.Inflation) };
+        if (settings.IsTaxed())
+        {
+            parts.Add(L["taxes: {0}", TaxText.Choice(L, general.TaxChoice, general.TaxRulesChanged)]);
+        }
+
+        parts.Add(L["from {0}", settings.StartYear.ToString(CultureInfo.InvariantCulture)]);
+        parts.Add(Futures(L, settings));
+        return string.Join(" · ", parts);
+    }
 }

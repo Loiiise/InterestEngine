@@ -1,0 +1,18 @@
+@* The problem of exactly one setting, such as a rule whose years overlap another's, without the problems of its parts,
+   which their own fields show. *@
+@inject IStringLocalizer<UiText> L
+
+@if (Issues?.All.FirstOrDefault(issue => issue.Field == Path) is { } issue)
+{
+    <div class="field-error" role="alert">@IssueText.Message(L, issue, Unit)</div>
+}
+
+@code {
+    [CascadingParameter] public IssueSet? Issues { get; set; }
+
+    /// <summary>The path of the setting, as the issues name it.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    /// <summary>What the setting holds, so a limit is written the same way.</summary>
+    [Parameter] public FieldUnit Unit { get; set; }
+}

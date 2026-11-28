@@ -14,7 +14,10 @@ namespace InterestEngine.Web.Pages.Plan;
 public static class PlanWords
 {
     /// <summary>The plan in words, as markup.</summary>
-    public static string Of(PlanSettings plan, IStringLocalizer<UiText> L)
+    /// <param name="plan">The plan.</param>
+    /// <param name="L">The texts.</param>
+    /// <param name="taxes">Where the tax rules come from, in a few words, such as "Netherlands, newest (2026)".</param>
+    public static string Of(PlanSettings plan, IStringLocalizer<UiText> L, string taxes)
     {
         var text = new PlanText(plan, L);
         string B(object value) => $"<b>{PlanText.Html(value.ToString() ?? "")}</b>";
@@ -131,7 +134,7 @@ public static class PlanWords
                 : L["Short on cash? {0}, in that order.", string.Join(", ", plan.Withdrawals.Select(id => I(text.NameOf(id))))]).Append(' ');
         }
 
-        closing.Append(!plan.Taxed ? L["No taxes."] : plan.Partner is null ? L["Taxes: Dutch, one taxpayer."] : L["Taxes: Dutch, two fiscal partners."]);
+        closing.Append(!plan.Taxed ? L["No taxes."] : plan.Partner is null ? L["Taxes: {0}, one taxpayer.", taxes] : L["Taxes: {0}, two fiscal partners.", taxes]);
         html.Append("<p>").Append(closing).Append("</p>");
         return html.ToString();
     }

@@ -1,0 +1,95 @@
+@* One tax on capital: its years, what it taxes, the allowance and the tariff, and the settings its base uses. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="rule-card">
+    <div class="rh">
+        <span>@TaxText.Years(L, Rule.FromYear, Rule.UntilYear) <small>@TaxText.Base(L, Rule.Base).ToLowerFirst()</small></span>
+        <button type="button" class="link-button" @onclick="OnRemove">@L["Remove"]</button>
+    </div>
+    <YearsFields FromYear="Rule.FromYear" FromYearChanged="v => Rule.FromYear = v" UntilYear="Rule.UntilYear" UntilYearChanged="v => Rule.UntilYear = v" Path="@Path" Changed="Changed" />
+    <div class="row2">
+        <Field Label="@L["It taxes"]" Path="@($"{Path}.Base")">
+            <SelectBox T="CapitalTaxBase" Options="Bases" Value="Rule.Base" ValueChanged="SetBase" />
+        </Field>
+        <Field Label="@L["Tax-free"]" Path="@($"{Path}.Allowance")" Unit="FieldUnit.Money" Help="@L["The part that stays untaxed (heffingsvrij vermogen, or heffingsvrij resultaat)."]">
+            <NumberBox TValue="decimal" Value="Rule.Allowance" ValueChanged="v => Set(() => Rule.Allowance = v)" Prefix="€" />
+        </Field>
+    </div>
+    @if (Rule.Base == CapitalTaxBase.DeemedReturn)
+    {
+        <div class="sublabel">@L["Deemed return"]</div>
+        <BracketsEditor Brackets="Rule.DeemedReturn" Path="@($"{Path}.DeemedReturn")" RateLabel="@L["Deemed return"]" Changed="Changed" />
+        <Toggle Value="Rule.CounterEvidence" ValueChanged="v => Set(() => Rule.CounterEvidence = v)">@L["The actual return instead, when lower (tegenbewijs)"]</Toggle>
+    }
+    <div class="sublabel">@L["Tax on it"]</div>
+    <BracketsEditor Brackets="Rule.Brackets" Path="@($"{Path}.Brackets")" Changed="Changed" />
+    @if (Rule.Base is CapitalTaxBase.ActualReturn or CapitalTaxBase.RealizedGain)
+    {
+        <Toggle Value="Rule.CarryForwardLosses" ValueChanged="v => Set(() => Rule.CarryForwardLosses = v)">@L["Carry losses forward"]</Toggle>
+        @if (Rule.CarryForwardLosses)
+        {
+            <Field Label="@L["Only the part of a loss above"]" Path="@($"{Path}.LossThreshold")" Unit="FieldUnit.Money">
+                <NumberBox TValue="decimal" Value="Rule.LossThreshold" ValueChanged="v => Set(() => Rule.LossThreshold = v)" Prefix="€" Class="w-sm" />
+            </Field>
+        }
+    }
+    @* Settings the base doesn't use have no field here; their problems show anyway. *@
+    @if (Rule.Base != CapitalTaxBase.DeemedReturn)
+    {
+        <IssueLine Path="@($"{Path}.DeemedReturn")" />
+    }
+    <IssueLine Path="@($"{Path}.CounterEvidence")" />
+    <IssueLine Path="@($"{Path}.CarryForwardLosses")" />
+    @if (!(Rule.CarryForwardLosses && Rule.Base is CapitalTaxBase.ActualReturn or CapitalTaxBase.RealizedGain))
+    {
+        <IssueLine Path="@($"{Path}.LossThreshold")" Unit="FieldUnit.Money" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public CapitalTaxData Rule { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private IReadOnlyList<(CapitalTaxBase, string)> Bases =>
+    [
+        (CapitalTaxBase.Wealth, L["Wealth"]),
+        (CapitalTaxBase.DeemedReturn, L["A deemed return"]),
+        (CapitalTaxBase.ActualReturn, L["The actual return"]),
+        (CapitalTaxBase.RealizedGain, L["Realized gains"]),
+    ];
+
+    // A base keeps only the settings it uses, so the rule stays valid when it changes.
+    private Task SetBase(CapitalTaxBase value) => Set(() =>
+    {
+        Rule.Base = value;
+        if (value == CapitalTaxBase.DeemedReturn)
+        {
+            if (Rule.DeemedReturn.Count == 0)
+            {
+                Rule.DeemedReturn.Add(new BracketData { Rate = 0.04m });
+            }
+        }
+        else
+        {
+            Rule.DeemedReturn.Clear();
+            Rule.CounterEvidence = false;
+        }
+
+        if (value is CapitalTaxBase.Wealth or CapitalTaxBase.DeemedReturn)
+        {
+            Rule.CarryForwardLosses = false;
+            Rule.LossThreshold = 0m;
+        }
+    });
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}
