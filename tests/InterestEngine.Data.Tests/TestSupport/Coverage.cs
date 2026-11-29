@@ -14,6 +14,9 @@ internal static class Coverage
     {
         [Country.Austria] = 2005,
         [Country.Belgium] = 1999,
+        [Country.Bulgaria] = 2026,
+        [Country.Croatia] = 2023,
+        [Country.Cyprus] = 2008,
         [Country.Estonia] = 2011,
         [Country.Finland] = 2000,
         [Country.France] = 1999,
@@ -24,6 +27,7 @@ internal static class Coverage
         [Country.Latvia] = 2014,
         [Country.Lithuania] = 2015,
         [Country.Luxembourg] = 1999,
+        [Country.Malta] = 2008,
         [Country.Netherlands] = 2001,
         [Country.Portugal] = 2000,
         [Country.Slovakia] = 2009,

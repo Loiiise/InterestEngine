@@ -1,0 +1,173 @@
+{
+  "country": "Bulgaria",
+  "versions": [
+    {
+      "year": 2026,
+      "knownOn": "2026-07-31",
+      "sources": [
+        {
+          "title": "PwC Worldwide Tax Summaries, Bulgaria: other taxes (social security rates, 2026 ceilings)",
+          "url": "https://taxsummaries.pwc.com/bulgaria/individual/other-taxes"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries, Bulgaria: income determination (10 % flat tax, exempt income, dividends)",
+          "url": "https://taxsummaries.pwc.com/bulgaria/individual/income-determination"
+        },
+        {
+          "title": "Deloitte Tax Highlights Bulgaria 2026",
+          "url": "https://www.deloitte.com/content/dam/assets-shared/docs/services/tax/2026/dttl-tax-bulgariahighlights-2026.pdf"
+        },
+        {
+          "title": "Eurofast: changes to the social security system as of 1 August 2026 (maximum insurable income EUR 2,300)",
+          "url": "https://eurofast.eu/?p=35517"
+        },
+        {
+          "title": "kik-info: contributions and maximum insurable income from 1 August 2026 (general rates unchanged)",
+          "url": "https://kik-info.com/forum/index.php?topic=38889"
+        },
+        {
+          "title": "Eurofast Bulgaria Tax Card 2026",
+          "url": "https://eurofast.eu/wp-content/uploads/2026/02/Bulgaria-Tax-Card-2026-2.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax is 10 % flat on the wage after the employee social contributions (подоходен данък); there is no personal allowance. A single employee without children, born after 1959.",
+          "nl": "De inkomstenbelasting (подоходен данък) is 10 % vlak over het loon na de werknemersbijdragen; er is geen belastingvrije som. Een alleenstaande werknemer zonder kinderen, geboren na 1959."
+        },
+        {
+          "en": "Employee contributions are 13.78 %: pension incl. second pillar 8.78 %, sickness and maternity 1.4 %, unemployment 0.4 %, health 3.2 %, all deductible, up to the maximum insurable income. That was EUR 2,111.64 a month until 31 July and EUR 2,300 from 1 August 2026 (budget adopted 31 July); the yearly ceiling is 7 x 2,111.64 + 5 x 2,300 = EUR 26,281.48, assuming an even monthly wage.",
+          "nl": "De werknemersbijdragen zijn 13,78 %: pensioen incl. tweede pijler 8,78 %, ziekte en moederschap 1,4 %, werkloosheid 0,4 %, gezondheid 3,2 %, allemaal aftrekbaar, tot het maximaal verzekerbaar inkomen. Dat was EUR 2.111,64 per maand tot 31 juli en EUR 2.300 vanaf 1 augustus 2026 (begroting aangenomen op 31 juli); het jaarplafond is 7 x 2.111,64 + 5 x 2.300 = EUR 26.281,48, bij een gelijkmatig maandloon."
+        },
+        {
+          "en": "From the state pension age pensions are untaxed (art. 13 ЗДДФЛ) and pensioners pay no contributions on them (the state pays their health insurance): the pensioner rule has a rate of 0. Any other income past that age is therefore untaxed in the model too, though wages and rent of pensioners are in fact still taxed.",
+          "nl": "Vanaf de pensioenleeftijd zijn pensioenen onbelast (art. 13 ЗДДФЛ) en betalen gepensioneerden er geen bijdragen over (de staat betaalt hun zorgverzekering): de regel voor gepensioneerden heeft tarief 0. Ander inkomen na die leeftijd is in het model dus ook onbelast, terwijl loon en huur van gepensioneerden in werkelijkheid wel belast zijn."
+        },
+        {
+          "en": "Savings: interest on bank deposits in the EU/EEA is tax free since 1 April 2022, so savings carry no tax. Investments: gains on shares on regulated Bulgarian and EU/EEA markets are exempt; the 5 % tax on dividends is left out, as the engine can't tell dividends from price gains and a 5 % tax on the whole return would overstate it.",
+          "nl": "Sparen: rente op bankdeposito's in de EU/EER is sinds 1 april 2022 belastingvrij, dus sparen kent geen belasting. Beleggingen: winst op aandelen op gereglementeerde Bulgaarse en EU/EER-markten is vrijgesteld; de 5 % belasting op dividend is weggelaten, omdat de engine dividend en koerswinst niet kan scheiden en 5 % over het hele rendement te veel zou zijn."
+        },
+        {
+          "en": "Voluntary pension contributions (supplementary pension funds) are deductible up to 10 % of the taxable income; as the law takes the income after the contributions of 13.78 %, the limit is 8.622 % of the gross income, exact below the contribution ceiling and slightly low above it.",
+          "nl": "Vrijwillige pensioenpremies (aanvullende pensioenfondsen) zijn aftrekbaar tot 10 % van het belastbaar inkomen; omdat de wet het inkomen na de bijdragen van 13,78 % neemt, is de grens 8,622 % van het bruto-inkomen: exact onder het bijdrageplafond, iets te laag erboven."
+        },
+        {
+          "en": "Bulgaria joined the euro on 1 January 2026; amounts set in leva convert at 1.95583.",
+          "nl": "Bulgarije voerde de euro in op 1 januari 2026; bedragen in leva zijn omgerekend tegen 1,95583."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "The own home: the interest relief exists for young families only, so no own-home rule applies; there is no imputed rent. The minimum insurable income (EUR 620.20 for most jobs) isn't modelled, nor are contributions of those born before 1960 (same total), the employer's contributions, the child relief and the municipal property tax.",
+          "nl": "De eigen woning: de renteaftrek bestaat alleen voor jonge gezinnen, dus er is geen eigenwoningregel en geen eigenwoningforfait. Het minimale verzekerbare inkomen (EUR 620,20 voor de meeste banen) is niet gemodelleerd, ook niet de bijdragen van wie voor 1960 is geboren (zelfde totaal), de werkgeversbijdragen, de kinderaftrek en de gemeentelijke onroerendezaakbelasting."
+        },
+        {
+          "en": "Real estate: rent (10 % on 90 % of the rent) and gains on property sold within three years (10 %) are left out; deposit interest outside the EU/EEA (10 %) and the 5 % dividend tax too.",
+          "nl": "Vastgoed: huur (10 % over 90 % van de huur) en winst op woningen die binnen drie jaar worden verkocht (10 %) zijn weggelaten; ook rente op deposito's buiten de EU/EER (10 %) en de 5 % dividendbelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.1
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Pension insurance incl. second pillar (пенсионно осигуряване, ДОО and УПФ)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0878
+                  },
+                  {
+                    "from": 26281.48,
+                    "rate": 0
+                  }
+                ],
+                "deductibleShare": 1.0
+              },
+              {
+                "name": "General sickness and maternity (общо заболяване и майчинство)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.014
+                  },
+                  {
+                    "from": 26281.48,
+                    "rate": 0
+                  }
+                ],
+                "deductibleShare": 1.0
+              },
+              {
+                "name": "Unemployment (безработица)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.004
+                  },
+                  {
+                    "from": 26281.48,
+                    "rate": 0
+                  }
+                ],
+                "deductibleShare": 1.0
+              },
+              {
+                "name": "Health insurance (здравно осигуряване)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.032
+                  },
+                  {
+                    "from": 26281.48,
+                    "rate": 0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": []
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [],
+        "investments": [],
+        "realEstate": [],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.08622,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    }
+  ]
+}

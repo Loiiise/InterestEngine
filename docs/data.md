@@ -2,10 +2,9 @@
 
 Ready-made tax systems (presets): a JSON file per country, with a version for every year whose figures were published.
 `TaxSystemPresets.For(Country.Netherlands, 2026)` gives the `TaxSystem` the engines take, so an engine never needs to
-know where its rules came from. The files hold Austria, Belgium, Estonia, Finland, France, Germany, Greece, Ireland,
-Italy, Latvia, Lithuania, Luxembourg, the Netherlands, Portugal, Slovakia, Slovenia and Spain, each with a version for
-every year from its first euro year, or from the first year its complete figures go back to; Bulgaria, Croatia, Cyprus
-and Malta, and the tax the European Union levies on its own staff, follow (see [Coverage](#coverage)).
+know where its rules came from. The files hold the 21 members of the European Union that use the euro, each with a
+version for every year from its first euro year, or from the first year its complete figures go back to; the tax the
+European Union levies on its own staff follows (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
 code. The Runner uses it for its defaults and for the rules a page can pick.
@@ -178,6 +177,9 @@ changed, it carries over from the next year, as the notes say.
 |---|---|---|---|
 | Austria | 2005–2026 | the tariff and the tax on the 13th and 14th salary of 2000–2004 couldn't be rebuilt from the law | to the euro, at most 0.11 % off |
 | Belgium | 1999–2026 | the start of the euro | to the euro, 2000–2025 |
+| Bulgaria | 2026 | its first euro year | six payroll calculators' examples, to the euro |
+| Croatia | 2023–2026 | its first euro year | two published examples, to the euro |
+| Cyprus | 2008–2026 | its first euro year | seven published examples, within €2 |
 | Estonia | 2011–2026 | its first euro year | to the euro |
 | Finland | 2000–2026 | 1999 wasn't researched; the complete figures start from the 2000 act | within €8, the state minimum tax |
 | France | 1999–2026 | the start of the euro | within €2, except 2001 |
@@ -188,6 +190,7 @@ changed, it carries over from the next year, as the notes say.
 | Latvia | 2014–2026 | its first euro year | to the euro |
 | Lithuania | 2015–2026 | its first euro year | to the euro |
 | Luxembourg | 1999–2026 | the start of the euro | within 0.05 % in 22 of 26 years; 2011 and 2023 are known gaps |
+| Malta | 2008–2026 | its first euro year | Eurostat's net earnings: to the euro 2008–2023; 2024–2025 at the lowest wage is a known gap |
 | Netherlands | 2001–2026 | before 2001, under the Wet IB 1964, not every part could be sourced | to the euro 2006–2025; 2001–2005 at the lowest wage and 2004 are known gaps |
 | Portugal | 2000–2026 | the 1999 tariff survives only without its year | to the euro, except 2016–2017, within 0.26 % |
 | Slovakia | 2009–2026 | its first euro year | within €3 |
@@ -203,6 +206,13 @@ of the Zvw contribution (2006–2012), the German inflation bonus (2023–2024) 
 known gap, listed with its reason in `TestSupport/KnownGaps.cs`: where OECD departs from the law or counts what the
 format can't hold.
 
+**Published examples.** OECD doesn't cover Bulgaria, Croatia, Cyprus and Malta. They are compared, within the same half
+percent, with worked examples others published (`TestSupport/PublishedExamples.csv`): the income tax plus employee
+contributions of a single employee on a gross wage, from payroll calculators (Bulgaria), an accountancy journal and the
+government's investment agency (Croatia, both in Zagreb), advisers' and consultancies' pages (Cyprus, mostly computed
+from the same published rules, so a thinner check) and Eurostat's net earnings at 67, 100 and 167 % of the average wage,
+from the same tax-benefit model as OECD's (Malta). Examples the research adjusted itself are left out.
+
 - **France 2001**: OECD leaves out the 5 % cut of the 2001 tax, voted afterwards in August 2002.
 - **Italy 2003–2004**, at the highest wage: OECD counts a further employee credit of about €235 that no source
   confirmed. **2024**, at the average wage: the contribution cut ended abruptly above €35,000; a contribution can't
@@ -210,6 +220,8 @@ format can't hold.
 - **Luxembourg 2011** (and, within the margin, 2015–2016): OECD charges the crisis contribution (the IEBT) on the whole
   wage, where the law exempts the minimum wage. **2023**: OECD counts one month of the crédit d'impôt conjoncture, which
   the law grants for every month.
+- **Malta 2024–2025**, at the lowest wage: Eurostat's figures are about 1 % below the file's tax, unexplained; Eurostat
+  marks both years as a break in series.
 - **The Netherlands 2001–2005**, at the lowest wage: OECD counts the ziekenfonds premium of employees below its wage
   limit, and a contribution can't stop above an income, so the versions leave health premiums out, as from 2006 on.
   **2004**: OECD charges the premiums up to the ceiling of 2005.
@@ -224,6 +236,13 @@ format can't hold.
   2000; the own home before 2005 as deductible interest without a taxed cadastral income; pension savings, a tax credit,
   left out; the withholding tax on dividends left out, as the engines can't tell dividends from price gains; real estate
   untaxed, as its tax follows the cadastral income rather than the value.
+- **Bulgaria:** the 2026 contribution ceiling, raised in August, as the year's sum; from the state pension age nothing
+  is taxed, as for Lithuania; the pension deduction of 10 % of the income after contributions as 8.622 % of the gross.
+- **Croatia:** Zagreb as the reference city; the low-pay relief on the first-pillar contribution as annual brackets;
+  from the state pension age the tax at half.
+- **Cyprus:** the special defence contribution on interest for a domiciled person; the lifetime exemption on property
+  gains as a yearly allowance; investments untaxed, as share gains are exempt; the 2026 interest deduction for low
+  incomes left out, as the format can't test the income.
 - **Estonia:** the basic exemption as an income deduction on the gross income, falling with income in 2018–2025; the
   funded pension contribution left out, as OECD does; the mortgage interest deduction only until 2016, as from 2017 a
   cap of €300 of interest made it worth at most €66, which an uncapped deduction would overstate badly.
@@ -253,6 +272,9 @@ format can't hold.
   taxed, as state pensions are exempt, so private pension payouts and wages after that age come out untaxed too.
 - **Luxembourg:** tax class 1, 1a from the state pension age; interest before 2006 at a flat rate; the pension deduction
   at the limit under 40 in 2002–2016; amounts not indexed, as the tariff wasn't for long stretches.
+- **Malta:** single rates; the €90 step of the 2016–2024 tax tables as a narrow band; from the state pension age the
+  pension exemptions of each year; real estate untaxed, as the final tax on a property's transfer value can't be
+  expressed.
 - **The Netherlands:** health premiums left out (the ziekenfonds premium before 2006, the Zvw contribution after); a few
   figures of 2002 and 2004 estimated; the villataks left out.
 - **Portugal:** the mortgage interest credit before 2012 as a deduction saving at most 30 %; the PPR credit and the
@@ -269,8 +291,7 @@ format can't hold.
 
 ## Left out
 
-- The other countries that use the euro (Bulgaria, Croatia, Cyprus, Malta), and the tax on the EU's own staff: their
-  files come next.
+- The tax on the EU's own staff: its file comes next.
 - Countries with a currency of their own: they come with other currencies.
 - Years before 1999, and the Dutch years before 2001.
 
@@ -291,4 +312,5 @@ format can't hold.
 The tests in `tests/InterestEngine.Data.Tests` check every file and version, the Dutch figures of 2025 and 2026 against
 the rules written out in `TestSupport` (`Dutch2025`, and `Dutch2026` shared with the Tax tests), and the version of 2026
 against the old preset (`Preset2026`). `TaxingWagesTests` checks every country's years (`TestSupport/Coverage.cs`) and
-compares each version with OECD (`TestSupport/TaxingWages.csv` and its loader, `TestSupport/KnownGaps.cs`).
+compares each version with OECD (`TestSupport/TaxingWages.csv` and its loader, `TestSupport/KnownGaps.cs`);
+`PublishedExamplesTests` compares the countries OECD doesn't cover with `TestSupport/PublishedExamples.csv`.
