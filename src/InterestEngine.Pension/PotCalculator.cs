@@ -19,6 +19,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
 {
     private readonly Func<int, decimal>? _contributionOf;
     private readonly IReadOnlyList<CapitalTax>? _capitalTaxes;
+    private readonly Indexation _contributionIndexation;
 
     /// <summary>Creates the engine of the pension pot, which plans its own contributions and pays no capital tax.</summary>
     /// <param name="options">The plan of contributions and payouts, as the calculator checked it.</param>
@@ -47,6 +48,11 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         Options = options;
         _contributionOf = contributionOf;
         _capitalTaxes = capitalTaxes;
+        _contributionIndexation = new Indexation
+        {
+            AnnualIncrease = options.AnnualContributionIncrease,
+            InflationLinkage = options.ContributionInflationLinkage,
+        };
     }
 
     /// <summary>The plan of contributions and payouts, as the calculator checked it.</summary>
@@ -196,9 +202,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         var previous = (PotPeriodResult?)context.Previous;
         return previous is null
             ? Options.Contribution
-            : previous.Contribution.Nominal
-                * (1m + Options.AnnualContributionIncrease)
-                * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
+            : previous.Contribution.Nominal * _contributionIndexation.Factor(context.PreviousYearInflationRate);
     }
 
     /// <summary>
