@@ -18,6 +18,7 @@ internal static class Coverage
         [Country.Croatia] = 2023,
         [Country.Cyprus] = 2008,
         [Country.Estonia] = 2011,
+        [Country.EuropeanUnion] = 1999,
         [Country.Finland] = 2000,
         [Country.France] = 1999,
         [Country.Germany] = 2000,

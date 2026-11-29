@@ -3,8 +3,8 @@
 Ready-made tax systems (presets): a JSON file per country, with a version for every year whose figures were published.
 `TaxSystemPresets.For(Country.Netherlands, 2026)` gives the `TaxSystem` the engines take, so an engine never needs to
 know where its rules came from. The files hold the 21 members of the European Union that use the euro, each with a
-version for every year from its first euro year, or from the first year its complete figures go back to; the tax the
-European Union levies on its own staff follows (see [Coverage](#coverage)).
+version for every year from its first euro year, or from the first year its complete figures go back to, and the tax the
+European Union levies on its own staff (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
 code. The Runner uses it for its defaults and for the rules a page can pick.
@@ -181,6 +181,7 @@ changed, it carries over from the next year, as the notes say.
 | Croatia | 2023–2026 | its first euro year | two published examples, to the euro |
 | Cyprus | 2008–2026 | its first euro year | seven published examples, within €2 |
 | Estonia | 2011–2026 | its first euro year | to the euro |
+| European Union | 1999–2026 | the start of the euro | three salary examples from the Commission's careers site, within 0.3 % (2026) |
 | Finland | 2000–2026 | 1999 wasn't researched; the complete figures start from the 2000 act | within €8, the state minimum tax |
 | France | 1999–2026 | the start of the euro | within €2, except 2001 |
 | Germany | 2000–2026 | before 2009 every health fund set its own rate, and no reliable average exists before 2000 | within €3 |
@@ -211,7 +212,9 @@ percent, with worked examples others published (`TestSupport/PublishedExamples.c
 contributions of a single employee on a gross wage, from payroll calculators (Bulgaria), an accountancy journal and the
 government's investment agency (Croatia, both in Zagreb), advisers' and consultancies' pages (Cyprus, mostly computed
 from the same published rules, so a thinner check) and Eurostat's net earnings at 67, 100 and 167 % of the average wage,
-from the same tax-benefit model as OECD's (Malta). Examples the research adjusted itself are left out.
+from the same tax-benefit model as OECD's (Malta). The EU staff tax is compared with the net salaries the Commission's
+careers site publishes. Examples the research adjusted itself are left out, and so are an EU agency's salary examples
+that disagree with the Commission's without explanation.
 
 - **France 2001**: OECD leaves out the 5 % cut of the 2001 tax, voted afterwards in August 2002.
 - **Italy 2003–2004**, at the highest wage: OECD counts a further employee credit of about €235 that no source
@@ -246,6 +249,11 @@ from the same tax-benefit model as OECD's (Malta). Examples the research adjuste
 - **Estonia:** the basic exemption as an income deduction on the gross income, falling with income in 2018–2025; the
   funded pension contribution left out, as OECD does; the mortgage interest deduction only until 2016, as from 2017 a
   cap of €300 of interest made it worth at most €66, which an uncapped deduction would overstate badly.
+- **European Union:** the Community tax on an official's basic salary (the own income to enter), after the staff's
+  contributions and the 10 % abatement, with the special levy (2004–2012) and the solidarity levy (from 2014); a single
+  official without expatriation allowance at a duty station with correction coefficient 100 (Brussels, Luxembourg); the
+  yearly figures averaged over the salary adjustments of 1 July; the own home, capital and the pension deduction left
+  empty, as they follow the country where the official lives.
 - **Finland:** OECD's average municipal tax rate; the allowances of municipal taxation as credits at that rate; where
   OECD's chapters couldn't be read, the municipal rate, contribution rates and some allowances solved from its figures
   (the comparison tests the structure there); the €8 minimum state tax and the tax on large pensions left out; the
@@ -291,9 +299,9 @@ from the same tax-benefit model as OECD's (Malta). Examples the research adjuste
 
 ## Left out
 
-- The tax on the EU's own staff: its file comes next.
 - Countries with a currency of their own: they come with other currencies.
-- Years before 1999, and the Dutch years before 2001.
+- Years before a country's first euro year, and the years before its complete figures could be established (see the
+  table above).
 
 ## Where to look in the code
 

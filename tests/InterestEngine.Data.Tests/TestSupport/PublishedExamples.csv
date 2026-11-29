@@ -1,7 +1,8 @@
 # Published worked examples for the countries OECD Taxing Wages doesn't cover: the income tax plus employee
 # contributions of a single employee without children on an annual gross wage, as an independent source computed it.
 # wageLevel is the percentage of the average wage where the source states one (Eurostat's net earnings), else empty.
-# Examples the research adjusted itself (another city's example re-taxed at the reference city's rates) are left out.
+# Examples the research adjusted itself (another city's example re-taxed at the reference city's rates) are left out,
+# and so are AMLA's EU salary examples, which conflict with the Commission's own without explanation.
 country,year,grossWage,expectedTotal,wageLevel,source
 Bulgaria,2026,12000,2688.24,,https://bgkalkulator.bg/en/salary-calculator-bulgaria/
 Bulgaria,2026,18000,4032.36,,https://bgkalkulator.bg/en/salary-calculator-bulgaria/
@@ -72,3 +73,6 @@ Malta,2022,43772.37,10816.53,167,https://ec.europa.eu/eurostat/databrowser/produ
 Malta,2023,45676.17,11377.24,167,https://ec.europa.eu/eurostat/databrowser/product/page/EARN_NT_NET
 Malta,2024,55130.04,13773.07,167,https://ec.europa.eu/eurostat/databrowser/product/page/EARN_NT_NET
 Malta,2025,54889.56,13100.53,167,https://ec.europa.eu/eurostat/databrowser/product/page/EARN_NT_NET
+EuropeanUnion,2026,94515.24,23571.24,,https://eu-careers.europa.eu/benefits-and-pay/salary-and-allowances/salary-levels-and-progression_en
+EuropeanUnion,2026,73831.68,16843.68,,https://eu-careers.europa.eu/benefits-and-pay/salary-and-allowances/salary-levels-and-progression_en
+EuropeanUnion,2026,57674.04,12146.04,,https://eu-careers.europa.eu/benefits-and-pay/salary-and-allowances/salary-levels-and-progression_en
