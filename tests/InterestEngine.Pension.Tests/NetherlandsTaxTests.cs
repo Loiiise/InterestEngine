@@ -1,6 +1,6 @@
 namespace InterestEngine.Pension.Tests;
 
-// Pensions under TaxSystem.Netherlands from 2026, worked out by hand to the cent. Without inflation every amount stays
+// Pensions under the Dutch rules of 2026, from that year, worked out by hand to the cent. Without inflation every amount stays
 // as it is, and the jaarruimte takes this year's income in the first year.
 public class NetherlandsTaxTests
 {
@@ -58,7 +58,7 @@ public class NetherlandsTaxTests
         {
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = income }],
                 StatePensionYear = statePensionYear,

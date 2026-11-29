@@ -152,7 +152,7 @@ var options = new MortgageOptions
     FixedRatePeriodInMonths = 120,
     FollowUpAnnualInterestRate = Rate.Range(0.03m, 0.06m),
     AdditionalParts = [new MortgagePart { Principal = 50_000m, RepaymentType = MortgageRepaymentType.InterestOnly, AnnualInterestRate = 0.045m }],
-    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 70_000m }] },
+    Taxation = new Taxation { System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026, Income = [new Income { Amount = 70_000m }] },
     HomeValue = 400_000m,
     HomeValueIndexation = new Indexation { AnnualIncrease = 0.02m },   // 2 % a year, whatever the inflation
 };

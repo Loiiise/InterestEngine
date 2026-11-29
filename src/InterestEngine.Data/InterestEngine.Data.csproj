@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The web app runs it compiled ahead of time in WebAssembly, so it must stay free of reflection. -->
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InterestEngine.Core\InterestEngine.Core.csproj" />
+    <ProjectReference Include="..\InterestEngine.Tax\InterestEngine.Tax.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tax systems, one file per country. They are part of the assembly, so nothing is fetched. -->
+    <EmbeddedResource Include="TaxSystems\Countries\*.json" LogicalName="InterestEngine.Data.TaxSystems.Countries.%(Filename).json" />
+  </ItemGroup>
+
+</Project>

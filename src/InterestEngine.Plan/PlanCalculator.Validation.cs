@@ -93,9 +93,11 @@ public sealed partial class PlanCalculator
     }
 
     /// <summary>
-    /// Checks that the rules on holdings of the asset classes can tax the household's holdings together, as box 3 does with
-    /// one allowance and one tariff: in every year at most one per class, and differing only in their deemed return. The
-    /// taxes on realized gains stay with each pot, so they aren't checked.
+    /// Checks that the rules on holdings can tax the household's holdings together (<see cref="TaxSystem.CapitalTaxOn"/>).
+    /// Rules that differ are taxes of their own, except in a year with a debt rule: debts count against capital taxed as
+    /// one, so then the rules may differ only in their deemed return, with one per asset class. And as the household keeps
+    /// one pool of losses carried forward, two taxes that carry losses forward can't apply in the same year. The taxes on
+    /// realized gains stay with each pot, so they aren't checked.
     /// </summary>
     private static void ValidateJointCapitalTaxes(TaxSystem system)
     {
@@ -110,29 +112,38 @@ public sealed partial class PlanCalculator
             {
                 var (firstClass, firstRule) = rules[first];
                 var (secondClass, secondRule) = rules[second];
-                if ((firstRule.FromYear ?? int.MinValue) > (secondRule.UntilYear ?? int.MaxValue)
-                    || (secondRule.FromYear ?? int.MinValue) > (firstRule.UntilYear ?? int.MaxValue))
+                var from = Math.Max(firstRule.FromYear ?? int.MinValue, secondRule.FromYear ?? int.MinValue);
+                var until = Math.Min(firstRule.UntilYear ?? int.MaxValue, secondRule.UntilYear ?? int.MaxValue);
+                if (from > until)
                 {
                     continue;
                 }
 
-                if (firstClass == secondClass)
-                {
-                    throw new ArgumentException(
-                        $"Two taxes on what {firstClass} holds apply in the same year, where the household's holdings are taxed together with one per asset class.",
-                        OptionsName);
-                }
-
+                // Rules of two classes alike apart from their deemed return are one tax, as box 3 is.
                 var alike = secondRule with
                 {
                     FromYear = firstRule.FromYear,
                     UntilYear = firstRule.UntilYear,
                     DeemedReturn = firstRule.DeemedReturn,
                 };
-                if (alike != firstRule)
+                if (firstClass != secondClass && alike == firstRule)
+                {
+                    continue;
+                }
+
+                if (system.Debts.Any(debts => (debts.FromYear ?? int.MinValue) <= until && (debts.UntilYear ?? int.MaxValue) >= from))
                 {
                     throw new ArgumentException(
-                        $"The taxes on what {firstClass} and {secondClass} hold differ in more than their deemed return in a year they both apply in, where the household's holdings are taxed together with one allowance and one tariff.",
+                        firstClass == secondClass
+                            ? $"Two taxes on what {firstClass} holds apply in a year debts count in, where the household's holdings are taxed together with one per asset class."
+                            : $"The taxes on what {firstClass} and {secondClass} hold differ in more than their deemed return in a year debts count in, where the household's holdings are taxed together with one allowance and one tariff.",
+                        OptionsName);
+                }
+
+                if (firstRule.CarryForwardLosses && secondRule.CarryForwardLosses)
+                {
+                    throw new ArgumentException(
+                        $"Two taxes on what the household holds carry losses forward in the same year ({firstClass} and {secondClass}), where it keeps one pool of losses.",
                         OptionsName);
                 }
             }

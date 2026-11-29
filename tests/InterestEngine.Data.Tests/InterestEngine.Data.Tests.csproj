@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="InterestEngine.Core" />
+    <Using Include="InterestEngine.Core.Tests.TestSupport" />
+    <Using Include="InterestEngine.Data" />
+    <Using Include="InterestEngine.Data.Tests.TestSupport" />
+    <Using Include="InterestEngine.Data.TaxSystems" />
+    <Using Include="InterestEngine.Tax" />
+    <Using Include="InterestEngine.Tax.Tests.TestSupport" />
+    <Using Include="Shouldly" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The helpers of the Core tests and the Dutch rules of the Tax tests, shared as source rather than copied. -->
+  <ItemGroup>
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\DecimalAssertions.cs" Link="TestSupport\Shared\DecimalAssertions.cs" />
+    <Compile Include="..\InterestEngine.Core.Tests\TestSupport\Grid.cs" Link="TestSupport\Shared\Grid.cs" />
+    <Compile Include="..\InterestEngine.Tax.Tests\TestSupport\Dutch2026.cs" Link="TestSupport\Shared\Dutch2026.cs" />
+  </ItemGroup>
+
+  <!-- OECD Taxing Wages and published examples, the independent figures the versions are compared with. -->
+  <ItemGroup>
+    <EmbeddedResource Include="TestSupport\TaxingWages.csv" LogicalName="TaxingWages.csv" />
+    <EmbeddedResource Include="TestSupport\PublishedExamples.csv" LogicalName="PublishedExamples.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\InterestEngine.Data\InterestEngine.Data.csproj" />
+  </ItemGroup>
+
+</Project>

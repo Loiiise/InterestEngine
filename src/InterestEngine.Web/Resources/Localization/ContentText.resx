@@ -226,4 +226,16 @@
   <data name="Plan.Empty" xml:space="preserve">
     <value>Build your plan on the &lt;b&gt;Build&lt;/b&gt; tab, then press &lt;b&gt;Calculate&lt;/b&gt;. You'll see when you reach your milestones, how your net worth develops, and where your money goes.</value>
   </data>
+  <data name="Settings.Lead" xml:space="preserve">
+    <value>What every calculator assumes: the tax rules, how prices rise, the start year and the currency, and whether to try random futures. A change here applies to all of them and to your plan.</value>
+  </data>
+  <data name="Settings.How1" xml:space="preserve">
+    <value>Every calculator and your plan take these settings when they open, so they all assume the same prices, start year and tax rules.</value>
+  </data>
+  <data name="Settings.How2" xml:space="preserve">
+    <value>The tax rules start as the newest Dutch figures. Pick a year to calculate with older figures, change any value, and save the result as a preset of your own.</value>
+  </data>
+  <data name="Settings.How3" xml:space="preserve">
+    <value>Your presets and settings stay in this browser; nothing is sent anywhere. The countries' figures always come from the site, so they're never out of date.</value>
+  </data>
 </root>

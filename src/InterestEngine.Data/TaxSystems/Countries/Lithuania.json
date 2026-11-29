@@ -1,0 +1,2386 @@
+{
+  "country": "Lithuania",
+  "versions": [
+    {
+      "year": 2015,
+      "knownOn": "2015-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "Teisės aktų gidas: Law on Personal Income Tax, article 20 (NPD) as in force on 1 January 2015",
+          "url": "https://www.tagidas.lt/wp-content/uploads/2016/07/20150101_GPM_20-straipsnis.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (gyventoju pajamu mokestis, GPM) on wages: a flat 15 %. There is no tax credit and no local or regional income tax.",
+          "nl": "Inkomstenbelasting (gyventoju pajamu mokestis, GPM) op loon: een vast tarief van 15 %. Er is geen belastingkorting en geen lokale of regionale inkomstenbelasting."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 166 up to a monthly income equal to the minimum wage on 1 January (EUR 290), then 166 - 0.26 x (monthly income - 290). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 166 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 290), daarna 166 - 0,26 x (maandinkomen - 290). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions: 9 % of the gross wage (pension 3 %, health 6 %); the employer paid 31.18 % on top, which is left out. A ceiling for the pension part (43 average wages, about EUR 32,000 in 2015) is not modelled.",
+          "nl": "Werknemerspremies: 9 % van het brutoloon (pensioen 3 %, zorg 6 %); de werkgever betaalde daar 31,18 % bovenop, wat buiten beschouwing blijft. Een plafond voor het pensioendeel (43 gemiddelde lonen) is niet gemodelleerd."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at a flat 15 %. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen een vast tarief van 15 %. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to pension funds and life insurance premiums are deductible together up to 25 % of the income (read from the gross wage), with no euro limit before 2018.",
+          "nl": "Pensioenaftrek: bijdragen aan pensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot 25 % van het inkomen (gelezen uit het brutoloon), zonder bedraglimiet voor 2018."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security (pension 3 %, health 6 %; sodra and PSD)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.09
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 1992,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 3480,
+                    "rate": -0.26
+                  },
+                  {
+                    "from": 11141.54,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2016,
+      "knownOn": "2016-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "Teisės aktų gidas: Law on Personal Income Tax, article 20 (NPD) as in force on 1 January 2016",
+          "url": "https://www.tagidas.lt/wp-content/uploads/2016/12/20160101_GPM_20-straipsnis.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (gyventoju pajamu mokestis, GPM) on wages: a flat 15 %. There is no tax credit and no local or regional income tax.",
+          "nl": "Inkomstenbelasting (gyventoju pajamu mokestis, GPM) op loon: een vast tarief van 15 %. Er is geen belastingkorting en geen lokale of regionale inkomstenbelasting."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 200 up to a monthly income equal to the minimum wage on 1 January (EUR 350), then 200 - 0.34 x (monthly income - 350). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 200 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 350), daarna 200 - 0,34 x (maandinkomen - 350). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions: 9 % of the gross wage (pension 3 %, health 6 %); the employer paid 31.18 % on top, which is left out. A ceiling for the pension part (43 average wages, about EUR 32,000 in 2016) is not modelled.",
+          "nl": "Werknemerspremies: 9 % van het brutoloon (pensioen 3 %, zorg 6 %); de werkgever betaalde daar 31,18 % bovenop, wat buiten beschouwing blijft. Een plafond voor het pensioendeel (43 gemiddelde lonen) is niet gemodelleerd."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at a flat 15 %. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen een vast tarief van 15 %. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to pension funds and life insurance premiums are deductible together up to 25 % of the income (read from the gross wage), with no euro limit before 2018.",
+          "nl": "Pensioenaftrek: bijdragen aan pensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot 25 % van het inkomen (gelezen uit het brutoloon), zonder bedraglimiet voor 2018."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security (pension 3 %, health 6 %; sodra and PSD)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.09
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 2400,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 4200,
+                    "rate": -0.34
+                  },
+                  {
+                    "from": 11258.82,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2017,
+      "knownOn": "2017-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "Teisės aktų gidas: Law on Personal Income Tax, article 20 (NPD) as in force on 1 January 2017",
+          "url": "https://www.tagidas.lt/wp-content/uploads/2017/12/20170101_GPM_20-straipsnis.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (gyventoju pajamu mokestis, GPM) on wages: a flat 15 %. There is no tax credit and no local or regional income tax.",
+          "nl": "Inkomstenbelasting (gyventoju pajamu mokestis, GPM) op loon: een vast tarief van 15 %. Er is geen belastingkorting en geen lokale of regionale inkomstenbelasting."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 310 up to a monthly income equal to the minimum wage on 1 January (EUR 380), then 310 - 0.5 x (monthly income - 380). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 310 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 380), daarna 310 - 0,5 x (maandinkomen - 380). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions: 9 % of the gross wage (pension 3 %, health 6 %); the employer paid 31.18 % on top, which is left out. A ceiling for the pension part (43 average wages, about EUR 31,871.60 in 2017) is not modelled.",
+          "nl": "Werknemerspremies: 9 % van het brutoloon (pensioen 3 %, zorg 6 %); de werkgever betaalde daar 31,18 % bovenop, wat buiten beschouwing blijft. Een plafond voor het pensioendeel (43 gemiddelde lonen) is niet gemodelleerd."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at a flat 15 %. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen een vast tarief van 15 %. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to pension funds and life insurance premiums are deductible together up to 25 % of the income (read from the gross wage), with no euro limit before 2018.",
+          "nl": "Pensioenaftrek: bijdragen aan pensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot 25 % van het inkomen (gelezen uit het brutoloon), zonder bedraglimiet voor 2018."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security (pension 3 %, health 6 %; sodra and PSD)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.09
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 3720,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 4560,
+                    "rate": -0.5
+                  },
+                  {
+                    "from": 12000.0,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2018,
+      "knownOn": "2018-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "Teisės aktų gidas: Law on Personal Income Tax, article 20 (NPD) as in force on 1 January 2018",
+          "url": "https://www.tagidas.lt/wp-content/uploads/2019/12/20180101_GPM_20-straipsnis.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (gyventoju pajamu mokestis, GPM) on wages: a flat 15 %. There is no tax credit and no local or regional income tax.",
+          "nl": "Inkomstenbelasting (gyventoju pajamu mokestis, GPM) op loon: een vast tarief van 15 %. Er is geen belastingkorting en geen lokale of regionale inkomstenbelasting."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 380 up to a monthly income equal to the minimum wage on 1 January (EUR 400), then 380 - 0.5 x (monthly income - 400). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 380 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 400), daarna 380 - 0,5 x (maandinkomen - 400). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions: 9 % of the gross wage (pension 3 %, health 6 %); the employer paid 31.18 % on top, which is left out. A ceiling for the pension part (43 average wages, about EUR 34,774.10 in 2018) is not modelled.",
+          "nl": "Werknemerspremies: 9 % van het brutoloon (pensioen 3 %, zorg 6 %); de werkgever betaalde daar 31,18 % bovenop, wat buiten beschouwing blijft. Een plafond voor het pensioendeel (43 gemiddelde lonen) is niet gemodelleerd."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at a flat 15 %. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen een vast tarief van 15 %. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security (pension 3 %, health 6 %; sodra and PSD)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.09
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 4560,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 4800,
+                    "rate": -0.5
+                  },
+                  {
+                    "from": 13920.0,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2019,
+      "knownOn": "2019-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "Mokesciu sufleris: GPM rates from 2019 (20/27 %, 15/20 % on other income, 120/84/60 VDU)",
+          "url": "https://www.mokesciu-sufleris.lt/product/download/atmintine-gpm-tarifai-nuo-2019m.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 120 times the average wage (VDU, EUR 1,136.20, so EUR 136,344.00) and 27 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 120 keer het gemiddelde loon (VDU, EUR 1.136,20, dus EUR 136.344,00) en 27 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 300 up to a monthly income equal to the minimum wage on 1 January (EUR 555), then 300 - 0.15 x (monthly income - 555). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 300 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 555), daarna 300 - 0,15 x (maandinkomen - 555). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 136,344.00; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (120 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 136.344,00; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 136,344.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 136.344,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 136344.0,
+                "rate": 0.27
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 136344.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 3600,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6660,
+                    "rate": -0.15
+                  },
+                  {
+                    "from": 30660.0,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 136344.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 136344.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 136344.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2020,
+      "knownOn": "2020-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "Mokesciu sufleris: GPM rates from 2019 (20/27 %, 15/20 % on other income, 120/84/60 VDU)",
+          "url": "https://www.mokesciu-sufleris.lt/product/download/atmintine-gpm-tarifai-nuo-2019m.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 84 times the average wage (VDU, EUR 1,241.40, so EUR 104,277.60) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 84 keer het gemiddelde loon (VDU, EUR 1.241,40, dus EUR 104.277,60) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 400 up to a monthly income equal to the minimum wage on 1 January (EUR 607), then 400 - 0.19 x (monthly income - 607), as recalculated at year end (payroll used 350 and 0.17 in the first half). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 400 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 607), daarna 400 - 0,19 x (maandinkomen - 607), zoals herberekend aan het jaareinde (de loonadministratie gebruikte in het eerste halfjaar 350 en 0,17). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 104,277.60; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (84 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 104.277,60; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 148,968.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 148.968,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 104277.6,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 104277.6,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 4800,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 7284,
+                    "rate": -0.19
+                  },
+                  {
+                    "from": 32547.16,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 148968.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 148968.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 148968.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2021,
+      "knownOn": "2021-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "Mokesciu sufleris: GPM rates from 2019 (20/27 %, 15/20 % on other income, 120/84/60 VDU)",
+          "url": "https://www.mokesciu-sufleris.lt/product/download/atmintine-gpm-tarifai-nuo-2019m.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 60 times the average wage (VDU, EUR 1,352.70, so EUR 81,162.00) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 60 keer het gemiddelde loon (VDU, EUR 1.352,70, dus EUR 81.162,00) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 400 up to a monthly income equal to the minimum wage on 1 January (EUR 642), then 400 - 0.18 x (monthly income - 642). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 400 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 642), daarna 400 - 0,18 x (maandinkomen - 642). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 81,162.00; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 81.162,00; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 162,324.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 162.324,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 81162.0,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 81162.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 4800,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 7704,
+                    "rate": -0.18
+                  },
+                  {
+                    "from": 34370.67,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 162324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 162324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 162324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2022,
+      "knownOn": "2022-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "KPMG Lithuania Tax Card 2025 (rates, NPD, ceilings, 15/20 % on other income, deductions)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/lt/pdf/mokesciu-atmintines-en/TaxCard-2025-EN.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 60 times the average wage (VDU, EUR 1,504.10, so EUR 90,246.00) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 60 keer het gemiddelde loon (VDU, EUR 1.504,10, dus EUR 90.246,00) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 540 up to a monthly income equal to the minimum wage on 1 January (EUR 730), then 540 - 0.34 x (monthly income - 730) up to EUR 1,704 a month, then 400 - 0.18 x (monthly income - 642). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 540 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 730), daarna 540 - 0,34 x (maandinkomen - 730) tot EUR 1,704 per maand, daarna 400 - 0,18 x (maandinkomen - 642). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 90,246.00; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 90.246,00; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 180,492.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 180.492,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 90246.0,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 90246.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 6480,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 8760,
+                    "rate": -0.34
+                  },
+                  {
+                    "from": 20448,
+                    "rate": -0.18
+                  },
+                  {
+                    "from": 34370.67,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 180492.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 180492.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 180492.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2023,
+      "knownOn": "2023-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "KPMG Lithuania Tax Card 2025 (rates, NPD, ceilings, 15/20 % on other income, deductions)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/lt/pdf/mokesciu-atmintines-en/TaxCard-2025-EN.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 60 times the average wage (VDU, EUR 1,684.90, so EUR 101,094.00) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 60 keer het gemiddelde loon (VDU, EUR 1.684,90, dus EUR 101.094,00) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 625 up to a monthly income equal to the minimum wage on 1 January (EUR 840), then 625 - 0.42 x (monthly income - 840) up to EUR 1,926 a month, then 400 - 0.18 x (monthly income - 642). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 625 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 840), daarna 625 - 0,42 x (maandinkomen - 840) tot EUR 1,926 per maand, daarna 400 - 0,18 x (maandinkomen - 642). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 101,094.00; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 101.094,00; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 202,188.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 202.188,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 101094.0,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 101094.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 7500,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 10080,
+                    "rate": -0.42
+                  },
+                  {
+                    "from": 23112,
+                    "rate": -0.18
+                  },
+                  {
+                    "from": 34370.67,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 202188.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 202188.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 202188.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "knownOn": "2024-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "State Tax Inspectorate (VMI): personal income tax rates and thresholds by year",
+          "url": "https://www.vmi.lt/evmi/en/gyventoju-pajamu-mokestis2"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "LIS Data Center: the 2019 labour income tax reform in Lithuania (rates, thresholds, contributions)",
+          "url": "https://www.lisdatacenter.org/newsletter/nl-2023-27-im-3/"
+        },
+        {
+          "title": "KPMG Lithuania Tax Card 2025 (rates, NPD, ceilings, 15/20 % on other income, deductions)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/lt/pdf/mokesciu-atmintines-en/TaxCard-2025-EN.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 60 times the average wage (VDU, EUR 1,902.70, so EUR 114,162.00) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 60 keer het gemiddelde loon (VDU, EUR 1.902,70, dus EUR 114.162,00) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 747 up to a monthly income equal to the minimum wage on 1 January (EUR 924), then 747 - 0.5 x (monthly income - 924) up to EUR 2,167 a month, then 400 - 0.18 x (monthly income - 642). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 747 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 924), daarna 747 - 0,5 x (maandinkomen - 924) tot EUR 2,167 per maand, daarna 400 - 0,18 x (maandinkomen - 642). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 114,162.00; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 114.162,00; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 228,324.00) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 228.324,00) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: contributions to third-pillar pension funds and life insurance premiums are deductible together up to EUR 1,500 a year and 25 % of the income (read from the gross wage, which is slightly generous as the law uses the taxable income).",
+          "nl": "Pensioenaftrek: bijdragen aan derdepijlerpensioenfondsen en premies voor levensverzekeringen zijn samen aftrekbaar tot EUR 1.500 per jaar en 25 % van het inkomen (gelezen uit het brutoloon, wat iets ruim is, want de wet gebruikt het belastbaar inkomen)."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 114162.0,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 114162.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 8964,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 11088,
+                    "rate": -0.5
+                  },
+                  {
+                    "from": 26004,
+                    "rate": -0.18
+                  },
+                  {
+                    "from": 34370.67,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 228324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 228324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 228324.0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.25,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 1500
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "knownOn": "2025-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "KPMG Lithuania Tax Card 2025 (rates, NPD, ceilings, 15/20 % on other income, deductions)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/lt/pdf/mokesciu-atmintines-en/TaxCard-2025-EN.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "OECD tax and benefit policy descriptions for Lithuania 2025 (NPD formulas, contributions, tax schedule)",
+          "url": "https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/income-support-redistribution-and-work-incentives/TaxBEN-Lithuania-latest.pdf"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages: 20 % up to 60 times the average wage (VDU, EUR 2,108.88, so EUR 126,532.80) and 32 % above. The 2019 reform raised the base rate from 15 to 20 %.",
+          "nl": "Inkomstenbelasting (GPM) op loon: 20 % tot 60 keer het gemiddelde loon (VDU, EUR 2.108,88, dus EUR 126.532,80) en 32 % daarboven. De hervorming van 2019 verhoogde het basistarief van 15 naar 20 %."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 747 up to a monthly income equal to the minimum wage on 1 January (EUR 1038), then 747 - 0.49 x (monthly income - 1,038) up to EUR 2,387.29 a month, then 400 - 0.18 x (monthly income - 642). It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 747 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 1038), daarna 747 - 0,49 x (maandinkomen - 1,038) tot EUR 2,387,29 per maand, daarna 400 - 0,18 x (maandinkomen - 642). Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 126,532.80; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 126.532,80; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 120 times the average wage (EUR 253,065.60) a year and 20 % above. Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 120 keer het gemiddelde loon (EUR 253.065,60) per jaar en 20 % daarboven. Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: since 1 January 2025 contributions to a new third-pillar fund or life insurance contract are no longer deductible (contracts concluded before 2025 keep the deduction until 2034, within EUR 1,500 and 25 % of income, which the engine can't tell apart), so the limit is 0. Contributions to the second pillar above 3 % of income remain deductible and are left out.",
+          "nl": "Pensioenaftrek: sinds 1 januari 2025 zijn bijdragen aan een nieuw derdepijlerfonds of nieuwe levensverzekering niet meer aftrekbaar (contracten van voor 2025 behouden de aftrek tot 2034, binnen EUR 1.500 en 25 % van het inkomen, wat de motor niet kan onderscheiden), dus de grens is 0. Bijdragen aan de tweede pijler boven 3 % van het inkomen blijven aftrekbaar en zijn buiten beschouwing gelaten."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 126532.8,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 126532.8,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 8964,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 12456,
+                    "rate": -0.49
+                  },
+                  {
+                    "from": 28647.48,
+                    "rate": -0.18
+                  },
+                  {
+                    "from": 34370.67,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 253065.6,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 253065.6,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 253065.6,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "knownOn": "2026-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages 2026, Lithuania chapter (rates, allowances and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/publications/taxing-wages-2026_3a5169ef-en/full-report/lithuania_a4118e07.html"
+        },
+        {
+          "title": "finansistas.net: NPD formulas 2015-2025 by year",
+          "url": "https://www.finansistas.net/npd.html"
+        },
+        {
+          "title": "KPMG Lithuania Tax Card 2026 (progressive 20/25/32 %, NPD 2026, deductions)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/lt/pdf/mokesciu-atmintines-en/Tax%20Card%202026.pdf"
+        },
+        {
+          "title": "KPMG Lithuania: changes in taxation of personal income as of 2026",
+          "url": "https://kpmg.com/lt/en/insights/2025/10/changes-in-taxation-of-personal-income-as-of-2026.html"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Lithuania: taxes on personal income (2026 rates)",
+          "url": "https://taxsummaries.pwc.com/lithuania/individual/taxes-on-personal-income"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Lithuania: deductions (NPD 2026, pension and life insurance deductions)",
+          "url": "https://taxsummaries.pwc.com/lithuania/individual/deductions"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Lithuania: other taxes (social security 2026)",
+          "url": "https://taxsummaries.pwc.com/lithuania/individual/other-taxes"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Lithuania: income determination (capital income and gains 2026)",
+          "url": "https://taxsummaries.pwc.com/lithuania/individual/income-determination"
+        },
+        {
+          "title": "Teisės aktų gidas: VDU applied to the social insurance contribution base, 2017-2026",
+          "url": "https://www.tagidas.lt/savadai/9029/"
+        },
+        {
+          "title": "European Commission, Ageing Report 2021: Lithuanian country fiche on pension projections (no income tax on statutory pensions)",
+          "url": "https://economy-finance.ec.europa.eu/system/files/2021-05/lt_-_ar_2021_final_pension_fiche.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (GPM) on wages from 2026: 20 % up to 36 average wages (EUR 83,237.40), 25 % up to 60 average wages (EUR 138,729) and 32 % above. The brackets are on the annual income.",
+          "nl": "Inkomstenbelasting (GPM) op loon vanaf 2026: 20 % tot 36 gemiddelde lonen (EUR 83.237,40), 25 % tot 60 gemiddelde lonen (EUR 138.729) en 32 % daarboven. De schijven gelden voor het jaarinkomen."
+        },
+        {
+          "en": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD) in euros a month: EUR 747 up to a monthly income equal to the minimum wage on 1 January (EUR 1153), then 747 - 0.49 x (monthly income - 1,153), one formula, zero from EUR 2,677.49 a month. It is read from the gross wage, applied to the year (twelve times the monthly amount) and can't take the taxable income below zero. The contributions are not deductible from the income tax base.",
+          "nl": "Belastingvrije som (neapmokestinamasis pajamu dydis, NPD) in euro per maand: EUR 747 tot een maandinkomen gelijk aan het minimumloon op 1 januari (EUR 1153), daarna 747 - 0,49 x (maandinkomen - 1,153), een formule, nul vanaf EUR 2,677,49 per maand. Ze wordt uit het brutoloon gelezen, over het jaar toegepast (twaalf keer het maandbedrag) en kan het belastbaar inkomen niet onder nul brengen. De premies zijn niet aftrekbaar van de grondslag."
+        },
+        {
+          "en": "Employee social contributions (Sodra and compulsory health insurance, PSD): 19.5 % of the gross wage (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %), up to a ceiling of EUR 83,237.40; above it only the 6.98 % health contribution. The ceiling equals the higher-rate threshold (60 average wages). The 2019 reform moved the employer's contributions onto the employee and raised gross wages by 28.9 % (OECD's wages reflect it); the employer's remaining 1.77 % is left out. The second pillar pension contribution is not a separate item here.",
+          "nl": "Werknemerspremies (Sodra en verplichte zorgverzekering, PSD): 19,5 % van het brutoloon (pensioen 8,72, ziekte 1,99, moederschap 1,81, zorg 6,98 %), tot een plafond van EUR 83.237,40; daarboven alleen de zorgpremie van 6,98 %. De hervorming van 2019 legde de werkgeverspremies bij de werknemer en verhoogde de brutolonen met 28,9 % (de lonen van de OESO weerspiegelen dit); de resterende 1,77 % van de werkgever blijft buiten beschouwing. De bijdrage aan het tweede pensioenpijler is hier geen apart onderdeel."
+        },
+        {
+          "en": "From the state pension age: state pensions are not subject to income tax or contributions, so the file taxes pension income at 0 %. Private pension payouts (third pillar) that are taxed at 15 % are not told apart.",
+          "nl": "Vanaf de pensioenleeftijd: staatspensioenen zijn niet belast met inkomstenbelasting of premies, dus het bestand belast pensioeninkomen tegen 0 %. Particuliere pensioenuitkeringen (derde pijler) die tegen 15 % worden belast, worden niet onderscheiden."
+        },
+        {
+          "en": "Own home: Lithuania has no imputed rent. Interest on a housing loan is deductible only for loans granted before 2009, which a new mortgage in a plan can't be, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Litouwen kent geen huurwaardeforfait. Rente op een woninglening is alleen aftrekbaar voor leningen die voor 2009 zijn verstrekt, wat voor een nieuwe hypotheek in een plan niet kan, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and capital gains (not wages) are taxed at 15 % up to 12 average wages (EUR 27,745.80) a year and 20 % above (the law then moves to the progressive 20/25/32 % rates, taken here as 20 %). Interest on deposits is exempt up to EUR 500 a year; gains on securities up to EUR 500 a year. Savings: the interest as it comes (actual return). Investments: the gain when sold; dividends (15 %) can't be told from price gains and are left out. Real estate: the gain when sold, without the exemptions for the own home and long holding periods (5 years from 2026, 10 before).",
+          "nl": "Kapitaal: rente en vermogenswinst (geen loon) worden belast tegen 15 % tot 12 gemiddelde lonen (EUR 27.745,80) per jaar en 20 % daarboven (de wet gaat dan over op de progressieve tarieven van 20/25/32 %, hier genomen als 20 %). Rente op deposito's is vrijgesteld tot EUR 500 per jaar; winst op effecten tot EUR 500 per jaar. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen: de winst bij verkoop; dividend (15 %) is niet van koerswinst te onderscheiden en blijft buiten beschouwing. Vastgoed: de winst bij verkoop, zonder de vrijstellingen voor de eigen woning en lange bezitsperioden (5 jaar vanaf 2026, daarvoor 10)."
+        },
+        {
+          "en": "Pension deduction: since 1 January 2025 contributions to a new third-pillar fund or life insurance contract are no longer deductible (contracts concluded before 2025 keep the deduction until 2034, within EUR 1,500 and 25 % of income, which the engine can't tell apart), so the limit is 0. Contributions to the second pillar above 3 % of income remain deductible and are left out.",
+          "nl": "Pensioenaftrek: sinds 1 januari 2025 zijn bijdragen aan een nieuw derdepijlerfonds of nieuwe levensverzekering niet meer aftrekbaar (contracten van voor 2025 behouden de aftrek tot 2034, binnen EUR 1.500 en 25 % van het inkomen, wat de motor niet kan onderscheiden), dus de grens is 0. Bijdragen aan de tweede pijler boven 3 % van het inkomen blijven aftrekbaar en zijn buiten beschouwing gelaten."
+        },
+        {
+          "en": "Amounts follow the average wage and the minimum wage, which are raised every year, so they are indexed with inflation (linkage 1). A single employee without children; the income of two fiscal partners is taxed separately, each under these rules.",
+          "nl": "De bedragen volgen het gemiddelde loon en het minimumloon, die elk jaar stijgen, dus ze worden met de inflatie geindexeerd (koppeling 1). Een alleenstaande werknemer zonder kinderen; het inkomen van twee fiscale partners wordt afzonderlijk belast, elk volgens deze regels."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and other additional tax-exempt amounts (abolished in 2018 for children, replaced by child benefit), self-employment and business certificates, the employer's contributions, the second pillar pension contributions and the state top-up, and rental income.",
+          "nl": "Kinderen en andere aanvullende belastingvrije bedragen (voor kinderen afgeschaft in 2018 en vervangen door kinderbijslag), zelfstandigen en bedrijfscertificaten, de werkgeverspremies, de bijdragen aan het tweede pensioenpijler en de staatsbijdrage, en huurinkomsten."
+        },
+        {
+          "en": "Dividends on their own (15 %), the holding-period exemptions on gains, the investment account (from 2025), property taxes, the deduction of interest on housing loans from before 2009, the deduction of tuition fees and a cap of 43 average wages on the pension contribution of 2015 to 2018.",
+          "nl": "Dividend apart (15 %), de vrijstellingen op winst voor bezitsperioden, de beleggingsrekening (vanaf 2025), vastgoedbelastingen, de aftrek van rente op woningleningen van voor 2009, de aftrek van collegegeld en een plafond van 43 gemiddelde lonen op de pensioenpremie van 2015 tot 2018."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 83237.4,
+                "rate": 0.25
+              },
+              {
+                "from": 138729.0,
+                "rate": 0.32
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee social security 19.5 % (pension 8.72, sickness 1.99, maternity 1.81, health 6.98 %); above the ceiling only health 6.98 %",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.195
+                  },
+                  {
+                    "from": 138729.0,
+                    "rate": 0.0698
+                  }
+                ],
+                "deductibleShare": 0.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Tax-exempt amount (neapmokestinamasis pajamu dydis, NPD)",
+                "amount": 8964,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 13836,
+                    "rate": -0.49
+                  },
+                  {
+                    "from": 32129.88,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": []
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 27745.8,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 500,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 27745.8,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              },
+              {
+                "from": 27745.8,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    }
+  ]
+}

@@ -256,7 +256,7 @@ public class TaxedPlanConsistencyTests
             AnnualInflationRate = Rate.Range(0.01m, 0.03m),
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = 60_000m }],
             },
@@ -294,7 +294,7 @@ public class TaxedPlanConsistencyTests
         AnnualInflationRate = Rate.Fixed(inflation),
         Taxation = new Taxation
         {
-            System = TaxSystem.Netherlands,
+            System = TaxSystemPresets.For(Country.Netherlands, 2026),
             StartYear = 2026,
             Income = [new Income { Amount = income }],
             PensionAccrual = 500m,

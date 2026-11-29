@@ -201,7 +201,7 @@ public class SummaryTests
 
     /// <summary>
     /// A pension at 5 % with 2 % inflation and a contribution of €6,000 that rises 2 % a year, taxed under
-    /// <see cref="TaxSystem.Netherlands"/> from 2026 for an owner who earns €45,000 until 2031 and €20,000 from the state
+    /// the Dutch rules of 2026, from that year, for an owner who earns €45,000 until 2031 and €20,000 from the state
     /// pension age in 2032; the alternative holds real estate.
     /// </summary>
     private static PensionOptions Options(int accumulationYears, int payoutYears) =>
@@ -216,7 +216,7 @@ public class SummaryTests
             AlternativeAssetClass = AssetClass.RealEstate,
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = 45_000m, UntilYear = 2031 }, new Income { FromYear = 2032, Amount = 20_000m }],
                 StatePensionYear = 2032,

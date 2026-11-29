@@ -23,6 +23,7 @@ public class PensionSettingsTests
         new CheckCase<PensionSettings>("a negative other income", s => s.OtherIncomes = [new() { Amount = -1m }], new("OtherIncomes[0].Amount", IssueKind.MustBeAtLeast, 0m)),
         new CheckCase<PensionSettings>("an asset class that isn't defined", s => s.AlternativeAssetClass = (AssetClass)9, new("AlternativeAssetClass", IssueKind.NotDefined)),
         new CheckCase<PensionSettings>("a start year too early", s => s.StartYear = SettingsLimits.FirstYear - 1, new("StartYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
+        new CheckCase<PensionSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m, new("TaxRules.IncomeTax[0].Brackets[1].Rate", IssueKind.MustBeAtMost, 1m)),
     ];
 
     public static TheoryData<RuleCase<PensionSettings>> EngineRules =>
@@ -39,6 +40,7 @@ public class PensionSettingsTests
         new RuleCase<PensionSettings>("a negative pension accrual", s => s.PensionAccrual = -1m),
         new RuleCase<PensionSettings>("a state pension year before year 1", s => s.StatePensionYear = 0),
         new RuleCase<PensionSettings>("an asset class that isn't defined", s => s.AlternativeAssetClass = (AssetClass)9),
+        new RuleCase<PensionSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m),
     ];
 
     [Fact]
@@ -105,7 +107,7 @@ public class PensionSettingsTests
     {
         var taxation = new PensionSettings().ToOptions().Taxation.ShouldNotBeNull();
 
-        taxation.System.ShouldBeSameAs(TaxSystem.Netherlands);
+        taxation.System.ShouldHaveTheRulesOf(TaxSystemPresets.Newest(Country.Netherlands));
         taxation.StartYear.ShouldBe(2026);
         taxation.Income.ShouldBe([
             new Income { Amount = 60_000m, UntilYear = 2050 },

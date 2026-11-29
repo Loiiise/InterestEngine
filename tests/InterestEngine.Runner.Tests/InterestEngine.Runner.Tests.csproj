@@ -14,11 +14,19 @@
 
   <ItemGroup>
     <Using Include="InterestEngine.Core" />
+    <Using Include="InterestEngine.Data" />
+    <Using Include="InterestEngine.Data.TaxSystems" />
+    <Using Include="InterestEngine.Data.Tests.TestSupport" />
     <Using Include="InterestEngine.Runner" />
     <Using Include="InterestEngine.Runner.Tests.TestSupport" />
     <Using Include="InterestEngine.Tax" />
     <Using Include="Shouldly" />
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- Comparing tax systems rule by rule, shared with the Data tests as source rather than copied. -->
+  <ItemGroup>
+    <Compile Include="..\InterestEngine.Data.Tests\TestSupport\SameRules.cs" Link="TestSupport\Shared\SameRules.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,3043 @@
+{
+  "country": "Estonia",
+  "versions": [
+    {
+      "year": 2011,
+      "knownOn": "2011-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 21 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 21 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 1,728 a year (EUR 144 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 1.728 per jaar (EUR 144 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 2.8 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 2,8 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,304 a year (EUR 192 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.304 per jaar (EUR 192 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 3,196 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 21 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 3.196 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 21 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 21 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 21 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income (the EUR 6,000 cap came in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen (het plafond van EUR 6.000 kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.028
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2304,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.21
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2012,
+      "knownOn": "2012-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 21 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 21 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 1,728 a year (EUR 144 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 1.728 per jaar (EUR 144 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 2.8 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 2,8 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,304 a year (EUR 192 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.304 per jaar (EUR 192 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 1,920 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 21 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 1.920 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 21 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 21 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 21 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.028
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2304,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.21
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2013,
+      "knownOn": "2013-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 21 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 21 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 1,728 a year (EUR 144 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 1.728 per jaar (EUR 144 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 2 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 2 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,304 a year (EUR 192 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.304 per jaar (EUR 192 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 1,920 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 21 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 1.920 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 21 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 21 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 21 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.02
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2304,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.21
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2014,
+      "knownOn": "2014-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 21 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 21 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 1,728 a year (EUR 144 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 1.728 per jaar (EUR 144 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 2 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 2 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,520 a year (EUR 210 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.520 per jaar (EUR 210 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 1,920 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 21 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 1.920 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 21 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 21 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 21 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.02
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1728,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2520,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.21
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.21
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2015,
+      "knownOn": "2015-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2015-2018 (tax hump, pension allowance, interest deduction cap of 300, interest taxation)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 1,848 a year (EUR 154 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 1.848 per jaar (EUR 154 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,640 a year (EUR 220 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.640 per jaar (EUR 220 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 1,920 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 20 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 1.920 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 20 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1848,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 1848,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2640,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.2
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2016,
+      "knownOn": "2016-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2011-2016 (rates, allowances, deductions, contribution rates by year)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-05/Y7_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2015-2018 (tax hump, pension allowance, interest deduction cap of 300, interest taxation)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 2,040 a year (EUR 170 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 2.040 per jaar (EUR 170 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,700 a year (EUR 225 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.700 per jaar (EUR 225 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible, together with education costs and gifts, up to a combined limit of EUR 1,200 a year and 50 % of the taxable income. The file allows the interest in full, saving at most the flat rate 20 %: the amount limits can't be expressed, so large loans save too much.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar, samen met opleidingskosten en giften, tot een gezamenlijke grens van EUR 1.200 per jaar en 50 % van het belastbaar inkomen. Het bestand staat de rente volledig toe, met een besparing van hooguit het vaste tarief van 20 %: de bedraggrenzen kunnen niet worden uitgedrukt, dus grote leningen besparen te veel."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 2040,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 2040,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2700,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [
+          {
+            "imputedRent": [
+              {
+                "from": 0,
+                "rate": 0.0
+              }
+            ],
+            "excessImputedRentDeduction": 0.0,
+            "maximumDeductionRate": 0.2
+          }
+        ],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2017,
+      "knownOn": "2017-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2015-2018 (tax hump, pension allowance, interest deduction cap of 300, interest taxation)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a fixed EUR 2,160 a year (EUR 180 a month), the same at every income.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vast bedrag van EUR 2.160 per jaar (EUR 180 per maand), bij elk inkomen gelijk."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same tax with the basic exemption plus the pension allowance (pensionilisa) of EUR 2,832 a year (EUR 236 a month) for state pensions; no unemployment insurance is paid. The pension age rose gradually (63 for men in 2011, 63 and 6 months for 2017) and the file does not model that.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde belasting met de basisvrijstelling plus de pensioenaftrek (pensionilisa) van EUR 2.832 per jaar (EUR 236 per maand) voor staatspensioenen; er is geen werkloosheidspremie. De pensioenleeftijd steeg geleidelijk en het bestand modelleert dat niet."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return): before 2018 interest from banks in the EU was exempt, so savings are untaxed. Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement): vóór 2018 was rente van banken in de EU vrijgesteld, dus spaargeld blijft onbelast. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 2160,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu)",
+                "amount": 2160,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              },
+              {
+                "name": "Pension allowance (pensionilisa, state pensions only)",
+                "amount": 2832,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2018,
+      "knownOn": "2018-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2015-2018 (tax hump, pension allowance, interest deduction cap of 300, interest taxation)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_EE_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 6,000 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 6,000 - 6,000 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 31.111 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 6.000 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 6.000 - 6.000 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 31,111 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same exemption falling with income as for everyone (the pension allowance was abolished in 2018); no unemployment insurance is paid.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde met het inkomen dalende vrijstelling als voor iedereen (de pensioenaftrek werd in 2018 afgeschaft); er is geen werkloosheidspremie."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2019,
+      "knownOn": "2019-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 6,000 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 6,000 - 6,000 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 31.111 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 6.000 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 6.000 - 6.000 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 31,111 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same exemption falling with income as for everyone (the pension allowance was abolished in 2018); no unemployment insurance is paid.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde met het inkomen dalende vrijstelling als voor iedereen (de pensioenaftrek werd in 2018 afgeschaft); er is geen werkloosheidspremie."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2020,
+      "knownOn": "2020-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 6,000 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 6,000 - 6,000 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 31.111 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 6.000 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 6.000 - 6.000 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 31,111 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same exemption falling with income as for everyone (the pension allowance was abolished in 2018); no unemployment insurance is paid.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde met het inkomen dalende vrijstelling als voor iedereen (de pensioenaftrek werd in 2018 afgeschaft); er is geen werkloosheidspremie."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2021,
+      "knownOn": "2021-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 6,000 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 6,000 - 6,000 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 31.111 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 6.000 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 6.000 - 6.000 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 31,111 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same exemption falling with income as for everyone (the pension allowance was abolished in 2018); no unemployment insurance is paid.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde met het inkomen dalende vrijstelling als voor iedereen (de pensioenaftrek werd in 2018 afgeschaft); er is geen werkloosheidspremie."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2022,
+      "knownOn": "2022-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 6,000 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 6,000 - 6,000 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 31.111 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 6.000 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 6.000 - 6.000 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 31,111 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: the same exemption falling with income as for everyone (the pension allowance was abolished in 2018); no unemployment insurance is paid.",
+          "nl": "Vanaf de pensioenleeftijd: dezelfde met het inkomen dalende vrijstelling als voor iedereen (de pensioenaftrek werd in 2018 afgeschaft); er is geen werkloosheidspremie."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 6000,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.5555555556
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2023,
+      "knownOn": "2023-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Estonia 2020-2023 (exemption EUR 7,848 from 2023, exemption at pensionable age, deductions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_EE_final.pdf"
+        },
+        {
+          "title": "EMTA: housing loan interest (no longer deductible from 1 January 2024; EUR 300 limit)",
+          "url": "https://www.emta.ee/en/private-client/housing-loan-interest"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 7,848 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 7,848 - 7,848 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 34.533 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 7.848 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 7.848 - 7.848 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 34,533 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: a higher exemption of EUR 8,448 a year (EUR 704 a month) at every income, in place of the basic exemption; no unemployment insurance is paid. It applies from 1 January of the year the pension age is reached, whatever the income.",
+          "nl": "Vanaf de pensioenleeftijd: een hogere vrijstelling van EUR 8.448 per jaar (EUR 704 per maand) bij elk inkomen, in plaats van de basisvrijstelling; er is geen werkloosheidspremie. Ze geldt vanaf 1 januari van het jaar waarin de pensioenleeftijd wordt bereikt, ongeacht het inkomen."
+        },
+        {
+          "en": "Own home: Estonia has no imputed rent. Interest on a housing loan is deductible until 2023, but from 2017 only up to EUR 300 a year, saving at most EUR 60. The format can't cap the interest, and allowing it in full would overstate the saving far more than leaving it out understates it, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Estland kent geen huurwaardeforfait. Rente op een woninglening is aftrekbaar tot en met 2023, maar vanaf 2017 slechts tot EUR 300 per jaar, met een besparing van hooguit EUR 60. Het formaat kan de rente niet begrenzen, en de volledige rente toestaan zou de besparing veel meer overschatten dan haar weglaten haar onderschat, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 7848,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.7266666667
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Exemption at pensionable age (maksuvaba tulu pensionieas)",
+                "amount": 8448,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "knownOn": "2024-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "Eurofast, Estonia individual taxation guide 2024 (exemption 7,848, deduction limits 1,200 with 300 for interest)",
+          "url": "https://eurofast.eu/wp-content/uploads/2024/05/Estonia-Individual-Taxation-Guide_2024.pdf"
+        },
+        {
+          "title": "EMTA: basic exemption at pensionable age (EUR 9,312 a year)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/basic-exemption-pensionable-age"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 20 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 20 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 7,848 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 7,848 - 7,848 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 34.533 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 7.848 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 7.848 - 7.848 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 34,533 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: a higher exemption of EUR 9,312 a year (EUR 776 a month) at every income, in place of the basic exemption; no unemployment insurance is paid. It applies from 1 January of the year the pension age is reached, whatever the income; the 2024 amount is taken as equal to 2025 (not confirmed by a primary source).",
+          "nl": "Vanaf de pensioenleeftijd: een hogere vrijstelling van EUR 9.312 per jaar (EUR 776 per maand) bij elk inkomen, in plaats van de basisvrijstelling; er is geen werkloosheidspremie. Ze geldt vanaf 1 januari van het jaar waarin de pensioenleeftijd wordt bereikt, ongeacht het inkomen; het bedrag voor 2024 is gelijkgesteld aan 2025 (niet door een primaire bron bevestigd)."
+        },
+        {
+          "en": "Own home: the deduction of housing loan interest was abolished on 1 January 2024, and Estonia has no imputed rent, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: de aftrek van rente op woningleningen is op 1 januari 2024 afgeschaft en Estland kent geen huurwaardeforfait, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 20 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 20 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 7848,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.7266666667
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Exemption at pensionable age (maksuvaba tulu pensionieas)",
+                "amount": 9312,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "knownOn": "2025-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "KPMG Estonia Tax Card 2025 (basic exemption 7,848 falling between 14,400 and 25,200)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/ee/pdf/tax-cards/2025%20Tax%20Card-web_updated.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "EMTA (Tax and Customs Board): calculation of the basic exemption (2025 formula, 2026 flat EUR 8,400)",
+          "url": "https://www.emta.ee/en/private-client/taxes-and-payment/tax-incentives/calculation-basic-exemption"
+        },
+        {
+          "title": "EMTA: basic exemption at pensionable age (EUR 9,312 a year)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/basic-exemption-pensionable-age"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 22 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 22 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu) of EUR 7,848 a year up to a gross income of EUR 14,400, falling in a straight line (EUR 7,848 - 7,848 / 10,800 x (income - 14,400)) to nothing at EUR 25,200: the 'tax hump', which gives incomes in between a marginal rate of 37.987 %. The file reads it from the gross wage, as OECD does.",
+          "nl": "Basisvrijstelling (maksuvaba tulu) van EUR 7.848 per jaar tot een bruto inkomen van EUR 14.400, daarna lineair dalend (EUR 7.848 - 7.848 / 10.800 x (inkomen - 14.400)) tot nul bij EUR 25.200: de 'tax hump', met een marginaal tarief van 37,987 % voor de tussenliggende inkomens. Het bestand leest haar uit het brutoloon, zoals OECD doet."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: a higher exemption of EUR 9,312 a year (EUR 776 a month) at every income, in place of the basic exemption; no unemployment insurance is paid. It applies from 1 January of the year the pension age is reached, whatever the income.",
+          "nl": "Vanaf de pensioenleeftijd: een hogere vrijstelling van EUR 9.312 per jaar (EUR 776 per maand) bij elk inkomen, in plaats van de basisvrijstelling; er is geen werkloosheidspremie. Ze geldt vanaf 1 januari van het jaar waarin de pensioenleeftijd wordt bereikt, ongeacht het inkomen."
+        },
+        {
+          "en": "Own home: the deduction of housing loan interest was abolished on 1 January 2024, and Estonia has no imputed rent, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: de aftrek van rente op woningleningen is op 1 januari 2024 afgeschaft en Estland kent geen huurwaardeforfait, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 22 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 22 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption falling with income (maksuvaba tulu, the tax hump)",
+                "amount": 7848,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  },
+                  {
+                    "from": 14400,
+                    "rate": -0.7266666667
+                  },
+                  {
+                    "from": 25200,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Exemption at pensionable age (maksuvaba tulu pensionieas)",
+                "amount": 9312,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "knownOn": "2026-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Estonia country chapters (income tax and contributions by year; cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "KPMG Estonia Tax Card 2026 (22 % rate, EUR 8,400, 1.6 % unemployment insurance, deduction limits)",
+          "url": "https://assets.kpmg.com/content/dam/kpmgsites/ee/pdf/tax-cards/2026%20Tax%20Card-web.pdf.coredownload.inline.pdf"
+        },
+        {
+          "title": "EMTA (Tax and Customs Board): calculation of the basic exemption (2025 formula, 2026 flat EUR 8,400)",
+          "url": "https://www.emta.ee/en/private-client/taxes-and-payment/tax-incentives/calculation-basic-exemption"
+        },
+        {
+          "title": "EMTA: basic exemption at pensionable age (EUR 9,312 a year)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/basic-exemption-pensionable-age"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Estonia: individual deductions (EUR 700 a month from 2026, tax hump ended)",
+          "url": "https://taxsummaries.pwc.com/estonia/individual/deductions"
+        },
+        {
+          "title": "EY Global Tax Alert, 8 December 2025: significant tax changes in Estonia from 2026 (24 % rate and security tax cancelled)",
+          "url": "https://taxnews.ey.com/news/2025-2446-estonia-significant-tax-changes-in-estonia-from-2026"
+        },
+        {
+          "title": "EMTA: contributions to the supplementary funded pension (15 % of income, at most EUR 6,000)",
+          "url": "https://emta.ee/en/private-client/taxes-and-payment/tax-incentives/contributions-supplementary-funded-pension"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (tulumaks): a flat 22 % on the taxable income, with no local or regional tax.",
+          "nl": "Inkomstenbelasting (tulumaks): een vast tarief van 22 % over het belastbaar inkomen, zonder lokale of regionale belasting."
+        },
+        {
+          "en": "Basic exemption (maksuvaba tulu): a flat EUR 8,400 a year (EUR 700 a month) at every income; from 2026 the tax hump is gone. The planned rise of the rate to 24 % and the 2 % security tax (julgeolekumaks) were cancelled: the only security measure left is the VAT increase.",
+          "nl": "Basisvrijstelling (maksuvaba tulu): een vaste EUR 8.400 per jaar (EUR 700 per maand) bij elk inkomen; vanaf 2026 is de 'tax hump' verdwenen. De geplande verhoging van het tarief naar 24 % en de veiligheidsbelasting van 2 % (julgeolekumaks) zijn geschrapt: alleen de btw-verhoging is overgebleven."
+        },
+        {
+          "en": "Employee contributions: unemployment insurance (töötuskindlustusmakse) of 1.6 % of the gross wage, deductible in full. The employer's share and the social tax (sotsiaalmaks, 33 %) are left out. The funded pension (second pillar, 2 %) is left out, as OECD does: it is deductible, compulsory until 2020 for those born in 1983 or later and optional since 2021.",
+          "nl": "Werknemersbijdragen: werkloosheidsverzekering (töötuskindlustusmakse) van 1,6 % van het brutoloon, volledig aftrekbaar. Het deel van de werkgever en de sociale belasting (sotsiaalmaks, 33 %) blijven buiten beschouwing. Het kapitaaldekkingspensioen (tweede pijler, 2 %) blijft buiten beschouwing, zoals bij OECD: het is aftrekbaar, was tot 2020 verplicht voor wie in 1983 of later is geboren en is sinds 2021 optioneel."
+        },
+        {
+          "en": "From the state pension age: a higher exemption of EUR 9,312 a year (EUR 776 a month) at every income, in place of the basic exemption; no unemployment insurance is paid. It applies from 1 January of the year the pension age is reached, whatever the income.",
+          "nl": "Vanaf de pensioenleeftijd: een hogere vrijstelling van EUR 9.312 per jaar (EUR 776 per maand) bij elk inkomen, in plaats van de basisvrijstelling; er is geen werkloosheidspremie. Ze geldt vanaf 1 januari van het jaar waarin de pensioenleeftijd wordt bereikt, ongeacht het inkomen."
+        },
+        {
+          "en": "Own home: the deduction of housing loan interest was abolished on 1 January 2024, and Estonia has no imputed rent, so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: de aftrek van rente op woningleningen is op 1 januari 2024 afgeschaft en Estland kent geen huurwaardeforfait, dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and gains are taxed as ordinary income at the flat rate of 22 %. Savings: the interest as it comes (actual return). Investments and real estate: the gain when sold (realized gain). Dividends from Estonian companies are taxed at the company level (distributed profit) and are left out, as the engine can't tell dividends from price gains. The exemption for the sale of a home lived in for two years isn't distinguished.",
+          "nl": "Kapitaal: rente en winsten worden als gewoon inkomen belast tegen het vaste tarief van 22 %. Spaargeld: de rente zodra die binnenkomt (werkelijk rendement). Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst). Dividend van Estse bedrijven wordt op bedrijfsniveau belast (uitgekeerde winst) en blijft buiten beschouwing, omdat de motor dividend niet van koerswinst kan onderscheiden. De vrijstelling voor de verkoop van een woning waarin twee jaar is gewoond wordt niet onderscheiden."
+        },
+        {
+          "en": "Pension deduction: contributions to the third pillar (voluntary supplementary funded pension) are deductible up to 15 % of the income and at most EUR 6,000 a year (the cap was introduced in 2012), on top of the combined limit for loan interest, education and gifts.",
+          "nl": "Pensioenaftrek: bijdragen aan de derde pijler (vrijwillig aanvullend kapitaaldekkingspensioen) zijn aftrekbaar tot 15 % van het inkomen en hooguit EUR 6.000 per jaar (het plafond kwam in 2012), bovenop de gezamenlijke grens voor leningrente, opleiding en giften."
+        },
+        {
+          "en": "Amounts are not indexed: the exemptions and limits change only by law, so they keep their value in later years of a calculation. A single person without children; Estonia taxes each person separately (joint returns ended in 2017), so a plan's two fiscal partners are each taxed under these rules.",
+          "nl": "De bedragen worden niet geïndexeerd: de vrijstellingen en grenzen veranderen alleen bij wet, dus ze behouden hun waarde in latere jaren van een berekening. Een alleenstaande zonder kinderen; Estland belast iedere persoon afzonderlijk (gezamenlijke aangifte eindigde in 2017), dus de twee fiscale partners van een plan worden elk volgens deze regels belast."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children and spouse allowances, the other deductions inside the combined limit (education, gifts), the 20 % deduction on rental income, the funded pension contribution (second pillar), the employer's social tax (33 %) and unemployment insurance, the refund for low-paid employees (until 2017) and the 10 % rate on some private pensions.",
+          "nl": "Kinder- en partneraftrek, de andere aftrekposten binnen de gezamenlijke grens (opleiding, giften), de aftrek van 20 % op huurinkomsten, de bijdrage aan het kapitaaldekkingspensioen (tweede pijler), de sociale belasting van de werkgever (33 %) en werkloosheidspremie, de terugbetaling voor laagbetaalde werknemers (tot 2017) en het tarief van 10 % op sommige particuliere pensioenen."
+        },
+        {
+          "en": "Dividends (taxed in the company), the investment account deferral (from 2018), the land tax and the car tax.",
+          "nl": "Dividend (belast in het bedrijf), het uitstel via de beleggingsrekening (vanaf 2018), de grondbelasting en de autobelasting."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Unemployment insurance, employee share (töötuskindlustusmakse)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.016
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic exemption (maksuvaba tulu), EUR 700 a month",
+                "amount": 8400,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Exemption at pensionable age (maksuvaba tulu pensionieas)",
+                "amount": 9312,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.22
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.15,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 6000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    }
+  ]
+}

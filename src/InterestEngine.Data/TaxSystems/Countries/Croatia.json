@@ -1,0 +1,825 @@
+{
+  "country": "Croatia",
+  "versions": [
+    {
+      "year": 2023,
+      "knownOn": "2023-01-01",
+      "sources": [
+        {
+          "title": "RRIF, Place: osnovice, stope poreza i prireza, doprinosi (2023 Zagreb examples, 18 % prirez, bases)",
+          "url": "https://www.rrif.hr/clanakfull-21553/"
+        },
+        {
+          "title": "Porezna uprava, Prirez porezu na dohodak (surtax, abolished 1 January 2024)",
+          "url": "https://porezna-uprava.gov.hr/hr/porezni-sustav--prirez-porezu-na-dohodak/4418"
+        },
+        {
+          "title": "Naredba o iznosima osnovica za 2023 (NN 1/23): highest base 98,436.96",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_01_1_8.html"
+        },
+        {
+          "title": "Porezna uprava, Umirovljenik (pensioner: allowance, tax paid at 50 %)",
+          "url": "https://porezna-uprava.gov.hr/hr/umirovljenik/4452"
+        },
+        {
+          "title": "Porezna uprava, Oporezivanje kapitala (12 % interest, dividends, financial gains; 24 % property)",
+          "url": "https://porezna-uprava.gov.hr/hr/oporezivanje-kapitala/4745"
+        },
+        {
+          "title": "Porezna uprava, Dohodak od otudjenja nekretnina (24 %, two-year rule, own home)",
+          "url": "https://porezna-uprava.gov.hr/hr/dohodak-od-otudjenja-nekretnina-i-imovinskih-prava/4647"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (porez na dohodak) in the reference city Zagreb: 20 % up to EUR 47,780 of taxable income and 30 % above it, plus the city surtax (prirez) of 18 % of the tax (the Zagreb rate since 1996), which is exact as 23.6 % and 35.4 %. Croatia used the euro from 1 January 2023, so nothing earlier is held. Other cities set other prirez rates.",
+          "nl": "Inkomstenbelasting (porez na dohodak) in de referentiestad Zagreb: 20 % tot EUR 47.780 belastbaar inkomen en 30 % daarboven, plus de gemeentelijke toeslag (prirez) van 18 % van de belasting (het tarief van Zagreb sinds 1996), exact 23,6 % en 35,4 %. Kroatie gebruikt de euro sinds 1 januari 2023, dus eerdere jaren ontbreken. Andere steden hanteren een andere prirez."
+        },
+        {
+          "en": "Personal allowance (osnovni osobni odbitak): EUR 530.90 a month, EUR 6,370.80 a year, deducted from the income after contributions.",
+          "nl": "Persoonlijke aftrek (osnovni osobni odbitak): EUR 530,90 per maand, EUR 6.370,80 per jaar, afgetrokken van het inkomen na premies."
+        },
+        {
+          "en": "Employee contributions: 20 % of the gross pay (15 % first pillar, 5 % second pillar), deductible in full, up to the highest base of EUR 98,436.96 a year (6 times the average wage). The health contribution (16.5 %) is paid by the employer and left out.",
+          "nl": "Werknemerspremies: 20 % van het brutoloon (15 % eerste pijler, 5 % tweede pijler), volledig aftrekbaar, tot de hoogste grondslag van EUR 98.436,96 per jaar (6 maal het gemiddelde loon). De zorgpremie (16,5 %) betaalt de werkgever en blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (65): a pension is taxed with the same brackets and allowance, without contributions, and the tax is paid at 50 % of the calculated amount (the Tax Administration's rule for pension income), so the rates are halved. Where the prirez applied (2023) it is assumed to follow the halved tax.",
+          "nl": "Vanaf de pensioenleeftijd (65): een pensioen wordt belast met dezelfde schijven en aftrek, zonder premies, en de belasting wordt betaald tegen 50 % van het berekende bedrag (regel van de Belastingdienst voor pensioeninkomen), dus de tarieven zijn gehalveerd. Waar de prirez gold (2023) volgt die naar aanname de gehalveerde belasting."
+        },
+        {
+          "en": "Own home: Croatia has no imputed rent and allows no deduction of mortgage interest, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Kroatie kent geen huurwaardeforfait en geen aftrek van hypotheekrente, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and dividends are taxed as they come at a flat 11.8 % (final tax at the source) and gains on investments when sold at the same rate; there is no allowance. For 2023 the rate is 10 % plus the Zagreb prirez of 18 % of the tax (11.8 %); the 10 % and the prirez on capital income are carried from the 2024 reform text and older guides, not confirmed on an official page. Real estate: the gain on a sale is taxed at 24 % (final tax), modelled on every sale although the law exempts a sale more than two years after acquisition and a home that was the owner's dwelling.",
+          "nl": "Kapitaal: rente en dividend worden belast zodra ze binnenkomen tegen een vast tarief van 11,8 % (eindheffing aan de bron) en winst op beleggingen bij verkoop tegen hetzelfde tarief; er is geen vrijstelling. Voor 2023 is het tarief 10 % plus de prirez van Zagreb van 18 % van de belasting (11,8 %); de 10 % en de prirez op kapitaalinkomen zijn overgenomen uit de tekst van de hervorming van 2024 en oudere gidsen, niet bevestigd op een officiele pagina. Vastgoed: de winst bij verkoop wordt belast tegen 24 % (eindheffing), gemodelleerd op elke verkoop hoewel de wet een verkoop meer dan twee jaar na aankoop en een woning die de eigen woning van de eigenaar was vrijstelt."
+        },
+        {
+          "en": "Pension deduction: voluntary pension savings earn a state incentive (poticaj) rather than a deduction from the taxable income, so the limit is 0; the incentive is left out.",
+          "nl": "Pensioenaftrek: vrijwillig pensioensparen krijgt een staatsbijdrage (poticaj) in plaats van aftrek van het belastbaar inkomen, dus de grens is 0; de bijdrage blijft buiten beschouwing."
+        },
+        {
+          "en": "A single employee without children, taxed separately (no joint taxation), so a plan's two fiscal partners are each taxed under these rules. Amounts are indexed with inflation (linkage 1) as a simple assumption: the allowance and threshold are set by law from year to year.",
+          "nl": "Een alleenstaande werknemer zonder kinderen, afzonderlijk belast (geen gezamenlijke aanslag), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. Bedragen volgen de inflatie (koppeling 1) als eenvoudige aanname: de aftrek en de drempel worden jaarlijks bij wet vastgesteld."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the youth exemption (under 31), returnees, the employer's health contribution (16.5 %), the minimum contribution base, other cities' rates, church taxes (none), the two-year and own-home exemptions on property sales, tax-exempt interest (bonds, small current-account interest), the state incentive for voluntary pensions, and the 2027 plan to exempt pensions.",
+          "nl": "Kinderen, personen ten laste en invaliditeitsaftrek, de jeugdvrijstelling (onder 31), terugkeerders, de zorgpremie van de werkgever (16,5 %), de minimale premiegrondslag, tarieven van andere steden, kerkbelasting (geen), de vrijstellingen na twee jaar en voor de eigen woning bij vastgoedverkoop, vrijgestelde rente (obligaties, kleine rente op betaalrekeningen), de staatsbijdrage voor vrijwillige pensioenen en het plan voor 2027 om pensioenen vrij te stellen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.236
+              },
+              {
+                "from": 47780,
+                "rate": 0.354
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Pension contributions (mirovinsko osiguranje, 15 % first pillar and 5 % second pillar)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 98436.96,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 6370.8,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.118
+              },
+              {
+                "from": 47780,
+                "rate": 0.177
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 6370.8,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.118
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.118
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "knownOn": "2023-10-04",
+      "sources": [
+        {
+          "title": "Index.hr, Zagreb assembly adopts 23.60 % and 35.40 % from 1 January 2024",
+          "url": "https://www.index.hr/vijesti/clanak/zagrebacka-skupstina-prihvatila-visinu-poreznih-stopa-2360-i-3540-posto/2520424.aspx"
+        },
+        {
+          "title": "Porezna uprava, Prirez porezu na dohodak (surtax, abolished 1 January 2024)",
+          "url": "https://porezna-uprava.gov.hr/hr/porezni-sustav--prirez-porezu-na-dohodak/4418"
+        },
+        {
+          "title": "RRIF, Obracun place (December 2023 pay: relief, allowance 560, MIO I only)",
+          "url": "https://www.rrif.hr/dodatak_clanku_obracun_place_i_drugih_dohodaka_u_2-2310-vijest/"
+        },
+        {
+          "title": "Zakon o izmjenama i dopunama Zakona o doprinosima, NN 114/2023 (article 21.a: relief)",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_10_114_1611.html"
+        },
+        {
+          "title": "Naredba o iznosima osnovica za 2024 (NN 150/2023): highest annual base 112,320",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2023_12_150_2163.html"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, other taxes (contributions, ceilings, low-wage relief)",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/other-taxes"
+        },
+        {
+          "title": "Porezna uprava, Umirovljenik (pensioner: allowance, tax paid at 50 %)",
+          "url": "https://porezna-uprava.gov.hr/hr/umirovljenik/4452"
+        },
+        {
+          "title": "Porezna uprava, Oporezivanje kapitala (12 % interest, dividends, financial gains; 24 % property)",
+          "url": "https://porezna-uprava.gov.hr/hr/oporezivanje-kapitala/4745"
+        },
+        {
+          "title": "Porezna uprava, Dohodak od otudjenja nekretnina (24 %, two-year rule, own home)",
+          "url": "https://porezna-uprava.gov.hr/hr/dohodak-od-otudjenja-nekretnina-i-imovinskih-prava/4647"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, taxes on personal income",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/taxes-on-personal-income"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax in the reference city Zagreb. The surtax (prirez) was abolished on 1 January 2024 and cities set their own rates within a statutory range. Zagreb: 23.6 % up to EUR 50,400 of taxable income and 35.4 % above it. Zagreb chose the old maximum of 23.6 % and 35.4 %, the same total as 2023.",
+          "nl": "Inkomstenbelasting in de referentiestad Zagreb. De gemeentelijke toeslag (prirez) is op 1 januari 2024 afgeschaft en steden stellen binnen een wettelijke bandbreedte zelf hun tarieven vast. Zagreb: 23,6 % tot EUR 50.400 belastbaar inkomen en 35,4 % daarboven. Zagreb koos het oude maximum van 23,6 % en 35,4 %, samen hetzelfde als in 2023."
+        },
+        {
+          "en": "Personal allowance (osnovni osobni odbitak): EUR 560 a month, EUR 6,720 a year, deducted from the income after contributions.",
+          "nl": "Persoonlijke aftrek (osnovni osobni odbitak): EUR 560 per maand, EUR 6.720 per jaar, afgetrokken van het inkomen na premies."
+        },
+        {
+          "en": "Employee contributions: 5 % second pillar on the whole gross and 15 % first pillar on the gross minus a relief for low pay (a monthly pay up to EUR 700: EUR 300 off; EUR 700 to 1,300: 0.5 x (1,300 minus the pay); above EUR 1,300 nothing), from 2024. Annual brackets: 5 % from 0, 20 % from EUR 3,600, 27.5 % from EUR 8,400 (the relief fading out) and 20 % from EUR 15,600. Capped at the highest base of EUR 112,320 a year (6 times the average wage). Deductible in full; the health contribution (16.5 %) is the employer's and left out.",
+          "nl": "Werknemerspremies: 5 % tweede pijler over het hele brutoloon en 15 % eerste pijler over het brutoloon min een korting voor lage lonen (maandloon tot EUR 700: EUR 300 eraf; EUR 700 tot 1.300: 0,5 x (1.300 min het loon); daarboven niets), vanaf 2024. Jaarschijven: 5 % vanaf 0, 20 % vanaf EUR 3.600, 27,5 % vanaf EUR 8.400 (de korting loopt uit) en 20 % vanaf EUR 15.600. Begrensd op de hoogste grondslag van EUR 112.320 per jaar (6 maal het gemiddelde loon). Volledig aftrekbaar; de zorgpremie (16,5 %) is van de werkgever en blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (65): a pension is taxed with the same brackets and allowance, without contributions, and the tax is paid at 50 % of the calculated amount (the Tax Administration's rule for pension income), so the rates are halved. Where the prirez applied (2023) it is assumed to follow the halved tax.",
+          "nl": "Vanaf de pensioenleeftijd (65): een pensioen wordt belast met dezelfde schijven en aftrek, zonder premies, en de belasting wordt betaald tegen 50 % van het berekende bedrag (regel van de Belastingdienst voor pensioeninkomen), dus de tarieven zijn gehalveerd. Waar de prirez gold (2023) volgt die naar aanname de gehalveerde belasting."
+        },
+        {
+          "en": "Own home: Croatia has no imputed rent and allows no deduction of mortgage interest, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Kroatie kent geen huurwaardeforfait en geen aftrek van hypotheekrente, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and dividends are taxed as they come at a flat 12 % (final tax at the source) and gains on investments when sold at the same rate; there is no allowance. The rate rose from 10 % to 12 % on 1 January 2024. Real estate: the gain on a sale is taxed at 24 % (final tax), modelled on every sale although the law exempts a sale more than two years after acquisition and a home that was the owner's dwelling.",
+          "nl": "Kapitaal: rente en dividend worden belast zodra ze binnenkomen tegen een vast tarief van 12 % (eindheffing aan de bron) en winst op beleggingen bij verkoop tegen hetzelfde tarief; er is geen vrijstelling. Het tarief steeg op 1 januari 2024 van 10 % naar 12 %. Vastgoed: de winst bij verkoop wordt belast tegen 24 % (eindheffing), gemodelleerd op elke verkoop hoewel de wet een verkoop meer dan twee jaar na aankoop en een woning die de eigen woning van de eigenaar was vrijstelt."
+        },
+        {
+          "en": "Pension deduction: voluntary pension savings earn a state incentive (poticaj) rather than a deduction from the taxable income, so the limit is 0; the incentive is left out.",
+          "nl": "Pensioenaftrek: vrijwillig pensioensparen krijgt een staatsbijdrage (poticaj) in plaats van aftrek van het belastbaar inkomen, dus de grens is 0; de bijdrage blijft buiten beschouwing."
+        },
+        {
+          "en": "A single employee without children, taxed separately (no joint taxation), so a plan's two fiscal partners are each taxed under these rules. Amounts are indexed with inflation (linkage 1) as a simple assumption: the allowance and threshold are set by law from year to year.",
+          "nl": "Een alleenstaande werknemer zonder kinderen, afzonderlijk belast (geen gezamenlijke aanslag), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. Bedragen volgen de inflatie (koppeling 1) als eenvoudige aanname: de aftrek en de drempel worden jaarlijks bij wet vastgesteld."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the youth exemption (under 31), returnees, the employer's health contribution (16.5 %), the minimum contribution base, other cities' rates, church taxes (none), the two-year and own-home exemptions on property sales, tax-exempt interest (bonds, small current-account interest), the state incentive for voluntary pensions, and the 2027 plan to exempt pensions.",
+          "nl": "Kinderen, personen ten laste en invaliditeitsaftrek, de jeugdvrijstelling (onder 31), terugkeerders, de zorgpremie van de werkgever (16,5 %), de minimale premiegrondslag, tarieven van andere steden, kerkbelasting (geen), de vrijstellingen na twee jaar en voor de eigen woning bij vastgoedverkoop, vrijgestelde rente (obligaties, kleine rente op betaalrekeningen), de staatsbijdrage voor vrijwillige pensioenen en het plan voor 2027 om pensioenen vrij te stellen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.236
+              },
+              {
+                "from": 50400,
+                "rate": 0.354
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Pension contributions (mirovinsko osiguranje, 15 % first pillar and 5 % second pillar)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.05
+                  },
+                  {
+                    "from": 3600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 8400,
+                    "rate": 0.275
+                  },
+                  {
+                    "from": 15600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 112320,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 6720,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.118
+              },
+              {
+                "from": 50400,
+                "rate": 0.177
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 6720,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "knownOn": "2024-12-24",
+      "sources": [
+        {
+          "title": "Porezna uprava, Porezne izmjene 2025 (allowance 600, threshold 60,000, local rate ranges)",
+          "url": "https://porezna-uprava.gov.hr/hr/porezne-izmjene-2025/8231"
+        },
+        {
+          "title": "Odluka o visini poreznih stopa godisnjeg poreza na dohodak Grada Zagreba (NN 28/2025: 23 % and 33 %)",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2025_02_28_291.html"
+        },
+        {
+          "title": "Porezna uprava (Tax Administration), Oporezivanje rada: worked example 2025 and 2026, no prirez, 20 % contributions",
+          "url": "https://porezna-uprava.gov.hr/en/oporezivanje-r-ada/4747"
+        },
+        {
+          "title": "TEB, highest annual contribution base 2025: 129,456",
+          "url": "https://www.teb.hr/novosti/2026/povrat-doprinosa-iznad-najvise-godisnje-osnovice-za-2025/"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, other taxes (contributions, ceilings, low-wage relief)",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/other-taxes"
+        },
+        {
+          "title": "Porezna uprava, Umirovljenik (pensioner: allowance, tax paid at 50 %)",
+          "url": "https://porezna-uprava.gov.hr/hr/umirovljenik/4452"
+        },
+        {
+          "title": "Porezna uprava, Oporezivanje kapitala (12 % interest, dividends, financial gains; 24 % property)",
+          "url": "https://porezna-uprava.gov.hr/hr/oporezivanje-kapitala/4745"
+        },
+        {
+          "title": "Porezna uprava, Dohodak od otudjenja nekretnina (24 %, two-year rule, own home)",
+          "url": "https://porezna-uprava.gov.hr/hr/dohodak-od-otudjenja-nekretnina-i-imovinskih-prava/4647"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, taxes on personal income",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/taxes-on-personal-income"
+        },
+        {
+          "title": "Invest Croatia, tax system and Zagreb salary example",
+          "url": "https://investcroatia.gov.hr/en/tax-system/"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax in the reference city Zagreb. The surtax (prirez) was abolished on 1 January 2024 and cities set their own rates within a statutory range. Zagreb: 23 % up to EUR 60,000 of taxable income and 33 % above it. From March 2025 the legal maximum for Zagreb fell to 23 % and 33 % and the Tax Administration applies the lower rates to the whole year; the threshold rose from EUR 50,400 to EUR 60,000.",
+          "nl": "Inkomstenbelasting in de referentiestad Zagreb. De gemeentelijke toeslag (prirez) is op 1 januari 2024 afgeschaft en steden stellen binnen een wettelijke bandbreedte zelf hun tarieven vast. Zagreb: 23 % tot EUR 60.000 belastbaar inkomen en 33 % daarboven. Vanaf maart 2025 daalde het wettelijk maximum voor Zagreb naar 23 % en 33 % en de Belastingdienst past de lagere tarieven op het hele jaar toe; de drempel steeg van EUR 50.400 naar EUR 60.000."
+        },
+        {
+          "en": "Personal allowance (osnovni osobni odbitak): EUR 600 a month, EUR 7,200 a year, deducted from the income after contributions.",
+          "nl": "Persoonlijke aftrek (osnovni osobni odbitak): EUR 600 per maand, EUR 7.200 per jaar, afgetrokken van het inkomen na premies."
+        },
+        {
+          "en": "Employee contributions: 5 % second pillar on the whole gross and 15 % first pillar on the gross minus a relief for low pay (a monthly pay up to EUR 700: EUR 300 off; EUR 700 to 1,300: 0.5 x (1,300 minus the pay); above EUR 1,300 nothing), from 2024. Annual brackets: 5 % from 0, 20 % from EUR 3,600, 27.5 % from EUR 8,400 (the relief fading out) and 20 % from EUR 15,600. Capped at the highest base of EUR 129,456 a year (6 times the average wage). Deductible in full; the health contribution (16.5 %) is the employer's and left out.",
+          "nl": "Werknemerspremies: 5 % tweede pijler over het hele brutoloon en 15 % eerste pijler over het brutoloon min een korting voor lage lonen (maandloon tot EUR 700: EUR 300 eraf; EUR 700 tot 1.300: 0,5 x (1.300 min het loon); daarboven niets), vanaf 2024. Jaarschijven: 5 % vanaf 0, 20 % vanaf EUR 3.600, 27,5 % vanaf EUR 8.400 (de korting loopt uit) en 20 % vanaf EUR 15.600. Begrensd op de hoogste grondslag van EUR 129.456 per jaar (6 maal het gemiddelde loon). Volledig aftrekbaar; de zorgpremie (16,5 %) is van de werkgever en blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (65): a pension is taxed with the same brackets and allowance, without contributions, and the tax is paid at 50 % of the calculated amount (the Tax Administration's rule for pension income), so the rates are halved. Where the prirez applied (2023) it is assumed to follow the halved tax.",
+          "nl": "Vanaf de pensioenleeftijd (65): een pensioen wordt belast met dezelfde schijven en aftrek, zonder premies, en de belasting wordt betaald tegen 50 % van het berekende bedrag (regel van de Belastingdienst voor pensioeninkomen), dus de tarieven zijn gehalveerd. Waar de prirez gold (2023) volgt die naar aanname de gehalveerde belasting."
+        },
+        {
+          "en": "Own home: Croatia has no imputed rent and allows no deduction of mortgage interest, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Kroatie kent geen huurwaardeforfait en geen aftrek van hypotheekrente, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and dividends are taxed as they come at a flat 12 % (final tax at the source) and gains on investments when sold at the same rate; there is no allowance. The rate rose from 10 % to 12 % on 1 January 2024. Real estate: the gain on a sale is taxed at 24 % (final tax), modelled on every sale although the law exempts a sale more than two years after acquisition and a home that was the owner's dwelling.",
+          "nl": "Kapitaal: rente en dividend worden belast zodra ze binnenkomen tegen een vast tarief van 12 % (eindheffing aan de bron) en winst op beleggingen bij verkoop tegen hetzelfde tarief; er is geen vrijstelling. Het tarief steeg op 1 januari 2024 van 10 % naar 12 %. Vastgoed: de winst bij verkoop wordt belast tegen 24 % (eindheffing), gemodelleerd op elke verkoop hoewel de wet een verkoop meer dan twee jaar na aankoop en een woning die de eigen woning van de eigenaar was vrijstelt."
+        },
+        {
+          "en": "Pension deduction: voluntary pension savings earn a state incentive (poticaj) rather than a deduction from the taxable income, so the limit is 0; the incentive is left out.",
+          "nl": "Pensioenaftrek: vrijwillig pensioensparen krijgt een staatsbijdrage (poticaj) in plaats van aftrek van het belastbaar inkomen, dus de grens is 0; de bijdrage blijft buiten beschouwing."
+        },
+        {
+          "en": "A single employee without children, taxed separately (no joint taxation), so a plan's two fiscal partners are each taxed under these rules. Amounts are indexed with inflation (linkage 1) as a simple assumption: the allowance and threshold are set by law from year to year.",
+          "nl": "Een alleenstaande werknemer zonder kinderen, afzonderlijk belast (geen gezamenlijke aanslag), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. Bedragen volgen de inflatie (koppeling 1) als eenvoudige aanname: de aftrek en de drempel worden jaarlijks bij wet vastgesteld."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the youth exemption (under 31), returnees, the employer's health contribution (16.5 %), the minimum contribution base, other cities' rates, church taxes (none), the two-year and own-home exemptions on property sales, tax-exempt interest (bonds, small current-account interest), the state incentive for voluntary pensions, and the 2027 plan to exempt pensions.",
+          "nl": "Kinderen, personen ten laste en invaliditeitsaftrek, de jeugdvrijstelling (onder 31), terugkeerders, de zorgpremie van de werkgever (16,5 %), de minimale premiegrondslag, tarieven van andere steden, kerkbelasting (geen), de vrijstellingen na twee jaar en voor de eigen woning bij vastgoedverkoop, vrijgestelde rente (obligaties, kleine rente op betaalrekeningen), de staatsbijdrage voor vrijwillige pensioenen en het plan voor 2027 om pensioenen vrij te stellen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              },
+              {
+                "from": 60000,
+                "rate": 0.33
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Pension contributions (mirovinsko osiguranje, 15 % first pillar and 5 % second pillar)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.05
+                  },
+                  {
+                    "from": 3600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 8400,
+                    "rate": 0.275
+                  },
+                  {
+                    "from": 15600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 129456,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 7200,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.115
+              },
+              {
+                "from": 60000,
+                "rate": 0.165
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 7200,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "knownOn": "2026-01-01",
+      "sources": [
+        {
+          "title": "Porezna uprava (Tax Administration), Oporezivanje rada: worked example 2025 and 2026, no prirez, 20 % contributions",
+          "url": "https://porezna-uprava.gov.hr/en/oporezivanje-r-ada/4747"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, sample personal income tax calculation (2026)",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/sample-personal-income-tax-calculation"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, other taxes (contributions, ceilings, low-wage relief)",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/other-taxes"
+        },
+        {
+          "title": "Naredba o iznosima osnovica za 2026 (NN 150/2025): highest annual base 143,496",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2025_12_150_2237.html"
+        },
+        {
+          "title": "Odluka o visini poreznih stopa godisnjeg poreza na dohodak Grada Zagreba (NN 28/2025: 23 % and 33 %)",
+          "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/2025_02_28_291.html"
+        },
+        {
+          "title": "Porezna uprava, Umirovljenik (pensioner: allowance, tax paid at 50 %)",
+          "url": "https://porezna-uprava.gov.hr/hr/umirovljenik/4452"
+        },
+        {
+          "title": "Porezna uprava, Oporezivanje kapitala (12 % interest, dividends, financial gains; 24 % property)",
+          "url": "https://porezna-uprava.gov.hr/hr/oporezivanje-kapitala/4745"
+        },
+        {
+          "title": "Porezna uprava, Dohodak od otudjenja nekretnina (24 %, two-year rule, own home)",
+          "url": "https://porezna-uprava.gov.hr/hr/dohodak-od-otudjenja-nekretnina-i-imovinskih-prava/4647"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Croatia, income determination (capital income)",
+          "url": "https://taxsummaries.pwc.com/croatia/individual/income-determination"
+        },
+        {
+          "title": "Invest Croatia, tax system and Zagreb salary example",
+          "url": "https://investcroatia.gov.hr/en/tax-system/"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax in the reference city Zagreb. The surtax (prirez) was abolished on 1 January 2024 and cities set their own rates within a statutory range. Zagreb: 23 % up to EUR 60,000 of taxable income and 33 % above it. Unchanged from 2025 (PwC's 2026 example uses 23 % and 33 %).",
+          "nl": "Inkomstenbelasting in de referentiestad Zagreb. De gemeentelijke toeslag (prirez) is op 1 januari 2024 afgeschaft en steden stellen binnen een wettelijke bandbreedte zelf hun tarieven vast. Zagreb: 23 % tot EUR 60.000 belastbaar inkomen en 33 % daarboven. Ongewijzigd ten opzichte van 2025 (het voorbeeld van PwC voor 2026 gebruikt 23 % en 33 %)."
+        },
+        {
+          "en": "Personal allowance (osnovni osobni odbitak): EUR 600 a month, EUR 7,200 a year, deducted from the income after contributions.",
+          "nl": "Persoonlijke aftrek (osnovni osobni odbitak): EUR 600 per maand, EUR 7.200 per jaar, afgetrokken van het inkomen na premies."
+        },
+        {
+          "en": "Employee contributions: 5 % second pillar on the whole gross and 15 % first pillar on the gross minus a relief for low pay (a monthly pay up to EUR 700: EUR 300 off; EUR 700 to 1,300: 0.5 x (1,300 minus the pay); above EUR 1,300 nothing), from 2024. Annual brackets: 5 % from 0, 20 % from EUR 3,600, 27.5 % from EUR 8,400 (the relief fading out) and 20 % from EUR 15,600. Capped at the highest base of EUR 143,496 a year (6 times the average wage). Deductible in full; the health contribution (16.5 %) is the employer's and left out.",
+          "nl": "Werknemerspremies: 5 % tweede pijler over het hele brutoloon en 15 % eerste pijler over het brutoloon min een korting voor lage lonen (maandloon tot EUR 700: EUR 300 eraf; EUR 700 tot 1.300: 0,5 x (1.300 min het loon); daarboven niets), vanaf 2024. Jaarschijven: 5 % vanaf 0, 20 % vanaf EUR 3.600, 27,5 % vanaf EUR 8.400 (de korting loopt uit) en 20 % vanaf EUR 15.600. Begrensd op de hoogste grondslag van EUR 143.496 per jaar (6 maal het gemiddelde loon). Volledig aftrekbaar; de zorgpremie (16,5 %) is van de werkgever en blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (65): a pension is taxed with the same brackets and allowance, without contributions, and the tax is paid at 50 % of the calculated amount (the Tax Administration's rule for pension income), so the rates are halved. Where the prirez applied (2023) it is assumed to follow the halved tax.",
+          "nl": "Vanaf de pensioenleeftijd (65): een pensioen wordt belast met dezelfde schijven en aftrek, zonder premies, en de belasting wordt betaald tegen 50 % van het berekende bedrag (regel van de Belastingdienst voor pensioeninkomen), dus de tarieven zijn gehalveerd. Waar de prirez gold (2023) volgt die naar aanname de gehalveerde belasting."
+        },
+        {
+          "en": "Own home: Croatia has no imputed rent and allows no deduction of mortgage interest, so there is no own-home rule and the home plays no part in the income tax.",
+          "nl": "Eigen woning: Kroatie kent geen huurwaardeforfait en geen aftrek van hypotheekrente, dus er is geen eigenwoningregel en de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: interest and dividends are taxed as they come at a flat 12 % (final tax at the source) and gains on investments when sold at the same rate; there is no allowance. The rate rose from 10 % to 12 % on 1 January 2024. Real estate: the gain on a sale is taxed at 24 % (final tax), modelled on every sale although the law exempts a sale more than two years after acquisition and a home that was the owner's dwelling.",
+          "nl": "Kapitaal: rente en dividend worden belast zodra ze binnenkomen tegen een vast tarief van 12 % (eindheffing aan de bron) en winst op beleggingen bij verkoop tegen hetzelfde tarief; er is geen vrijstelling. Het tarief steeg op 1 januari 2024 van 10 % naar 12 %. Vastgoed: de winst bij verkoop wordt belast tegen 24 % (eindheffing), gemodelleerd op elke verkoop hoewel de wet een verkoop meer dan twee jaar na aankoop en een woning die de eigen woning van de eigenaar was vrijstelt."
+        },
+        {
+          "en": "Pension deduction: voluntary pension savings earn a state incentive (poticaj) rather than a deduction from the taxable income, so the limit is 0; the incentive is left out.",
+          "nl": "Pensioenaftrek: vrijwillig pensioensparen krijgt een staatsbijdrage (poticaj) in plaats van aftrek van het belastbaar inkomen, dus de grens is 0; de bijdrage blijft buiten beschouwing."
+        },
+        {
+          "en": "A single employee without children, taxed separately (no joint taxation), so a plan's two fiscal partners are each taxed under these rules. Amounts are indexed with inflation (linkage 1) as a simple assumption: the allowance and threshold are set by law from year to year.",
+          "nl": "Een alleenstaande werknemer zonder kinderen, afzonderlijk belast (geen gezamenlijke aanslag), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. Bedragen volgen de inflatie (koppeling 1) als eenvoudige aanname: de aftrek en de drempel worden jaarlijks bij wet vastgesteld."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the youth exemption (under 31), returnees, the employer's health contribution (16.5 %), the minimum contribution base, other cities' rates, church taxes (none), the two-year and own-home exemptions on property sales, tax-exempt interest (bonds, small current-account interest), the state incentive for voluntary pensions, and the 2027 plan to exempt pensions.",
+          "nl": "Kinderen, personen ten laste en invaliditeitsaftrek, de jeugdvrijstelling (onder 31), terugkeerders, de zorgpremie van de werkgever (16,5 %), de minimale premiegrondslag, tarieven van andere steden, kerkbelasting (geen), de vrijstellingen na twee jaar en voor de eigen woning bij vastgoedverkoop, vrijgestelde rente (obligaties, kleine rente op betaalrekeningen), de staatsbijdrage voor vrijwillige pensioenen en het plan voor 2027 om pensioenen vrij te stellen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              },
+              {
+                "from": 60000,
+                "rate": 0.33
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Pension contributions (mirovinsko osiguranje, 15 % first pillar and 5 % second pillar)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.05
+                  },
+                  {
+                    "from": 3600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 8400,
+                    "rate": 0.275
+                  },
+                  {
+                    "from": 15600,
+                    "rate": 0.2
+                  },
+                  {
+                    "from": 143496,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 7200,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.115
+              },
+              {
+                "from": 60000,
+                "rate": 0.165
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Basic personal allowance (osnovni osobni odbitak)",
+                "amount": 7200,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.12
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "maximum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 1
+        }
+      }
+    }
+  ]
+}

@@ -116,7 +116,7 @@ var options = new PensionOptions
     PayoutYears = 20,
     Contribution = 5_000m,
     ContributionInflationLinkage = 1m,
-    Taxation = new Taxation { System = TaxSystem.Netherlands, StartYear = 2026, Income = [new Income { Amount = 60_000m }] },
+    Taxation = new Taxation { System = TaxSystemPresets.For(Country.Netherlands, 2026), StartYear = 2026, Income = [new Income { Amount = 60_000m }] },
 };
 
 var years = new ScenarioPensionCalculator(options).CalculatePeriods(startingAmount: 0m, periods: 45);

@@ -54,6 +54,18 @@ public class PlanNetIncomeTests
         Calculate(NetIncome(system), 0m, 1)[0].Income.Nominal.ShouldBe(3_250m);
     }
 
+    // 60,000 less 40 % income tax and 10 % contributions leaves 30,000: 2,500 a month.
+    [Fact]
+    public void The_net_income_is_after_the_social_contributions_on_it()
+    {
+        var system = new TaxSystem
+        {
+            IncomeTax = [PlanTaxes.FlatIncomeTax(0.4m) with { Contributions = [new SocialContribution { Brackets = Brackets.Flat(0.1m) }] }],
+        };
+
+        Calculate(NetIncome(system), 0m, 1)[0].Income.Nominal.ShouldBe(2_500m);
+    }
+
     [Fact]
     public void The_net_income_follows_the_indexation_of_the_income_and_of_the_tax_amounts()
     {

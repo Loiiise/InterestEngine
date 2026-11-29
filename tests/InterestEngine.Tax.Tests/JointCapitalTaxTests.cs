@@ -1,8 +1,9 @@
 namespace InterestEngine.Tax.Tests;
 
 // A taxpayer's holdings taxed together, as box 3 counts them: one allowance and one tariff for all of them, lowered by
-// the debts. The values are exact in decimal, except where a division doesn't end; those are compared to 20 significant
-// digits.
+// the debts. Rules that differ across the classes, as in most countries, are taxes of their own, each on the holdings of
+// its classes. The values are exact in decimal, except where a division doesn't end; those are compared to 20
+// significant digits.
 public class JointCapitalTaxTests
 {
     private const int Year = 2026;
@@ -13,6 +14,26 @@ public class JointCapitalTaxTests
         Allowance = 50_000m,
         Brackets = Brackets.Flat(0.01m),
     };
+
+    // 15 % on the interest above 1,020.
+    private static readonly CapitalTax InterestTax = new()
+    {
+        Base = CapitalTaxBase.ActualReturn,
+        Allowance = 1_020m,
+        Brackets = Brackets.Flat(0.15m),
+    };
+
+    // 0.15 % of the value above a million.
+    private static readonly CapitalTax SecuritiesAccountTax = new()
+    {
+        Base = CapitalTaxBase.Wealth,
+        Allowance = 1_000_000m,
+        Brackets = Brackets.Flat(0.0015m),
+    };
+
+    private static readonly CapitalTaxYear SavingsYear = new() { OpeningBalance = 100_000m, Return = 5_000m };
+
+    private static readonly CapitalTaxYear InvestmentsYear = new() { OpeningBalance = 200_000m, Return = 12_000m };
 
     // Wealth taxed at 1 % above 50,000; debts count above 5,000.
     private static readonly TaxSystem OnWealth = new()
@@ -56,7 +77,8 @@ public class JointCapitalTaxTests
             ["actual loss"] = (Dutch2026.ActualReturn2029, AssetClass.Savings, new() { Return = -5_000m }, 1_000m),
         };
 
-    // Rules on holdings of savings and of investments that don't agree, so they can't be taxed together.
+    // Rules on holdings of savings and of investments that don't agree, so they can't be taxed together: they're taxes of
+    // their own, unless debts count or both carry losses forward.
     private static readonly Dictionary<string, (CapitalTax Savings, CapitalTax Investments)> RulesThatDisagree = new()
     {
         ["allowance"] = (WealthTax, WealthTax with { Allowance = 40_000m }),
@@ -72,6 +94,13 @@ public class JointCapitalTaxTests
     public static TheoryData<string> SingleHoldingCases => [.. SingleHoldings.Keys];
 
     public static TheoryData<string> DisagreeingRules => [.. RulesThatDisagree.Keys];
+
+    public static TheoryData<string> RulesOfTheirOwn =>
+    [
+        .. RulesThatDisagree
+            .Where(pair => !(pair.Value.Savings.CarryForwardLosses && pair.Value.Investments.CarryForwardLosses))
+            .Select(pair => pair.Key),
+    ];
 
     [Fact]
     public void Nothing_held_is_not_taxed() =>
@@ -288,23 +317,125 @@ public class JointCapitalTaxTests
         Should.Throw<ArgumentOutOfRangeException>(() =>
             OnWealth.CapitalTaxOn(Year, Items(Holding((AssetClass)42, 100_000m))));
 
-    // The check is on the system's rules, so it holds also when only one of the classes has a holding.
+    // Each rule taxes the holdings of its own class, with its own allowance and tariff.
     [Theory]
-    [MemberData(nameof(DisagreeingRules))]
-    public void Rejects_rules_on_holdings_that_do_not_agree_across_the_classes(string difference)
+    [MemberData(nameof(RulesOfTheirOwn))]
+    public void Rules_on_holdings_that_differ_across_the_classes_are_taxes_of_their_own(string difference)
     {
         var (savings, investments) = RulesThatDisagree[difference];
         var system = new TaxSystem { Savings = [savings], Investments = [investments] };
+        var onSavings = savings.Calculate(SavingsYear);
+        var onInvestments = investments.Calculate(InvestmentsYear);
+
+        system.CapitalTaxOn(Year, Items(new(AssetClass.Savings, SavingsYear), new(AssetClass.Investments, InvestmentsYear)))
+            .ShouldBe(new CapitalTaxResult(
+                onSavings.TaxableAmount + onInvestments.TaxableAmount,
+                onSavings.Tax + onInvestments.Tax,
+                LossesCarriedForward: 0m));
+    }
+
+    // As in Belgium, savings pay on their interest and a securities account on its value, each above an allowance of its
+    // own: 15 % of 500, and 0.15 % of 200,000.
+    [Fact]
+    public void Each_class_pays_its_own_tax_where_the_rules_differ() =>
+        new TaxSystem { Savings = [InterestTax], Investments = [SecuritiesAccountTax] }
+            .CapitalTaxOn(
+                Year,
+                Items(
+                    Holding(AssetClass.Savings, 50_000m, actualReturn: 1_520m),
+                    Holding(AssetClass.Investments, 1_200_000m, actualReturn: 60_000m)))
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 200_500m, Tax: 375m, LossesCarriedForward: 0m));
+
+    // As in Spain, a tax on wealth over every class beside a tax on the interest on savings alone: the wealth tax keeps one
+    // allowance for the holdings together (1 % of 100,000 − 50,000), and the interest tax counts the savings' return
+    // alone (15 % of 3,000 − 1,020).
+    [Fact]
+    public void A_rule_the_classes_share_keeps_one_allowance_beside_a_rule_of_one_class() =>
+        new TaxSystem { Savings = [WealthTax, InterestTax], Investments = [WealthTax] }
+            .CapitalTaxOn(
+                Year,
+                Items(
+                    Holding(AssetClass.Savings, 60_000m, actualReturn: 3_000m),
+                    Holding(AssetClass.Investments, 40_000m, actualReturn: 2_000m)))
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 51_980m, Tax: 797m, LossesCarriedForward: 0m));
+
+    [Fact]
+    public void Two_rules_on_holdings_of_one_class_are_both_charged() =>
+        new TaxSystem { Savings = [WealthTax, InterestTax] }
+            .CapitalTaxOn(Year, Items(Holding(AssetClass.Savings, 100_000m, actualReturn: 3_000m)))
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 51_980m, Tax: 797m, LossesCarriedForward: 0m));
+
+    // Debts count against capital taxed as one, as box 3 does, so where they count the rules must agree. The check is on
+    // the system's rules, so it holds also when only one of the classes has a holding.
+    [Theory]
+    [MemberData(nameof(DisagreeingRules))]
+    public void Where_debts_count_rules_on_holdings_that_differ_across_the_classes_are_rejected(string difference)
+    {
+        var (savings, investments) = RulesThatDisagree[difference];
+        var system = new TaxSystem
+        {
+            Savings = [savings],
+            Investments = [investments],
+            Debts = [new DebtDeduction { Threshold = 5_000m }],
+        };
 
         Should.Throw<InvalidOperationException>(() =>
             system.CapitalTaxOn(Year, Items(Holding(AssetClass.Savings, 100_000m, actualReturn: 5_000m))));
     }
 
     [Fact]
-    public void Rejects_two_rules_on_holdings_of_one_class_in_the_same_year() =>
+    public void Where_debts_count_two_rules_on_holdings_of_one_class_are_rejected() =>
         Should.Throw<InvalidOperationException>(() =>
-            new TaxSystem { Savings = [WealthTax, WealthTax with { Brackets = Brackets.Flat(0.02m) }] }
+            (OnWealth with { Savings = [WealthTax, WealthTax with { Brackets = Brackets.Flat(0.02m) }] })
                 .CapitalTaxOn(Year, Items(Holding(AssetClass.Savings, 100_000m))));
+
+    // The debt rule ended in 2025, so in 2026 the classes' rules may differ: 1 % of 50,000 and 1 % of 60,000.
+    [Fact]
+    public void In_a_year_without_a_debt_rule_rules_that_differ_are_taxes_of_their_own() =>
+        new TaxSystem
+            {
+                Savings = [WealthTax],
+                Investments = [WealthTax with { Allowance = 40_000m }],
+                Debts = [new DebtDeduction { UntilYear = 2025 }],
+            }
+            .CapitalTaxOn(Year, Items(Holding(AssetClass.Savings, 100_000m), Holding(AssetClass.Investments, 100_000m)))
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 110_000m, Tax: 1_100m, LossesCarriedForward: 0m));
+
+    // The losses belong to the one tax that carries them forward: the actual return on investments, 10,000 above 1,800
+    // less the 3,000 carried forward at 35.5 %, beside 1 % of the savings above 50,000.
+    [Fact]
+    public void The_losses_carried_forward_go_to_the_tax_that_carries_them() =>
+        new TaxSystem { Savings = [WealthTax], Investments = [Dutch2026.ActualReturn2029] }
+            .CapitalTaxOn(
+                Year,
+                Items(Holding(AssetClass.Savings, 100_000m), Holding(AssetClass.Investments, 100_000m, actualReturn: 10_000m))
+                    with { LossesCarriedForward = 3_000m })
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 55_200m, Tax: 2_346m, LossesCarriedForward: 0m));
+
+    // A loss of 2,000 on investments, of which the part above 500 adds to the 3,000 carried forward.
+    [Fact]
+    public void A_loss_is_carried_forward_beside_the_tax_of_another_class() =>
+        new TaxSystem { Savings = [WealthTax], Investments = [Dutch2026.ActualReturn2029] }
+            .CapitalTaxOn(
+                Year,
+                Items(Holding(AssetClass.Savings, 100_000m), Holding(AssetClass.Investments, 100_000m, actualReturn: -2_000m))
+                    with { LossesCarriedForward = 3_000m })
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 50_000m, Tax: 500m, LossesCarriedForward: 4_500m));
+
+    [Fact]
+    public void Without_a_tax_that_carries_losses_forward_the_losses_stay_as_they_are() =>
+        new TaxSystem { Savings = [WealthTax], Investments = [WealthTax with { Allowance = 40_000m }] }
+            .CapitalTaxOn(
+                Year,
+                Items(Holding(AssetClass.Savings, 100_000m), Holding(AssetClass.Investments, 100_000m)) with { LossesCarriedForward = 1_000m })
+            .ShouldBe(new CapitalTaxResult(TaxableAmount: 110_000m, Tax: 1_100m, LossesCarriedForward: 1_000m));
+
+    // The household keeps one pool of losses carried forward, so two taxes that carry losses forward can't apply together.
+    [Fact]
+    public void Two_taxes_that_carry_losses_forward_in_the_same_year_are_rejected() =>
+        Should.Throw<InvalidOperationException>(() =>
+            new TaxSystem { Savings = [Dutch2026.ActualReturn2029], Investments = [Dutch2026.ActualReturn2029 with { LossThreshold = 0m }] }
+                .CapitalTaxOn(Year, Items(Holding(AssetClass.Savings, 100_000m, actualReturn: 5_000m))));
 
     private static CapitalHolding Holding(
         AssetClass assetClass,

@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Data.TaxSystems;
 using InterestEngine.Mortgage;
 using InterestEngine.Tax;
 
@@ -9,7 +10,7 @@ namespace InterestEngine.Runner;
 /// years and then between 3 % and 6 %, over 30 years, on a home worth €400,000 that rises with prices, with the mortgage
 /// interest deduction against a gross income of €65,000.
 /// </summary>
-public sealed class MortgageSettings : IEngineSettings
+public sealed class MortgageSettings : ITaxedSettings
 {
     /// <inheritdoc />
     public EngineKind Engine => EngineKind.Mortgage;
@@ -65,8 +66,12 @@ public sealed class MortgageSettings : IEngineSettings
     /// <summary>Whether the mortgage interest deduction and the imputed rent are settled; on unless set.</summary>
     public bool Taxed { get; set; } = true;
 
-    /// <summary>The tax system when <see cref="Taxed"/>.</summary>
-    public TaxPreset TaxPreset { get; set; } = TaxPreset.Netherlands;
+    /// <inheritdoc />
+    /// <remarks>
+    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="Taxed"/>.
+    /// </remarks>
+    public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();
 
     /// <summary>The owner's gross income ("your gross income"), which decides what the deduction is worth.</summary>
     public IncomeSetting Income { get; set; } = new() { Amount = 65_000m };
@@ -87,8 +92,8 @@ public sealed class MortgageSettings : IEngineSettings
     public ScenarioSettings Scenarios { get; set; } = new();
 
     /// <summary>
-    /// The engine's options. The terms become months; when taxed, the taxation has the preset's system,
-    /// <see cref="StartYear"/>, the income followed by the other incomes, and the state pension year.
+    /// The engine's options. The terms become months; when taxed, the taxation has the system of the
+    /// <see cref="TaxRules"/>, <see cref="StartYear"/>, the income followed by the other incomes, and the state pension year.
     /// </summary>
     /// <exception cref="ArgumentException">A setting breaks a rule; <see cref="Check"/> reports it first.</exception>
     public MortgageOptions ToOptions() => new()
@@ -105,7 +110,7 @@ public sealed class MortgageSettings : IEngineSettings
         Taxation = Taxed
             ? new Taxation
             {
-                System = TaxPreset.ToTaxSystem(),
+                System = TaxRules.ToTaxSystem(),
                 StartYear = StartYear,
                 Income = [Income.ToIncome(Currency), .. OtherIncomes.Select(income => income.ToIncome(Currency))],
                 StatePensionYear = StatePensionYear,
@@ -132,7 +137,8 @@ public sealed class MortgageSettings : IEngineSettings
     /// <remarks>
     /// Checks the amount, the agreed rate, the terms, the fixed-rate and deduction months, every additional part and that
     /// together they don't borrow more than the amount, the follow-up rate, inflation, the home value and its growth, the
-    /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value.
+    /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value. When taxed,
+    /// it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check()
     {
@@ -171,7 +177,7 @@ public sealed class MortgageSettings : IEngineSettings
         issues.AddRange(HomeValueGrowth.Check(nameof(HomeValueGrowth)));
         if (Taxed)
         {
-            Checks.Defined(issues, nameof(TaxPreset), TaxPreset);
+            issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
             issues.AddRange(Income.Check(nameof(Income)));
             for (var index = 0; index < OtherIncomes.Count; index++)
             {

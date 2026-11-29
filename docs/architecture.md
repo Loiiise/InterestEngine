@@ -9,25 +9,31 @@ vocabulary.
 Core  ←  Loan
 Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
-all of the above  ←  Plan
-all of the above, Plan included  ←  Runner  ←  Web
+all engines  ←  Plan
+Core, Tax  ←  Data
+all of the above, Plan and Data included  ←  Runner  ←  Web
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
   period is calculated, and how scenarios and random runs work.
 - **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3 with debts). It depends
   only on Core (for `Indexation`).
+- **Data** holds the ready-made tax systems (presets), a JSON file per country with a version for every year of figures,
+  and builds the `TaxSystem`s the engines take (see [data.md](data.md)). It depends only on Core and Tax, and no engine
+  depends on it: an engine takes a `TaxSystem`, whether it came from a preset or was built in code.
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
 - **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
   they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
   (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
-  the plan.
-- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, show their
-  problems in the visitor's language, and draw its reports. It depends on Runner only.
+  the plan, and the settings they share: the tax rules (presets of one's own included), prices, random futures, the
+  start year and the currency, which every page takes a copy of.
+- **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
+  Settings page for the ones they share, show their problems in the visitor's language, and draw its reports. It
+  depends on Runner only.
 
-Nothing depends on Web, only Web depends on Runner and only Runner depends on Plan, and the engines don't depend on each other, with one
+Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
@@ -212,7 +218,8 @@ freely. A simulation is not thread-safe; a calculator can be shared.
 
 The **Tax** project defines the rules and the calculations; it keeps no state.
 
-- `TaxSystem` holds one country's rules over calendar years.
+- `TaxSystem` holds one country's rules over calendar years. The ready-made ones come from `InterestEngine.Data`
+  (`TaxSystemPresets`).
 - `Taxation` describes one taxpayer.
 - `TaxYear` is the bookkeeping of one year: how far amounts and incomes have grown, the own income, and the rules that
   apply.
@@ -226,7 +233,7 @@ Each **engine** owns its tax step and settles it once a year, at the end of the 
 | `CompoundInterestCalculator` | capital taxes (box 3) of its asset class | carries a `CapitalTaxPosition` in its results |
 | `MortgageCalculator` | `HomeOwnerTax` (internal) | the interest deduction and the imputed rent, against the owner's own income |
 | `PensionCalculator` | `PensionTax` (internal) | deducts contributions, taxes payouts, and taxes the alternative in box 3 |
-| `PlanCalculator` | one joint income tax per year for all its pensions and its own home, one per partner for fiscal partners; one box 3 per year for the household | `TaxSystem.CapitalTaxOn` on its pots, cash and homes that aren't the own home, minus its debts, paid from cash; the pots' engines keep only their taxes on realized gains |
+| `PlanCalculator` | one joint income tax per year for all its pensions and its own home, one per partner for fiscal partners; one capital tax calculation per year for the household (box 3 under Dutch rules) | `TaxSystem.CapitalTaxOn` on its pots, cash and homes that aren't the own home, minus its debts, paid from cash; the pots' engines keep only their taxes on realized gains |
 
 The loan has no tax step: interest on consumer credit isn't deductible, and a loan alone has nothing for box 3 to
 lower; the plan counts it as a debt in the household's box 3. A mortgage's loan parts are untaxed too; the mortgage
@@ -238,7 +245,7 @@ joint calculation is the exception. Tax amounts are in money of the first year o
 [tax.md](tax.md).
 
 What an engine hands to a tax calculation says its currency: an `Income` and a `CapitalHolding` each have a `Currency`
-(`EUR` unless set). The amounts of a `TaxSystem` have none: they are in euros, as the Dutch preset is.
+(`EUR` unless set). The amounts of a `TaxSystem` have none: they are in euros, as every preset is.
 
 ## Validation and exceptions
 

@@ -1,0 +1,2535 @@
+{
+  "country": "Latvia",
+  "versions": [
+    {
+      "year": 2014,
+      "knownOn": "2014-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2014-2017: rates, non-taxable minimum, contribution ceiling, capital income rates)",
+          "url": "https://www.microsimulation.ac.uk/wp-content/uploads/euromod/country-reports/year8/Y8_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2015-2018: income ceiling for social contributions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_LV_Final.pdf"
+        },
+        {
+          "title": "KPMG Latvia tax card 2016 (flat 23 %, 10 % interest, 15 % gains, 10 % limit for pension and life insurance premiums)",
+          "url": "https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/LV-Tax-Card-Eng.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (iedzivotaju ienakuma nodoklis, IIN): a flat 24 % on the taxable income, which is the gross income minus the contributions and the non-taxable minimum.",
+          "nl": "Inkomstenbelasting (iedzivotaju ienakuma nodoklis, IIN): een vast tarief van 24 % over het belastbaar inkomen, dat is het bruto inkomen min de premies en het belastingvrije minimum."
+        },
+        {
+          "en": "Non-taxable minimum (neapliekamais minimums): a fixed EUR 75 a month, EUR 900 a year, applied by the employer.",
+          "nl": "Belastingvrij minimum (neapliekamais minimums): een vast bedrag van EUR 75 per maand, EUR 900 per jaar, toegepast door de werkgever."
+        },
+        {
+          "en": "Employee social insurance contributions (valsts obligatas socialas apdrosinasanas iemaksas, VSAOI) of 10.5 % of the gross pay, deductible in full, up to the ceiling of EUR 46,400 a year; the employer's 23.59 % is left out. The solidarity tax that removes the ceiling started in 2016.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar, tot het plafond van EUR 46.400 per jaar; de 23,59 % van de werkgever blijft buiten beschouwing. De solidariteitsbelasting die het plafond opheft begon in 2016."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 2,820 a year (EUR 235 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 2.820 per jaar (EUR 235 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 10 %. Investments and real estate: the gains when sold (realized gain), at 15 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 10 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 15 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the gross income (KPMG, 2016); no euro cap was found for these years, so none is set (the EUR 4,000 cap is confirmed from 2022).",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het brutoinkomen (KPMG, 2016); voor deze jaren is geen plafond in euro gevonden, dus er is er geen gesteld (het plafond van EUR 4.000 is bevestigd vanaf 2022)."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  },
+                  {
+                    "from": 46400,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum (neapliekamais minimums)",
+                "amount": 900.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.24
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 2820.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.1
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2015,
+      "knownOn": "2015-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2014-2017: rates, non-taxable minimum, contribution ceiling, capital income rates)",
+          "url": "https://www.microsimulation.ac.uk/wp-content/uploads/euromod/country-reports/year8/Y8_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2015-2018: income ceiling for social contributions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_LV_Final.pdf"
+        },
+        {
+          "title": "KPMG Latvia tax card 2016 (flat 23 %, 10 % interest, 15 % gains, 10 % limit for pension and life insurance premiums)",
+          "url": "https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/LV-Tax-Card-Eng.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (iedzivotaju ienakuma nodoklis, IIN): a flat 23 % (24 % until 2014) on the taxable income, which is the gross income minus the contributions and the non-taxable minimum.",
+          "nl": "Inkomstenbelasting (iedzivotaju ienakuma nodoklis, IIN): een vast tarief van 23 % (tot 2014 24 %) over het belastbaar inkomen, dat is het bruto inkomen min de premies en het belastingvrije minimum."
+        },
+        {
+          "en": "Non-taxable minimum (neapliekamais minimums): a fixed EUR 75 a month, EUR 900 a year, applied by the employer.",
+          "nl": "Belastingvrij minimum (neapliekamais minimums): een vast bedrag van EUR 75 per maand, EUR 900 per jaar, toegepast door de werkgever."
+        },
+        {
+          "en": "Employee social insurance contributions (valsts obligatas socialas apdrosinasanas iemaksas, VSAOI) of 10.5 % of the gross pay, deductible in full, up to the ceiling of EUR 48,600 a year; the employer's 23.59 % is left out. The solidarity tax that removes the ceiling started in 2016.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar, tot het plafond van EUR 48.600 per jaar; de 23,59 % van de werkgever blijft buiten beschouwing. De solidariteitsbelasting die het plafond opheft begon in 2016."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 2,820 a year (EUR 235 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 2.820 per jaar (EUR 235 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 10 %. Investments and real estate: the gains when sold (realized gain), at 15 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 10 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 15 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the gross income (KPMG, 2016); no euro cap was found for these years, so none is set (the EUR 4,000 cap is confirmed from 2022).",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het brutoinkomen (KPMG, 2016); voor deze jaren is geen plafond in euro gevonden, dus er is er geen gesteld (het plafond van EUR 4.000 is bevestigd vanaf 2022)."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  },
+                  {
+                    "from": 48600,
+                    "rate": 0.0
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum (neapliekamais minimums)",
+                "amount": 900.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 2820.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.1
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2016,
+      "knownOn": "2016-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2014-2017: rates, non-taxable minimum, contribution ceiling, capital income rates)",
+          "url": "https://www.microsimulation.ac.uk/wp-content/uploads/euromod/country-reports/year8/Y8_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2015-2018: income ceiling for social contributions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_LV_Final.pdf"
+        },
+        {
+          "title": "KPMG Latvia tax card 2016 (flat 23 %, 10 % interest, 15 % gains, 10 % limit for pension and life insurance premiums)",
+          "url": "https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/LV-Tax-Card-Eng.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (iedzivotaju ienakuma nodoklis, IIN): a flat 23 % (24 % until 2014) on the taxable income, which is the gross income minus the contributions and the non-taxable minimum.",
+          "nl": "Inkomstenbelasting (iedzivotaju ienakuma nodoklis, IIN): een vast tarief van 23 % (tot 2014 24 %) over het belastbaar inkomen, dat is het bruto inkomen min de premies en het belastingvrije minimum."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 1,200 a year up to a gross income of EUR 4,560, and falls linearly to EUR 900 a year at EUR 12,000 and stays there. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 1.200 per jaar tot een bruto inkomen van EUR 4.560, en daalt lineair naar EUR 900 per jaar bij EUR 12.000 en blijft daar. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 48,600 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 48.600 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 2,820 a year (EUR 235 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 2.820 per jaar (EUR 235 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 10 %. Investments and real estate: the gains when sold (realized gain), at 15 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 10 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 15 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the gross income (KPMG, 2016); no euro cap was found for these years, so none is set (the EUR 4,000 cap is confirmed from 2022).",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het brutoinkomen (KPMG, 2016); voor deze jaren is geen plafond in euro gevonden, dus er is er geen gesteld (het plafond van EUR 4.000 is bevestigd vanaf 2022)."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 1200.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 4560,
+                    "rate": -0.04032258
+                  },
+                  {
+                    "from": 12000,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 2820.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.1
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2017,
+      "knownOn": "2017-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2014-2017: rates, non-taxable minimum, contribution ceiling, capital income rates)",
+          "url": "https://www.microsimulation.ac.uk/wp-content/uploads/euromod/country-reports/year8/Y8_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2015-2018: income ceiling for social contributions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_LV_Final.pdf"
+        },
+        {
+          "title": "KPMG Latvia tax card 2016 (flat 23 %, 10 % interest, 15 % gains, 10 % limit for pension and life insurance premiums)",
+          "url": "https://assets.kpmg.com/content/dam/kpmg/pdf/2016/05/LV-Tax-Card-Eng.pdf"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (iedzivotaju ienakuma nodoklis, IIN): a flat 23 % (24 % until 2014) on the taxable income, which is the gross income minus the contributions and the non-taxable minimum.",
+          "nl": "Inkomstenbelasting (iedzivotaju ienakuma nodoklis, IIN): een vast tarief van 23 % (tot 2014 24 %) over het belastbaar inkomen, dat is het bruto inkomen min de premies en het belastingvrije minimum."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 1,380 a year up to a gross income of EUR 4,800, and falls linearly to EUR 720 a year at EUR 13,200 and stays there. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 1.380 per jaar tot een bruto inkomen van EUR 4.800, en daalt lineair naar EUR 720 per jaar bij EUR 13.200 en blijft daar. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 52,400 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 52.400 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 2,820 a year (EUR 235 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 2.820 per jaar (EUR 235 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 10 %. Investments and real estate: the gains when sold (realized gain), at 15 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 10 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 15 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the gross income (KPMG, 2016); no euro cap was found for these years, so none is set (the EUR 4,000 cap is confirmed from 2022).",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het brutoinkomen (KPMG, 2016); voor deze jaren is geen plafond in euro gevonden, dus er is er geen gesteld (het plafond van EUR 4.000 is bevestigd vanaf 2022)."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 1380.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 4800,
+                    "rate": -0.07857143
+                  },
+                  {
+                    "from": 13200,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 2820.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.1
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.15
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2018,
+      "knownOn": "2018-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2018-2021: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2022-01/Y12_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2015-2018: income ceiling for social contributions)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2020-04/Y9_CR_LV_Final.pdf"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31.4 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,803.56 at 23.371 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31,4 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.803,56 tegen 23,371 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 2,400 a year up to a gross income of EUR 5,280, and falls linearly to nothing at EUR 12,000. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 2.400 per jaar tot een bruto inkomen van EUR 5.280, en daalt lineair naar nul bij EUR 12.000. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 11 % of the gross pay, deductible in full. Above the ceiling of EUR 55,000 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 11 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 55.000 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 3,000 a year (EUR 250 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 3.000 per jaar (EUR 250 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). The EUR 4,000 cap is confirmed for 2022 and after; for 2018 to 2021 it is carried back.",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). Het plafond van EUR 4.000 is bevestigd voor 2022 en later; voor 2018 tot 2021 is het teruggeschreven."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17803.56,
+                "rate": 0.23370787
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.11
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 2400.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 5280,
+                    "rate": -0.35714286
+                  },
+                  {
+                    "from": 12000,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17004,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 3000.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2019,
+      "knownOn": "2019-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2018-2021: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2022-01/Y12_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31.4 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,803.56 at 23.371 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31,4 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.803,56 tegen 23,371 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 2,760 a year up to a gross income of EUR 5,280, and falls linearly to nothing at EUR 13,200. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 2.760 per jaar tot een bruto inkomen van EUR 5.280, en daalt lineair naar nul bij EUR 13.200. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 11 % of the gross pay, deductible in full. Above the ceiling of EUR 62,800 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 11 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 62.800 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 3,240 a year (EUR 270 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 3.240 per jaar (EUR 270 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). The EUR 4,000 cap is confirmed for 2022 and after; for 2018 to 2021 it is carried back.",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). Het plafond van EUR 4.000 is bevestigd voor 2022 en later; voor 2018 tot 2021 is het teruggeschreven."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17803.56,
+                "rate": 0.23370787
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.11
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 2760.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 5280,
+                    "rate": -0.34848485
+                  },
+                  {
+                    "from": 13200,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 16764,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 3240.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2020,
+      "knownOn": "2020-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2018-2021: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2022-01/Y12_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31.4 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,803.56 at 23.371 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31,4 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.803,56 tegen 23,371 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 3,600 a year up to a gross income of EUR 6,000, and falls linearly to nothing at EUR 14,400. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 3.600 per jaar tot een bruto inkomen van EUR 6.000, en daalt lineair naar nul bij EUR 14.400. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 11 % of the gross pay, deductible in full. Above the ceiling of EUR 62,800 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 11 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 62.800 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 3,600 a year (EUR 300 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 3.600 per jaar (EUR 300 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). The EUR 4,000 cap is confirmed for 2022 and after; for 2018 to 2021 it is carried back.",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). Het plafond van EUR 4.000 is bevestigd voor 2022 en later; voor 2018 tot 2021 is het teruggeschreven."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17803.56,
+                "rate": 0.23370787
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.11
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 3600.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6000,
+                    "rate": -0.42857143
+                  },
+                  {
+                    "from": 14400,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 16404,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 3600.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2021,
+      "knownOn": "2021-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2018-2021: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2022-01/Y12_CR_LV_Final.pdf"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,903.58 at 23.352 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.903,58 tegen 23,352 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 3,600 a year up to a gross income of EUR 6,000, and falls linearly to nothing at EUR 21,600. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 3.600 per jaar tot een bruto inkomen van EUR 6.000, en daalt lineair naar nul bij EUR 21.600. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 62,800 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 62.800 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 3,960 a year (EUR 330 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 3.960 per jaar (EUR 330 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). The EUR 4,000 cap is confirmed for 2022 and after; for 2018 to 2021 it is carried back.",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). Het plafond van EUR 4.000 is bevestigd voor 2022 en later; voor 2018 tot 2021 is het teruggeschreven."
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17903.58,
+                "rate": 0.23351955
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 3600.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6000,
+                    "rate": -0.23076923
+                  },
+                  {
+                    "from": 21600,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 16044,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 3960.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2022,
+      "knownOn": "2022-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure 2022 (differentiated minimum 2022-2023, pensioner minimum, EUR 4,000 limit)",
+          "url": "https://www.fm.gov.lv/en/media/9952/download"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure in Latvia (2021-2024 bands, 2025 bands, minimum, solidarity tax)",
+          "url": "https://fm.gov.lv/en/media/20577/download"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,903.58 at 23.352 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.903,58 tegen 23,352 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 5,100 a year up to a gross income of EUR 6,000, and falls linearly to nothing at EUR 21,600. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does). For 2022 the law raised the monthly amount halfway through the year (EUR 350 to EUR 500); the file holds the yearly sum of EUR 5,100.",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 5.100 per jaar tot een bruto inkomen van EUR 6.000, en daalt lineair naar nul bij EUR 21.600. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO). In 2022 verhoogde de wet het maandbedrag halverwege het jaar (EUR 350 naar EUR 500); het bestand bevat de jaarsom van EUR 5.100."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 78,100 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 78.100 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 5,100 a year (EUR 425 a month), the sum of EUR 350 until June and EUR 500 from July. A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 5.100 per jaar (EUR 425 per maand), de som van EUR 350 tot juni en EUR 500 vanaf juli. Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). ",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). "
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17903.58,
+                "rate": 0.23351955
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 5100.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6000,
+                    "rate": -0.32692308
+                  },
+                  {
+                    "from": 21600,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 14904,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 5100.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2023,
+      "knownOn": "2023-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure 2022 (differentiated minimum 2022-2023, pensioner minimum, EUR 4,000 limit)",
+          "url": "https://www.fm.gov.lv/en/media/9952/download"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure in Latvia (2021-2024 bands, 2025 bands, minimum, solidarity tax)",
+          "url": "https://fm.gov.lv/en/media/20577/download"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,903.58 at 23.352 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.903,58 tegen 23,352 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 6,000 a year up to a gross income of EUR 6,000, and falls linearly to nothing at EUR 21,600. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 6.000 per jaar tot een bruto inkomen van EUR 6.000, en daalt lineair naar nul bij EUR 21.600. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 78,100 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 78.100 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 6,000 a year (EUR 500 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 6.000 per jaar (EUR 500 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). ",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). "
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17903.58,
+                "rate": 0.23351955
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 6000.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6000,
+                    "rate": -0.38461538
+                  },
+                  {
+                    "from": 21600,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 14004,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 6000.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "knownOn": "2024-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "EUROMOD Country Report Latvia (2020-2023: scale, differentiated minimum, pensioner minimum, ceiling, solidarity tax)",
+          "url": "https://euromod-web.jrc.ec.europa.eu/sites/default/files/2024-01/Y14_CR_LV_final.pdf"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure 2022 (differentiated minimum 2022-2023, pensioner minimum, EUR 4,000 limit)",
+          "url": "https://www.fm.gov.lv/en/media/9952/download"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure in Latvia (2021-2024 bands, 2025 bands, minimum, solidarity tax)",
+          "url": "https://fm.gov.lv/en/media/20577/download"
+        },
+        {
+          "title": "Law On Personal Income Tax (likumi.lv, English; the EUR 20,004 limit on deductions)",
+          "url": "https://likumi.lv/ta/en/id/56880-on-personal-income-tax"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) with the progressive scale of 2018 and after: 20 % on annual income up to EUR 20,004, 23 % above it, and a top rate of 31 % above the ceiling of the social contributions. The top rate is financed from the solidarity tax (solidaritates nodoklis) that the same income pays, so the income above the ceiling bears 23 % income tax in effect and the file has two brackets. The law lets the contributions and the non-taxable minimum lower only the income taxed at 20 %; on the taxable income this is a first bracket of 20 % and a second from EUR 17,903.58 at 23.352 %, which gives the tax of the law (OECD's figures agree).",
+          "nl": "Inkomstenbelasting (IIN) met de progressieve schaal van 2018 en later: 20 % over het jaarinkomen tot EUR 20.004, 23 % daarboven en een toptarief van 31 % boven het plafond van de sociale premies. Het toptarief wordt betaald uit de solidariteitsbelasting (solidaritates nodoklis) die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 23 % inkomstenbelasting en het bestand heeft twee schijven. De wet laat de premies en het belastingvrije minimum alleen het inkomen verlagen dat tegen 20 % wordt belast; op het belastbaar inkomen is dat een eerste schijf van 20 % en een tweede vanaf EUR 17.903,58 tegen 23,352 %, wat de belasting van de wet geeft (de cijfers van de OESO komen overeen)."
+        },
+        {
+          "en": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums): EUR 6,000 a year up to a gross income of EUR 6,000, and falls linearly to nothing at EUR 21,600. The employer applies it from a forecast of the income, and the annual return settles it, so the file reads it from the gross income (as OECD does).",
+          "nl": "Gedifferentieerd belastingvrij minimum (diferencetais neapliekamais minimums): EUR 6.000 per jaar tot een bruto inkomen van EUR 6.000, en daalt lineair naar nul bij EUR 21.600. De werkgever past het toe op een inkomensprognose en de aangifte regelt het definitief, daarom leest het bestand het uit het brutoloon (zoals de OESO)."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 78,100 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 78.100 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 6,000 a year (EUR 500 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 6.000 per jaar (EUR 500 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 20 %. Investments and real estate: the gains when sold (realized gain), at 20 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 20 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 20 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). ",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). "
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 17903.58,
+                "rate": 0.23351955
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Differentiated non-taxable minimum (diferencetais neapliekamais minimums)",
+                "amount": 6000.0,
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.0
+                  },
+                  {
+                    "from": 6000,
+                    "rate": -0.38461538
+                  },
+                  {
+                    "from": 21600,
+                    "rate": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              },
+              {
+                "from": 14004,
+                "rate": 0.23
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 6000.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.2
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2025,
+      "knownOn": "2025-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure in Latvia (2021-2024 bands, 2025 bands, minimum, solidarity tax)",
+          "url": "https://fm.gov.lv/en/media/20577/download"
+        },
+        {
+          "title": "Ministry of Finance, Changes in taxation and finances in 2025 (25.5 % and 33 %, fixed minimum, 3 % on income above EUR 200,000)",
+          "url": "https://www.fm.gov.lv/en/changes-taxation-and-finances-2025"
+        },
+        {
+          "title": "KPMG Latvia, amendments to the Law on Personal Income Tax approved (January 2025)",
+          "url": "https://kpmg.com/lv/en/insights/2025/01/amendments-to-the-law-on-personal-income-tax-approved.html"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, taxes on personal income (25.5 % to EUR 105,300, 33 % above, capital income 25.5 %)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/taxes-on-personal-income"
+        },
+        {
+          "title": "Grant Thornton Latvia, key tax rates 2025",
+          "url": "https://www.grantthornton.lv/en/insights/key-tax-rates-in-latvia-2025/"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) from 2025: a two-step scale of 25.5 % up to EUR 105,300 of annual income and 33 % above it. The 33 % is collected through the solidarity tax that the same income pays, so the income above the ceiling bears 25.5 % in effect (the contributions below the ceiling and the solidarity tax above it are both 10.5 %): the file has one rate of 25.5 %. From 2025 an extra 3 % applies to income above EUR 200,000 (counted on the taxable income, from EUR 172,880 here), so the top bracket is 28.5 %.",
+          "nl": "Inkomstenbelasting (IIN) vanaf 2025: een schaal in twee stappen van 25,5 % tot EUR 105.300 jaarinkomen en 33 % daarboven. De 33 % wordt geind via de solidariteitsbelasting die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 25,5 % (de premies onder het plafond en de solidariteitsbelasting erboven zijn beide 10,5 %): het bestand heeft een tarief van 25,5 %. Vanaf 2025 geldt een extra 3 % over het inkomen boven EUR 200.000 (geteld op het belastbaar inkomen, hier vanaf EUR 172.880), dus de top is 28,5 %."
+        },
+        {
+          "en": "Non-taxable minimum: a fixed EUR 510 a month (EUR 6,120 a year) for everyone, whatever the income; the differentiated minimum that fell with income (2016 to 2024) was replaced by it.",
+          "nl": "Belastingvrij minimum: een vast bedrag van EUR 510 per maand (EUR 6.120 per jaar) voor iedereen, ongeacht het inkomen; het gedifferentieerde minimum dat met het inkomen daalde (2016 tot 2024) is erdoor vervangen."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 105,300 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 105.300 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 12,000 a year (EUR 1,000 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 12.000 per jaar (EUR 1.000 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 25.5 %. Investments and real estate: the gains when sold (realized gain), at 25.5 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 25,5 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 25,5 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). ",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). "
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              },
+              {
+                "from": 172880.0,
+                "rate": 0.285
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum (neapliekamais minimums)",
+                "amount": 6120.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              },
+              {
+                "from": 188000,
+                "rate": 0.285
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 12000.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    },
+    {
+      "year": 2026,
+      "knownOn": "2026-01-01",
+      "sources": [
+        {
+          "title": "OECD Taxing Wages, Latvia (tax and contributions by year; used as a cross-check)",
+          "url": "https://www.oecd.org/en/topics/sub-issues/taxing-wages.html"
+        },
+        {
+          "title": "Ministry of Finance, Taxes and tax structure in Latvia (2021-2024 bands, 2025 bands, minimum, solidarity tax)",
+          "url": "https://fm.gov.lv/en/media/20577/download"
+        },
+        {
+          "title": "Ministry of Finance, Changes in taxation and finances in 2025 (25.5 % and 33 %, fixed minimum, 3 % on income above EUR 200,000)",
+          "url": "https://www.fm.gov.lv/en/changes-taxation-and-finances-2025"
+        },
+        {
+          "title": "KPMG Latvia, amendments to the Law on Personal Income Tax approved (January 2025)",
+          "url": "https://kpmg.com/lv/en/insights/2025/01/amendments-to-the-law-on-personal-income-tax-approved.html"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, taxes on personal income (25.5 % to EUR 105,300, 33 % above, capital income 25.5 %)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/taxes-on-personal-income"
+        },
+        {
+          "title": "Grant Thornton Latvia, key tax rates 2025",
+          "url": "https://www.grantthornton.lv/en/insights/key-tax-rates-in-latvia-2025/"
+        },
+        {
+          "title": "Ministry of Finance, Changes in taxation and finances in 2026",
+          "url": "https://www.fm.gov.lv/en/changes-taxation-and-finances-2026"
+        },
+        {
+          "title": "State Revenue Service (VID), Non-taxable minimum 2026 (EUR 550 a month, pensioners EUR 12,000 a year)",
+          "url": "https://www.vid.gov.lv/en/node/57190"
+        },
+        {
+          "title": "Ministry of Finance, Eligible expenditure (pension fund and life insurance limit: 10 % of income, EUR 4,000)",
+          "url": "https://www.fm.gov.lv/en/eligible-expenditure"
+        },
+        {
+          "title": "PwC Worldwide Tax Summaries Latvia, deductions (private pension and endowment insurance: 10 %, EUR 4,000)",
+          "url": "https://taxsummaries.pwc.com/latvia/individual/deductions"
+        }
+      ],
+      "notes": [
+        {
+          "en": "Income tax (IIN) from 2025: a two-step scale of 25.5 % up to EUR 105,300 of annual income and 33 % above it. The 33 % is collected through the solidarity tax that the same income pays, so the income above the ceiling bears 25.5 % in effect (the contributions below the ceiling and the solidarity tax above it are both 10.5 %): the file has one rate of 25.5 %. From 2025 an extra 3 % applies to income above EUR 200,000 (counted on the taxable income, from EUR 172,400 here), so the top bracket is 28.5 %.",
+          "nl": "Inkomstenbelasting (IIN) vanaf 2025: een schaal in twee stappen van 25,5 % tot EUR 105.300 jaarinkomen en 33 % daarboven. De 33 % wordt geind via de solidariteitsbelasting die hetzelfde inkomen draagt, dus het inkomen boven het plafond draagt in feite 25,5 % (de premies onder het plafond en de solidariteitsbelasting erboven zijn beide 10,5 %): het bestand heeft een tarief van 25,5 %. Vanaf 2025 geldt een extra 3 % over het inkomen boven EUR 200.000 (geteld op het belastbaar inkomen, hier vanaf EUR 172.400), dus de top is 28,5 %."
+        },
+        {
+          "en": "Non-taxable minimum: a fixed EUR 550 a month (EUR 6,600 a year) for everyone, whatever the income; the differentiated minimum that fell with income (2016 to 2024) was replaced by it.",
+          "nl": "Belastingvrij minimum: een vast bedrag van EUR 550 per maand (EUR 6.600 per jaar) voor iedereen, ongeacht het inkomen; het gedifferentieerde minimum dat met het inkomen daalde (2016 tot 2024) is erdoor vervangen."
+        },
+        {
+          "en": "Employee social insurance contributions (VSAOI) of 10.5 % of the gross pay, deductible in full. Above the ceiling of EUR 105,300 a year the solidarity tax (solidaritates nodoklis, introduced in 2016) takes the same rate from the employee (and the rest of its 25 % from the employer, left out), so the file keeps the contribution uncapped. The employer's share is left out.",
+          "nl": "Werknemerspremies voor de sociale verzekering (VSAOI) van 10,5 % van het brutoloon, volledig aftrekbaar. Boven het plafond van EUR 105.300 per jaar neemt de solidariteitsbelasting (solidaritates nodoklis, ingevoerd in 2016) hetzelfde tarief van de werknemer (en de rest van de 25 % van de werkgever, buiten beschouwing gelaten), dus het bestand houdt de premie zonder plafond. Het aandeel van de werkgever blijft buiten beschouwing."
+        },
+        {
+          "en": "From the state pension age (62 years in 2014, rising by three months a year to 65 in 2025: a single age can't follow this, the age of the plan applies): the pension is taxed with the same rates, without social contributions, and with the non-taxable minimum for pensioners of EUR 12,000 a year (EUR 1,000 a month). A working pensioner's wage isn't modelled apart from this.",
+          "nl": "Vanaf de pensioenleeftijd (62 jaar in 2014, per jaar drie maanden hoger tot 65 in 2025: een enkele leeftijd kan dit niet volgen, de leeftijd van het plan geldt): het pensioen wordt belast met dezelfde tarieven, zonder sociale premies, en met het belastingvrije minimum voor gepensioneerden van EUR 12.000 per jaar (EUR 1.000 per maand). Het loon van een werkende gepensioneerde wordt hier niet apart gemodelleerd."
+        },
+        {
+          "en": "Own home: Latvia has no imputed rent and doesn't allow a deduction of mortgage interest (it isn't among the eligible expenditure of the law), so there is no own-home rule: the home plays no part in the income tax.",
+          "nl": "Eigen woning: Letland kent geen huurwaardeforfait en staat geen aftrek van hypotheekrente toe (het staat niet bij de aftrekbare uitgaven van de wet), dus er is geen eigenwoningregel: de woning speelt geen rol in de inkomstenbelasting."
+        },
+        {
+          "en": "Capital: income from capital is taxed apart at a flat rate. Savings: the interest as it comes, at 25.5 %. Investments and real estate: the gains when sold (realized gain), at 25.5 %. Dividends can't be told from price gains by the engine and are left out (dividends from Latvian companies pay no personal tax from 2018, as the company pays the corporate tax on distribution). The exemptions for a main home and for property held for 60 months aren't modelled, so real estate is taxed on every gain.",
+          "nl": "Kapitaal: inkomen uit kapitaal wordt apart belast tegen een vast tarief. Spaargeld: de rente zodra die binnenkomt, tegen 25,5 %. Beleggingen en vastgoed: de winst bij verkoop (gerealiseerde winst), tegen 25,5 %. Dividend is voor de motor niet van koerswinst te onderscheiden en blijft buiten beschouwing (dividend van Letse bedrijven is vanaf 2018 vrij van persoonlijke belasting, omdat het bedrijf de vennootschapsbelasting betaalt bij uitkering). De vrijstellingen voor een hoofdwoning en voor bezit van 60 maanden worden niet gemodelleerd, dus vastgoed wordt over elke winst belast."
+        },
+        {
+          "en": "Pension deduction: contributions to private pension funds and premiums of life insurance with accumulation of funds are deductible together up to 10 % of the annual income and at most EUR 4,000 a year (the policy must last at least ten years). ",
+          "nl": "Pensioenaftrek: bijdragen aan private pensioenfondsen en premies van levensverzekeringen met kapitaalopbouw zijn samen aftrekbaar tot 10 % van het jaarinkomen en hooguit EUR 4.000 per jaar (de polis moet minstens tien jaar lopen). "
+        },
+        {
+          "en": "A single employee without children. Latvia taxes each person separately (the allowance for a dependant, EUR 250 a month, and other allowances aren't used), so a plan's two fiscal partners are each taxed under these rules. The amounts are set by law and not indexed (linkage 0).",
+          "nl": "Een alleenstaande werknemer zonder kinderen. Letland belast elke persoon afzonderlijk (de aftrek voor een persoon ten laste, EUR 250 per maand, en andere aftrekposten worden niet gebruikt), dus de twee fiscale partners van een plan worden elk volgens deze regels belast. De bedragen liggen bij wet vast en worden niet geindexeerd (koppeling 0)."
+        }
+      ],
+      "leftOut": [
+        {
+          "en": "Children, dependants and disability allowances, the deduction of education, medical costs, health insurance and donations (up to 50 % of income and EUR 600), the employer's contributions (23.59 %), and the solidarity tax of the employer.",
+          "nl": "Kinderen, personen ten laste en aftrekposten voor invaliditeit, de aftrek van opleiding, medische kosten, zorgverzekering en giften (tot 50 % van het inkomen en EUR 600), de werkgeverspremies (23,59 %) en de solidariteitsbelasting van de werkgever."
+        },
+        {
+          "en": "Dividends (taxed through the company's corporate tax from 2018), rental income (10 %), royalties, the tax on the profit part of private pensions and life insurance, the property tax (nekustama ipasuma nodoklis), the holding-period exemptions on gains, and the loss rules.",
+          "nl": "Dividend (vanaf 2018 belast via de vennootschapsbelasting van het bedrijf), huurinkomsten (10 %), royalty's, de belasting op het winstdeel van private pensioenen en levensverzekeringen, de onroerendezaakbelasting (nekustama ipasuma nodoklis), de vrijstellingen op winst naar bezitsduur en de verliesregels."
+        },
+        {
+          "en": "Deductible pension contributions lower the tax at 20 % in the law (the deductions lower only the income taxed at the lowest rate); in the file they lower it at the marginal rate of the taxable income.",
+          "nl": "Aftrekbare pensioenbijdragen verlagen in de wet de belasting tegen 20 % (de aftrekposten verlagen alleen het inkomen dat tegen het laagste tarief wordt belast); in het bestand verlagen ze die tegen het marginale tarief van het belastbaar inkomen."
+        }
+      ],
+      "rules": {
+        "incomeTax": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              },
+              {
+                "from": 172400.0,
+                "rate": 0.285
+              }
+            ],
+            "credits": [],
+            "contributions": [
+              {
+                "name": "Employee state social insurance contributions (VSAOI, from 2016 with the solidarity tax above the ceiling)",
+                "brackets": [
+                  {
+                    "from": 0,
+                    "rate": 0.105
+                  }
+                ],
+                "deductibleShare": 1.0
+              }
+            ],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum (neapliekamais minimums)",
+                "amount": 6600.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "incomeTaxFromStatePensionAge": [
+          {
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              },
+              {
+                "from": 188000,
+                "rate": 0.285
+              }
+            ],
+            "credits": [],
+            "contributions": [],
+            "incomeDeductions": [
+              {
+                "name": "Non-taxable minimum of a pensioner (neapliekamais minimums pensionāram)",
+                "amount": 12000.0,
+                "brackets": []
+              }
+            ]
+          }
+        ],
+        "ownHome": [],
+        "savings": [
+          {
+            "base": "ActualReturn",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "investments": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "realEstate": [
+          {
+            "base": "RealizedGain",
+            "allowance": 0,
+            "brackets": [
+              {
+                "from": 0,
+                "rate": 0.255
+              }
+            ]
+          }
+        ],
+        "debts": [],
+        "pensionDeductionLimit": {
+          "basis": "Income",
+          "amount": 0,
+          "rate": 0.1,
+          "franchise": 0,
+          "accrualFactor": 0,
+          "minimum": 0,
+          "incomeCap": 40000.0,
+          "maximum": 4000
+        },
+        "amountsIndexation": {
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        }
+      }
+    }
+  ]
+}

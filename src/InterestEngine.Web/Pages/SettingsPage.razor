@@ -1,0 +1,372 @@
+@page "/settings"
+@inject SharedSettings Shared
+@inject IStringLocalizer<UiText> L
+@inject IStringLocalizer<ContentText> C
+
+<PageTitle>@L["Settings"] · Locorp Interest Engine</PageTitle>
+@{ Check(); }
+
+<section class="page">
+    <PageHeader Icon="sliders" Tint="t-gray" Title="@L["Settings"]" Lead="@C["Settings.Lead"]"
+                How="@([C["Settings.How1"], C["Settings.How2"], C["Settings.How3"]])" />
+    <CascadingValue Value="_issues">
+        <div class="settings-grid">
+            @* What every calculator shares. *@
+            <div class="card">
+                <div class="card-head">
+                    <h2>@L["Every calculator"]</h2>
+                    <button type="button" class="act link-button" @onclick="ResetAll">@L["Reset to defaults"]</button>
+                </div>
+                <div class="shared-groups">
+                    <Group Title="@L["Prices (inflation)"]">
+                        <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent"
+                               Hint="@L["Every calculation follows its own path through this range, so what rises with prices does so alike everywhere. A loan takes the middle."]">
+                            <RangeBox Rate="General.Inflation" Changed="Save" />
+                        </Field>
+                    </Group>
+                    <Group Title="@L["Random futures"]">
+                        <ScenarioFields Scenarios="General.Scenarios" Ranged="true" Changed="Save" />
+                        @if (General.Scenarios.IncludeRandomRuns)
+                        {
+                            <Field Label="@L["Futures to try in a plan"]" Path="PlanRuns"
+                                   Hint="@L["A plan month takes as long as several periods of a calculator, so a plan tries fewer."]">
+                                <NumberBox TValue="int" Value="General.PlanRuns" ValueChanged="v => Set(() => General.PlanRuns = v)" />
+                            </Field>
+                        }
+                    </Group>
+                    <Group Title="@L["Details"]">
+                        <div class="row2">
+                            <Field Label="@L["Starting in"]" Path="StartYear" Unit="FieldUnit.Year">
+                                <NumberBox TValue="int" Value="General.StartYear" ValueChanged="v => Set(() => General.StartYear = v)" Grouping="false" />
+                            </Field>
+                            <Field Label="@L["Currency"]" Path="Currency">
+                                <SelectBox T="Currency" Options="@([(Currency.EUR, "EUR (€)")])" Value="General.Currency" ValueChanged="v => Set(() => General.Currency = v)" />
+                            </Field>
+                        </div>
+                        <div class="field-hint">@L["A plan's moments are calendar years, so a later start can come after one of them; the plan then says so."]</div>
+                    </Group>
+                </div>
+            </div>
+
+            @* The tax rules. *@
+            <div class="card">
+                <div class="card-head">
+                    <h2>@L["Tax rules"]</h2>
+                    @if (General.TaxChoice != TaxChoice.Newest(Country.Netherlands) || General.TaxRulesChanged)
+                    {
+                        <button type="button" class="act link-button" @onclick="() => Choose(TaxChoice.Newest(Country.Netherlands))">@L["Back to the newest Dutch figures"]</button>
+                    }
+                </div>
+                <div class="preset-row">
+                    <div class="field">
+                        <label for="tax-preset">@L["Rules"]</label>
+                        <select id="tax-preset" class="sel" @key="_pickerVersion" @onchange="OnPresetChanged">
+                            <optgroup label="@L["Countries"]">
+                                @foreach (var country in TaxSystemPresets.Countries)
+                                {
+                                    <option value="country:@country" selected="@(Choice.Kind == TaxChoiceKind.Country && Choice.Country == country)">@TaxText.Country(L, country)</option>
+                                }
+                            </optgroup>
+                            @if (Catalog.Own.Presets.Count > 0)
+                            {
+                                <optgroup label="@L["Your presets"]">
+                                    @for (var index = 0; index < Catalog.Own.Presets.Count; index++)
+                                    {
+                                        var preset = Catalog.Own.Presets[index];
+                                        <option value="own:@index" selected="@(Choice.Kind == TaxChoiceKind.Own && SameName(Choice.Name, preset.Name))">@preset.Name</option>
+                                    }
+                                </optgroup>
+                            }
+                            <optgroup label="@L["Your own, from scratch"]">
+                                <option value="blank" selected="@(Choice.Kind == TaxChoiceKind.Blank)">@L["Blank"]</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    @if (Choice.Kind == TaxChoiceKind.Country && TaxText.NewestYear(Choice.Country) is { } newest)
+                    {
+                        <div class="field">
+                            <label for="tax-year">@L["Figures of"]</label>
+                            <select id="tax-year" class="sel" @key="_pickerVersion" @onchange="OnYearChanged">
+                                <option value="" selected="@(Choice.Year is null)">@L["Newest ({0})", newest.ToString(CultureInfo.InvariantCulture)]</option>
+                                @foreach (var year in TaxSystemPresets.Years(Choice.Country).Reverse())
+                                {
+                                    <option value="@year" selected="@(Choice.Year == year)">@year.ToString(CultureInfo.InvariantCulture)</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+
+                @if (_pending is not null)
+                {
+                    <div class="status changed">
+                        <span class="grow">@L["Picking other rules replaces your changes."]</span>
+                        <button type="button" class="btn primary" @onclick="ConfirmPending">@L["Replace them"]</button>
+                        <button type="button" class="btn ghost" @onclick="CancelPending">@L["Keep them"]</button>
+                    </div>
+                }
+
+                @if (General.TaxRulesChanged)
+                {
+                    <div class="status changed">
+                        <span class="grow"><b>@L["You changed these rules."]</b> @L["The calculators use your changes. Keep them as a preset of your own, or undo them."]</span>
+                        <div class="ig name-ig"><input value="@_name" @oninput="e => _name = e.Value as string ?? string.Empty" placeholder="@L["Name, such as My rules"]" aria-label="@L["Name of the preset"]" /></div>
+                        <button type="button" class="btn primary" @onclick="SaveAs">@L["Save as preset"]</button>
+                        @if (Choice.Kind == TaxChoiceKind.Own && OwnExists(Choice))
+                        {
+                            <button type="button" class="btn secondary" @onclick="SaveOver">@L["Save"]</button>
+                        }
+                        @if (Choice.Kind != TaxChoiceKind.Own || OwnExists(Choice))
+                        {
+                            <button type="button" class="btn ghost" @onclick="Undo">@L["Undo changes"]</button>
+                        }
+                    </div>
+                    @foreach (var issue in _nameIssues)
+                    {
+                        <div class="field-error status-error" role="alert">@IssueText.Message(L, issue, FieldUnit.Number)</div>
+                    }
+                }
+                else if (Choice.Kind == TaxChoiceKind.Own && Catalog.Own.Presets.FirstOrDefault(preset => SameName(preset.Name, Choice.Name)) is { } own)
+                {
+                    <div class="status">
+                        @if (_renaming)
+                        {
+                            <div class="ig name-ig"><input value="@_name" @oninput="e => _name = e.Value as string ?? string.Empty" aria-label="@L["New name"]" /></div>
+                            <button type="button" class="btn primary" @onclick="ConfirmRename">@L["Rename"]</button>
+                            <button type="button" class="btn ghost" @onclick="() => _renaming = false">@L["Cancel"]</button>
+                        }
+                        else if (_deleting)
+                        {
+                            <span class="grow">@L["Delete “{0}”? Its rules stay in use, as changes you can save again.", own.Name]</span>
+                            <button type="button" class="btn secondary" @onclick="ConfirmDelete">@L["Delete"]</button>
+                            <button type="button" class="btn ghost" @onclick="() => _deleting = false">@L["Cancel"]</button>
+                        }
+                        else
+                        {
+                            <span class="grow">@OwnLine(own)</span>
+                            <button type="button" class="btn ghost" @onclick="StartRename">@L["Rename"]</button>
+                            <button type="button" class="btn ghost" @onclick="() => _deleting = true">@L["Delete"]</button>
+                        }
+                    </div>
+                    @foreach (var issue in _nameIssues)
+                    {
+                        <div class="field-error status-error" role="alert">@IssueText.Message(L, issue, FieldUnit.Number)</div>
+                    }
+                }
+                else if (Choice.Kind == TaxChoiceKind.Country && Version is { } version)
+                {
+                    <div class="status">
+                        <Icon Name="info" />
+                        <span class="grow">@L["{0}: the figures of {1}, as known on {2}.", TaxText.Country(L, version.Country), version.Year.ToString(CultureInfo.InvariantCulture), version.KnownOn.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)]</span>
+                        <button type="button" class="link-button" @onclick="() => _showNotes = !_showNotes">@L["What they hold and leave out ({0})", version.Notes.Count + version.LeftOut.Count]</button>
+                        <button type="button" class="link-button" @onclick="() => _showSources = !_showSources">@L["Sources ({0})", version.Sources.Count]</button>
+                    </div>
+                    @if (_showNotes)
+                    {
+                        <div class="notes">
+                            <ul>
+                                @foreach (var note in version.Notes)
+                                {
+                                    <li>@note.In(UiLanguage.Current)</li>
+                                }
+                            </ul>
+                            @if (version.LeftOut.Count > 0)
+                            {
+                                <div class="sublabel">@L["Left out"]</div>
+                                <ul>
+                                    @foreach (var note in version.LeftOut)
+                                    {
+                                        <li>@note.In(UiLanguage.Current)</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                    }
+                    @if (_showSources)
+                    {
+                        <div class="notes">
+                            <ul>
+                                @foreach (var source in version.Sources)
+                                {
+                                    <li><a href="@source.Url" target="_blank" rel="noopener">@source.Title</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                }
+                else if (Choice.Kind == TaxChoiceKind.Blank)
+                {
+                    <div class="status"><Icon Name="info" /><span class="grow">@L["Blank rules: nothing is taxed until you add rules below. Save them as a preset of your own to keep them."]</span></div>
+                }
+
+                <TaxRulesEditor Rules="General.TaxRules" Changed="RulesChanged" />
+                <div style="height:10px"></div>
+            </div>
+        </div>
+    </CascadingValue>
+</section>
+
+@code {
+    private IssueSet _issues = IssueSet.None;
+    private IReadOnlyList<SettingsIssue> _nameIssues = [];
+    private TaxChoice? _pending;
+    private int _pickerVersion;
+    private string _name = "";
+    private bool _renaming;
+    private bool _deleting;
+    private bool _showNotes;
+    private bool _showSources;
+
+    private GeneralSettings General => Shared.General;
+
+    private TaxPresetCatalog Catalog => Shared.Catalog;
+
+    private TaxChoice Choice => General.TaxChoice;
+
+    /// <summary>The country version the rules come from, when they come from one.</summary>
+    private TaxSystemVersion? Version =>
+        Choice is { Kind: TaxChoiceKind.Country } choice && TaxText.NewestYear(choice.Country) is { } newest
+            && (choice.Year ?? newest) >= TaxSystemPresets.Years(choice.Country)[0]
+            ? TaxSystemPresets.Version(choice.Country, choice.Year ?? newest)
+            : null;
+
+    private void Check() => _issues = new IssueSet(General.Check());
+
+    private void Save() => Shared.Save();
+
+    private void Set(Action change)
+    {
+        change();
+        Save();
+    }
+
+    private void RulesChanged()
+    {
+        General.TaxRulesChanged = true;
+        Save();
+    }
+
+    // Only this card's settings: the tax rules keep their changes, and their status line stays as it is.
+    private void ResetAll() => Shared.Reset();
+
+    private void OnPresetChanged(ChangeEventArgs e)
+    {
+        var value = e.Value as string ?? "";
+        TaxChoice? choice = value switch
+        {
+            "blank" => TaxChoice.Blank(),
+            _ when value.StartsWith("country:", StringComparison.Ordinal) && Enum.TryParse<Country>(value["country:".Length..], out var country) => TaxChoice.Newest(country),
+            _ when value.StartsWith("own:", StringComparison.Ordinal) && int.TryParse(value["own:".Length..], CultureInfo.InvariantCulture, out var index) && index < Catalog.Own.Presets.Count => TaxChoice.Own(Catalog.Own.Presets[index].Name),
+            _ => null,
+        };
+        if (choice is not null)
+        {
+            Choose(choice);
+        }
+    }
+
+    private void OnYearChanged(ChangeEventArgs e) =>
+        Choose(int.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var year)
+            ? TaxChoice.Of(Choice.Country, year)
+            : TaxChoice.Newest(Choice.Country));
+
+    // Picking replaces the rules; changed rules are only replaced after asking.
+    private void Choose(TaxChoice choice)
+    {
+        if (General.TaxRulesChanged)
+        {
+            _pending = choice;
+            return;
+        }
+
+        Catalog.Pick(General, choice);
+        ClearStatus();
+        Save();
+    }
+
+    private void ConfirmPending()
+    {
+        if (_pending is { } choice)
+        {
+            Catalog.Pick(General, choice);
+            ClearStatus();
+            Save();
+        }
+    }
+
+    private void CancelPending()
+    {
+        _pending = null;
+        _pickerVersion++;
+    }
+
+    private void SaveAs()
+    {
+        _nameIssues = Catalog.CheckName(_name);
+        if (_nameIssues.Count == 0)
+        {
+            Catalog.SaveAs(General, _name, DateOnly.FromDateTime(DateTime.Today));
+            ClearStatus();
+            Save();
+        }
+    }
+
+    private void SaveOver()
+    {
+        Catalog.Save(General, DateOnly.FromDateTime(DateTime.Today));
+        ClearStatus();
+        Save();
+    }
+
+    private void Undo()
+    {
+        Catalog.Revert(General);
+        ClearStatus();
+        Save();
+    }
+
+    private void StartRename()
+    {
+        _name = Choice.Name ?? "";
+        _renaming = true;
+        _nameIssues = [];
+    }
+
+    private void ConfirmRename()
+    {
+        var current = Choice.Name ?? "";
+        _nameIssues = Catalog.CheckName(_name, except: current);
+        if (_nameIssues.Count == 0)
+        {
+            Catalog.Rename(current, _name, General);
+            ClearStatus();
+            Save();
+        }
+    }
+
+    private void ConfirmDelete()
+    {
+        Catalog.Delete(Choice.Name ?? "", General);
+        ClearStatus();
+        Save();
+    }
+
+    private void ClearStatus()
+    {
+        _pending = null;
+        _name = "";
+        _renaming = false;
+        _deleting = false;
+        _nameIssues = [];
+        _pickerVersion++;
+    }
+
+    private string OwnLine(OwnTaxPreset own) => own.BasedOn is { } basedOn
+        ? L["Your preset, made from {0} · saved {1}", TaxText.Choice(L, basedOn, changed: false), own.Saved.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)]
+        : L["Your preset, made from scratch · saved {0}", own.Saved.ToString("d MMMM yyyy", CultureInfo.CurrentCulture)];
+
+    private bool OwnExists(TaxChoice choice) => Catalog.Own.Presets.Any(preset => SameName(preset.Name, choice.Name));
+
+    private static bool SameName(string? first, string? second) =>
+        first is not null && second is not null && string.Equals(first.Trim(), second.Trim(), StringComparison.OrdinalIgnoreCase);
+}

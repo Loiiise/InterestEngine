@@ -1,6 +1,6 @@
 namespace InterestEngine.Mortgage.Tests;
 
-// Mortgages under TaxSystem.Netherlands, worked out by hand to the cent: €200,000 interest-only at 6 % a year with the
+// Mortgages under the Dutch rules of 2026, worked out by hand to the cent: €200,000 interest-only at 6 % a year with the
 // interest deductible charges €12,000 of interest in the first year, and a home worth €400,000 an imputed rent of
 // €1,400. Without inflation every amount stays as it is.
 public class NetherlandsTaxTests
@@ -52,7 +52,7 @@ public class NetherlandsTaxTests
                 HomeValue = 400_000m,
                 Taxation = new Taxation
                 {
-                    System = TaxSystem.Netherlands,
+                    System = TaxSystemPresets.For(Country.Netherlands, 2026),
                     StartYear = startYear,
                     Income = [new Income { Amount = income }],
                     StatePensionYear = statePensionYear,

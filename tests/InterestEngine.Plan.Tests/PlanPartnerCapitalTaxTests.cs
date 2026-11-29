@@ -145,11 +145,11 @@ public class PlanPartnerCapitalTaxTests
         var options = new PlanOptions
         {
             AnnualInflationRate = Rate.Fixed(0.02m),
-            Taxation = PlanTaxes.Of(TaxSystem.Netherlands, 60_000m),
+            Taxation = PlanTaxes.Of(TaxSystemPresets.For(Country.Netherlands, 2026), 60_000m),
         };
 
         var together = Calculate(
-            options with { FiscalPartner = PlanTaxes.Of(TaxSystem.Netherlands, 40_000m), Accounts = [household] },
+            options with { FiscalPartner = PlanTaxes.Of(TaxSystemPresets.For(Country.Netherlands, 2026), 40_000m), Accounts = [household] },
             0m,
             72);
         var alone = Calculate(options with { Accounts = [half] }, 0m, 72);

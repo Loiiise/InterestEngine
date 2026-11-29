@@ -1,0 +1,38 @@
+@* The calendar years a rule applies in: from and until, each optional. A problem with the range as a whole, such as an
+   overlap with another rule, shows under it. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="years-field">
+    <div class="years">
+        <span>@L["Applies from"]</span>
+        <Field Path="@($"{Path}.FromYear")" Unit="FieldUnit.Year">
+            <NumberBox TValue="int?" Value="FromYear" ValueChanged="v => Set(() => FromYearChanged.InvokeAsync(v))" Grouping="false" Placeholder="@L["always"]" AriaLabel="@L["First year"]" />
+        </Field>
+        <span>@L["Until"].ToLowerFirst()</span>
+        <Field Path="@($"{Path}.UntilYear")" Unit="FieldUnit.Year">
+            <NumberBox TValue="int?" Value="UntilYear" ValueChanged="v => Set(() => UntilYearChanged.InvokeAsync(v))" Grouping="false" Placeholder="@L["always"]" AriaLabel="@L["Last year"]" />
+        </Field>
+    </div>
+    <IssueLine Path="@Path" />
+</div>
+
+@code {
+    [Parameter] public int? FromYear { get; set; }
+
+    [Parameter] public EventCallback<int?> FromYearChanged { get; set; }
+
+    [Parameter] public int? UntilYear { get; set; }
+
+    [Parameter] public EventCallback<int?> UntilYearChanged { get; set; }
+
+    /// <summary>The path of the rule, as the issues name it.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private async Task Set(Func<Task> change)
+    {
+        await change();
+        await Changed.InvokeAsync();
+    }
+}

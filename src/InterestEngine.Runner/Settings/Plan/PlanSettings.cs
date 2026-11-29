@@ -1,4 +1,5 @@
 using InterestEngine.Core;
+using InterestEngine.Data.TaxSystems;
 using InterestEngine.Mortgage;
 using InterestEngine.Tax;
 
@@ -13,7 +14,7 @@ namespace InterestEngine.Runner;
 /// to, so renaming is free. <see cref="Map"/> resolves the ids into the engine's options, <see cref="UsesOf"/> tells what
 /// refers to an item, and <see cref="Remove"/> takes an item out together with what can't stay without it.
 /// </remarks>
-public sealed partial class PlanSettings : IEngineSettings
+public sealed partial class PlanSettings : ITaxedSettings
 {
     /// <summary>
     /// The random runs a plan takes, when they are included, unless set: fewer than an engine page, because a plan month
@@ -51,8 +52,12 @@ public sealed partial class PlanSettings : IEngineSettings
     /// <summary>Whether the household's taxes are paid; on unless set.</summary>
     public bool Taxed { get; set; } = true;
 
-    /// <summary>The tax system when <see cref="Taxed"/>.</summary>
-    public TaxPreset TaxPreset { get; set; } = TaxPreset.Netherlands;
+    /// <inheritdoc />
+    /// <remarks>
+    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="Taxed"/>.
+    /// </remarks>
+    public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();
 
     /// <summary>The first taxpayer.</summary>
     public TaxpayerSetting You { get; set; } = new();

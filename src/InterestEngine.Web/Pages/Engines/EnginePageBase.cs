@@ -10,7 +10,8 @@ namespace InterestEngine.Web.Pages;
 
 /// <summary>
 /// What every calculating page does the same way: it starts from the settings this browser remembers (or the example),
-/// checks them on every change, remembers them again, and runs its calculation only when asked.
+/// takes over what the Settings page sets for every page, checks them on every change, remembers them again, and runs
+/// its calculation only when asked.
 /// </summary>
 /// <typeparam name="TSettings">The page's settings.</typeparam>
 /// <typeparam name="TReport">The page's report.</typeparam>
@@ -23,6 +24,9 @@ public abstract class EnginePageBase<TSettings, TReport> : ComponentBase
     [Inject] protected SettingsStore Store { get; set; } = null!;
 
     [Inject] protected DeviceSpeed Speed { get; set; } = null!;
+
+    /// <summary>What the Settings page sets for every page.</summary>
+    [Inject] protected SharedSettings Shared { get; set; } = null!;
 
     [Inject] protected IStringLocalizer<UiText> L { get; set; } = null!;
 
@@ -59,6 +63,7 @@ public abstract class EnginePageBase<TSettings, TReport> : ComponentBase
     protected override void OnInitialized()
     {
         Settings = Store.Load(Key, Example);
+        Shared.General.ApplyTo(Settings);
         Calculation = new Calculation<TSettings, TReport>(RunAsync, SnapshotOf, Speed) { Settings = Settings };
         _remembered = RunnerJson.Serialize(Settings);
     }
@@ -85,6 +90,7 @@ public abstract class EnginePageBase<TSettings, TReport> : ComponentBase
     protected void Reset()
     {
         Settings = Example();
+        Shared.General.ApplyTo(Settings);
         Calculation.Settings = Settings;
         Calculation.Forget();
     }
@@ -94,6 +100,14 @@ public abstract class EnginePageBase<TSettings, TReport> : ComponentBase
     {
     }
 
-    /// <summary>Turns random futures on, from the results; the results then wait for Recalculate, with its estimate.</summary>
-    protected void TryFutures() => Settings.Scenarios.IncludeRandomRuns = true;
+    /// <summary>
+    /// Turns random futures on, from the results: on the Settings page, so for every page. The results then wait for
+    /// Recalculate, with its estimate.
+    /// </summary>
+    protected void TryFutures()
+    {
+        Shared.General.Scenarios.IncludeRandomRuns = true;
+        Shared.Save();
+        Shared.General.ApplyTo(Settings);
+    }
 }

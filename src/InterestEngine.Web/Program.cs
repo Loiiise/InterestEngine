@@ -15,6 +15,7 @@ builder.Services.AddLocalization(options => options.ResourcesPath = "Resources")
 // Everything the site remembers stays in the browser's own storage: there is no server to send it to.
 builder.Services.AddSingleton<BrowserStorage>();
 builder.Services.AddSingleton<SettingsStore>();
+builder.Services.AddSingleton<SharedSettings>();
 builder.Services.AddSingleton<DeviceSpeed>();
 builder.Services.AddSingleton<ThemePreference>();
 builder.Services.AddSingleton<LanguagePreference>();

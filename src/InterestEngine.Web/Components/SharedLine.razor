@@ -1,0 +1,23 @@
+@* What a page takes from the Settings page, in one line under its essentials, with the way there. When the settings
+   there have a problem, the line says so instead: the page can't calculate until it's fixed there. *@
+@inject IStringLocalizer<UiText> L
+@inject SharedSettings Shared
+
+<div class="shared @(Problem ? "problem" : null)">
+    <Icon Name="@(Problem ? "warn" : "sliders")" />
+    <span>@(Problem ? L["The Settings page has something to fix first."] : Summaries.Shared(L, Shared.General, Settings))</span>
+    <a href="settings">@L["Settings"] →</a>
+</div>
+
+@code {
+    /// <summary>The fields a page takes from the Settings page.</summary>
+    private static readonly string[] SharedFields = ["StartYear", "Currency", "Inflation", "Scenarios", "TaxRules"];
+
+    [Parameter, EditorRequired] public IEngineSettings Settings { get; set; } = null!;
+
+    /// <summary>The page's problems, to tell whether one belongs to the Settings page.</summary>
+    [Parameter] public IReadOnlyList<SettingsIssue> Issues { get; set; } = [];
+
+    private bool Problem => Issues.Any(issue => SharedFields.Any(shared =>
+        issue.Field == shared || issue.Field.StartsWith(shared + ".", StringComparison.Ordinal) || issue.Field.StartsWith(shared + "[", StringComparison.Ordinal)));
+}

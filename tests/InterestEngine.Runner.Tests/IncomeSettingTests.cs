@@ -55,8 +55,4 @@ public class IncomeSettingTests
     [Fact]
     public void A_valid_income_has_no_issues() =>
         new IncomeSetting { Amount = 0m, FromYear = 2030, UntilYear = 2030 }.Check("Income").ShouldBeEmpty();
-
-    [Fact]
-    public void The_Dutch_preset_is_the_tax_projects_Dutch_system() =>
-        TaxPreset.Netherlands.ToTaxSystem().ShouldBeSameAs(TaxSystem.Netherlands);
 }

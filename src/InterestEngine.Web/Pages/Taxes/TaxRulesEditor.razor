@@ -1,0 +1,272 @@
+@* Every value of a set of tax rules, folded by kind with a summary line, as the advanced settings are. Every change goes
+   through Changed, so the page can mark the rules as changed and remember them. *@
+@inject IStringLocalizer<UiText> L
+
+<details class="tsec" open>
+    <summary><span class="tt">@L["Income tax"]</span><span class="ts">@TaxText.IncomeTax(L, Rules.IncomeTax)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        @for (var index = 0; index < Rules.IncomeTax.Count; index++)
+        {
+            var at = index;
+            <IncomeTaxEditor Rule="Rules.IncomeTax[index]" Path="@($"{Root}.IncomeTax[{index}]")" Changed="Changed"
+                             OnRemove="@(Rules.IncomeTax.Count > 1 ? EventCallback.Factory.Create(this, () => Set(() => Rules.IncomeTax.RemoveAt(at))) : default)" />
+        }
+        @if (Rules.IncomeTax.Count == 0)
+        {
+            <div class="field-hint">@L["No income tax."]</div>
+        }
+        <div><button type="button" class="add" @onclick="() => Set(() => Rules.IncomeTax.Add(NewIncomeTax()))">@L["+ Rules for other years"]</button></div>
+    </div>
+</details>
+
+<details class="tsec">
+    <summary>
+        <span class="tt">@L["From the state pension age"]</span>
+        <span class="ts">@(Rules.IncomeTaxFromStatePensionAge.Count == 0 ? L["the same as before it"] : TaxText.IncomeTax(L, Rules.IncomeTaxFromStatePensionAge))</span>
+        <Icon Name="chev" />
+    </summary>
+    <div class="tbody">
+        @for (var index = 0; index < Rules.IncomeTaxFromStatePensionAge.Count; index++)
+        {
+            var at = index;
+            <IncomeTaxEditor Rule="Rules.IncomeTaxFromStatePensionAge[index]" Path="@($"{Root}.IncomeTaxFromStatePensionAge[{index}]")" Changed="Changed"
+                             OnRemove="() => Set(() => Rules.IncomeTaxFromStatePensionAge.RemoveAt(at))" />
+        }
+        @if (Rules.IncomeTaxFromStatePensionAge.Count == 0)
+        {
+            <div class="field-hint">@L["The income tax above applies at every age."]</div>
+        }
+        <div><button type="button" class="add" @onclick="() => Set(() => Rules.IncomeTaxFromStatePensionAge.Add(NewIncomeTax()))">@L["+ Rules from the state pension age"]</button></div>
+    </div>
+</details>
+
+<details class="tsec">
+    <summary><span class="tt">@L["Own home"]</span><span class="ts">@TaxText.OwnHome(L, Rules.OwnHome)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        @for (var index = 0; index < Rules.OwnHome.Count; index++)
+        {
+            var at = index;
+            var rule = Rules.OwnHome[index];
+            var path = $"{Root}.OwnHome[{index}]";
+            <div class="rule-card">
+                <div class="rh">
+                    <span>@TaxText.Years(L, rule.FromYear, rule.UntilYear)</span>
+                    <button type="button" class="link-button" @onclick="() => Set(() => Rules.OwnHome.RemoveAt(at))">@L["Remove"]</button>
+                </div>
+                <YearsFields FromYear="rule.FromYear" FromYearChanged="v => rule.FromYear = v" UntilYear="rule.UntilYear" UntilYearChanged="v => rule.UntilYear = v" Path="@path" Changed="Changed" />
+                <div class="sublabel">@L["Imputed rent (eigenwoningforfait), on the home value"]</div>
+                <BracketsEditor Brackets="rule.ImputedRent" Path="@($"{path}.ImputedRent")" RateDecimals="2" Changed="Changed" />
+                <div class="row2">
+                    <Field Label="@L["Deducted again (Wet Hillen)"]" Path="@($"{path}.ExcessImputedRentDeduction")" Unit="FieldUnit.Percent"
+                           Help="@L["The share of the imputed rent above the deductible interest that is deducted again."]">
+                        <NumberBox TValue="decimal" Value="rule.ExcessImputedRentDeduction" ValueChanged="v => Set(() => rule.ExcessImputedRentDeduction = v)" Scale="100" Decimals="3" Suffix="%" />
+                    </Field>
+                    <Field Label="@L["Deductions save at most"]" Path="@($"{path}.MaximumDeductionRate")" Unit="FieldUnit.Percent">
+                        <NumberBox TValue="decimal?" Value="rule.MaximumDeductionRate" ValueChanged="v => Set(() => rule.MaximumDeductionRate = v)" Scale="100" Decimals="2" Suffix="%" Placeholder="@L["no maximum"]" />
+                    </Field>
+                </div>
+            </div>
+        }
+        @if (Rules.OwnHome.Count == 0)
+        {
+            <div class="field-hint">@L["Without own-home rules, the home plays no part in the income tax."]</div>
+        }
+        <div><button type="button" class="add" @onclick="AddOwnHome">@L["+ Add a rule"]</button></div>
+    </div>
+</details>
+
+<details class="tsec">
+    <summary><span class="tt">@L["Taxes on capital"]</span><span class="ts">@TaxText.Capital(L, Rules)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        <Seg T="AssetClass" Options="Classes" Value="_assetClass" ValueChanged="v => _assetClass = v" AriaLabel="@L["Kind of asset"]" />
+        @{ var (list, name) = ListOf(_assetClass); }
+        @for (var index = 0; index < list.Count; index++)
+        {
+            var at = index;
+            <CapitalTaxEditor Rule="list[index]" Path="@($"{Root}.{name}[{index}]")" Changed="Changed" OnRemove="() => Set(() => list.RemoveAt(at))" />
+        }
+        @if (list.Count == 0)
+        {
+            <div class="field-hint">@L["Untaxed."]</div>
+        }
+        <div><button type="button" class="add" @onclick="() => Set(() => list.Add(NewCapitalTax()))">@L["+ Add a rule"]</button></div>
+    </div>
+</details>
+
+<details class="tsec">
+    <summary><span class="tt">@L["Debts"]</span><span class="ts">@TaxText.Debts(L, Rules.Debts)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        <div class="field-hint">@L["How debts lower the taxes on capital where a household's holdings are taxed together, as in a plan."]</div>
+        @for (var index = 0; index < Rules.Debts.Count; index++)
+        {
+            var at = index;
+            var rule = Rules.Debts[index];
+            var path = $"{Root}.Debts[{index}]";
+            <div class="rule-card">
+                <div class="rh">
+                    <span>@TaxText.Years(L, rule.FromYear, rule.UntilYear)</span>
+                    <button type="button" class="link-button" @onclick="() => Set(() => Rules.Debts.RemoveAt(at))">@L["Remove"]</button>
+                </div>
+                <YearsFields FromYear="rule.FromYear" FromYearChanged="v => rule.FromYear = v" UntilYear="rule.UntilYear" UntilYearChanged="v => rule.UntilYear = v" Path="@path" Changed="Changed" />
+                <div class="row2">
+                    <Field Label="@L["Debts count above"]" Path="@($"{path}.Threshold")" Unit="FieldUnit.Money" Help="@L["The schuldendrempel."]">
+                        <NumberBox TValue="decimal" Value="rule.Threshold" ValueChanged="v => Set(() => rule.Threshold = v)" Prefix="€" />
+                    </Field>
+                    <Field Label="@L["At a deemed return of"]" Path="@($"{path}.DeemedReturn")" Unit="FieldUnit.Percent">
+                        <NumberBox TValue="decimal" Value="rule.DeemedReturn" ValueChanged="v => Set(() => rule.DeemedReturn = v)" Scale="100" Decimals="2" Suffix="%" />
+                    </Field>
+                </div>
+                <div class="field-hint">@L["With neither, only their interest lowers an actual return."]</div>
+            </div>
+        }
+        <div><button type="button" class="add" @onclick="() => Set(() => Rules.Debts.Add(new DebtDeductionData()))">@L["+ Add a rule"]</button></div>
+    </div>
+</details>
+
+<details class="tsec">
+    <summary><span class="tt">@L["Pension deduction limit (jaarruimte)"]</span><span class="ts">@TaxText.Limit(L, Rules.PensionDeductionLimit)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        @if (Rules.PensionDeductionLimit is { } limit)
+        {
+            var path = $"{Root}.PensionDeductionLimit";
+            <div class="grid3">
+                <Field Label="@L["Based on"]" Path="@($"{path}.Basis")">
+                    <SelectBox T="PensionDeductionBasis" Options="LimitBases" Value="limit.Basis" ValueChanged="v => Set(() => limit.Basis = v)" />
+                </Field>
+                <Field Label="@L["Share"]" Path="@($"{path}.Rate")" Unit="FieldUnit.Percent">
+                    <NumberBox TValue="decimal" Value="limit.Rate" ValueChanged="v => Set(() => limit.Rate = v)" Scale="100" Decimals="1" Suffix="%" />
+                </Field>
+                <Field Label="@L["Of the income up to"]" Path="@($"{path}.IncomeCap")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal?" Value="limit.IncomeCap" ValueChanged="v => Set(() => limit.IncomeCap = v)" Prefix="€" Placeholder="@L["all of it"]" />
+                </Field>
+                <Field Label="@L["Not counting the first"]" Path="@($"{path}.Franchise")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal" Value="limit.Franchise" ValueChanged="v => Set(() => limit.Franchise = v)" Prefix="€" />
+                </Field>
+                <Field Label="@L["Less, × pension built up elsewhere"]" Path="@($"{path}.AccrualFactor")">
+                    <NumberBox TValue="decimal" Value="limit.AccrualFactor" ValueChanged="v => Set(() => limit.AccrualFactor = v)" Decimals="2" />
+                </Field>
+                <Field Label="@L["Plus a fixed amount"]" Path="@($"{path}.Amount")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal" Value="limit.Amount" ValueChanged="v => Set(() => limit.Amount = v)" Prefix="€" />
+                </Field>
+                <Field Label="@L["At least"]" Path="@($"{path}.Minimum")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal" Value="limit.Minimum" ValueChanged="v => Set(() => limit.Minimum = v)" Prefix="€" />
+                </Field>
+                <Field Label="@L["At most"]" Path="@($"{path}.Maximum")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal?" Value="limit.Maximum" ValueChanged="v => Set(() => limit.Maximum = v)" Prefix="€" Placeholder="@L["no maximum"]" />
+                </Field>
+            </div>
+            <div class="example">@Example(limit)</div>
+            <div><button type="button" class="link-button" @onclick="() => Set(() => Rules.PensionDeductionLimit = null)">@L["Make every contribution deductible"]</button></div>
+        }
+        else
+        {
+            <div class="field-hint">@L["Every contribution is deductible in full."]</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="add" @onclick="() => Set(() => Rules.PensionDeductionLimit = new PensionDeductionData { Rate = 0.3m })">@L["+ A limit"]</button>
+                <button type="button" class="add" @onclick="() => Set(() => Rules.PensionDeductionLimit = new PensionDeductionData())">@L["+ Nothing deductible"]</button>
+            </div>
+        }
+    </div>
+</details>
+
+<details class="tsec">
+    <summary><span class="tt">@L["How the amounts grow"]</span><span class="ts">@TaxText.Growth(L, Rules.AmountsIndexation)</span><Icon Name="chev" /></summary>
+    <div class="tbody">
+        <Seg T="string" Options="GrowthKinds" Value="GrowthKind" ValueChanged="SetGrowthKind" AriaLabel="@L["How the amounts grow"]" />
+        @if (GrowthKind == "custom")
+        {
+            var path = $"{Root}.AmountsIndexation";
+            <div class="row2">
+                <Field Label="@L["Increase a year"]" Path="@($"{path}.AnnualIncrease")" Unit="FieldUnit.Percent">
+                    <NumberBox TValue="decimal" Value="Rules.AmountsIndexation.AnnualIncrease" ValueChanged="v => Set(() => Rules.AmountsIndexation.AnnualIncrease = v)" Scale="100" Decimals="1" Suffix="%" />
+                </Field>
+                <Field Label="@L["Plus this share of prices"]" Path="@($"{path}.InflationLinkage")" Unit="FieldUnit.Percent">
+                    <NumberBox TValue="decimal" Value="Rules.AmountsIndexation.InflationLinkage" ValueChanged="v => Set(() => Rules.AmountsIndexation.InflationLinkage = v)" Scale="100" Decimals="0" Suffix="%" />
+                </Field>
+            </div>
+        }
+        <div class="field-hint">@L["Brackets, allowances and credits are in money of a calculation's first year, and grow like this after it; the rates stay as they are."]</div>
+    </div>
+</details>
+
+@code {
+    private AssetClass _assetClass = AssetClass.Savings;
+
+    [Parameter, EditorRequired] public TaxSystemData Rules { get; set; } = null!;
+
+    /// <summary>The path of the rules, as the issues name it: <c>TaxRules</c>.</summary>
+    [Parameter] public string Root { get; set; } = "TaxRules";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(AssetClass, string)> Classes =>
+    [
+        (AssetClass.Savings, L["Savings"]),
+        (AssetClass.Investments, L["Investments"]),
+        (AssetClass.RealEstate, L["Real estate"]),
+    ];
+
+    private IReadOnlyList<(PensionDeductionBasis, string)> LimitBases =>
+    [
+        (PensionDeductionBasis.PreviousYearIncome, L["Last year's income"]),
+        (PensionDeductionBasis.Income, L["This year's income"]),
+    ];
+
+    private IReadOnlyList<(string, string)> GrowthKinds =>
+    [
+        ("prices", L["With prices"]),
+        ("stays", L["They stay the same"]),
+        ("custom", L["Custom"]),
+    ];
+
+    private string GrowthKind => Rules.AmountsIndexation switch
+    {
+        { AnnualIncrease: 0m, InflationLinkage: 1m } when !_customGrowth => "prices",
+        { AnnualIncrease: 0m, InflationLinkage: 0m } when !_customGrowth => "stays",
+        _ => "custom",
+    };
+
+    private bool _customGrowth;
+
+    private (List<CapitalTaxData> List, string Name) ListOf(AssetClass assetClass) => assetClass switch
+    {
+        AssetClass.Investments => (Rules.Investments, nameof(TaxSystemData.Investments)),
+        AssetClass.RealEstate => (Rules.RealEstate, nameof(TaxSystemData.RealEstate)),
+        _ => (Rules.Savings, nameof(TaxSystemData.Savings)),
+    };
+
+    private string Example(PensionDeductionData limit)
+    {
+        var context = new DeductionLimitContext(DateTime.Today.Year, 60_000m, 60_000m, 0m);
+        return L["With {0} of income and nothing built up elsewhere, you can deduct {1} a year.", Formats.Money(60_000m), Formats.Money(limit.Calculate(context))];
+    }
+
+    private Task SetGrowthKind(string kind) => Set(() =>
+    {
+        _customGrowth = kind == "custom";
+        if (kind == "prices")
+        {
+            Rules.AmountsIndexation = new IndexationData();
+        }
+        else if (kind == "stays")
+        {
+            Rules.AmountsIndexation = new IndexationData { InflationLinkage = 0m };
+        }
+    });
+
+    private static IncomeTaxData NewIncomeTax() => new() { Brackets = [new BracketData { Rate = 0.3m }] };
+
+    private static CapitalTaxData NewCapitalTax() => new()
+    {
+        Base = CapitalTaxBase.ActualReturn,
+        Brackets = [new BracketData { Rate = 0.3m }],
+    };
+
+    private Task AddOwnHome() => Set(() => Rules.OwnHome.Add(new OwnHomeData { ImputedRent = [new BracketData { Rate = 0.0035m }] }));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

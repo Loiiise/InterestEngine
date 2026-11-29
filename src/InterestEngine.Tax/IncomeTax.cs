@@ -2,13 +2,13 @@ namespace InterestEngine.Tax;
 
 /// <summary>
 /// An income tax over a range of calendar years: brackets on the taxable income, minus tax credits, such as box 1 of the
-/// Dutch income tax.
+/// Dutch income tax, together with the social contributions on the own income and the deductions that follow from it.
 /// </summary>
 /// <remarks>
 /// The tax an engine causes is a difference: the tax with its items minus the tax on the taxpayer's own income alone.
 /// Every amount is in money of the first year of a calculation and follows <see cref="TaxSystem.AmountsIndexation"/>;
-/// the rates stay as they are. Two income taxes are equal when they have the same years, brackets and credits, also
-/// when their lists of credits were built apart.
+/// the rates stay as they are. Two income taxes are equal when they have the same years, brackets, credits,
+/// contributions and income deductions, also when their lists were built apart.
 /// </remarks>
 public sealed record IncomeTax : IYearRange
 {
@@ -24,6 +24,18 @@ public sealed record IncomeTax : IYearRange
     /// <summary>The tax credits subtracted from the tax; none unless set.</summary>
     public IReadOnlyList<TaxCredit> Credits { get; init; } = [];
 
+    /// <summary>
+    /// The social contributions on the own income, charged beside the tax, such as for a state pension or health
+    /// insurance; none unless set. The Dutch national insurance contributions are part of the brackets instead.
+    /// </summary>
+    public IReadOnlyList<SocialContribution> Contributions { get; init; } = [];
+
+    /// <summary>
+    /// The deductions that follow from the own income itself, such as a fixed allowance for the costs of work; none unless
+    /// set.
+    /// </summary>
+    public IReadOnlyList<IncomeDeduction> IncomeDeductions { get; init; } = [];
+
     /// <inheritdoc />
     public bool Equals(IncomeTax? other) =>
         other is not null
@@ -31,8 +43,9 @@ public sealed record IncomeTax : IYearRange
             || (FromYear == other.FromYear
                 && UntilYear == other.UntilYear
                 && Equals(Brackets, other.Brackets)
-                && (ReferenceEquals(Credits, other.Credits)
-                    || (Credits is not null && other.Credits is not null && Credits.SequenceEqual(other.Credits)))));
+                && SameItems(Credits, other.Credits)
+                && SameItems(Contributions, other.Contributions)
+                && SameItems(IncomeDeductions, other.IncomeDeductions)));
 
     /// <inheritdoc />
     public override int GetHashCode()
@@ -41,12 +54,9 @@ public sealed record IncomeTax : IYearRange
         hash.Add(FromYear);
         hash.Add(UntilYear);
         hash.Add(Brackets);
-        hash.Add(Credits?.Count ?? -1);
-        foreach (var credit in Credits ?? [])
-        {
-            hash.Add(credit);
-        }
-
+        AddItems(ref hash, Credits);
+        AddItems(ref hash, Contributions);
+        AddItems(ref hash, IncomeDeductions);
         return hash.ToHashCode();
     }
 
@@ -62,13 +72,16 @@ public sealed record IncomeTax : IYearRange
     /// </param>
     /// <remarks>
     /// <list type="number">
+    /// <item>The contributions are charged on the own income, and the income deductions worked out from it.</item>
     /// <item>The imputed rent, for the part of the year of <see cref="IncomeTaxItems.OwnHomeMonths"/>, minus the
     /// deductible interest is the net income from the home; when it is positive, the share
     /// <see cref="OwnHomeTax.ExcessImputedRentDeduction"/> of it is deducted.</item>
-    /// <item>The taxable income is the own income plus additions, minus deductions, plus that income from the home.</item>
+    /// <item>The taxable income is the own income plus additions, minus deductions, minus the deductible share of the
+    /// contributions and the income deductions, plus that income from the home.</item>
     /// <item>The brackets are applied to it. When the home gives a deduction, the part of it that falls in a bracket
     /// with a rate above <see cref="OwnHomeTax.MaximumDeductionRate"/> pays the difference back.</item>
     /// <item>The credits are subtracted, each on its own basis, never taking the tax below 0.</item>
+    /// <item>The contributions are added: the tax returned includes them.</item>
     /// </list>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">
@@ -77,6 +90,23 @@ public sealed record IncomeTax : IYearRange
     public IncomeTaxResult Calculate(IncomeTaxItems items, OwnHomeTax? ownHome = null, decimal index = 1m)
     {
         items.Validate(nameof(items));
+
+        // The contributions and the deductions follow from the own income alone, so what an engine adds or deducts
+        // changes neither: they cancel out of the difference an engine causes.
+        var contributions = 0m;
+        var deductibleContributions = 0m;
+        foreach (var contribution in Contributions)
+        {
+            var amount = contribution.Calculate(items.OwnIncome, index);
+            contributions += amount;
+            deductibleContributions += contribution.DeductibleShare * amount;
+        }
+
+        var incomeDeductions = 0m;
+        foreach (var deduction in IncomeDeductions)
+        {
+            incomeDeductions += deduction.Calculate(items.OwnIncome, index);
+        }
 
         var imputedRent = 0m;
         var excessImputedRentDeduction = 0m;
@@ -95,7 +125,8 @@ public sealed record IncomeTax : IYearRange
             ownHomeIncome = netIncome - excessImputedRentDeduction;
         }
 
-        var taxableIncome = items.OwnIncome + items.Additions - items.Deductions + ownHomeIncome;
+        var taxableIncome = items.OwnIncome + items.Additions - items.Deductions - deductibleContributions - incomeDeductions
+            + ownHomeIncome;
 
         // The deduction for the home took the income from taxableIncome - ownHomeIncome down to taxableIncome: the top of
         // the income left after the other deductions.
@@ -117,11 +148,29 @@ public sealed record IncomeTax : IYearRange
             ImputedRent = imputedRent,
             ExcessImputedRentDeduction = excessImputedRentDeduction,
             OwnHomeIncome = ownHomeIncome,
+            Contributions = contributions,
+            IncomeDeductions = incomeDeductions,
             TaxableIncome = taxableIncome,
             DeductionCapSurcharge = surcharge,
             TaxBeforeCredits = taxBeforeCredits,
             Credits = creditsUsed,
-            Tax = taxBeforeCredits - creditsUsed,
+            Tax = taxBeforeCredits - creditsUsed + contributions,
         };
+    }
+
+    /// <summary>
+    /// Whether two lists hold equal items in the same order; a list that is <see langword="null"/> equals only another.
+    /// </summary>
+    private static bool SameItems<T>(IReadOnlyList<T>? first, IReadOnlyList<T>? second) =>
+        ReferenceEquals(first, second) || (first is not null && second is not null && first.SequenceEqual(second));
+
+    /// <summary>Adds the items of a list to a hash, in order.</summary>
+    private static void AddItems<T>(ref HashCode hash, IReadOnlyList<T>? items)
+    {
+        hash.Add(items?.Count ?? -1);
+        foreach (var item in items ?? [])
+        {
+            hash.Add(item);
+        }
     }
 }

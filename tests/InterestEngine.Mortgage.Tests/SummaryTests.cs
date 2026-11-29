@@ -237,7 +237,7 @@ public class SummaryTests
 
     /// <summary>
     /// A mortgage at 4.5 % fixed for two years, then 6 %, over eight years, with 2 % inflation, on a home worth €350,000
-    /// that follows inflation, taxed under <see cref="TaxSystem.Netherlands"/> from 2026 for an owner who earns €60,000.
+    /// that follows inflation, taxed under the Dutch rules of 2026, from that year, for an owner who earns €60,000.
     /// The additional part is interest-only over five years and deductible.
     /// </summary>
     private static MortgageOptions Options(MortgageRepaymentType repaymentType, bool withAdditionalPart) =>
@@ -255,7 +255,7 @@ public class SummaryTests
             HomeValue = 350_000m,
             Taxation = new Taxation
             {
-                System = TaxSystem.Netherlands,
+                System = TaxSystemPresets.For(Country.Netherlands, 2026),
                 StartYear = 2026,
                 Income = [new Income { Amount = 60_000m }],
             },

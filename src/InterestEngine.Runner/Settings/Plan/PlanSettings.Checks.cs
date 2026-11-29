@@ -10,13 +10,14 @@ public sealed partial class PlanSettings
     /// <para>
     /// Beyond every value, it checks the ids and names (required and unique), that every id refers to an item of the
     /// right kind, that a milestone only waits for an earlier one, the homes and purchases, the rules, and what needs the
-    /// taxes or a fiscal partner.
+    /// taxes or a fiscal partner. A taxed plan checks its tax rules (<see cref="TaxRulesChecks.Check"/>), and that they can
+    /// tax the household's holdings together (<see cref="TaxRulesChecks.CheckJoint"/>).
     /// </para>
     /// <para>
     /// Ids are unique among the accounts and milestones, names among the accounts and mortgages, among the homes, and among
     /// the milestones; the second of two is reported. Rules, goals, purchases and withdrawals refer to pots (a debt only
     /// pays itself off), and a moment's calendar year can't come before <see cref="StartYear"/>. An untaxed plan leaves out
-    /// what only the taxes use: the preset, the taxpayers and the asset classes.
+    /// what only the taxes use: the tax rules, the taxpayers and the asset classes.
     /// </para>
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check() => new Checker(this).Check();
@@ -99,7 +100,9 @@ public sealed partial class PlanSettings
                 return;
             }
 
-            Checks.Defined(_issues, nameof(TaxPreset), _plan.TaxPreset);
+            // The household's holdings are taxed together, which needs rules that agree across the asset classes.
+            var rules = TaxRulesChecks.Check(_plan.TaxRules, nameof(TaxRules));
+            _issues.AddRange(rules.Count > 0 ? rules : TaxRulesChecks.CheckJoint(_plan.TaxRules, nameof(TaxRules)));
             CheckTaxpayer(nameof(You), _plan.You);
             if (_plan.Partner is { } partner)
             {

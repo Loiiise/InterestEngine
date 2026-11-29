@@ -1,0 +1,64 @@
+@* A list of brackets: where each starts and its rate. The first starts at 0, so only its rate can change. *@
+@inject IStringLocalizer<UiText> L
+
+<table class="bk">
+    <tr><th>@(FromLabel ?? L["From"])</th><th>@(RateLabel ?? L["Rate"])</th><th></th></tr>
+    @for (var index = 0; index < Brackets.Count; index++)
+    {
+        var at = index;
+        var bracket = Brackets[index];
+        <tr>
+            <td>
+                @if (index == 0)
+                {
+                    <div class="ig ro-ig"><span class="ad l">€</span><input value="0" readonly aria-label="@L["From"]" /></div>
+                }
+                else
+                {
+                    <Field Path="@($"{Path}[{index}].From")" Unit="FieldUnit.Money">
+                        <NumberBox TValue="decimal" Value="bracket.From" ValueChanged="v => Set(() => bracket.From = v)" Prefix="€" AriaLabel="@L["From"]" />
+                    </Field>
+                }
+            </td>
+            <td>
+                <Field Path="@($"{Path}[{index}].Rate")" Unit="FieldUnit.Percent">
+                    <NumberBox TValue="decimal" Value="bracket.Rate" ValueChanged="v => Set(() => bracket.Rate = v)" Scale="100" Decimals="RateDecimals" Suffix="%" AriaLabel="@L["Rate"]" />
+                </Field>
+            </td>
+            <td class="x">
+                @if (index > 0 || Brackets.Count == 1)
+                {
+                    <button type="button" class="icon-button" title="@L["Remove"]" @onclick="() => Set(() => Brackets.RemoveAt(at))">✕</button>
+                }
+            </td>
+        </tr>
+    }
+</table>
+<IssueLine Path="@Path" />
+<button type="button" class="add" @onclick="AddBracket">@L["+ Add a bracket"]</button>
+
+@code {
+    [Parameter, EditorRequired] public List<BracketData> Brackets { get; set; } = null!;
+
+    /// <summary>The path of the list, as the issues name it, such as <c>TaxRules.IncomeTax[0].Brackets</c>.</summary>
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public string? FromLabel { get; set; }
+
+    [Parameter] public string? RateLabel { get; set; }
+
+    [Parameter] public int RateDecimals { get; set; } = 2;
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    // A new bracket starts above the last one, at its rate, so the list stays valid.
+    private Task AddBracket() => Set(() => Brackets.Add(Brackets.Count == 0
+        ? new BracketData()
+        : new BracketData { From = Brackets[^1].From + 10_000m, Rate = Brackets[^1].Rate }));
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

@@ -1,0 +1,128 @@
+@* One income tax rule: its years, its brackets, its credits, and the social contributions and deductions that follow
+   from the own income. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="rule-card">
+    <div class="rh">
+        <span>@TaxText.Years(L, Rule.FromYear, Rule.UntilYear)</span>
+        @if (OnRemove.HasDelegate)
+        {
+            <button type="button" class="link-button" @onclick="OnRemove">@L["Remove these rules"]</button>
+        }
+    </div>
+    <YearsFields FromYear="Rule.FromYear" FromYearChanged="v => Rule.FromYear = v" UntilYear="Rule.UntilYear" UntilYearChanged="v => Rule.UntilYear = v" Path="@Path" Changed="Changed" />
+    <div class="sublabel">@L["Brackets on the taxable income"]</div>
+    <BracketsEditor Brackets="Rule.Brackets" Path="@($"{Path}.Brackets")" Changed="Changed" />
+
+    <div class="sublabel">@L["Tax credits"]</div>
+    @for (var index = 0; index < Rule.Credits.Count; index++)
+    {
+        var at = index;
+        var credit = Rule.Credits[index];
+        var path = $"{Path}.Credits[{index}]";
+        <div class="line-card">
+            <div class="row2">
+                <div class="field">
+                    <label>@L["Name"]</label>
+                    <div class="ig"><input value="@credit.Name" @onchange="e => Set(() => credit.Name = Text(e))" aria-label="@L["Name"]" /></div>
+                </div>
+                <Field Label="@L["It builds up and phases out with"]" Path="@($"{path}.Basis")">
+                    <SelectBox T="TaxCreditBasis" Options="Bases" Value="credit.Basis" ValueChanged="v => Set(() => credit.Basis = v)" />
+                </Field>
+            </div>
+            <Field Label="@L["At an income of 0"]" Path="@($"{path}.Amount")" Unit="FieldUnit.Money">
+                <NumberBox TValue="decimal" Value="credit.Amount" ValueChanged="v => Set(() => credit.Amount = v)" Prefix="€" Class="w-sm" />
+            </Field>
+            <BracketsEditor Brackets="credit.Brackets" Path="@($"{path}.Brackets")" RateLabel="@L["Change per euro"]" RateDecimals="3" Changed="Changed" />
+            <button type="button" class="link-button" @onclick="() => Set(() => Rule.Credits.RemoveAt(at))">@L["Remove this credit"]</button>
+        </div>
+    }
+    <div><button type="button" class="add" @onclick="AddCredit">@L["+ Add a credit"]</button></div>
+
+    <div class="sublabel">@L["Social contributions on the own income"]</div>
+    @for (var index = 0; index < Rule.Contributions.Count; index++)
+    {
+        var at = index;
+        var contribution = Rule.Contributions[index];
+        var path = $"{Path}.Contributions[{index}]";
+        <div class="line-card">
+            <div class="row2">
+                <div class="field">
+                    <label>@L["Name"]</label>
+                    <div class="ig"><input value="@contribution.Name" @onchange="e => Set(() => contribution.Name = Text(e))" aria-label="@L["Name"]" /></div>
+                </div>
+                <Field Label="@L["Lowers the taxable income by"]" Path="@($"{path}.DeductibleShare")" Unit="FieldUnit.Percent" Help="@L["The share of the contribution that is deducted before the income tax."]">
+                    <NumberBox TValue="decimal" Value="contribution.DeductibleShare" ValueChanged="v => Set(() => contribution.DeductibleShare = v)" Scale="100" Decimals="0" Suffix="%" />
+                </Field>
+            </div>
+            <BracketsEditor Brackets="contribution.Brackets" Path="@($"{path}.Brackets")" RateLabel="@L["Rate"]" Changed="Changed" />
+            <div class="field-hint">@L["A ceiling is a bracket at 0 %."]</div>
+            <button type="button" class="link-button" @onclick="() => Set(() => Rule.Contributions.RemoveAt(at))">@L["Remove this contribution"]</button>
+        </div>
+    }
+    @if (Rule.Contributions.Count == 0)
+    {
+        <div class="field-hint">@L["None. In the Netherlands the national insurance contributions are part of the brackets."]</div>
+    }
+    <div><button type="button" class="add" @onclick="AddContribution">@L["+ Add a contribution"]</button></div>
+
+    <div class="sublabel">@L["Deductions that follow from the own income"]</div>
+    @for (var index = 0; index < Rule.IncomeDeductions.Count; index++)
+    {
+        var at = index;
+        var deduction = Rule.IncomeDeductions[index];
+        var path = $"{Path}.IncomeDeductions[{index}]";
+        <div class="line-card">
+            <div class="row2">
+                <div class="field">
+                    <label>@L["Name"]</label>
+                    <div class="ig"><input value="@deduction.Name" @onchange="e => Set(() => deduction.Name = Text(e))" aria-label="@L["Name"]" /></div>
+                </div>
+                <Field Label="@L["Fixed amount"]" Path="@($"{path}.Amount")" Unit="FieldUnit.Money">
+                    <NumberBox TValue="decimal" Value="deduction.Amount" ValueChanged="v => Set(() => deduction.Amount = v)" Prefix="€" />
+                </Field>
+            </div>
+            <BracketsEditor Brackets="deduction.Brackets" Path="@($"{path}.Brackets")" RateLabel="@L["Plus, per euro"]" Changed="Changed" />
+            <button type="button" class="link-button" @onclick="() => Set(() => Rule.IncomeDeductions.RemoveAt(at))">@L["Remove this deduction"]</button>
+        </div>
+    }
+    @if (Rule.IncomeDeductions.Count == 0)
+    {
+        <div class="field-hint">@L["None, such as a fixed allowance for the costs of work."]</div>
+    }
+    <div><button type="button" class="add" @onclick="AddDeduction">@L["+ Add a deduction"]</button></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IncomeTaxData Rule { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string Path { get; set; } = "";
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private IReadOnlyList<(TaxCreditBasis, string)> Bases =>
+    [
+        (TaxCreditBasis.TaxableIncome, L["The taxable income"]),
+        (TaxCreditBasis.OwnIncome, L["The own income alone"]),
+    ];
+
+    private Task AddCredit() => Set(() => Rule.Credits.Add(new TaxCreditData { Brackets = [new BracketData()] }));
+
+    private Task AddContribution() => Set(() => Rule.Contributions.Add(new SocialContributionData
+    {
+        Brackets = [new BracketData { Rate = 0.1m }, new BracketData { From = 60_000m }],
+        DeductibleShare = 1m,
+    }));
+
+    private Task AddDeduction() => Set(() => Rule.IncomeDeductions.Add(new IncomeDeductionData { Amount = 1_000m }));
+
+    private static string? Text(ChangeEventArgs e) => string.IsNullOrWhiteSpace(e.Value as string) ? null : ((string)e.Value!).Trim();
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}
