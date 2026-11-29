@@ -324,14 +324,6 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
     private static decimal Place(Rate rate, decimal position) =>
         rate.IsRange ? rate.Minimum + (rate.Maximum - rate.Minimum) * position : rate.Minimum;
 
-    private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
-
-    private static Amount Add(Amount first, Amount second) =>
-        new(first.Nominal + second.Nominal, first.Real + second.Real);
-
-    private static Amount Subtract(Amount first, Amount second) =>
-        new(first.Nominal - second.Nominal, first.Real - second.Real);
-
     /// <summary>
     /// The taxation a pot's engine pays its taxes under: the household's, with only the taxes on the gains realized of its
     /// asset class, as the plan taxes what the household holds in one calculation.

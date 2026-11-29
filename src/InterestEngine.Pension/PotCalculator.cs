@@ -112,10 +112,10 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         {
             Contribution = contributed,
             Payout = paidOut,
-            TotalContributions = Add(previous?.TotalContributions, contributed),
-            TotalPayouts = Add(previous?.TotalPayouts, paidOut),
+            TotalContributions = previous?.TotalContributions + contributed ?? contributed,
+            TotalPayouts = previous?.TotalPayouts + paidOut ?? paidOut,
             NetPayout = paidOutNet,
-            TotalNetPayouts = Add(previous?.TotalNetPayouts, paidOutNet),
+            TotalNetPayouts = previous?.TotalNetPayouts + paidOutNet ?? paidOutNet,
         };
         if (taxed is not { } year)
         {
@@ -128,7 +128,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         return figures with
         {
             Tax = taxPaid,
-            TotalTax = Add(previous?.TotalTax, taxPaid),
+            TotalTax = previous?.TotalTax + taxPaid ?? taxPaid,
             DeferredTax = new Amount(deferred, deferred / result.PriceIndex),
             TaxPosition = year.Position,
         };
@@ -216,9 +216,6 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         // The equal payouts that empty the pot in the years left at a constant return.
         return yearsLeft <= 1 ? left : Math.Clamp(Annuity.Payment(balance, rate, yearsLeft), 0m, left);
     }
-
-    private static Amount Add(Amount? total, Amount amount) =>
-        total is { } sum ? new Amount(sum.Nominal + amount.Nominal, sum.Real + amount.Real) : amount;
 
     /// <summary>A year of the alternative of a taxed pension.</summary>
     /// <param name="Contribution">The contribution at the start of the year.</param>

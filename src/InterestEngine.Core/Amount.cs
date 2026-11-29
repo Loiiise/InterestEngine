@@ -8,6 +8,12 @@ namespace InterestEngine.Core;
 /// <param name="Real">The nominal amount divided by the price index at the moment it occurs.</param>
 public readonly record struct Amount(decimal Nominal, decimal Real)
 {
+    /// <summary>An amount of money of a moment, with its real value at the price index of that moment.</summary>
+    /// <param name="nominal">The amount in money of the moment.</param>
+    /// <param name="priceIndex">The price index at the moment, 1 at the start of the calculation.</param>
+    /// <returns>The amount, nominal and real: <paramref name="nominal"/> / <paramref name="priceIndex"/>.</returns>
+    public static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
+
     /// <summary>Adds two amounts: the nominal values together, and the real values together.</summary>
     /// <remarks>
     /// Each real value keeps the price index of the moment its money moved, so the sum of the real values is the

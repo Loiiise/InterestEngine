@@ -252,13 +252,13 @@ public sealed partial class PlanCalculator
         /// <param name="priceIndex">The price index at the end of the year.</param>
         public PlanCapitalTax Deflated(decimal priceIndex) => new()
         {
-            Capital = Deflate(Capital, priceIndex),
-            Debts = Deflate(Debts, priceIndex),
-            DebtInterest = Deflate(DebtInterest, priceIndex),
-            Return = Deflate(Return, priceIndex),
-            TaxableAmount = Deflate(Result.TaxableAmount, priceIndex),
-            Tax = Deflate(Result.Tax, priceIndex),
-            LossesCarriedForward = Deflate(Result.LossesCarriedForward, priceIndex),
+            Capital = Amount.Deflate(Capital, priceIndex),
+            Debts = Amount.Deflate(Debts, priceIndex),
+            DebtInterest = Amount.Deflate(DebtInterest, priceIndex),
+            Return = Amount.Deflate(Return, priceIndex),
+            TaxableAmount = Amount.Deflate(Result.TaxableAmount, priceIndex),
+            Tax = Amount.Deflate(Result.Tax, priceIndex),
+            LossesCarriedForward = Amount.Deflate(Result.LossesCarriedForward, priceIndex),
         };
     }
 
@@ -284,16 +284,16 @@ public sealed partial class PlanCalculator
         /// <param name="priceIndex">The price index at the end of the year.</param>
         public PlanIncomeTax Deflated(decimal priceIndex) => new()
         {
-            OwnIncome = Deflate(OwnIncome, priceIndex),
-            DeductedContributions = Deflate(DeductedContributions, priceIndex),
-            TaxablePayouts = Deflate(TaxablePayouts, priceIndex),
-            ImputedRent = Deflate(WithItems.ImputedRent, priceIndex),
-            DeductibleInterest = Deflate(DeductibleInterest, priceIndex),
-            ExcessImputedRentDeduction = Deflate(WithItems.ExcessImputedRentDeduction, priceIndex),
-            TaxableIncome = Deflate(WithItems.TaxableIncome, priceIndex),
-            Tax = Deflate(WithItems.Tax, priceIndex),
-            TaxOnOwnIncome = Deflate(TaxOnOwnIncome, priceIndex),
-            Settlement = Deflate(Settlement, priceIndex),
+            OwnIncome = Amount.Deflate(OwnIncome, priceIndex),
+            DeductedContributions = Amount.Deflate(DeductedContributions, priceIndex),
+            TaxablePayouts = Amount.Deflate(TaxablePayouts, priceIndex),
+            ImputedRent = Amount.Deflate(WithItems.ImputedRent, priceIndex),
+            DeductibleInterest = Amount.Deflate(DeductibleInterest, priceIndex),
+            ExcessImputedRentDeduction = Amount.Deflate(WithItems.ExcessImputedRentDeduction, priceIndex),
+            TaxableIncome = Amount.Deflate(WithItems.TaxableIncome, priceIndex),
+            Tax = Amount.Deflate(WithItems.Tax, priceIndex),
+            TaxOnOwnIncome = Amount.Deflate(TaxOnOwnIncome, priceIndex),
+            Settlement = Amount.Deflate(Settlement, priceIndex),
         };
     }
 
@@ -1300,13 +1300,13 @@ public sealed partial class PlanCalculator
                         {
                             Account = calculator._pots[index],
                             OpeningBalance = pot.OpeningBalance,
-                            Deposits = Deflate(month.Deposits[index], openingIndex),
-                            Withdrawals = Deflate(month.Withdrawals[index], openingIndex),
+                            Deposits = Amount.Deflate(month.Deposits[index], openingIndex),
+                            Withdrawals = Amount.Deflate(month.Withdrawals[index], openingIndex),
                             Interest = pot.Interest,
                             ClosingBalance = pot.ClosingBalance,
                             EngineResult = pot,
                         };
-                        adjustment = Add(adjustment, pot.Adjustment);
+                        adjustment += pot.Adjustment;
                         break;
                     case AccountKind.Pension:
                         var pension = pensions[index];
@@ -1315,27 +1315,27 @@ public sealed partial class PlanCalculator
                             Account = calculator._pensions[index],
                             OpeningBalance = previous?.Accounts[slot].ClosingBalance
                                 ?? Start(calculator._pensions[index].StartingBalance),
-                            Deposits = Deflate(pension.Deposits, openingIndex),
-                            Withdrawals = Deflate(pension.Payout, closingIndex),
-                            Interest = Deflate(pension.Interest, closingIndex),
-                            ClosingBalance = Deflate(pension.Closing, closingIndex),
+                            Deposits = Amount.Deflate(pension.Deposits, openingIndex),
+                            Withdrawals = Amount.Deflate(pension.Payout, closingIndex),
+                            Interest = Amount.Deflate(pension.Interest, closingIndex),
+                            ClosingBalance = Amount.Deflate(pension.Closing, closingIndex),
                             EngineResult = pension.Engine,
                         };
-                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        adjustment += account.Deposits - account.Withdrawals;
                         break;
                     case AccountKind.Loan:
                         account = LoanAccountResult(month, previous, slot, index, closingIndex);
-                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        adjustment += account.Deposits - account.Withdrawals;
                         break;
                     default:
                         account = MortgageAccountResult(month, previous, slot, index, closingIndex);
-                        adjustment = Add(adjustment, Subtract(account.Deposits, account.Withdrawals));
+                        adjustment += account.Deposits - account.Withdrawals;
                         break;
                 }
 
                 accounts[slot] = account;
-                interest = Add(interest, account.Interest);
-                closing = Add(closing, account.ClosingBalance);
+                interest += account.Interest;
+                closing += account.ClosingBalance;
             }
 
             // The homes: what came in by buying them, their change in value, and what they are worth now.
@@ -1348,10 +1348,10 @@ public sealed partial class PlanCalculator
                 }
             }
 
-            var homes = Deflate(homeValue, closingIndex);
-            adjustment = Add(adjustment, Deflate(month.HomesBought, openingIndex));
-            interest = Add(interest, Deflate(month.HomeGrowth, closingIndex));
-            closing = Add(closing, homes);
+            var homes = Amount.Deflate(homeValue, closingIndex);
+            adjustment += Amount.Deflate(month.HomesBought, openingIndex);
+            interest += Amount.Deflate(month.HomeGrowth, closingIndex);
+            closing += homes;
 
             // The return is earned on the opening net worth and what came in at the start of the month; the money moved
             // between the accounts, and into a home, adds up to nothing but the costs of buying it.
@@ -1371,17 +1371,17 @@ public sealed partial class PlanCalculator
                     Adjustment = adjustment,
                     Interest = interest,
                     ClosingBalance = closing,
-                    TotalAdjustments = previous is null ? adjustment : Add(previous.TotalAdjustments, adjustment),
-                    TotalInterest = previous is null ? interest : Add(previous.TotalInterest, interest),
+                    TotalAdjustments = previous is null ? adjustment : previous.TotalAdjustments + adjustment,
+                    TotalInterest = previous is null ? interest : previous.TotalInterest + interest,
                 },
                 cash,
                 new PlanAccountResults(accounts))
             {
-                Income = Deflate(month.Income, openingIndex),
-                Expenses = Deflate(month.Expenses, openingIndex),
+                Income = Amount.Deflate(month.Income, openingIndex),
+                Expenses = Amount.Deflate(month.Expenses, openingIndex),
                 HomeValue = homes,
                 Milestones = month.Reached.Count > 0 ? new ReachedMilestones(month.Reached) : ReachedMilestones.None,
-                Taxes = Deflate(month.CashTaxes, closingIndex),
+                Taxes = Amount.Deflate(month.CashTaxes, closingIndex),
                 IncomeTax = month.IncomeTax?.Deflated(closingIndex),
                 PartnerIncomeTax = month.PartnerIncomeTax?.Deflated(closingIndex),
                 CapitalTax = month.CapitalTax?.Deflated(closingIndex),
@@ -1403,10 +1403,10 @@ public sealed partial class PlanCalculator
             {
                 Account = _calculator._loans[index],
                 OpeningBalance = previous?.Accounts[slot].ClosingBalance ?? Start(-result.OpeningBalance.Nominal),
-                Deposits = Deflate(result.Payment.Nominal, closingIndex),
+                Deposits = Amount.Deflate(result.Payment.Nominal, closingIndex),
                 Withdrawals = default,
-                Interest = Deflate(-result.Interest.Nominal, closingIndex),
-                ClosingBalance = Deflate(-result.ClosingBalance.Nominal, closingIndex),
+                Interest = Amount.Deflate(-result.Interest.Nominal, closingIndex),
+                ClosingBalance = Amount.Deflate(-result.ClosingBalance.Nominal, closingIndex),
                 EngineResult = result,
             };
         }
@@ -1443,10 +1443,10 @@ public sealed partial class PlanCalculator
             {
                 Account = account,
                 OpeningBalance = opening,
-                Deposits = Deflate(result.Payment.Nominal, closingIndex),
-                Withdrawals = Deflate(month.Borrowed[index], month.OpeningIndex),
-                Interest = Deflate(-result.Interest.Nominal, closingIndex),
-                ClosingBalance = Deflate(-result.ClosingBalance.Nominal, closingIndex),
+                Deposits = Amount.Deflate(result.Payment.Nominal, closingIndex),
+                Withdrawals = Amount.Deflate(month.Borrowed[index], month.OpeningIndex),
+                Interest = Amount.Deflate(-result.Interest.Nominal, closingIndex),
+                ClosingBalance = Amount.Deflate(-result.ClosingBalance.Nominal, closingIndex),
                 EngineResult = result,
             };
         }

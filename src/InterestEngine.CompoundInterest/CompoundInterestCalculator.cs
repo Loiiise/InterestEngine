@@ -132,9 +132,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         return figures with
         {
             Tax = taxPaid,
-            TotalTax = ((CompoundInterestPeriodResult?)context.Previous)?.TotalTax is { } total
-                ? new Amount(total.Nominal + taxPaid.Nominal, total.Real + taxPaid.Real)
-                : taxPaid,
+            TotalTax = ((CompoundInterestPeriodResult?)context.Previous)?.TotalTax + taxPaid ?? taxPaid,
             DeferredTax = new Amount(deferred, deferred / result.PriceIndex),
             TaxPosition = taxedPeriod.Position,
         };

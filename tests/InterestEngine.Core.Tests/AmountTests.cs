@@ -45,4 +45,15 @@ public class AmountTests
 
         (first + second).ShouldBe(second + first);
     }
+
+    [Fact]
+    public void Deflating_divides_the_real_value_by_the_price_index()
+    {
+        Amount.Deflate(110m, 1.1m).ShouldBe(new Amount(110m, 100m));
+        Amount.Deflate(-50m, 1.25m).ShouldBe(new Amount(-50m, -40m));
+    }
+
+    [Fact]
+    public void At_the_start_of_the_calculation_the_real_value_is_the_nominal_one() =>
+        Amount.Deflate(1_234.5m, 1m).ShouldBe(new Amount(1_234.5m, 1_234.5m));
 }

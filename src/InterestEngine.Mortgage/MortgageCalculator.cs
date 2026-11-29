@@ -397,8 +397,7 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         var sum = amount(parts[0]);
         for (var index = 1; index < parts.Length; index++)
         {
-            var next = amount(parts[index]);
-            sum = new Amount(sum.Nominal + next.Nominal, sum.Real + next.Real);
+            sum += amount(parts[index]);
         }
 
         return sum;
@@ -419,17 +418,17 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
         Amount deductibleInterest,
         HomeOwnerTax.Settlement settlement)
     {
-        var benefit = Deflate(settlement.TaxBenefit, result.PriceIndex);
-        var totalBenefit = previous is null ? benefit : Add(previous.TotalTaxBenefit, benefit);
+        var benefit = Amount.Deflate(settlement.TaxBenefit, result.PriceIndex);
+        var totalBenefit = previous is null ? benefit : previous.TotalTaxBenefit + benefit;
         return result with
         {
             DeductibleInterest = deductibleInterest,
-            ImputedRent = Deflate(settlement.ImputedRent, result.PriceIndex),
-            ExcessImputedRentDeduction = Deflate(settlement.ExcessImputedRentDeduction, result.PriceIndex),
+            ImputedRent = Amount.Deflate(settlement.ImputedRent, result.PriceIndex),
+            ExcessImputedRentDeduction = Amount.Deflate(settlement.ExcessImputedRentDeduction, result.PriceIndex),
             TaxBenefit = benefit,
-            NetPayment = Subtract(result.Payment, benefit),
+            NetPayment = result.Payment - benefit,
             TotalTaxBenefit = totalBenefit,
-            TotalNetPayments = Subtract(result.TotalPayments, totalBenefit),
+            TotalNetPayments = result.TotalPayments - totalBenefit,
         };
     }
 
@@ -441,17 +440,9 @@ public sealed class MortgageCalculator : IInterestEngine<MortgagePeriodResult>
     /// <param name="homeValue">The home value of the month.</param>
     private static MortgagePeriodResult WithHome(MortgagePeriodResult result, decimal homeValue)
     {
-        var value = Deflate(homeValue, result.PriceIndex);
-        return result with { HomeValue = value, Equity = Subtract(value, result.ClosingBalance) };
+        var value = Amount.Deflate(homeValue, result.PriceIndex);
+        return result with { HomeValue = value, Equity = value - result.ClosingBalance };
     }
-
-    private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
-
-    private static Amount Add(Amount first, Amount second) =>
-        new(first.Nominal + second.Nominal, first.Real + second.Real);
-
-    private static Amount Subtract(Amount first, Amount second) =>
-        new(first.Nominal - second.Nominal, first.Real - second.Real);
 
     /// <summary>A loan part as the calculator runs it.</summary>
     /// <param name="Engine">The loan that calculates the part, given its annual rate every month.</param>

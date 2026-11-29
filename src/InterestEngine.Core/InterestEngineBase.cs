@@ -139,13 +139,10 @@ public abstract class InterestEngineBase<TResult> : IInterestEngine<TResult>
             Adjustment = adjustment,
             Interest = interestAmount,
             ClosingBalance = new Amount(closingBalance, closingBalance / closingIndex),
-            TotalAdjustments = Add(previous?.TotalAdjustments, adjustment),
-            TotalInterest = Add(previous?.TotalInterest, interestAmount),
+            TotalAdjustments = previous?.TotalAdjustments + adjustment ?? adjustment,
+            TotalInterest = previous?.TotalInterest + interestAmount ?? interestAmount,
         }, context, scheduled);
     }
-
-    private static Amount Add(Amount? total, Amount amount) =>
-        total is { } sum ? new Amount(sum.Nominal + amount.Nominal, sum.Real + amount.Real) : amount;
 
     /// <summary>Holds the state of one step-by-step calculation; the engine itself stays stateless.</summary>
     private sealed class Simulation(InterestEngineBase<TResult> engine, decimal startingAmount)
