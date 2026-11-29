@@ -2,10 +2,10 @@
 
 Ready-made tax systems (presets): a JSON file per country, with a version for every year whose figures were published.
 `TaxSystemPresets.For(Country.Netherlands, 2026)` gives the `TaxSystem` the engines take, so an engine never needs to
-know where its rules came from. The files hold Austria, Belgium, Finland, France, Germany, Greece, Ireland, Italy,
-Luxembourg, the Netherlands, Portugal, Slovenia and Spain, each with a version for every year from its first euro year,
-or from the first year its complete figures go back to; the other countries that use the euro, and the tax the European
-Union levies on its own staff, follow (see [Coverage](#coverage)).
+know where its rules came from. The files hold Austria, Belgium, Estonia, Finland, France, Germany, Greece, Ireland,
+Italy, Latvia, Lithuania, Luxembourg, the Netherlands, Portugal, Slovakia, Slovenia and Spain, each with a version for
+every year from its first euro year, or from the first year its complete figures go back to; Bulgaria, Croatia, Cyprus
+and Malta, and the tax the European Union levies on its own staff, follow (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
 code. The Runner uses it for its defaults and for the rules a page can pick.
@@ -178,15 +178,19 @@ changed, it carries over from the next year, as the notes say.
 |---|---|---|---|
 | Austria | 2005–2026 | the tariff and the tax on the 13th and 14th salary of 2000–2004 couldn't be rebuilt from the law | to the euro, at most 0.11 % off |
 | Belgium | 1999–2026 | the start of the euro | to the euro, 2000–2025 |
+| Estonia | 2011–2026 | its first euro year | to the euro |
 | Finland | 2000–2026 | 1999 wasn't researched; the complete figures start from the 2000 act | within €8, the state minimum tax |
 | France | 1999–2026 | the start of the euro | within €2, except 2001 |
 | Germany | 2000–2026 | before 2009 every health fund set its own rate, and no reliable average exists before 2000 | within €3 |
 | Greece | 2001–2026 | its first euro year | within 0.47 %: OECD counts the discount for paying electronically |
 | Ireland | 2000–2026 | 1999's PRSI and health contribution weren't sourced | within 0.20 % |
 | Italy | 1999–2026 | the start of the euro | within 0.11 %; 2003–2004 at the highest wage and 2024 at the average wage are known gaps |
+| Latvia | 2014–2026 | its first euro year | to the euro |
+| Lithuania | 2015–2026 | its first euro year | to the euro |
 | Luxembourg | 1999–2026 | the start of the euro | within 0.05 % in 22 of 26 years; 2011 and 2023 are known gaps |
 | Netherlands | 2001–2026 | before 2001, under the Wet IB 1964, not every part could be sourced | to the euro 2006–2025; 2001–2005 at the lowest wage and 2004 are known gaps |
 | Portugal | 2000–2026 | the 1999 tariff survives only without its year | to the euro, except 2016–2017, within 0.26 % |
+| Slovakia | 2009–2026 | its first euro year | within €3 |
 | Slovenia | 2007–2026 | its first euro year | to the euro |
 | Spain | 1999–2026 | the start of the euro | to the euro 2000–2016, within 0.32 % since |
 
@@ -220,6 +224,9 @@ format can't hold.
   2000; the own home before 2005 as deductible interest without a taxed cadastral income; pension savings, a tax credit,
   left out; the withholding tax on dividends left out, as the engines can't tell dividends from price gains; real estate
   untaxed, as its tax follows the cadastral income rather than the value.
+- **Estonia:** the basic exemption as an income deduction on the gross income, falling with income in 2018–2025; the
+  funded pension contribution left out, as OECD does; the mortgage interest deduction only until 2016, as from 2017 a
+  cap of €300 of interest made it worth at most €66, which an uncapped deduction would overstate badly.
 - **Finland:** OECD's average municipal tax rate; the allowances of municipal taxation as credits at that rate; where
   OECD's chapters couldn't be read, the municipal rate, contribution rates and some allowances solved from its figures
   (the comparison tests the structure there); the €8 minimum state tax and the tax on large pensions left out; the
@@ -239,6 +246,11 @@ format can't hold.
   schedule for 2014–2021 inferred from OECD's figures, so the comparison isn't independent there); the 19 % credit on
   mortgage interest as a deduction saving at most 19 %, without its cap; the stamp duty on investments as a wealth tax
   beside the tax on their return; the property tax (IMU) left out.
+- **Latvia:** the solidarity tax as the employee contribution continuing above the ceiling, and the top income tax rate
+  it finances left out; the rule that contributions and the minimum lower only the income taxed at 20 % as a second
+  bracket.
+- **Lithuania:** the tax-exempt amount as an income deduction on the gross wage; from the state pension age nothing is
+  taxed, as state pensions are exempt, so private pension payouts and wages after that age come out untaxed too.
 - **Luxembourg:** tax class 1, 1a from the state pension age; interest before 2006 at a flat rate; the pension deduction
   at the limit under 40 in 2002–2016; amounts not indexed, as the tariff wasn't for long stretches.
 - **The Netherlands:** health premiums left out (the ziekenfonds premium before 2006, the Zvw contribution after); a few
@@ -246,6 +258,9 @@ format can't hold.
 - **Portugal:** the mortgage interest credit before 2012 as a deduction saving at most 30 %; the PPR credit and the
   solidarity contribution on pensions left out; 2026 with the rates of the decree of 4 November 2026, which applies to
   the whole year.
+- **Slovakia:** the non-taxable part as an income deduction following the wage; investments taxed on their whole return
+  at the dividend rate from 2017, which overtaxes price gains held over a year; from the state pension age nothing is
+  taxed, as for Lithuania.
 - **Slovenia:** the general allowance's cliffs of 2008–2017 as narrow ramps; gains taxed at the base rate, without the
   rate falling with the holding period; no ceiling on the contribution base.
 - **Spain:** the default regional scale until 2024, then a blend of the four largest communities, as OECD does; the
@@ -254,8 +269,8 @@ format can't hold.
 
 ## Left out
 
-- The other countries that use the euro (Bulgaria, Croatia, Cyprus, Estonia, Latvia, Lithuania, Malta, Slovakia), and
-  the tax on the EU's own staff: their files come next.
+- The other countries that use the euro (Bulgaria, Croatia, Cyprus, Malta), and the tax on the EU's own staff: their
+  files come next.
 - Countries with a currency of their own: they come with other currencies.
 - Years before 1999, and the Dutch years before 2001.
 
