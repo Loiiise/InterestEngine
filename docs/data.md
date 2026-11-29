@@ -87,7 +87,8 @@ of time in WebAssembly, where reflection is out. Every version is built into a `
   sources.
 - **The tests read every file**: each version loads, passes the engines' own validation, has a date, sources and
   English notes, builds the same rules from its plain values as `For` gives, and can tax a household's holdings in a
-  plan. Every version from 2000 to 2025 is also compared with OECD's own calculation (see [Coverage](#coverage)).
+  plan. Every version from 2000 to 2025 is also compared with OECD's own calculation, or with published examples for
+  the countries OECD doesn't cover (see [Coverage](#coverage)).
 
 ## The rules as plain values: `TaxSystemData`
 

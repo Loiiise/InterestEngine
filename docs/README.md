@@ -1,9 +1,10 @@
 # InterestEngine
 
 InterestEngine is a C# (.NET 10) library that calculates personal finances over time, the Dutch way: savings and
-investments, loans, mortgages, a private pension (lijfrente), the Dutch income tax and taxes on capital, and a household
-**plan** that combines all of them month by month. `InterestEngine.Web` is a static website on top of it that runs
-every calculation in the visitor's own browser, through `InterestEngine.Runner`.
+investments, loans, mortgages, a private pension (lijfrente), the income tax and taxes on capital, and a household
+**plan** that combines all of them month by month. The taxes are Dutch unless chosen otherwise, with ready-made tax
+systems for every country that uses the euro and for the EU's own staff, year by year. `InterestEngine.Web` is a static
+website on top of it that runs every calculation in the visitor's own browser, through `InterestEngine.Runner`.
 
 Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
 money (purchasing power at the start), and every calculation can run under uncertain rates as four **scenarios**
