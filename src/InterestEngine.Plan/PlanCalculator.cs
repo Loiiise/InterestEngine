@@ -382,46 +382,6 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
         };
     }
 
-    /// <summary>The positive root of a positive value, by Newton's method in decimal.</summary>
-    private static decimal Root(decimal value, int degree)
-    {
-        // Newton's method doubles the number of correct digits every step, so from a double's 15 digits it reaches
-        // decimal's precision in two or three steps.
-        var root = (decimal)Math.Pow((double)value, 1.0 / degree);
-        for (var step = 0; step < 10; step++)
-        {
-            var next = ((degree - 1) * root + value / Power(root, degree - 1)) / degree;
-            if (next == root)
-            {
-                break;
-            }
-
-            root = next;
-        }
-
-        return root;
-    }
-
-    /// <summary>Raises a value to a whole power of 0 or more by repeated squaring.</summary>
-    private static decimal Power(decimal value, int exponent)
-    {
-        var result = 1m;
-        for (var factor = value; exponent > 0; exponent >>= 1)
-        {
-            if ((exponent & 1) == 1)
-            {
-                result *= factor;
-            }
-
-            if (exponent > 1)
-            {
-                factor *= factor;
-            }
-        }
-
-        return result;
-    }
-
     /// <summary>The index of a pot among the plan's accounts; an equal copy of a pot finds it too.</summary>
     private int IndexOf(PotAccount pot) => Array.IndexOf(_pots, pot);
 
@@ -457,7 +417,7 @@ public sealed partial class PlanCalculator : IInterestEngine<PlanPeriodResult>
             new(
                 source,
                 kind,
-                source.RealTarget is { } target ? Root(target.MonthlyAmount / source.MonthlyAmount, target.Years) - 1m : 0m);
+                source.RealTarget is { } target ? DecimalPower.Root(target.MonthlyAmount / source.MonthlyAmount, target.Years) - 1m : 0m);
     }
 
     /// <summary>A home as the calculator runs it.</summary>
