@@ -26,7 +26,7 @@ It is always yearly. The plan uses it for every pension.
 | `AccumulationYears` | Years of saving (*opbouwfase*), each starting with a contribution; 0 starts the payouts at once. At least 0. |
 | `PayoutYears` | Years of payouts (*uitkeringsduur*) after the accumulation; the last pays out everything left. At least 1. |
 | `Contribution` | The gross contribution (*inleg*) at the start of year 1; never negative. |
-| `AnnualContributionIncrease`, `ContributionInflationLinkage` | How later contributions grow, as for a pot. |
+| `AnnualContributionIncrease`, `ContributionInflationLinkage` | How later contributions grow, as for a pot: an `Indexation` underneath. |
 | `Taxation` | The owner's taxes; `null` leaves both routes untaxed, so they come out the same. |
 | `AlternativeAssetClass` | What the alternative holds for box 3: `Investments` unless set. |
 | `Currency` | The currency of every amount, which every result carries; `EUR` unless set. Both routes calculate in it. |

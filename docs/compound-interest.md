@@ -35,6 +35,7 @@ yearly. The plan uses it for every pot and for cash.
 - **The contribution.** The first year contributes `Contribution` every period. At the start of every later year the
   planned contribution is multiplied by (1 + increase) × (1 + linkage × the inflation of the year before), using the
   calculation's own inflation, so every scenario and run raises it differently. A withdrawal follows the same rule.
+  The two options are an `Indexation` (Core) underneath, the same rule incomes, home values and tax amounts follow.
 - **A withdrawal never overdraws.** It takes at most what the balance holds when it is due, counting the adjustments
   passed in and, at the end of a period, that period's interest.
   - What it can't take is the period's `Shortfall`.

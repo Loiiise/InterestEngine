@@ -39,7 +39,8 @@ Summaries below). It is a record with value equality, and every engine's result 
 `Amount(Nominal, Real)` is a money figure in money of the moment, and divided by the price index of that moment. Money
 moved at the start of a period is deflated by the index at the start; interest, money at the end and balances by the
 index at the end. So real values don't add up exactly. Amounts add and subtract (`+`, `−`) nominal to nominal and real
-to real, the way running totals add up.
+to real, the way running totals add up. `Amount.Deflate(nominal, priceIndex)` makes one from money of a moment, so an
+engine never has to divide by the price index itself; every engine uses these rather than helpers of its own.
 
 ## Summaries
 
@@ -197,6 +198,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 |---|---|
 | `Currency` | The currency an engine calculates in; only `EUR` so far. Every engine's options have a `Currency` (`EUR` unless set) and every result carries it. Converting and comparing currencies, and checking that a currency is a defined value, are left out. |
 | `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
+| `DecimalPower.Of(value, exponent)`, `DecimalPower.Root(value, degree)` | A whole power and a root in decimal, so compounding keeps decimal's precision where `Math.Pow` would round to 15 digits. `AnnualRates` takes the twelfth root of an annual rate with it, the annuity raises 1 + the rate to the term, and a plan finds the yearly growth that reaches an item's real target. |
 | `Annuity.Payment(balance, rate, periods)` | The level payment at the end of every period that pays off a balance in a number of periods at a rate per period. It can't overflow for long terms or extreme rates, and at 0 %, or a rate too small to matter, it splits the balance evenly. The loan (so every mortgage part too) and the pension pot use it. |
 | `PeriodResultExtensions.Summarize(results)` | One result for the results of consecutive periods, or one scenario result for consecutive scenario results; see Summaries. |
 | `PeriodResultExtensions.PreviousYearInflationRate(results, period)` | The inflation over the year before the next period, from a list of results: the index at the start of this year divided by the index at the start of the previous year, minus 1. Engines with their own loop use it. |
@@ -214,7 +216,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | `ScenarioInterestEngine.cs` | The scenario engine, with `CalculateRandomRuns`, and the plain `ScenarioInterestEngine`. |
 | `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. A random path splits off its source here. |
 | `SystemRandomSource.cs` | The seeded source and how it splits. |
-| `Annuity.cs` | The annuity payment; the power it takes is shared with `AnnualRates` (internal `DecimalPower`). |
+| `Annuity.cs`, `DecimalPower.cs` | The annuity payment, and the powers and roots it shares with `AnnualRates` and plans. |
 | `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
 
 The tests in `tests/InterestEngine.Core.Tests` include closed-form checks, Monte Carlo checks of the random paths, and
