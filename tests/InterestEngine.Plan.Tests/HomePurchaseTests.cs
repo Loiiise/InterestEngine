@@ -181,6 +181,62 @@ public class HomePurchaseTests
     }
 
     [Fact]
+    public void A_loan_part_follows_the_value_of_the_home()
+    {
+        var savings = Plans.Pot("Sparen", startingBalance: 50_000m);
+        var bank = WithPart(Plans.Mortgage("Bank"), 20_000m);
+        var purchase = Purchase with
+        {
+            Home = new Home { Name = "Huis", Value = 100_000m, Mortgages = [bank] },
+            PaidFrom = [savings],
+            NotBefore = Moment.Year(2),
+        };
+        var options = new PlanOptions
+        {
+            AnnualInflationRate = Plans.InflationOfOnePercent,
+            Accounts = [savings],
+            Milestones = [purchase],
+        };
+
+        var engine = Run(options, months: 13)[12].Of(bank).ShouldNotBeNull();
+
+        // Like a fixed principal, the part is in money of the first year, so the rest of the price grows around it.
+        engine.OpeningBalance.Nominal.ShouldBe(101_414.25271187727485950809m);
+        engine.Parts[1].OpeningBalance.Nominal.ShouldBe(22_536.50060263939441322402m);
+        engine.Parts[0].OpeningBalance.Nominal.ShouldBe(78_877.75210923788044628407m);
+    }
+
+    [Fact]
+    public void A_home_whose_value_fell_is_bought_with_its_loan_parts_smaller()
+    {
+        // The value falls 5 % a year, so the home costs 95,000 in the second year. The part takes the whole rest of the
+        // price in money of the first year, 90,000, which is 85,500 then: more than the rest would leave it unindexed.
+        var savings = Plans.Pot("Sparen", startingBalance: 50_000m);
+        var bank = WithPart(Plans.Mortgage("Bank"), 90_000m);
+        var purchase = Purchase with
+        {
+            Home = new Home
+            {
+                Name = "Huis",
+                Value = 100_000m,
+                ValueIndexation = new Indexation { AnnualIncrease = -0.05m },
+                Mortgages = [bank],
+            },
+            PaidFrom = [savings],
+            NotBefore = Moment.Year(2),
+        };
+
+        var result = Run(new PlanOptions { Accounts = [savings], Milestones = [purchase] }, months: 13)[12];
+
+        result.Milestones.ShouldBe([purchase]);
+        var engine = result.Of(bank).ShouldNotBeNull();
+        engine.OpeningBalance.Nominal.ShouldBe(85_500m);
+        engine.Parts[1].OpeningBalance.Nominal.ShouldBe(85_500m);
+        engine.Parts[0].OpeningBalance.Nominal.ShouldBe(0m);
+        result.Accounts[savings].Withdrawals.Nominal.ShouldBe(14_250m);
+    }
+
+    [Fact]
     public void A_home_can_be_bought_without_a_mortgage()
     {
         var savings = Plans.Pot("Sparen", startingBalance: 200_000m);
@@ -293,6 +349,24 @@ public class HomePurchaseTests
             Accounts = [Savings],
             Allocation = [new Save { Account = Savings }],
             Milestones = [purchase],
+        };
+
+    /// <summary>A mortgage with an interest-only loan part at 6 % a year besides its main part.</summary>
+    private static MortgageAccount WithPart(MortgageAccount mortgage, decimal principal) =>
+        mortgage with
+        {
+            Options = mortgage.Options with
+            {
+                AdditionalParts =
+                [
+                    new MortgagePart
+                    {
+                        Principal = principal,
+                        RepaymentType = MortgageRepaymentType.InterestOnly,
+                        AnnualInterestRate = 0.06m,
+                    },
+                ],
+            },
         };
 
     private static IReadOnlyList<PlanPeriodResult> Run(PlanOptions options, int months) =>

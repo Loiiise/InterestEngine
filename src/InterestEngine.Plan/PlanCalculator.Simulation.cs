@@ -755,6 +755,7 @@ public sealed partial class PlanCalculator
             }
 
             // A mortgage with a principal borrows it, grown with the value of the home; the one without, what is left.
+            var index = _amounts.HomeIndexes[home];
             var rest = price * (1m - purchase.DownPaymentShare);
             int? restMortgage = null;
             foreach (var mortgage in calculator._homes[home].Mortgages)
@@ -765,21 +766,36 @@ public sealed partial class PlanCalculator
                     continue;
                 }
 
-                var borrowed = principal * _amounts.HomeIndexes[home];
-                TakeOut(month, mortgage, borrowed);
+                var borrowed = principal * index;
+                TakeOut(month, mortgage, borrowed, index);
                 rest -= borrowed;
             }
 
             if (restMortgage is { } last)
             {
-                TakeOut(month, last, Math.Max(0m, rest));
+                TakeOut(month, last, Math.Max(0m, rest), index);
             }
         }
 
-        /// <summary>Takes out a mortgage for a home bought this month: its months count from now.</summary>
-        private void TakeOut(Month month, int mortgage, decimal borrowed)
+        /// <summary>
+        /// Takes out a mortgage for a home bought this month: its months count from now. Its additional loan parts follow
+        /// the value of the home like the principals, as the plan checks them in money of the first year; otherwise a home
+        /// whose value fell could leave the main part less than nothing.
+        /// </summary>
+        private void TakeOut(Month month, int mortgage, decimal borrowed, decimal index)
         {
-            _mortgages[mortgage] = _calculator._mortgageEngines[mortgage].StartSimulation(borrowed);
+            var engine = _calculator._mortgageEngines[mortgage];
+            var parts = engine.Options.AdditionalParts;
+            if (index != 1m && parts.Count > 0)
+            {
+                MortgagePart[] grown = [.. parts.Select(part => part with { Principal = part.Principal * index })];
+                engine = new MortgageCalculator(engine.Options with { AdditionalParts = grown }, FixedRateSelector.Instance);
+
+                // Grown apart, the parts may come to a hair more than what they share in, in decimal's last digit.
+                borrowed = Math.Max(borrowed, grown.Sum(part => part.Principal));
+            }
+
+            _mortgages[mortgage] = engine.StartSimulation(borrowed);
             month.Borrowed[mortgage] = borrowed;
             month.TakenOut[mortgage] = true;
         }
