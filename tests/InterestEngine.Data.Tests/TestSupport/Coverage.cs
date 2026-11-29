@@ -12,11 +12,15 @@ internal static class Coverage
     /// <summary>The first year of every country with figures.</summary>
     public static readonly IReadOnlyDictionary<Country, int> FirstYears = new Dictionary<Country, int>
     {
+        [Country.Austria] = 2005,
         [Country.Belgium] = 1999,
         [Country.France] = 1999,
         [Country.Germany] = 2000,
+        [Country.Italy] = 1999,
         [Country.Luxembourg] = 1999,
         [Country.Netherlands] = 2001,
+        [Country.Portugal] = 2000,
+        [Country.Spain] = 1999,
     };
 
     /// <summary>Every year a country covers, oldest first.</summary>

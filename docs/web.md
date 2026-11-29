@@ -204,7 +204,7 @@ around the expected line. A legend is there whenever a chart has two series or m
   figures.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
 - Import and export of settings and of presets of one's own: the JSON is ready, the buttons aren't.
-- The other euro countries' figures: the picker offers every country with a file in `InterestEngine.Data`, five so far,
+- The other euro countries' figures: the picker offers every country with a file in `InterestEngine.Data`, nine so far,
   so the rest appear as their files come.
 - Historical data and other currencies: they wait for the engines and the Runner.
 

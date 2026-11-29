@@ -110,7 +110,8 @@ public class TaxSystemPresetsTests
             && Uri.IsWellFormedUriString(source.Url, UriKind.Absolute));
         version.Notes.ShouldNotBeEmpty();
         version.Notes.Concat(version.LeftOut).ShouldAllBe(note => !string.IsNullOrWhiteSpace(note.En));
-        version.KnownOn.Year.ShouldBeGreaterThanOrEqualTo(year);
+        // A budget law can fix a year's figures in the last days of the year before.
+        version.KnownOn.Year.ShouldBeGreaterThanOrEqualTo(year - 1);
     }
 
     // A plan taxes a household's holdings together, every year from the version's own to well after its last decided rule.

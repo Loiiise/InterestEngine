@@ -10,6 +10,10 @@ internal static class KnownGaps
     [
         new(Country.France, 2001, 2001, null, 0.0065m,
             "OECD leaves out the 5 % cut of the 2001 income tax, voted afterwards in the amending budget law of August 2002."),
+        new(Country.Italy, 2003, 2004, 167, 0.0065m,
+            "OECD counts a further employee credit of about €235 at the highest wage, which no source confirmed."),
+        new(Country.Italy, 2024, 2024, 100, 0.025m,
+            "The contribution cut of 2024 ends abruptly above €35,000; a contribution can't exceed 100 %, so the format spreads the cliff over about €2,100, and OECD's average wage of €35,360 falls inside it."),
         new(Country.Luxembourg, 2011, 2011, null, 0.005m,
             "OECD charges the crisis contribution of 0.8 % on the whole wage, where the law exempts the minimum wage."),
         new(Country.Luxembourg, 2023, 2023, null, 0.0085m,
