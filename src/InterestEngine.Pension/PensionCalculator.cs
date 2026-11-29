@@ -238,35 +238,27 @@ public sealed class PensionCalculator : IInterestEngine<PensionPeriodResult>
         // What comes with the contribution is counted at the start of the year, like the contribution; the tax on the
         // payout at the end, like the payout.
         var atStart = previous?.PriceIndex ?? 1m;
-        var refund = Deflate(tax.Refund, atStart);
-        var payoutTax = Deflate(tax.PayoutTax, pension.PriceIndex);
-        var totalPayoutTax = previous is null ? payoutTax : Add(previous.TotalPayoutTax, payoutTax);
-        var totalNetPayouts = Subtract(pension.TotalPayouts, totalPayoutTax);
+        var refund = Amount.Deflate(tax.Refund, atStart);
+        var payoutTax = Amount.Deflate(tax.PayoutTax, pension.PriceIndex);
+        var totalPayoutTax = previous is null ? payoutTax : previous.TotalPayoutTax + payoutTax;
+        var totalNetPayouts = pension.TotalPayouts - totalPayoutTax;
         return new PensionPeriodResult(pension, alternative)
         {
             Contribution = pension.Contribution,
             Payout = pension.Payout,
             TotalContributions = pension.TotalContributions,
             TotalPayouts = pension.TotalPayouts,
-            DeductedContribution = Deflate(tax.Deducted, atStart),
+            DeductedContribution = Amount.Deflate(tax.Deducted, atStart),
             TaxRefund = refund,
-            NetContribution = Subtract(pension.Contribution, refund),
+            NetContribution = pension.Contribution - refund,
             PayoutTax = payoutTax,
-            NetPayout = Subtract(pension.Payout, payoutTax),
-            TotalTaxRefunds = previous is null ? refund : Add(previous.TotalTaxRefunds, refund),
+            NetPayout = pension.Payout - payoutTax,
+            TotalTaxRefunds = previous is null ? refund : previous.TotalTaxRefunds + refund,
             TotalPayoutTax = totalPayoutTax,
             TotalNetPayouts = totalNetPayouts,
-            Advantage = Subtract(totalNetPayouts, alternative.TotalNetPayouts),
+            Advantage = totalNetPayouts - alternative.TotalNetPayouts,
         };
     }
-
-    private static Amount Deflate(decimal nominal, decimal priceIndex) => new(nominal, nominal / priceIndex);
-
-    private static Amount Add(Amount first, Amount second) =>
-        new(first.Nominal + second.Nominal, first.Real + second.Real);
-
-    private static Amount Subtract(Amount first, Amount second) =>
-        new(first.Nominal - second.Nominal, first.Real - second.Real);
 
     /// <summary>The income tax of one year of a calculation, in money of the year.</summary>
     /// <param name="Deducted">The part of the contribution deducted from the income.</param>

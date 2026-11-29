@@ -19,6 +19,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
 {
     private readonly Func<int, decimal>? _contributionOf;
     private readonly IReadOnlyList<CapitalTax>? _capitalTaxes;
+    private readonly Indexation _contributionIndexation;
 
     /// <summary>Creates the engine of the pension pot, which plans its own contributions and pays no capital tax.</summary>
     /// <param name="options">The plan of contributions and payouts, as the calculator checked it.</param>
@@ -47,6 +48,11 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         Options = options;
         _contributionOf = contributionOf;
         _capitalTaxes = capitalTaxes;
+        _contributionIndexation = new Indexation
+        {
+            AnnualIncrease = options.AnnualContributionIncrease,
+            InflationLinkage = options.ContributionInflationLinkage,
+        };
     }
 
     /// <summary>The plan of contributions and payouts, as the calculator checked it.</summary>
@@ -112,10 +118,10 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         {
             Contribution = contributed,
             Payout = paidOut,
-            TotalContributions = Add(previous?.TotalContributions, contributed),
-            TotalPayouts = Add(previous?.TotalPayouts, paidOut),
+            TotalContributions = previous?.TotalContributions + contributed ?? contributed,
+            TotalPayouts = previous?.TotalPayouts + paidOut ?? paidOut,
             NetPayout = paidOutNet,
-            TotalNetPayouts = Add(previous?.TotalNetPayouts, paidOutNet),
+            TotalNetPayouts = previous?.TotalNetPayouts + paidOutNet ?? paidOutNet,
         };
         if (taxed is not { } year)
         {
@@ -128,7 +134,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         return figures with
         {
             Tax = taxPaid,
-            TotalTax = Add(previous?.TotalTax, taxPaid),
+            TotalTax = previous?.TotalTax + taxPaid ?? taxPaid,
             DeferredTax = new Amount(deferred, deferred / result.PriceIndex),
             TaxPosition = year.Position,
         };
@@ -196,9 +202,7 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         var previous = (PotPeriodResult?)context.Previous;
         return previous is null
             ? Options.Contribution
-            : previous.Contribution.Nominal
-                * (1m + Options.AnnualContributionIncrease)
-                * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
+            : previous.Contribution.Nominal * _contributionIndexation.Factor(context.PreviousYearInflationRate);
     }
 
     /// <summary>
@@ -216,9 +220,6 @@ internal sealed class PotCalculator : InterestEngineBase<PotPeriodResult>
         // The equal payouts that empty the pot in the years left at a constant return.
         return yearsLeft <= 1 ? left : Math.Clamp(Annuity.Payment(balance, rate, yearsLeft), 0m, left);
     }
-
-    private static Amount Add(Amount? total, Amount amount) =>
-        total is { } sum ? new Amount(sum.Nominal + amount.Nominal, sum.Real + amount.Real) : amount;
 
     /// <summary>A year of the alternative of a taxed pension.</summary>
     /// <param name="Contribution">The contribution at the start of the year.</param>

@@ -207,7 +207,9 @@ month's result lists it in `Milestones`.
   2. The own funds are withdrawn from `PaidFrom` in order. The costs (*kosten koper*) count as `Expenses`; the down
      payment goes into the home.
   3. Each mortgage with a principal borrows principal × the home's value index, and the one without borrows price ×
-     (1 − down payment) − the others.
+     (1 − down payment) − the others. The principals of a mortgage's `AdditionalParts` grow with the same index, so
+     every amount of the purchase stays in money of year 1. That is also why a home whose value fell can still be
+     bought: its loan parts shrink with it, rather than leaving the main part less than nothing.
   4. From that month the home counts in net worth, its running costs are paid, and rent stops if it is the own home.
 
 ### Rules
@@ -428,7 +430,8 @@ Beyond each account's own options:
   - A mortgage belongs to exactly one home.
 - **Homes and purchases.**
   - There is one own home at most.
-  - A purchase's principals fit in the price left after the down payment.
+  - A purchase's principals fit in the price left after the down payment, and a mortgage's loan parts fit in what it
+    borrows, both in money of year 1.
   - A purchase without mortgages pays the whole price.
   - A mortgage leaves its home value at 0, as the value of its home counts.
 - **Loans.** A loan has options, is monthly, has no inflation of its own and a positive principal; its engine checks the

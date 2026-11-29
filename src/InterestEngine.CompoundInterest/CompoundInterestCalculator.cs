@@ -41,7 +41,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         "A rate is a range. Pass a rate selector to follow one scenario, or use a ScenarioCompoundInterestCalculator "
         + "to calculate all four.";
 
-    private readonly int _periodsPerYear;
+    private readonly Indexation _contributionIndexation;
     private readonly IReadOnlyList<CapitalTax>? _capitalTaxes;
 
     /// <summary>Creates the calculator.</summary>
@@ -66,8 +66,13 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
     {
         Options = options;
 
-        // The base constructor has rejected an undefined period, and a taxed pot without a defined asset class.
-        _periodsPerYear = options.Period.PeriodsPerYear();
+        // The base constructor has rejected a contribution increase or linkage out of range, and a taxed pot without a
+        // defined asset class.
+        _contributionIndexation = new Indexation
+        {
+            AnnualIncrease = options.AnnualContributionIncrease,
+            InflationLinkage = options.ContributionInflationLinkage,
+        };
         if (options.Taxation is { } taxation)
         {
             _capitalTaxes = taxation.System.CapitalTaxes(options.AssetClass!.Value);
@@ -132,9 +137,7 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         return figures with
         {
             Tax = taxPaid,
-            TotalTax = ((CompoundInterestPeriodResult?)context.Previous)?.TotalTax is { } total
-                ? new Amount(total.Nominal + taxPaid.Nominal, total.Real + taxPaid.Real)
-                : taxPaid,
+            TotalTax = ((CompoundInterestPeriodResult?)context.Previous)?.TotalTax + taxPaid ?? taxPaid,
             DeferredTax = new Amount(deferred, deferred / result.PriceIndex),
             TaxPosition = taxedPeriod.Position,
         };
@@ -301,14 +304,9 @@ public sealed class CompoundInterestCalculator : InterestEngineBase<CompoundInte
         }
 
         var planned = previous.PlannedContribution.Nominal;
-        if ((context.PeriodNumber - 1) % _periodsPerYear != 0)
-        {
-            return planned;
-        }
-
-        return planned
-            * (1m + Options.AnnualContributionIncrease)
-            * (1m + Options.ContributionInflationLinkage * context.PreviousYearInflationRate);
+        return Options.Period.IsFirstPeriodOfYear(context.PeriodNumber)
+            ? planned * _contributionIndexation.Factor(context.PreviousYearInflationRate)
+            : planned;
     }
 
     /// <summary>What happens to a taxed pot in a period.</summary>

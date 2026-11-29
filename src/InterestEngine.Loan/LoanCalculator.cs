@@ -100,8 +100,8 @@ public sealed class LoanCalculator : InterestEngineBase<LoanPeriodResult>
         {
             Payment = paid,
             Repayment = repaid,
-            TotalPayments = Add(previous?.TotalPayments, paid),
-            TotalRepayments = Add(previous?.TotalRepayments, repaid),
+            TotalPayments = previous?.TotalPayments + paid ?? paid,
+            TotalRepayments = previous?.TotalRepayments + repaid ?? repaid,
         };
     }
 
@@ -182,9 +182,6 @@ public sealed class LoanCalculator : InterestEngineBase<LoanPeriodResult>
             Currency = options.Currency,
         };
     }
-
-    private static Amount Add(Amount? total, Amount amount) =>
-        total is { } sum ? new Amount(sum.Nominal + amount.Nominal, sum.Real + amount.Real) : amount;
 
     /// <summary>
     /// The payment of a period before the last period of the term, before it is held between zero and what is owed. The
