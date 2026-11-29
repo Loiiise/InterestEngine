@@ -14,12 +14,16 @@ internal static class Coverage
     {
         [Country.Austria] = 2005,
         [Country.Belgium] = 1999,
+        [Country.Finland] = 2000,
         [Country.France] = 1999,
         [Country.Germany] = 2000,
+        [Country.Greece] = 2001,
+        [Country.Ireland] = 2000,
         [Country.Italy] = 1999,
         [Country.Luxembourg] = 1999,
         [Country.Netherlands] = 2001,
         [Country.Portugal] = 2000,
+        [Country.Slovenia] = 2007,
         [Country.Spain] = 1999,
     };
 
