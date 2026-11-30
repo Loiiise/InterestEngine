@@ -151,20 +151,27 @@ followed another central bank. Beyond that:
 
 | Country | Inflation | Interest rates | Remarks |
 |---|---|---|---|
+| Austria | 1999–2025 | savings 2015–2025, the rest 2003–2025 | The ECB's Austrian savings accounts start in February 2014. The OeNB notes a break in the reporting from January 2017. |
 | Belgium | 1999–2025 | savings and mortgages 2007–2025, consumer credit 2003–2025 | The ECB's Belgian savings and mortgage series start in October 2006. |
 | European Union (the euro area) | 1999–2025 | 2003–2025, all six | |
 | France | 1999–2025 | 2003–2025, all six | Savings accounts are mostly regulated (*livret A*, LDDS, LEP), whose rate the state sets, so they follow policy more than the market. |
 | Germany | 1999–2025 | 2003–2025, all six | |
+| Italy | 1999–2025 | 2003–2025, all six | |
 | Luxembourg | 1999–2025 | savings, variable mortgages and consumer credit 2003–2025; mortgages fixed 1–5 years 2012–2022, 5–10 years 2012–2023, over 10 years 2009–2025 | 2013 is missing from every loan, and 2005 from consumer credit. Most mortgages are variable, so the fixed ones are few. The HICP counts what people from across the border buy, fuel and tobacco above all. |
 | Netherlands | 1999–2025 | 2003–2025, savings and the four mortgage rates | No consumer credit: the ECB publishes no total for new Dutch consumer loans, and the partial series it has stop in July 2017. |
+| Portugal | 1999–2025 | 2003–2025; mortgages fixed 1–5 and 5–10 years without 2006–2011, over 10 years 2004–2025 without 2006–2011 and 2013 | Savings: deposits fixed for up to a year, as the ECB's Portuguese savings accounts stop in 2006. Most mortgages follow the Euribor, so few are fixed. |
+| Spain | 1999–2025 | 2003–2025, all six | Savings: deposits fixed for up to a year, as the ECB's Spanish savings accounts stop in 2005. The 5–10-year mortgage rate, 6–7.8 % in 2003–2012, rests on few loans, as nearly all mortgages were variable. |
 
 **The checks.** The tests read every file: each series covers the years `TestSupport/RateCoverage.cs` lists, ends with
 the last complete year, names its sources (https), has notes in English and Dutch, holds rates between −5 % and 50 %,
 and can be summarized, and every interest rate gives a movement. The figures are compared with what the countries' own
 statistics offices and the ECB published apart from the databases they come from (`TestSupport/PublishedRates.csv`),
-within a tenth of a point: inflation only, from the statistics offices (CBS, INSEE, Destatis) and the central banks'
-annual reports (NBB, BCL), as no yearly interest rates were found published apart from the ECB's own database. A few
-years of every Dutch and euro-area series are pinned to the download.
+within a tenth of a point. For inflation they are the European Commission's economic forecast of spring 2026, whose
+country tables give every member's HICP for 2022–2025, and figures of the statistics offices (CBS, INE Portugal, INSEE,
+Destatis) and the central banks' annual reports (NBB, BCL). Yearly interest rates are hardly published apart from the
+ECB's database; the Austrian central bank (OeNB) publishes its own yearly averages of the same statistics, which check
+the averaging of the mortgage and consumer-credit rates. A few years of every Dutch and euro-area series are pinned to
+the download.
 
 ## Left out
 

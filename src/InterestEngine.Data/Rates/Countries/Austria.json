@@ -1,0 +1,257 @@
+{
+  "country": "Austria",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.005 },
+        { "year": 2000, "rate": 0.02 },
+        { "year": 2001, "rate": 0.023 },
+        { "year": 2002, "rate": 0.017 },
+        { "year": 2003, "rate": 0.013 },
+        { "year": 2004, "rate": 0.02 },
+        { "year": 2005, "rate": 0.021 },
+        { "year": 2006, "rate": 0.017 },
+        { "year": 2007, "rate": 0.022 },
+        { "year": 2008, "rate": 0.032 },
+        { "year": 2009, "rate": 0.004 },
+        { "year": 2010, "rate": 0.017 },
+        { "year": 2011, "rate": 0.036 },
+        { "year": 2012, "rate": 0.026 },
+        { "year": 2013, "rate": 0.021 },
+        { "year": 2014, "rate": 0.015 },
+        { "year": 2015, "rate": 0.008 },
+        { "year": 2016, "rate": 0.01 },
+        { "year": 2017, "rate": 0.022 },
+        { "year": 2018, "rate": 0.021 },
+        { "year": 2019, "rate": 0.015 },
+        { "year": 2020, "rate": 0.014 },
+        { "year": 2021, "rate": 0.028 },
+        { "year": 2022, "rate": 0.086 },
+        { "year": 2023, "rate": 0.077 },
+        { "year": 2024, "rate": 0.029 },
+        { "year": 2025, "rate": 0.036 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.00279 },
+        { "year": 2016, "rate": 0.00149 },
+        { "year": 2017, "rate": 0.00072 },
+        { "year": 2018, "rate": 0.00064 },
+        { "year": 2019, "rate": 0.00037 },
+        { "year": 2020, "rate": 0.0001 },
+        { "year": 2021, "rate": -0.00032 },
+        { "year": 2022, "rate": 0.00293 },
+        { "year": 2023, "rate": 0.02841 },
+        { "year": 2024, "rate": 0.03382 },
+        { "year": 2025, "rate": 0.01922 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "The Austrian central bank (OeNB) notes a break in the reporting from January 2017.", "nl": "De Oostenrijkse centrale bank (OeNB) meldt een breuk in de rapportage vanaf januari 2017." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.04632 },
+        { "year": 2004, "rate": 0.04239 },
+        { "year": 2005, "rate": 0.03942 },
+        { "year": 2006, "rate": 0.04245 },
+        { "year": 2007, "rate": 0.05273 },
+        { "year": 2008, "rate": 0.05794 },
+        { "year": 2009, "rate": 0.03746 },
+        { "year": 2010, "rate": 0.02692 },
+        { "year": 2011, "rate": 0.02923 },
+        { "year": 2012, "rate": 0.02698 },
+        { "year": 2013, "rate": 0.02363 },
+        { "year": 2014, "rate": 0.02269 },
+        { "year": 2015, "rate": 0.01965 },
+        { "year": 2016, "rate": 0.0184 },
+        { "year": 2017, "rate": 0.01736 },
+        { "year": 2018, "rate": 0.01536 },
+        { "year": 2019, "rate": 0.01359 },
+        { "year": 2020, "rate": 0.01112 },
+        { "year": 2021, "rate": 0.00974 },
+        { "year": 2022, "rate": 0.01551 },
+        { "year": 2023, "rate": 0.04394 },
+        { "year": 2024, "rate": 0.04701 },
+        { "year": 2025, "rate": 0.03541 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "The Austrian central bank (OeNB) notes a break in the reporting from January 2017.", "nl": "De Oostenrijkse centrale bank (OeNB) meldt een breuk in de rapportage vanaf januari 2017." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.04032 },
+        { "year": 2004, "rate": 0.03414 },
+        { "year": 2005, "rate": 0.02982 },
+        { "year": 2006, "rate": 0.03145 },
+        { "year": 2007, "rate": 0.03946 },
+        { "year": 2008, "rate": 0.04444 },
+        { "year": 2009, "rate": 0.03395 },
+        { "year": 2010, "rate": 0.02574 },
+        { "year": 2011, "rate": 0.02521 },
+        { "year": 2012, "rate": 0.02618 },
+        { "year": 2013, "rate": 0.02269 },
+        { "year": 2014, "rate": 0.02145 },
+        { "year": 2015, "rate": 0.01898 },
+        { "year": 2016, "rate": 0.017 },
+        { "year": 2017, "rate": 0.01638 },
+        { "year": 2018, "rate": 0.01614 },
+        { "year": 2019, "rate": 0.01554 },
+        { "year": 2020, "rate": 0.01344 },
+        { "year": 2021, "rate": 0.01294 },
+        { "year": 2022, "rate": 0.02041 },
+        { "year": 2023, "rate": 0.04061 },
+        { "year": 2024, "rate": 0.04005 },
+        { "year": 2025, "rate": 0.03406 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed5To10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.A2C.O.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over five & up to ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.A2C.O.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 5 and up to 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 5 tot en met 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "The Austrian central bank (OeNB) notes a break in the reporting from January 2017.", "nl": "De Oostenrijkse centrale bank (OeNB) meldt een breuk in de rapportage vanaf januari 2017." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.05029 },
+        { "year": 2004, "rate": 0.04921 },
+        { "year": 2005, "rate": 0.04604 },
+        { "year": 2006, "rate": 0.04846 },
+        { "year": 2007, "rate": 0.05119 },
+        { "year": 2008, "rate": 0.05298 },
+        { "year": 2009, "rate": 0.04944 },
+        { "year": 2010, "rate": 0.04842 },
+        { "year": 2011, "rate": 0.04576 },
+        { "year": 2012, "rate": 0.03667 },
+        { "year": 2013, "rate": 0.03392 },
+        { "year": 2014, "rate": 0.03053 },
+        { "year": 2015, "rate": 0.02514 },
+        { "year": 2016, "rate": 0.02298 },
+        { "year": 2017, "rate": 0.0209 },
+        { "year": 2018, "rate": 0.0205 },
+        { "year": 2019, "rate": 0.01852 },
+        { "year": 2020, "rate": 0.01541 },
+        { "year": 2021, "rate": 0.0137 },
+        { "year": 2022, "rate": 0.02065 },
+        { "year": 2023, "rate": 0.03755 },
+        { "year": 2024, "rate": 0.03647 },
+        { "year": 2025, "rate": 0.03282 }
+      ]
+    },
+    {
+      "kind": "MortgageFixedOver10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.A2C.P.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.A2C.P.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "The Austrian central bank (OeNB) notes a break in the reporting from January 2017.", "nl": "De Oostenrijkse centrale bank (OeNB) meldt een breuk in de rapportage vanaf januari 2017." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.04821 },
+        { "year": 2004, "rate": 0.04804 },
+        { "year": 2005, "rate": 0.05093 },
+        { "year": 2006, "rate": 0.04762 },
+        { "year": 2007, "rate": 0.0532 },
+        { "year": 2008, "rate": 0.05626 },
+        { "year": 2009, "rate": 0.05255 },
+        { "year": 2010, "rate": 0.04765 },
+        { "year": 2011, "rate": 0.04977 },
+        { "year": 2012, "rate": 0.03892 },
+        { "year": 2013, "rate": 0.03565 },
+        { "year": 2014, "rate": 0.03172 },
+        { "year": 2015, "rate": 0.02536 },
+        { "year": 2016, "rate": 0.02296 },
+        { "year": 2017, "rate": 0.02215 },
+        { "year": 2018, "rate": 0.02264 },
+        { "year": 2019, "rate": 0.01934 },
+        { "year": 2020, "rate": 0.01486 },
+        { "year": 2021, "rate": 0.01347 },
+        { "year": 2022, "rate": 0.02071 },
+        { "year": 2023, "rate": 0.03372 },
+        { "year": 2024, "rate": 0.03542 },
+        { "year": 2025, "rate": 0.03384 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.AT.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.AT.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "The Austrian central bank (OeNB) notes a break in the reporting from January 2017.", "nl": "De Oostenrijkse centrale bank (OeNB) meldt een breuk in de rapportage vanaf januari 2017." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.0542 },
+        { "year": 2004, "rate": 0.05178 },
+        { "year": 2005, "rate": 0.04892 },
+        { "year": 2006, "rate": 0.05406 },
+        { "year": 2007, "rate": 0.06287 },
+        { "year": 2008, "rate": 0.0681 },
+        { "year": 2009, "rate": 0.05039 },
+        { "year": 2010, "rate": 0.04728 },
+        { "year": 2011, "rate": 0.05002 },
+        { "year": 2012, "rate": 0.0477 },
+        { "year": 2013, "rate": 0.04731 },
+        { "year": 2014, "rate": 0.04922 },
+        { "year": 2015, "rate": 0.04802 },
+        { "year": 2016, "rate": 0.05123 },
+        { "year": 2017, "rate": 0.04968 },
+        { "year": 2018, "rate": 0.05104 },
+        { "year": 2019, "rate": 0.0507 },
+        { "year": 2020, "rate": 0.05221 },
+        { "year": 2021, "rate": 0.05626 },
+        { "year": 2022, "rate": 0.0628 },
+        { "year": 2023, "rate": 0.08511 },
+        { "year": 2024, "rate": 0.08542 },
+        { "year": 2025, "rate": 0.0798 }
+      ]
+    }
+  ]
+}

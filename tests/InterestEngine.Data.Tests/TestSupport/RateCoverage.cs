@@ -19,6 +19,16 @@ internal static class RateCoverage
     public static readonly IReadOnlyDictionary<Country, IReadOnlyDictionary<RateKind, int>> FirstYears =
         new Dictionary<Country, IReadOnlyDictionary<RateKind, int>>
         {
+            [Country.Austria] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2015,
+                [RateKind.MortgageVariable] = 2003,
+                [RateKind.MortgageFixed1To5Years] = 2003,
+                [RateKind.MortgageFixed5To10Years] = 2003,
+                [RateKind.MortgageFixedOver10Years] = 2003,
+                [RateKind.ConsumerCredit] = 2003,
+            },
             [Country.Belgium] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -59,6 +69,16 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2003,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Italy] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2003,
+                [RateKind.MortgageVariable] = 2003,
+                [RateKind.MortgageFixed1To5Years] = 2003,
+                [RateKind.MortgageFixed5To10Years] = 2003,
+                [RateKind.MortgageFixedOver10Years] = 2003,
+                [RateKind.ConsumerCredit] = 2003,
+            },
             [Country.Luxembourg] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -78,6 +98,26 @@ internal static class RateCoverage
                 [RateKind.MortgageFixed5To10Years] = 2003,
                 [RateKind.MortgageFixedOver10Years] = 2003,
             },
+            [Country.Portugal] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2003,
+                [RateKind.MortgageVariable] = 2003,
+                [RateKind.MortgageFixed1To5Years] = 2003,
+                [RateKind.MortgageFixed5To10Years] = 2003,
+                [RateKind.MortgageFixedOver10Years] = 2004,
+                [RateKind.ConsumerCredit] = 2003,
+            },
+            [Country.Spain] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2003,
+                [RateKind.MortgageVariable] = 2003,
+                [RateKind.MortgageFixed1To5Years] = 2003,
+                [RateKind.MortgageFixed5To10Years] = 2003,
+                [RateKind.MortgageFixedOver10Years] = 2003,
+                [RateKind.ConsumerCredit] = 2003,
+            },
         };
 
     /// <summary>The years missing inside a series, between its first and last year.</summary>
@@ -89,6 +129,9 @@ internal static class RateCoverage
             [(Country.Luxembourg, RateKind.MortgageFixed5To10Years)] = [2013],
             [(Country.Luxembourg, RateKind.MortgageFixedOver10Years)] = [2013],
             [(Country.Luxembourg, RateKind.ConsumerCredit)] = [2005, 2013],
+            [(Country.Portugal, RateKind.MortgageFixed1To5Years)] = [2006, 2007, 2008, 2009, 2010, 2011],
+            [(Country.Portugal, RateKind.MortgageFixed5To10Years)] = [2006, 2007, 2008, 2009, 2010, 2011],
+            [(Country.Portugal, RateKind.MortgageFixedOver10Years)] = [2006, 2007, 2008, 2009, 2010, 2011, 2013],
         };
 
     /// <summary>The last year of the series that end before <see cref="LastYear"/>.</summary>
