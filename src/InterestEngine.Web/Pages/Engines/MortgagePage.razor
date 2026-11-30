@@ -58,6 +58,7 @@
                             <Field Label="@L["The new rate will be between"]" Path="FollowUpRate" Unit="FieldUnit.Percent" Hint="@L["Nobody knows yet, so every future picks its own rate in this range."]">
                                 <RangeBox Rate="followUp" Changed="Changed" />
                             </Field>
+                            <HistoryHint Suggest="history => RateSuggestions.MortgageFollowUp(history, Settings.FixedRateMonths, Settings.RateConvention)" Rate="followUp" Changed="Changed" />
                         }
                         else
                         {

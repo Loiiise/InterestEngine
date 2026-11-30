@@ -23,9 +23,60 @@
                                Hint="@L["Every calculation follows its own path through this range, so what rises with prices does so alike everywhere. A loan takes the middle."]">
                             <RangeBox Rate="General.Inflation" Changed="Save" />
                         </Field>
+                        <HistoryHint Suggest="RateSuggestions.Inflation" Rate="General.Inflation" Changed="Save" />
+                    </Group>
+                    <Group Title="@L["History of rates"]">
+                        <Field Label="@L["History of"]" Path="History.Country">
+                            <select id="history-country" class="sel" @onchange="SetHistoryCountry" aria-label="@L["History of"]">
+                                @foreach (var country in HistoryCountries)
+                                {
+                                    <option value="@country" selected="@(History.Country == country)">@HistoryText.AreaName(L, country)</option>
+                                }
+                            </select>
+                        </Field>
+                        @if (InflationHistory is { } series)
+                        {
+                            <div class="row2">
+                                <Field Label="@L["From"]" Path="History.FromYear" Unit="FieldUnit.Year">
+                                    <select class="sel" @onchange="SetFromYear" aria-label="@L["From"]">
+                                        <option value="" selected="@(History.FromYear is null)">@L["The first year ({0})", series.FirstYear.ToString(CultureInfo.InvariantCulture)]</option>
+                                        @foreach (var year in series.Years.Select(item => item.Year))
+                                        {
+                                            <option value="@year" selected="@(History.FromYear == year)">@year.ToString(CultureInfo.InvariantCulture)</option>
+                                        }
+                                    </select>
+                                </Field>
+                                <Field Label="@L["To"]" Path="History.ToYear" Unit="FieldUnit.Year">
+                                    <select class="sel" @onchange="SetToYear" aria-label="@L["To"]">
+                                        <option value="" selected="@(History.ToYear is null)">@L["The last year ({0})", series.LastYear.ToString(CultureInfo.InvariantCulture)]</option>
+                                        @foreach (var year in series.Years.Select(item => item.Year).Reverse())
+                                        {
+                                            <option value="@year" selected="@(History.ToYear == year)">@year.ToString(CultureInfo.InvariantCulture)</option>
+                                        }
+                                    </select>
+                                </Field>
+                            </div>
+                            <HistoryChart Series="series" FromYear="History.FromYear" ToYear="History.ToYear" Band="RateSuggestions.Inflation(History)"
+                                          Label="@L["Prices per year in {0}, with the suggested range", HistoryText.Area(L, History.Country)]" />
+                            <div class="field-hint">@L["The rates every page suggests come from this history: prices here, savings, loans and mortgages on their own pages. Nothing changes until you press Use."]</div>
+                        }
                     </Group>
                     <Group Title="@L["Random futures"]">
                         <ScenarioFields Scenarios="General.Scenarios" Ranged="true" Changed="Save" />
+                        @if (General.Scenarios.Movement == MovementKind.Custom && RateSuggestions.Movement(History) is { } movement)
+                        {
+                            <div class="history-hint">
+                                <span class="grow">@L["How rates moved in {0}: moving together {1}, staying put {2}.", HistoryText.Area(L, MovementArea), Formats.Number(movement.Correlation, 2), Formats.Number(movement.Persistence, 2)]</span>
+                                @if (General.Scenarios.Correlation == movement.Correlation && General.Scenarios.Persistence == movement.Persistence)
+                                {
+                                    <span class="in-use">@L["In use"]</span>
+                                }
+                                else
+                                {
+                                    <button type="button" class="link-button" @onclick="() => UseMovement(movement)">@L["Use"]</button>
+                                }
+                            </div>
+                        }
                         @if (General.Scenarios.IncludeRandomRuns)
                         {
                             <Field Label="@L["Futures to try in a plan"]" Path="PlanRuns"
@@ -223,6 +274,22 @@
 
     private TaxChoice Choice => General.TaxChoice;
 
+    private HistoryChoice History => General.History ??= new HistoryChoice();
+
+    /// <summary>The countries with a history, the euro area first.</summary>
+    private static IEnumerable<Country> HistoryCountries =>
+        RateHistory.Countries.OrderBy(country => country == Country.EuropeanUnion ? 0 : 1);
+
+    /// <summary>The chosen country's inflation, drawn under the history.</summary>
+    private RateSeries? InflationHistory =>
+        Enum.IsDefined(History.Country) && RateHistory.Kinds(History.Country).Contains(RateKind.Inflation)
+            ? RateHistory.Series(History.Country, RateKind.Inflation)
+            : null;
+
+    /// <summary>Whose rates the movement comes from: the chosen country's, or the euro area's when it has no interest rates.</summary>
+    private Country MovementArea =>
+        RateHistory.Kinds(History.Country).Any(kind => kind != RateKind.Inflation) ? History.Country : Country.EuropeanUnion;
+
     /// <summary>The country version the rules come from, when they come from one.</summary>
     private TaxSystemVersion? Version =>
         Choice is { Kind: TaxChoiceKind.Country } choice && TaxText.NewestYear(choice.Country) is { } newest
@@ -245,6 +312,33 @@
         General.TaxRulesChanged = true;
         Save();
     }
+
+    // Another country's history starts over its whole span, as its years differ.
+    private void SetHistoryCountry(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<Country>(e.Value as string, out var country))
+        {
+            Set(() =>
+            {
+                History.Country = country;
+                History.FromYear = null;
+                History.ToYear = null;
+            });
+        }
+    }
+
+    private void SetFromYear(ChangeEventArgs e) =>
+        Set(() => History.FromYear = int.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var year) ? year : null);
+
+    private void SetToYear(ChangeEventArgs e) =>
+        Set(() => History.ToYear = int.TryParse(e.Value as string, CultureInfo.InvariantCulture, out var year) ? year : null);
+
+    private void UseMovement(RateMovement movement) =>
+        Set(() =>
+        {
+            General.Scenarios.Correlation = movement.Correlation;
+            General.Scenarios.Persistence = movement.Persistence;
+        });
 
     // Only this card's settings: the tax rules keep their changes, and their status line stays as it is.
     private void ResetAll() => Shared.Reset();

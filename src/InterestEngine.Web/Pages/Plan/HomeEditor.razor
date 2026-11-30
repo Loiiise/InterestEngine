@@ -76,6 +76,7 @@
                         @if (mortgage.FollowUpRate is { } followUp)
                         {
                             <RangeBox Rate="followUp" Changed="Changed" />
+                            <HistoryHint Suggest="history => RateSuggestions.MortgageFollowUp(history, mortgage.FixedRateMonths, mortgage.RateConvention)" Rate="followUp" Changed="Changed" />
                         }
                         <button type="button" class="link-button" @onclick="() => Set(() => mortgage.FollowUpRate = mortgage.FollowUpRate is null ? new RateSetting { Minimum = 0.03m, Maximum = 0.06m } : null)">
                             @(mortgage.FollowUpRate is null ? L["The new rate is unknown: try a range"] : L["Keep the agreed rate instead"])

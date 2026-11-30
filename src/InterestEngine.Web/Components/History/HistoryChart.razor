@@ -1,0 +1,84 @@
+@* The yearly rates of a series over the chosen years as bars, with the suggested range as a band behind them. *@
+@inject IStringLocalizer<UiText> L
+
+@if (Bars.Count > 0)
+{
+    @* Every number is written invariantly: in Dutch a comma would make the coordinates invalid. *@
+    <svg class="history-chart" viewBox="0 0 @F(Width) @F(Height)" role="img" aria-label="@Label">
+        @foreach (var tick in Ticks)
+        {
+            <line x1="@F(Left)" x2="@F(Width - 6)" y1="@F(Y(tick))" y2="@F(Y(tick))" class="@(tick == 0 ? "axis" : "grid")" />
+            @Text(Left - 6, Y(tick) + 3, "end", Formats.Percent(tick, 0))
+        }
+        @if (Band is { } band)
+        {
+            <rect class="band" x="@F(Left)" width="@F(Width - 6 - Left)" y="@F(Y(band.Maximum))" height="@F(Math.Max(1, Y(band.Minimum) - Y(band.Maximum)))" />
+        }
+        @for (var index = 0; index < Bars.Count; index++)
+        {
+            var bar = Bars[index];
+            var outside = Band is { } range && (bar.Rate < range.Minimum || bar.Rate > range.Maximum);
+            var top = Math.Min(Y(bar.Rate), Y(0));
+            <rect class="@(outside ? "bar out" : "bar")" x="@F(Left + index * Step + 1.5)" width="@F(Math.Max(1, Step - 3))"
+                  y="@F(top)" height="@F(Math.Max(0.5, Math.Abs(Y(bar.Rate) - Y(0))))" rx="1.5">
+                <title>@bar.Year: @Formats.Percent(bar.Rate)</title>
+            </rect>
+            @if (index % LabelEvery == 0)
+            {
+                @Text(Left + index * Step + Step / 2, Height - 4, "middle", bar.Year.ToString(CultureInfo.InvariantCulture))
+            }
+        }
+    </svg>
+}
+
+@code {
+    private const double Width = 620, Height = 170, Left = 38, Top = 8, Bottom = 22;
+
+    /// <summary>The series to draw.</summary>
+    [Parameter, EditorRequired] public RateSeries Series { get; set; } = null!;
+
+    /// <summary>The first year to draw; the first of the series when <see langword="null"/>.</summary>
+    [Parameter] public int? FromYear { get; set; }
+
+    /// <summary>The last year to draw; the last of the series when <see langword="null"/>.</summary>
+    [Parameter] public int? ToYear { get; set; }
+
+    /// <summary>The suggested range, drawn as a band; none when <see langword="null"/>.</summary>
+    [Parameter] public RateSuggestion? Band { get; set; }
+
+    /// <summary>What the chart shows, for screen readers.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    private IReadOnlyList<YearRate> Bars =>
+        [.. Series.Years.Where(year => year.Year >= (FromYear ?? int.MinValue) && year.Year <= (ToYear ?? int.MaxValue))];
+
+    private double Step => (Width - 6 - Left) / Math.Max(1, Bars.Count);
+
+    private int LabelEvery => Bars.Count > 16 ? 4 : Bars.Count > 8 ? 2 : 1;
+
+    private decimal Highest => Math.Max(0.01m, Math.Max(Bars.Max(bar => bar.Rate), Band?.Maximum ?? 0m));
+
+    private decimal Lowest => Math.Min(0m, Math.Min(Bars.Min(bar => bar.Rate), Band?.Minimum ?? 0m));
+
+    /// <summary>Lines at round percentages: every 1, 2, 4 or 5 points, whichever gives at most five.</summary>
+    private IEnumerable<decimal> Ticks
+    {
+        get
+        {
+            var step = new[] { 0.01m, 0.02m, 0.04m, 0.05m, 0.10m }.First(s => (Highest - Lowest) / s <= 5m);
+            for (var tick = Math.Floor(Lowest / step) * step; tick <= Highest + step / 2; tick += step)
+            {
+                yield return tick;
+            }
+        }
+    }
+
+    private double Y(decimal rate) =>
+        Top + (double)((Highest - rate) / (Highest - Lowest)) * (Height - Top - Bottom);
+
+    private static string F(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
+
+    // An SVG text element, written as markup: Razor keeps the name "text" for itself.
+    private static MarkupString Text(double x, double y, string anchor, string text) =>
+        new($"<text x=\"{F(x)}\" y=\"{F(y)}\" text-anchor=\"{anchor}\">{System.Net.WebUtility.HtmlEncode(text)}</text>");
+}

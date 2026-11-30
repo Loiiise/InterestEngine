@@ -29,6 +29,10 @@
                            Hint="@L["A savings account pays a few percent. Investments usually aim higher, but go up and down more."]">
                         <NumberBox TValue="decimal" Value="Settings.Return.Expected" ValueChanged="v => Settings.Return.Expected = v" Scale="100" Decimals="1" Suffix="@L["% a year"]" Class="w-sm" />
                     </Field>
+                    @if (Settings.AssetClass == InterestEngine.Tax.AssetClass.Savings)
+                    {
+                        <HistoryHint Suggest="RateSuggestions.Savings" Rate="Settings.Return" Changed="Changed" />
+                    }
                 </Essentials>
                 <Shared>
                     <SharedLine Settings="Settings" Issues="Issues" />
