@@ -1,0 +1,187 @@
+{
+  "country": "Ireland",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.024 },
+        { "year": 2000, "rate": 0.053 },
+        { "year": 2001, "rate": 0.04 },
+        { "year": 2002, "rate": 0.047 },
+        { "year": 2003, "rate": 0.04 },
+        { "year": 2004, "rate": 0.023 },
+        { "year": 2005, "rate": 0.022 },
+        { "year": 2006, "rate": 0.027 },
+        { "year": 2007, "rate": 0.029 },
+        { "year": 2008, "rate": 0.031 },
+        { "year": 2009, "rate": -0.017 },
+        { "year": 2010, "rate": -0.016 },
+        { "year": 2011, "rate": 0.012 },
+        { "year": 2012, "rate": 0.019 },
+        { "year": 2013, "rate": 0.005 },
+        { "year": 2014, "rate": 0.003 },
+        { "year": 2015, "rate": 0 },
+        { "year": 2016, "rate": -0.002 },
+        { "year": 2017, "rate": 0.003 },
+        { "year": 2018, "rate": 0.007 },
+        { "year": 2019, "rate": 0.009 },
+        { "year": 2020, "rate": -0.005 },
+        { "year": 2021, "rate": 0.024 },
+        { "year": 2022, "rate": 0.081 },
+        { "year": 2023, "rate": 0.052 },
+        { "year": 2024, "rate": 0.013 },
+        { "year": 2025, "rate": 0.021 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.IE.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.IE.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Until October 2025 the Central Bank of Ireland estimated these rates from a sample of banks; since November 2025 every bank reports.", "nl": "Tot oktober 2025 schatte de Ierse centrale bank deze rentes uit een steekproef van banken; sinds november 2025 rapporteren alle banken." }
+      ],
+      "years": [
+        { "year": 2018, "rate": 0.00166 },
+        { "year": 2019, "rate": 0.00125 },
+        { "year": 2020, "rate": 0.00072 },
+        { "year": 2021, "rate": 0.0005 },
+        { "year": 2022, "rate": 0.00068 },
+        { "year": 2023, "rate": 0.00505 },
+        { "year": 2024, "rate": 0.01014 },
+        { "year": 2025, "rate": 0.00874 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.IE.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.IE.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Until October 2025 the Central Bank of Ireland estimated these rates from a sample of banks; since November 2025 every bank reports.", "nl": "Tot oktober 2025 schatte de Ierse centrale bank deze rentes uit een steekproef van banken; sinds november 2025 rapporteren alle banken." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.0376 },
+        { "year": 2004, "rate": 0.03404 },
+        { "year": 2005, "rate": 0.03378 },
+        { "year": 2006, "rate": 0.03972 },
+        { "year": 2007, "rate": 0.04861 },
+        { "year": 2008, "rate": 0.05131 },
+        { "year": 2009, "rate": 0.02965 },
+        { "year": 2010, "rate": 0.0287 },
+        { "year": 2011, "rate": 0.03198 },
+        { "year": 2012, "rate": 0.03123 },
+        { "year": 2013, "rate": 0.03252 },
+        { "year": 2014, "rate": 0.03278 },
+        { "year": 2015, "rate": 0.03315 },
+        { "year": 2016, "rate": 0.03137 },
+        { "year": 2017, "rate": 0.03138 },
+        { "year": 2018, "rate": 0.0302 },
+        { "year": 2019, "rate": 0.03098 },
+        { "year": 2020, "rate": 0.03072 },
+        { "year": 2021, "rate": 0.03158 },
+        { "year": 2022, "rate": 0.0346 },
+        { "year": 2023, "rate": 0.04235 },
+        { "year": 2024, "rate": 0.04361 },
+        { "year": 2025, "rate": 0.03889 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.IE.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.IE.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Until October 2025 the Central Bank of Ireland estimated these rates from a sample of banks; since November 2025 every bank reports.", "nl": "Tot oktober 2025 schatte de Ierse centrale bank deze rentes uit een steekproef van banken; sinds november 2025 rapporteren alle banken." }
+      ],
+      "years": [
+        { "year": 2018, "rate": 0.0299 },
+        { "year": 2019, "rate": 0.02841 },
+        { "year": 2020, "rate": 0.02718 },
+        { "year": 2021, "rate": 0.02624 },
+        { "year": 2022, "rate": 0.02605 },
+        { "year": 2023, "rate": 0.03726 },
+        { "year": 2024, "rate": 0.03948 },
+        { "year": 2025, "rate": 0.03508 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed5To10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.IE.B.A2C.O.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over five & up to ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.IE.B.A2C.O.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 5 and up to 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 5 tot en met 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Until October 2025 the Central Bank of Ireland estimated these rates from a sample of banks; since November 2025 every bank reports.", "nl": "Tot oktober 2025 schatte de Ierse centrale bank deze rentes uit een steekproef van banken; sinds november 2025 rapporteren alle banken." }
+      ],
+      "years": [
+        { "year": 2018, "rate": 0.03296 },
+        { "year": 2019, "rate": 0.03138 },
+        { "year": 2020, "rate": 0.03176 },
+        { "year": 2021, "rate": 0.03128 },
+        { "year": 2022, "rate": 0.02902 },
+        { "year": 2023, "rate": 0.03911 },
+        { "year": 2024, "rate": 0.04099 },
+        { "year": 2025, "rate": 0.03731 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.IE.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.IE.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Until October 2025 the Central Bank of Ireland estimated these rates from a sample of banks; since November 2025 every bank reports.", "nl": "Tot oktober 2025 schatte de Ierse centrale bank deze rentes uit een steekproef van banken; sinds november 2025 rapporteren alle banken." }
+      ],
+      "years": [
+        { "year": 2003, "rate": 0.06621 },
+        { "year": 2004, "rate": 0.06454 },
+        { "year": 2005, "rate": 0.06182 },
+        { "year": 2006, "rate": 0.06216 },
+        { "year": 2007, "rate": 0.07024 },
+        { "year": 2008, "rate": 0.07202 },
+        { "year": 2009, "rate": 0.05071 },
+        { "year": 2010, "rate": 0.0608 },
+        { "year": 2011, "rate": 0.06908 },
+        { "year": 2012, "rate": 0.07009 },
+        { "year": 2013, "rate": 0.07461 },
+        { "year": 2014, "rate": 0.07968 },
+        { "year": 2015, "rate": 0.08274 },
+        { "year": 2016, "rate": 0.0804 },
+        { "year": 2017, "rate": 0.07037 },
+        { "year": 2018, "rate": 0.07194 },
+        { "year": 2019, "rate": 0.07874 },
+        { "year": 2020, "rate": 0.0745 },
+        { "year": 2021, "rate": 0.07263 },
+        { "year": 2022, "rate": 0.07357 },
+        { "year": 2023, "rate": 0.07651 },
+        { "year": 2024, "rate": 0.07706 },
+        { "year": 2025, "rate": 0.07541 }
+      ]
+    }
+  ]
+}

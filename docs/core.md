@@ -118,10 +118,15 @@ Left out: annualized rates ("x % a year") and a money-weighted return.
 **`RateMovement`** sets how the rates of `Random` move:
 
 - `RateMovement.Independent`: fresh uniform values every period, which carry nothing over.
-- `RateMovement.Default`: correlation 0.7 and persistence 0.8.
+- `RateMovement.Default`: correlation 0.2 and persistence 0.6, as interest rates moved with inflation in the euro
+  countries from 2003: interest follows inflation a little, and both keep part of where they were for a year or two.
+  The values are the rate history's estimate pooled over every country, rounded to 0.05 (see [rates.md](rates.md)), and
+  a test in the Data project checks that they still match it. Core doesn't read the history itself, so it keeps the
+  rounded values as constants.
   - **Correlation** (−1 to 1): how strongly interest follows inflation.
   - **Persistence** (0 to 1, per year): how much of a rate's distance from the middle of its range is left a year
-    later. At 0.8 a distance halves in about 3 years. It is per year, so monthly and yearly engines behave alike.
+    later. At the default 0.6 a distance halves in about 16 months, at 0.8 in about 3 years. It is per year, so monthly
+    and yearly engines behave alike.
 
   The moving path keeps a hidden standard-normal position per rate and places the rate in its range by the normal
   CDF, so every period's value is still uniform over the range. Whatever the movement, a range means the same; only
@@ -200,6 +205,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | `Indexation` | How an amount changes yearly: `Factor(previousYearInflation)` = (1 + `AnnualIncrease`) × (1 + `InflationLinkage` × inflation). `None` (the default) and `Inflation` are ready-made. Used for contributions, incomes, home values, tax amounts and every amount of a plan. |
 | `DecimalPower.Of(value, exponent)`, `DecimalPower.Root(value, degree)` | A whole power and a root in decimal, so compounding keeps decimal's precision where `Math.Pow` would round to 15 digits. `AnnualRates` takes the twelfth root of an annual rate with it, the annuity raises 1 + the rate to the term, and a plan finds the yearly growth that reaches an item's real target. |
 | `Annuity.Payment(balance, rate, periods)` | The level payment at the end of every period that pays off a balance in a number of periods at a rate per period. It can't overflow for long terms or extreme rates, and at 0 %, or a rate too small to matter, it splits the balance evenly. The loan (so every mortgage part too) and the pension pot use it. |
+| `StandardNormal.Cdf(z)`, `StandardNormal.InverseCdf(p)` | The standard normal distribution in double precision, as the moving paths use it to place a position in a range. Public so the rate history's movement estimate turns rates back into positions the same way (see [rates.md](rates.md)). |
 | `PeriodResultExtensions.Summarize(results)` | One result for the results of consecutive periods, or one scenario result for consecutive scenario results; see Summaries. |
 | `PeriodResultExtensions.PreviousYearInflationRate(results, period)` | The inflation over the year before the next period, from a list of results: the index at the start of this year divided by the index at the start of the previous year, minus 1. Engines with their own loop use it. |
 | `PeriodAdjustment(AtStart, AtEnd)` | Deposits or withdrawals at the start and end of a period. |
@@ -217,7 +223,7 @@ public sealed class MyEngine(InterestEngineOptions options, IRateSelector? selec
 | `ScenarioRateSelector.cs` | The three paths: choice, independent and moving. A random path splits off its source here. |
 | `SystemRandomSource.cs` | The seeded source and how it splits. |
 | `Annuity.cs`, `DecimalPower.cs` | The annuity payment, and the powers and roots it shares with `AnnualRates` and plans. |
-| `StandardNormal.cs` | The normal CDF and its inverse, in double precision, used only to shape random numbers. |
+| `StandardNormal.cs` | The normal CDF and its inverse, in double precision: they shape random numbers, and turn historical rates into positions. |
 
 The tests in `tests/InterestEngine.Core.Tests` include closed-form checks, Monte Carlo checks of the random paths, and
 `TestSupport/Oracle.cs`. `TestSupport/Summaries.cs`, shared with every engine's tests, checks summaries against a table

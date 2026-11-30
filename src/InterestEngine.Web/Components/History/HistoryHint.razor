@@ -1,0 +1,38 @@
+@* What history suggests for a rate, from the history picked on the Settings page, with a button that fills it in. *@
+@inject SharedSettings Shared
+@inject IStringLocalizer<UiText> L
+
+@if (Suggestion is { } suggestion)
+{
+    <div class="history-hint">
+        <span class="grow">@HistoryText.Line(L, suggestion, Shared.General.History.Country)</span>
+        @if (Rate.Minimum == suggestion.Minimum && Rate.Maximum == suggestion.Maximum)
+        {
+            <span class="in-use">@L["In use"]</span>
+        }
+        else
+        {
+            <button type="button" class="link-button" @onclick="() => Use(suggestion)">@L["Use"]</button>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>What to suggest, from the history picked on the Settings page.</summary>
+    [Parameter, EditorRequired] public Func<HistoryChoice, RateSuggestion?> Suggest { get; set; } = null!;
+
+    /// <summary>The range that Use fills in.</summary>
+    [Parameter, EditorRequired] public RateSetting Rate { get; set; } = null!;
+
+    /// <summary>Called after Use changed the range.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private RateSuggestion? Suggestion => Suggest(Shared.General.History);
+
+    private Task Use(RateSuggestion suggestion)
+    {
+        Rate.Minimum = suggestion.Minimum;
+        Rate.Maximum = suggestion.Maximum;
+        return Changed.InvokeAsync();
+    }
+}

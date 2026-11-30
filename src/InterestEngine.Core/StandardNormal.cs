@@ -4,7 +4,12 @@ namespace InterestEngine.Core;
 /// The standard normal distribution in double precision. It shapes random numbers, never money, so double is precise
 /// enough.
 /// </summary>
-internal static class StandardNormal
+/// <remarks>
+/// The moving rate paths of <see cref="ScenarioRateSelector"/> place a hidden standard normal position in a range with
+/// <see cref="Cdf"/>. It is public so that what estimates a <see cref="RateMovement"/> from history can turn rates back
+/// into positions with <see cref="InverseCdf"/>, the same way.
+/// </remarks>
+public static class StandardNormal
 {
     /// <summary>
     /// The probability that a standard normal value is at most <paramref name="z"/>: Hart's algorithm as given by

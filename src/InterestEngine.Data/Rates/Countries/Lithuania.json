@@ -1,0 +1,201 @@
+{
+  "country": "Lithuania",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Lithuania used the euro, from 2015, these are the prices in its own currency, the litas.", "nl": "Voordat Litouwen de euro had, vanaf 2015, zijn dit de prijzen in de eigen munt, de Litouwse litas." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.014 },
+        { "year": 2000, "rate": 0.011 },
+        { "year": 2001, "rate": 0.015 },
+        { "year": 2002, "rate": 0.003 },
+        { "year": 2003, "rate": -0.011 },
+        { "year": 2004, "rate": 0.012 },
+        { "year": 2005, "rate": 0.027 },
+        { "year": 2006, "rate": 0.038 },
+        { "year": 2007, "rate": 0.058 },
+        { "year": 2008, "rate": 0.111 },
+        { "year": 2009, "rate": 0.042 },
+        { "year": 2010, "rate": 0.012 },
+        { "year": 2011, "rate": 0.041 },
+        { "year": 2012, "rate": 0.032 },
+        { "year": 2013, "rate": 0.012 },
+        { "year": 2014, "rate": 0.002 },
+        { "year": 2015, "rate": -0.007 },
+        { "year": 2016, "rate": 0.007 },
+        { "year": 2017, "rate": 0.037 },
+        { "year": 2018, "rate": 0.025 },
+        { "year": 2019, "rate": 0.022 },
+        { "year": 2020, "rate": 0.011 },
+        { "year": 2021, "rate": 0.046 },
+        { "year": 2022, "rate": 0.189 },
+        { "year": 2023, "rate": 0.087 },
+        { "year": 2024, "rate": 0.009 },
+        { "year": 2025, "rate": 0.034 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.00146 },
+        { "year": 2016, "rate": 0.00131 },
+        { "year": 2017, "rate": 0.00124 },
+        { "year": 2018, "rate": 0.00088 },
+        { "year": 2019, "rate": 0.0001 },
+        { "year": 2020, "rate": 0 },
+        { "year": 2021, "rate": 0 },
+        { "year": 2022, "rate": 0 },
+        { "year": 2023, "rate": 0.00281 },
+        { "year": 2024, "rate": 0.00818 },
+        { "year": 2025, "rate": 0.00682 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.01735 },
+        { "year": 2016, "rate": 0.01811 },
+        { "year": 2017, "rate": 0.01888 },
+        { "year": 2018, "rate": 0.02154 },
+        { "year": 2019, "rate": 0.02303 },
+        { "year": 2020, "rate": 0.02234 },
+        { "year": 2021, "rate": 0.02082 },
+        { "year": 2022, "rate": 0.0271 },
+        { "year": 2023, "rate": 0.05429 },
+        { "year": 2024, "rate": 0.05205 },
+        { "year": 2025, "rate": 0.03849 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.02708 },
+        { "year": 2016, "rate": 0.02437 },
+        { "year": 2017, "rate": 0.02698 },
+        { "year": 2018, "rate": 0.03659 },
+        { "year": 2019, "rate": 0.04844 },
+        { "year": 2020, "rate": 0.05028 },
+        { "year": 2021, "rate": 0.04581 },
+        { "year": 2022, "rate": 0.03587 },
+        { "year": 2023, "rate": 0.05378 },
+        { "year": 2024, "rate": 0.07168 },
+        { "year": 2025, "rate": 0.06501 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed5To10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.A2C.O.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over five & up to ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.O.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 5 and up to 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 5 tot en met 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "This rate moves sharply from year to year, by up to two points; it covers far fewer loans than the variable rate.", "nl": "Deze rente beweegt sterk van jaar tot jaar, tot twee procentpunten; hij omvat veel minder leningen dan de variabele rente." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.0299 },
+        { "year": 2016, "rate": 0.03317 },
+        { "year": 2017, "rate": 0.05108 },
+        { "year": 2018, "rate": 0.06773 },
+        { "year": 2019, "rate": 0.08303 },
+        { "year": 2020, "rate": 0.07283 },
+        { "year": 2021, "rate": 0.0773 },
+        { "year": 2022, "rate": 0.06122 },
+        { "year": 2023, "rate": 0.06336 },
+        { "year": 2024, "rate": 0.07696 },
+        { "year": 2025, "rate": 0.0646 }
+      ]
+    },
+    {
+      "kind": "MortgageFixedOver10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.A2C.P.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2C.P.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "This rate moves sharply from year to year, by up to two points; it covers far fewer loans than the variable rate.", "nl": "Deze rente beweegt sterk van jaar tot jaar, tot twee procentpunten; hij omvat veel minder leningen dan de variabele rente." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.04292 },
+        { "year": 2016, "rate": 0.0392 },
+        { "year": 2017, "rate": 0.04377 },
+        { "year": 2018, "rate": 0.06565 },
+        { "year": 2019, "rate": 0.06265 },
+        { "year": 2020, "rate": 0.04511 },
+        { "year": 2021, "rate": 0.04438 },
+        { "year": 2022, "rate": 0.04666 },
+        { "year": 2023, "rate": 0.0622 },
+        { "year": 2024, "rate": 0.05623 },
+        { "year": 2025, "rate": 0.04404 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.LT.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.LT.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Lithuania used the euro, from 2015: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Litouwen de euro had, vanaf 2015: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2015, "rate": 0.13574 },
+        { "year": 2016, "rate": 0.12469 },
+        { "year": 2017, "rate": 0.11564 },
+        { "year": 2018, "rate": 0.1137 },
+        { "year": 2019, "rate": 0.10762 },
+        { "year": 2020, "rate": 0.09162 },
+        { "year": 2021, "rate": 0.08651 },
+        { "year": 2022, "rate": 0.08861 },
+        { "year": 2023, "rate": 0.09482 },
+        { "year": 2024, "rate": 0.09696 },
+        { "year": 2025, "rate": 0.08542 }
+      ]
+    }
+  ]
+}

@@ -29,7 +29,7 @@ internal sealed class TaxSystemFileVersion
     public DateOnly KnownOn { get; set; }
 
     /// <summary>Where the figures come from.</summary>
-    public List<TaxSource> Sources { get; set; } = [];
+    public List<Source> Sources { get; set; } = [];
 
     /// <summary>What the version holds.</summary>
     public List<LocalizedText> Notes { get; set; } = [];

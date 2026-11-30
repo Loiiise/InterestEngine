@@ -18,7 +18,7 @@ public sealed class TaxSystemVersion
     public required DateOnly KnownOn { get; init; }
 
     /// <summary>Where the figures come from, such as the tax authority's own pages and the laws they follow.</summary>
-    public IReadOnlyList<TaxSource> Sources { get; init; } = [];
+    public IReadOnlyList<Source> Sources { get; init; } = [];
 
     /// <summary>What the version holds, in plain sentences, such as the laws its rules follow and how a rule was approximated.</summary>
     public IReadOnlyList<LocalizedText> Notes { get; init; } = [];

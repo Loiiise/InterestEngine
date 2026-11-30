@@ -14,6 +14,8 @@
   <ItemGroup>
     <!-- The tax systems, one file per country. They are part of the assembly, so nothing is fetched. -->
     <EmbeddedResource Include="TaxSystems\Countries\*.json" LogicalName="InterestEngine.Data.TaxSystems.Countries.%(Filename).json" />
+    <!-- The rate history, one file per country. -->
+    <EmbeddedResource Include="Rates\Countries\*.json" LogicalName="InterestEngine.Data.Rates.Countries.%(Filename).json" />
   </ItemGroup>
 
 </Project>

@@ -6,8 +6,8 @@ namespace InterestEngine.Runner;
 
 /// <summary>
 /// The settings every calculation shares, which the Settings page edits: the tax rules, how prices rise, the random
-/// futures, the start year and the currency. <see cref="ApplyTo"/> copies them into a page's settings before it checks or
-/// calculates them.
+/// futures, the start year and the currency, and the history the rates are suggested from. <see cref="ApplyTo"/> copies
+/// them into a page's settings before it checks or calculates them; the history it leaves, as it changes no calculation.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,10 +33,11 @@ public sealed class GeneralSettings : ISettings
     public Currency Currency { get; set; } = Currency.EUR;
 
     /// <summary>
-    /// Inflation per year, as a range: 1–3 % unless set. The loan, which only uses it for amounts in today's money, takes
-    /// the expected rate.
+    /// Inflation per year, as a range: what the Dutch history of every year suggests unless set (see
+    /// <see cref="RateSuggestions.Inflation"/>). The loan, which only uses it for amounts in today's money, takes the
+    /// expected rate.
     /// </summary>
-    public RateSetting Inflation { get; set; } = new() { Minimum = 0.01m, Maximum = 0.03m };
+    public RateSetting Inflation { get; set; } = HistoryDefaults.Inflation();
 
     /// <summary>
     /// Whether, and how, a calculation with a range takes random futures. <see cref="ScenarioSettings.Runs"/> is the number
@@ -55,6 +56,12 @@ public sealed class GeneralSettings : ISettings
 
     /// <summary>The tax rules every taxed calculation uses; the newest Dutch figures unless set.</summary>
     public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();
+
+    /// <summary>
+    /// The history the rates are suggested from: the Netherlands over all its years unless set. Only the suggestions a page
+    /// shows next to its rates use it, so <see cref="ApplyTo"/> doesn't copy it.
+    /// </summary>
+    public HistoryChoice History { get; set; } = new();
 
     /// <summary>
     /// Whether <see cref="TaxRules"/> was changed since it was taken from <see cref="TaxChoice"/>: a page sets it on every
@@ -94,7 +101,8 @@ public sealed class GeneralSettings : ISettings
 
     /// <summary>
     /// Checks the settings: the start year, the currency, inflation, the random futures and the plan's runs when they are
-    /// included, where the rules come from, and every value of the tax rules (<see cref="TaxRulesChecks"/>).
+    /// included, where the rules come from, every value of the tax rules (<see cref="TaxRulesChecks"/>), and the history
+    /// the rates are suggested from (<see cref="HistoryChoice.Check"/>).
     /// </summary>
     /// <returns>The problems; none when every calculation can use these settings.</returns>
     public IReadOnlyList<SettingsIssue> Check()
@@ -111,6 +119,15 @@ public sealed class GeneralSettings : ISettings
 
         CheckTaxChoice(issues);
         issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
+        if (History is null)
+        {
+            issues.Add(new SettingsIssue(nameof(History), IssueKind.Required));
+        }
+        else
+        {
+            issues.AddRange(History.Check(nameof(History)));
+        }
+
         return issues;
     }
 

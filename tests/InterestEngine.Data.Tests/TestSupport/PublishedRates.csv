@@ -1,0 +1,129 @@
+country,kind,year,percent,source,url
+Netherlands,Inflation,2012,2.8,CBS StatLine: Consumer prices; inflation Europe (HICP) 1996-2015,https://www.cbs.nl/en-gb/figures/detail/71099eng
+Netherlands,Inflation,2022,11.6,CBS: Inflation rate 10.0 percent in 2022 (HICP 11.6),https://www.cbs.nl/en-gb/news/2023/02/inflation-rate-10-0-percent-in-2022
+Netherlands,Inflation,2023,4.1,CBS: Inflation rate 3.8 percent in 2023 (HICP 4.1),https://www.cbs.nl/en-gb/news/2024/02/inflation-rate-3-8-percent-in-2023-excluding-energy-at-6-5-percent
+Netherlands,Inflation,2024,3.2,CBS: Inflation rate 3.3 percent in 2024 (HICP 3.2),https://www.cbs.nl/en-gb/news/2025/03/inflation-rate-3-3-percent-in-2024
+Netherlands,Inflation,2025,3.0,CBS: Inflation rate 3.3 percent in 2025 (HICP 3.0),https://www.cbs.nl/en-gb/news/2026/03/inflation-rate-3-3-percent-in-2025
+EuropeanUnion,Inflation,2005,2.2,ECB: introductory statement on the Annual Report 2005,https://www.ecb.europa.eu/press/key/date/2006/html/sp060425.en.html
+EuropeanUnion,Inflation,2012,2.5,CBS StatLine: Consumer prices; inflation Europe (HICP) 1996-2015 (euro area),https://www.cbs.nl/en-gb/figures/detail/71099eng
+EuropeanUnion,Inflation,2022,8.4,CBS: Inflation rate 10.0 percent in 2022 (euro area),https://www.cbs.nl/en-gb/news/2023/02/inflation-rate-10-0-percent-in-2022
+EuropeanUnion,Inflation,2023,5.4,CBS: Inflation rate 3.8 percent in 2023 (euro area),https://www.cbs.nl/en-gb/news/2024/02/inflation-rate-3-8-percent-in-2023-excluding-energy-at-6-5-percent
+EuropeanUnion,Inflation,2024,2.4,CBS: Inflation rate 3.3 percent in 2024 (euro area),https://www.cbs.nl/en-gb/news/2025/03/inflation-rate-3-3-percent-in-2024
+EuropeanUnion,Inflation,2025,2.1,CBS: Inflation rate 3.3 percent in 2025 (euro area),https://www.cbs.nl/en-gb/news/2026/03/inflation-rate-3-3-percent-in-2025
+Belgium,Inflation,2007,1.8,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2008,4.5,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2009,0.0,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2010,2.3,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2011,3.5,NBB: Verslag 2011 tabel 10 (HICP; revised since to 3.4),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2019,1.2,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2020,0.4,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2021,3.2,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2022,10.3,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+France,Inflation,2023,5.7,INSEE: Indice des prix à la consommation 2024 (IPCH),https://www.insee.fr/fr/statistiques/8330913
+France,Inflation,2024,2.3,INSEE: Indice des prix à la consommation 2024 (IPCH),https://www.insee.fr/fr/statistiques/8330913
+France,Inflation,2025,0.9,INSEE: Indice des prix à la consommation 2025 (IPCH),https://www.insee.fr/fr/statistiques/8726461
+Germany,Inflation,2022,8.7,Destatis: Pressemitteilung Nr. 022 vom 17. Januar 2023 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2023/01/PD23_022_611.html
+Germany,Inflation,2024,2.5,Destatis: Pressemitteilung Nr. 020 vom 16. Januar 2025 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/01/PD25_020_611.html
+Germany,Inflation,2025,2.3,Destatis: Pressemitteilung Nr. 019 vom 16. Januar 2026 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/01/PD26_019_611.html
+Luxembourg,Inflation,2008,4.1,BCL: Annual Report 2008 (HICP in the table of projections),https://www.bcl.lu/en/publications/Annual-reports/AR_2008/annual_report.pdf
+Belgium,Inflation,2022,10.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Belgium,Inflation,2023,2.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Belgium,Inflation,2024,4.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Belgium,Inflation,2025,3.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Germany,Inflation,2022,8.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Germany,Inflation,2023,6.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Germany,Inflation,2024,2.5,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Germany,Inflation,2025,2.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Spain,Inflation,2022,8.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Spain,Inflation,2023,3.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Spain,Inflation,2024,2.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Spain,Inflation,2025,2.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+France,Inflation,2022,5.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+France,Inflation,2023,5.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+France,Inflation,2024,2.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+France,Inflation,2025,0.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Italy,Inflation,2022,8.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Italy,Inflation,2023,5.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Italy,Inflation,2024,1.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Italy,Inflation,2025,1.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Luxembourg,Inflation,2022,8.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Luxembourg,Inflation,2023,2.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Luxembourg,Inflation,2024,2.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Luxembourg,Inflation,2025,2.5,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Netherlands,Inflation,2022,11.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Netherlands,Inflation,2023,4.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Netherlands,Inflation,2024,3.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Netherlands,Inflation,2025,3.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Austria,Inflation,2022,8.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Austria,Inflation,2023,7.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Austria,Inflation,2024,2.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Austria,Inflation,2025,3.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Portugal,Inflation,2022,8.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Portugal,Inflation,2023,5.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Portugal,Inflation,2024,2.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Portugal,Inflation,2025,2.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Austria,MortgageVariable,2023,4.39,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageVariable,2024,4.70,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageVariable,2025,3.54,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed1To5Years,2023,4.06,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed1To5Years,2024,4.00,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed1To5Years,2025,3.40,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed5To10Years,2023,3.76,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed5To10Years,2024,3.65,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixed5To10Years,2025,3.28,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixedOver10Years,2023,3.37,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixedOver10Years,2024,3.54,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,MortgageFixedOver10Years,2025,3.38,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,ConsumerCredit,2023,8.51,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,ConsumerCredit,2024,8.54,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Austria,ConsumerCredit,2025,7.98,OeNB: Tabelle 2.10 Kreditzinssätze Neugeschäft (Jahreswert),https://www.oenb.at/isawebstat/stabfrage/createReport?lang=DE&report=2.10
+Portugal,Inflation,2024,2.7,INE: Destaque Índice de Preços no Consumidor dezembro 2025 (IHPC),https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=746347447&DESTAQUESmodo=2&xlang=pt
+Portugal,Inflation,2025,2.2,INE: Destaque Índice de Preços no Consumidor dezembro 2025 (IHPC),https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_destaques&DESTAQUESdest_boui=746347447&DESTAQUESmodo=2&xlang=pt
+Ireland,Inflation,2022,8.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Ireland,Inflation,2023,5.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Ireland,Inflation,2024,1.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Ireland,Inflation,2025,2.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Greece,Inflation,2022,9.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Greece,Inflation,2023,4.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Greece,Inflation,2024,3.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Greece,Inflation,2025,2.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovenia,Inflation,2022,9.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovenia,Inflation,2023,7.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovenia,Inflation,2024,2.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovenia,Inflation,2025,2.5,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Finland,Inflation,2022,7.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Finland,Inflation,2023,4.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Finland,Inflation,2024,1.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Finland,Inflation,2025,1.8,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Estonia,Inflation,2022,19.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Estonia,Inflation,2023,9.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Estonia,Inflation,2024,3.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Estonia,Inflation,2025,4.8,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Latvia,Inflation,2022,17.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Latvia,Inflation,2023,9.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Latvia,Inflation,2024,1.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Latvia,Inflation,2025,3.8,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Lithuania,Inflation,2022,18.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Lithuania,Inflation,2023,8.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Lithuania,Inflation,2024,0.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Lithuania,Inflation,2025,3.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovakia,Inflation,2022,12.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovakia,Inflation,2023,11.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovakia,Inflation,2024,3.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Slovakia,Inflation,2025,4.2,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Bulgaria,Inflation,2022,13.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Bulgaria,Inflation,2023,8.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Bulgaria,Inflation,2024,2.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Bulgaria,Inflation,2025,3.5,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Croatia,Inflation,2022,10.7,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Croatia,Inflation,2023,8.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Croatia,Inflation,2024,4.0,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Croatia,Inflation,2025,4.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Cyprus,Inflation,2022,8.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Cyprus,Inflation,2023,3.9,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Cyprus,Inflation,2024,2.3,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Cyprus,Inflation,2025,0.8,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Malta,Inflation,2022,6.1,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Malta,Inflation,2023,5.6,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Malta,Inflation,2024,2.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf
+Malta,Inflation,2025,2.4,European Commission: European Economic Forecast Spring 2026 (country table),https://economy-finance.ec.europa.eu/document/download/3360898c-cd40-46c0-b170-7adfcb993add_en?filename=ip341_en.pdf

@@ -113,7 +113,7 @@
     <value>Coming up</value>
   </data>
   <data name="Home.Coming.History" xml:space="preserve">
-    <value>&lt;b&gt;Real history:&lt;/b&gt; interest rates, returns and inflation from the past, to base your assumptions on.</value>
+    <value>&lt;b&gt;Returns from the past:&lt;/b&gt; how shares, bonds and house prices did, to base your investments on. Inflation and interest rates of the past are already on the Settings page.</value>
   </data>
   <data name="Home.Coming.Currencies" xml:space="preserve">
     <value>&lt;b&gt;More currencies:&lt;/b&gt; every amount already shows its currency; converting between them comes later.</value>

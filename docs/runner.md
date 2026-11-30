@@ -28,8 +28,10 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | Type | What it is |
 |---|---|
 | `CompoundInterestSettings`, `MortgageSettings`, `PensionSettings`, `LoanSettings`, `PlanSettings` | One page's settings each; they implement `IEngineSettings`, and all but the loan `ITaxedSettings`, which carries the page's own copy of the tax rules. |
-| `GeneralSettings` | What every calculation shares, edited on the Settings page: the start year, the currency, inflation, the random futures (with a number of its own for the plan) and the tax rules, with where they came from. `ApplyTo` copies them into a page's settings (see [Shared settings](#shared-settings)). |
+| `GeneralSettings` | What every calculation shares, edited on the Settings page: the start year, the currency, inflation, the random futures (with a number of its own for the plan), the tax rules, with where they came from, and the history the rates are suggested from. `ApplyTo` copies them into a page's settings (see [Shared settings](#shared-settings)). |
 | `TaxChoice` | Where the tax rules come from: a country's figures of a year, or its newest; a preset of one's own; or blank. |
+| `HistoryChoice` | The history the rates are suggested from: a country and a span of years (see [Rate suggestions](#rate-suggestions)). |
+| `RateSuggestions`, `RateSuggestion` | What history suggests for a page's rates, rounded to a tenth of a point, and for the movement of the random futures. |
 | `TaxPresetCatalog`, `TaxPresetEntry`, `PresetOrigin`, `OwnTaxPreset`, `OwnTaxPresets` | Every set of tax rules a page can pick, each saying who made it, and the presets of one's own the browser keeps (see [Tax presets](#tax-presets)). |
 | `TaxRulesChecks` | The checks on tax rules as plain values, at the path of every value. |
 | `CashSetting`, `TaxpayerSetting`, `CashFlowSetting`, `RealTargetSetting`, `MomentSetting`, `AccountSetting` (`PotSetting`, `LoanAccountSetting`, `DebtSetting`, `PensionAccountSetting`), `HomeSetting`, `MortgageSetting`, `MilestoneSetting` (`GoalSetting`, `PurchaseSetting`), `RuleSetting` (`SaveSetting`, `ContributeSetting`) | What a plan holds (see [The plan](#the-plan)). |
@@ -86,11 +88,46 @@ the Settings page edits them once, as `GeneralSettings`, and a page takes them o
   single outcome.
 - **The plan** takes `PlanRuns` random futures (200 unless set) instead of a calculator's 1,000, as a plan month costs
   as much as several engine periods.
+- **Inflation** is what the Dutch history of every year suggests unless set, 0.2–4.4 % now, worked out from the data as
+  the tax rules are, so it moves on when the site gets newer figures.
+- **The history** (`History`) isn't copied: it only feeds the suggestions a page shows next to its rates, so no
+  calculation changes with it.
 - **The tax rules** go to every page that can pay taxes, also one that is untaxed for now, so switching its taxes on
   uses them.
 - **`Check()`** covers the start year, the currency, inflation, the random futures (and the plan's number of them when
   they're on), where the rules come from (a defined kind; a country with figures and a year from its first figures; a
-  name for one's own) and every value of the rules.
+  name for one's own), every value of the rules, and the history: a defined country with a history (`NotDefined`,
+  `UnknownReference`), years within its inflation series, and a span of at least two years (`MustBeAtLeast` at
+  `History.ToYear`).
+
+## Rate suggestions
+
+`RateSuggestions` says what history suggests for a page's rates (see [rates.md](rates.md)), from the country and span
+of years in `GeneralSettings.History` (the Netherlands over all its years unless set). A page shows the suggestion next
+to the rate and offers to use it; nothing changes by itself.
+
+| Member | For | Kind of rate |
+|---|---|---|
+| `Inflation(history)` | the shared inflation | `Inflation` |
+| `Savings(history)` | a savings pot's return | `Savings` |
+| `ConsumerCredit(history)` | a loan's rate | `ConsumerCredit` |
+| `MortgageFollowUp(history, fixedRatePeriodInMonths, convention)` | a mortgage's follow-up rate | by the fixed-rate period (`MortgageKind`): up to 12 months variable, up to 60 the 1–5 years, up to 120 the 5–10 years, above that over 10 years; none without a fixed-rate period |
+| `For(history, kind, convention)` | any kind | the kind given |
+| `Movement(history)` | a custom movement of the random futures | every interest rate of the country together, rounded to 0.05 |
+
+- **A `RateSuggestion`** holds the range of the summary's `SuggestedRange` rounded to a tenth of a point (`Minimum`,
+  `Maximum`, and `ToSetting()` for a new `RateSetting`), the average, the years it covers, and the country whose figures
+  they are.
+- **Too few years.** A country with fewer than ten years of a rate in the span (`FewestYears`), or none, gets the euro
+  area's figures when the euro area has more years in the same span: Dutch consumer credit, Irish savings, Croatia and
+  Bulgaria. A span the visitor chose short keeps the country's own figures, when it has at least two years.
+- **Nominal rates.** The history holds effective rates; a mortgage quoted nominally (annual / 12) gets the nominal rate
+  that compounds to the same, 3.93 % for 4 % effective. Inflation is always effective.
+- **The movement** is the country's own pooled estimate (`MovementEstimate.Pooled`); a country without interest rates
+  gets the euro area's. The default movement (`MovementKind.Default`, Core's `RateMovement.Default`) is the same
+  estimate over every country together.
+- **Nothing to suggest** gives `null`: a history with problems, a rate with fewer than two years in the span, a
+  mortgage without a follow-up rate.
 
 ## Tax presets
 
@@ -342,6 +379,7 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
 | Location | What's there |
 |---|---|
 | `Settings/` | The settings classes, `GeneralSettings`, `RateSetting`, `GrowthSetting`, `ScenarioSettings`, `IncomeSetting`, the issues, `RunnerJson`, and `Checks.cs` with the rules every settings class uses. |
+| `Settings/Rates/` | `HistoryChoice`, `RateSuggestions` and `RateSuggestion`, and `HistoryDefaults` (the Dutch inflation every page starts with). |
 | `Settings/Taxes/` | `TaxChoice`, `TaxPresetCatalog` with the presets of one's own, `TaxRulesChecks`, and `TaxDefaults` (the newest Dutch rules every page starts with). |
 | `Settings/Plan/` | The plan's settings: `PlanSettings.cs` (the values, the example, ranges and periods), `PlanSettings.Mapping.cs` (`Map`), `PlanSettings.Checks.cs` (`Check`), `PlanSettings.Editing.cs` (`UsesOf`, `Remove`, `NextId`), the items (`PlanItems.cs`, `PlanAccounts.cs`, `PlanHomes.cs`, `PlanMilestones.cs`, `PlanRules.cs`) and `PlanMapping`. |
 | `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling. |
@@ -349,4 +387,4 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
 | `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), and the catalog (`TaxPresetCatalogTests`). |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), and the suggestions of every country and kind (`RateSuggestionsTests`). |

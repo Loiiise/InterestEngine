@@ -17,6 +17,7 @@
     <Using Include="InterestEngine.Core.Tests.TestSupport" />
     <Using Include="InterestEngine.Data" />
     <Using Include="InterestEngine.Data.Tests.TestSupport" />
+    <Using Include="InterestEngine.Data.Rates" />
     <Using Include="InterestEngine.Data.TaxSystems" />
     <Using Include="InterestEngine.Tax" />
     <Using Include="InterestEngine.Tax.Tests.TestSupport" />
@@ -35,6 +36,7 @@
   <ItemGroup>
     <EmbeddedResource Include="TestSupport\TaxingWages.csv" LogicalName="TaxingWages.csv" />
     <EmbeddedResource Include="TestSupport\PublishedExamples.csv" LogicalName="PublishedExamples.csv" />
+    <EmbeddedResource Include="TestSupport\PublishedRates.csv" LogicalName="PublishedRates.csv" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,45 @@
+{
+  "country": "Croatia",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Croatia used the euro, from 2023, these are the prices in its own currency, the kuna.", "nl": "Voordat Kroatië de euro had, vanaf 2023, zijn dit de prijzen in de eigen munt, de Kroatische kuna." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.037 },
+        { "year": 2000, "rate": 0.045 },
+        { "year": 2001, "rate": 0.043 },
+        { "year": 2002, "rate": 0.025 },
+        { "year": 2003, "rate": 0.024 },
+        { "year": 2004, "rate": 0.021 },
+        { "year": 2005, "rate": 0.03 },
+        { "year": 2006, "rate": 0.033 },
+        { "year": 2007, "rate": 0.027 },
+        { "year": 2008, "rate": 0.058 },
+        { "year": 2009, "rate": 0.022 },
+        { "year": 2010, "rate": 0.011 },
+        { "year": 2011, "rate": 0.022 },
+        { "year": 2012, "rate": 0.034 },
+        { "year": 2013, "rate": 0.023 },
+        { "year": 2014, "rate": 0.002 },
+        { "year": 2015, "rate": -0.003 },
+        { "year": 2016, "rate": -0.006 },
+        { "year": 2017, "rate": 0.013 },
+        { "year": 2018, "rate": 0.016 },
+        { "year": 2019, "rate": 0.008 },
+        { "year": 2020, "rate": 0 },
+        { "year": 2021, "rate": 0.027 },
+        { "year": 2022, "rate": 0.107 },
+        { "year": 2023, "rate": 0.084 },
+        { "year": 2024, "rate": 0.04 },
+        { "year": 2025, "rate": 0.044 }
+      ]
+    }
+  ]
+}

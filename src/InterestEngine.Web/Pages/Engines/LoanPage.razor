@@ -66,6 +66,7 @@
                                Hint="@(Settings.InterestRate.IsFixed ? L["With 0 the rate stays the same, so there's one outcome and nothing to wait for."] : L["So between {0} and {1} a year.", Formats.Percent(Settings.InterestRate.Minimum), Formats.Percent(Settings.InterestRate.Maximum)])">
                             <NumberBox TValue="decimal" Value="Settings.InterestRate.Variation" ValueChanged="v => Settings.InterestRate.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
                         </Field>
+                        <HistoryHint Suggest="RateSuggestions.ConsumerCredit" Rate="Settings.InterestRate" Changed="Changed" />
                     </Group>
                 </Advanced>
             </SettingsCard>

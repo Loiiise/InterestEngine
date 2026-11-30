@@ -11,7 +11,7 @@ public class MonteCarloTests
     public static TheoryData<decimal> Percentiles => [0m, 10m, 50m, 90m, 100m];
 
     // Independent, and the default movement.
-    public static TheoryData<decimal, decimal> Movements => new() { { 0m, 0m }, { 0.7m, 0.8m } };
+    public static TheoryData<decimal, decimal> Movements => new() { { 0m, 0m }, { 0.2m, 0.6m } };
 
     public static TheoryData<decimal, decimal, decimal, decimal, decimal, decimal, int> BoundedRuns
     {

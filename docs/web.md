@@ -90,9 +90,26 @@ and tax rules, and a tax rule changed here reaches every page. It edits the Runn
 [runner.md](runner.md)), and every page takes a copy of them when it opens (`ApplyTo`), which keeps each page's own
 settings a whole description of its calculation. The menu has Settings below Plan, as it applies to the plan too.
 
-**Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the random futures,
-with the number a plan tries, and the details: the start year and the currency. "Reset to defaults" puts this card back
-and leaves the tax rules as they are, as those have a way back of their own that asks first.
+**Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the history the rates
+are suggested from, the random futures, with the number a plan tries, and the details: the start year and the currency.
+The defaults say what they're based on: under prices, that the range comes from Dutch prices over every year of the
+history; under how the rates move, when they move the default way ("As in the history of the euro countries"), the
+years it was estimated from and what its two figures mean (see [rates.md](rates.md)).
+"Reset to defaults" puts this card back and leaves the tax rules as they are, as those have a way back of their own that
+asks first.
+
+**History of rates.** A country (the euro area first) and a span of years, the whole series unless picked, under which a
+chart draws the country's inflation per year with the suggested range as a band, the years outside it in another color.
+Every rate the history covers then shows what history suggests, in a line under it with **Use**, which fills in the
+range; nothing changes by itself, and once the range is the suggestion the line says *in use*. The line names where the
+figures are from, and says so when the chosen country has too few years and the euro area's stand in (see
+[rates.md](rates.md)):
+
+- prices, on this page;
+- the movement of the random futures, when they move a custom way: how much the rates moved together and stayed put;
+- a savings pot's return, on the compound interest page and in the plan, when the pot counts as savings;
+- a loan's rate, on the loan page and for a plan's loans;
+- a mortgage's follow-up rate, for its fixed-rate period and in its convention, on the mortgage page and in the plan.
 
 **Tax rules.** The second card starts with the newest Dutch figures.
 
@@ -195,6 +212,8 @@ futures, and *wide range* for 8 in 10. The extremes (the worst or best rate ever
 as they lie far outside every future. Without random futures there is one band, from the worst to the best case,
 around the expected line. A legend is there whenever a chart has two series or more.
 
+The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, with the suggested range as a band.
+
 ## Left out
 
 - The deploy: the Dockerfile, the Caddyfile and the workflow that publishes to the server come as a step of their own.
@@ -204,7 +223,7 @@ around the expected line. A legend is there whenever a chart has two series or m
   figures.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
 - Import and export of settings and of presets of one's own: the JSON is ready, the buttons aren't.
-- Historical data and other currencies: they wait for the engines and the Runner.
+- Other currencies, and returns of shares, bonds and homes from the past: they wait for the engines and the data.
 
 ## Where to look in the code
 
@@ -216,7 +235,8 @@ around the expected line. A legend is there whenever a chart has two series or m
 | `Layout/MainLayout.razor` | The menu (with Settings below Plan, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
 | `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page. |
 | `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
-| `Pages/SettingsPage.razor` | The Settings page: the shared settings, the picker, the status line, saving, renaming and deleting presets. |
+| `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the picker, the status line, saving, renaming and deleting presets. |
+| `Components/History/` | `HistoryHint` (what history suggests for a rate, with Use), `HistoryChart` (a series per year with the suggested range) and `HistoryText` (the euro area's name, the kinds of rates, the line, and where the default inflation and movement come from). |
 | `Pages/Taxes/` | The rules editor: `TaxRulesEditor` (the folded sections), `IncomeTaxEditor`, `CapitalTaxEditor`, `BracketsEditor` and `YearsFields`, and `TaxText` (the countries' names, where the rules come from, and the summary lines). |
 | `Pages/Plan/` | The plan builder: `PlanPage`, the item and its editors, the moment and pot pickers, `PlanRail`, `PlanWords` (the plan in words), `PlanText` (summaries, item names, "used by") and `PlanResults`. |
 | `Components/` | The page header, the settings card and its groups, the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |

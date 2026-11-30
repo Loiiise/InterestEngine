@@ -130,8 +130,8 @@
   <data name="From 0 to 1: how much a rate stays where it was." xml:space="preserve">
     <value>Van 0 tot 1: hoeveel een rente blijft waar hij was.</value>
   </data>
-  <data name="Together and slowly, like markets (default)" xml:space="preserve">
-    <value>Samen en langzaam, zoals markten (standaard)</value>
+  <data name="As in the history of the euro countries (default)" xml:space="preserve">
+    <value>Zoals in de geschiedenis van de eurolanden (standaard)</value>
   </data>
   <data name="Independently, every period" xml:space="preserve">
     <value>Los van elkaar, elke periode</value>
@@ -2691,5 +2691,74 @@
   </data>
   <data name="1 deduction" xml:space="preserve">
     <value>1 aftrekpost</value>
+  </data>
+  <data name="the euro area" xml:space="preserve">
+    <value>het eurogebied</value>
+  </data>
+  <data name="The euro area as a whole" xml:space="preserve">
+    <value>Het eurogebied als geheel</value>
+  </data>
+  <data name="Savings accounts" xml:space="preserve">
+    <value>Spaarrekeningen</value>
+  </data>
+  <data name="Variable mortgages" xml:space="preserve">
+    <value>Variabele hypotheken</value>
+  </data>
+  <data name="Mortgages fixed for 1–5 years" xml:space="preserve">
+    <value>Hypotheken 1–5 jaar vast</value>
+  </data>
+  <data name="Mortgages fixed for 5–10 years" xml:space="preserve">
+    <value>Hypotheken 5–10 jaar vast</value>
+  </data>
+  <data name="Mortgages fixed for over 10 years" xml:space="preserve">
+    <value>Hypotheken meer dan 10 jaar vast</value>
+  </data>
+  <data name="Consumer credit" xml:space="preserve">
+    <value>Consumptief krediet</value>
+  </data>
+  <data name="{0} in {1}, {2}–{3}: between {4} and {5} a year, {6} on average." xml:space="preserve">
+    <value>{0} in {1}, {2}–{3}: tussen {4} en {5} per jaar, gemiddeld {6}.</value>
+  </data>
+  <data name="{0} has too few years of these figures. {1}" xml:space="preserve">
+    <value>{0} heeft te weinig jaren van deze cijfers. {1}</value>
+  </data>
+  <data name="In use" xml:space="preserve">
+    <value>In gebruik</value>
+  </data>
+  <data name="Use" xml:space="preserve">
+    <value>Gebruik</value>
+  </data>
+  <data name="History of rates" xml:space="preserve">
+    <value>Rentes uit het verleden</value>
+  </data>
+  <data name="History of" xml:space="preserve">
+    <value>Verleden van</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Tot en met</value>
+  </data>
+  <data name="The first year ({0})" xml:space="preserve">
+    <value>Het eerste jaar ({0})</value>
+  </data>
+  <data name="The last year ({0})" xml:space="preserve">
+    <value>Het laatste jaar ({0})</value>
+  </data>
+  <data name="Prices per year in {0}, with the suggested range" xml:space="preserve">
+    <value>Prijzen per jaar in {0}, met het voorgestelde bereik</value>
+  </data>
+  <data name="The rates every page suggests come from this history: prices here, savings, loans and mortgages on their own pages. Nothing changes until you press Use." xml:space="preserve">
+    <value>De rentes die elke pagina voorstelt, komen uit dit verleden: prijzen hier, sparen, leningen en hypotheken op hun eigen pagina's. Er verandert niets tot je op Gebruik drukt.</value>
+  </data>
+  <data name="How rates moved in {0}: moving together {1}, staying put {2}." xml:space="preserve">
+    <value>Hoe rentes bewogen in {0}: samen bewegen {1}, blijven staan {2}.</value>
+  </data>
+  <data name="The default range comes from prices in {0}, {1}–{2}." xml:space="preserve">
+    <value>De standaardbandbreedte komt uit de prijzen in {0}, {1}–{2}.</value>
+  </data>
+  <data name="Based on how interest rates moved with prices in the euro countries, {0}–{1}: interest followed prices a little (moving together {2}) and rates kept part of where they were for a year or two (staying put {3})." xml:space="preserve">
+    <value>Gebaseerd op hoe rentes met de prijzen meebewogen in de eurolanden, {0}–{1}: de rente volgde de prijzen een beetje (samen bewegen {2}) en rentes bleven een jaar of twee deels waar ze waren (blijven staan {3}).</value>
+  </data>
+  <data name="the Netherlands" xml:space="preserve">
+    <value>Nederland</value>
   </data>
 </root>

@@ -15,6 +15,10 @@
         <Field Label="@L["Expected return"]" Path="@($"{Path}.Return")" Unit="FieldUnit.Percent">
             <NumberBox TValue="decimal" Value="pot.Return.Expected" ValueChanged="v => Set(() => pot.Return.Expected = v)" Scale="100" Decimals="1" Suffix="@L["% a year"]" />
         </Field>
+        @if (pot.AssetClass == AssetClass.Savings)
+        {
+            <HistoryHint Suggest="RateSuggestions.Savings" Rate="pot.Return" Changed="Changed" />
+        }
         <details class="more">
             <summary><Icon Name="chev-right" />@L["More options: varies ± {0}, box 3", Formats.Percent(pot.Return.Variation)]</summary>
             <div class="editor">
@@ -55,6 +59,7 @@
                 <Field Label="@L["The rate varies by"]" Path="@($"{Path}.InterestRate")" Unit="FieldUnit.Percent" Hint="@Between(loan.InterestRate)">
                     <NumberBox TValue="decimal" Value="loan.InterestRate.Variation" ValueChanged="v => Set(() => loan.InterestRate.Variation = v)" Scale="100" Decimals="1" Prefix="±" Suffix="%" />
                 </Field>
+                <HistoryHint Suggest="RateSuggestions.ConsumerCredit" Rate="loan.InterestRate" Changed="Changed" />
                 <Field Label="@L["The rate is"]" Path="@($"{Path}.RateConvention")">
                     <SelectBox T="AnnualRateConvention" Options="@([(AnnualRateConvention.Effective, L["Effective (JKP)"]), (AnnualRateConvention.Nominal, L["Nominal (÷ 12)"])])" Value="loan.RateConvention" ValueChanged="v => Set(() => loan.RateConvention = v)" />
                 </Field>
