@@ -136,16 +136,34 @@ trailing commas allowed.
 
 ## Coverage
 
+Inflation goes back to 1999 for every country, also before it used the euro: prices in a country's own currency still
+describe its economy, and the notes say from which year the euro applies. Interest rates go back to 2003, when the ECB's
+statistics were harmonised, or to the country's first euro year when that is later, as rates in another currency
+followed another central bank. Beyond that:
+
+- **A year that lacks a month is a gap.** The ECB leaves months out where too few loans were made to publish them, and a
+  year's average of fewer than twelve months would mislead. The notes list the gaps.
+- **A series needs at least four years**, three of them following on from the year before, to be summarized and to
+  give a movement; a shorter one is left out, and a page then takes the euro area's.
+- **Savings accounts.** Where savings accounts at notice cover fewer than ten of a country's euro years, the rate on
+  households' deposits with an agreed maturity of up to a year stands in for them, as the notes say.
+- **Some series end before 2025**, where the ECB stopped publishing them.
+
 | Country | Inflation | Interest rates | Remarks |
 |---|---|---|---|
+| Belgium | 1999–2025 | savings and mortgages 2007–2025, consumer credit 2003–2025 | The ECB's Belgian savings and mortgage series start in October 2006. |
 | European Union (the euro area) | 1999–2025 | 2003–2025, all six | |
+| France | 1999–2025 | 2003–2025, all six | Savings accounts are mostly regulated (*livret A*, LDDS, LEP), whose rate the state sets, so they follow policy more than the market. |
+| Germany | 1999–2025 | 2003–2025, all six | |
+| Luxembourg | 1999–2025 | savings, variable mortgages and consumer credit 2003–2025; mortgages fixed 1–5 years 2012–2022, 5–10 years 2012–2023, over 10 years 2009–2025 | 2013 is missing from every loan, and 2005 from consumer credit. Most mortgages are variable, so the fixed ones are few. The HICP counts what people from across the border buy, fuel and tobacco above all. |
 | Netherlands | 1999–2025 | 2003–2025, savings and the four mortgage rates | No consumer credit: the ECB publishes no total for new Dutch consumer loans, and the partial series it has stop in July 2017. |
 
 **The checks.** The tests read every file: each series covers the years `TestSupport/RateCoverage.cs` lists, ends with
 the last complete year, names its sources (https), has notes in English and Dutch, holds rates between −5 % and 50 %,
 and can be summarized, and every interest rate gives a movement. The figures are compared with what the countries' own
 statistics offices and the ECB published apart from the databases they come from (`TestSupport/PublishedRates.csv`),
-within a tenth of a point: so far inflation only, as no yearly interest rates were found published independently. A few
+within a tenth of a point: inflation only, from the statistics offices (CBS, INSEE, Destatis) and the central banks'
+annual reports (NBB, BCL), as no yearly interest rates were found published apart from the ECB's own database. A few
 years of every Dutch and euro-area series are pinned to the download.
 
 ## Left out

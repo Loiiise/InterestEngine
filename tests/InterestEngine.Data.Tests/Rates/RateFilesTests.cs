@@ -16,11 +16,11 @@ public class RateFilesTests
 
     [Theory]
     [MemberData(nameof(EverySeries))]
-    public void Every_series_ends_with_the_last_complete_year(Country country, RateKind kind)
+    public void Every_series_ends_with_the_last_complete_year_it_was_published_for(Country country, RateKind kind)
     {
         var series = RateHistory.Series(country, kind);
 
-        series.LastYear.ShouldBe(RateCoverage.LastYear);
+        series.LastYear.ShouldBe(RateCoverage.LastYearOf(country, kind));
         series.LastYear.ShouldBeLessThan(series.KnownOn.Year);
     }
 

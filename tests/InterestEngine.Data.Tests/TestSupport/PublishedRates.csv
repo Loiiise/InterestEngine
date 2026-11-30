@@ -10,3 +10,19 @@ EuropeanUnion,Inflation,2022,8.4,CBS: Inflation rate 10.0 percent in 2022 (euro 
 EuropeanUnion,Inflation,2023,5.4,CBS: Inflation rate 3.8 percent in 2023 (euro area),https://www.cbs.nl/en-gb/news/2024/02/inflation-rate-3-8-percent-in-2023-excluding-energy-at-6-5-percent
 EuropeanUnion,Inflation,2024,2.4,CBS: Inflation rate 3.3 percent in 2024 (euro area),https://www.cbs.nl/en-gb/news/2025/03/inflation-rate-3-3-percent-in-2024
 EuropeanUnion,Inflation,2025,2.1,CBS: Inflation rate 3.3 percent in 2025 (euro area),https://www.cbs.nl/en-gb/news/2026/03/inflation-rate-3-3-percent-in-2025
+Belgium,Inflation,2007,1.8,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2008,4.5,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2009,0.0,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2010,2.3,NBB: Verslag 2011 tabel 10 (HICP),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2011,3.5,NBB: Verslag 2011 tabel 10 (HICP; revised since to 3.4),https://www.nbb.be/doc/ts/Publications/NBBreport/2011/NL/T1/verslag2011_TII_H4.pdf
+Belgium,Inflation,2019,1.2,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2020,0.4,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2021,3.2,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+Belgium,Inflation,2022,10.3,NBB: Report 2022 (HICP),https://www.nbb.be/doc/ts/publications/nbbreport/2022/en/t1/report2022_tii_h3.pdf
+France,Inflation,2023,5.7,INSEE: Indice des prix à la consommation 2024 (IPCH),https://www.insee.fr/fr/statistiques/8330913
+France,Inflation,2024,2.3,INSEE: Indice des prix à la consommation 2024 (IPCH),https://www.insee.fr/fr/statistiques/8330913
+France,Inflation,2025,0.9,INSEE: Indice des prix à la consommation 2025 (IPCH),https://www.insee.fr/fr/statistiques/8726461
+Germany,Inflation,2022,8.7,Destatis: Pressemitteilung Nr. 022 vom 17. Januar 2023 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2023/01/PD23_022_611.html
+Germany,Inflation,2024,2.5,Destatis: Pressemitteilung Nr. 020 vom 16. Januar 2025 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2025/01/PD25_020_611.html
+Germany,Inflation,2025,2.3,Destatis: Pressemitteilung Nr. 019 vom 16. Januar 2026 (HVPI),https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/01/PD26_019_611.html
+Luxembourg,Inflation,2008,4.1,BCL: Annual Report 2008 (HICP in the table of projections),https://www.bcl.lu/en/publications/Annual-reports/AR_2008/annual_report.pdf
