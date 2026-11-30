@@ -177,8 +177,9 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 ## Not covered (yet)
 
-Deploying the website, which comes as a step of its own; one follow-up issue of the plan: selling a home; and converting
-money between currencies, or between the money of different years beyond the real values every result already has. Tax
+Deploying the website, which comes as a step of its own; one follow-up issue of the plan: selling a home; converting
+money between currencies, or between the money of different years beyond the real values every result already has; and
+returns of shares, bonds and homes from the past, next to the inflation and interest rates the history already holds. Tax
 rules of one's own can already be made on the website's Settings page, from a country's figures or from scratch.
 
 Each page lists what its part leaves out.
