@@ -92,6 +92,9 @@ settings a whole description of its calculation. The menu has Settings below Pla
 
 **Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the history the rates
 are suggested from, the random futures, with the number a plan tries, and the details: the start year and the currency.
+The defaults say what they're based on: under prices, that the range comes from Dutch prices over every year of the
+history; under how the rates move, when they move the default way ("As in the history of the euro countries"), the
+years it was estimated from and what its two figures mean (see [rates.md](rates.md)).
 "Reset to defaults" puts this card back and leaves the tax rules as they are, as those have a way back of their own that
 asks first.
 
@@ -233,7 +236,7 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 | `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page. |
 | `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
 | `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the picker, the status line, saving, renaming and deleting presets. |
-| `Components/History/` | `HistoryHint` (what history suggests for a rate, with Use), `HistoryChart` (a series per year with the suggested range) and `HistoryText` (the euro area's name, the kinds of rates, and the line). |
+| `Components/History/` | `HistoryHint` (what history suggests for a rate, with Use), `HistoryChart` (a series per year with the suggested range) and `HistoryText` (the euro area's name, the kinds of rates, the line, and where the default inflation and movement come from). |
 | `Pages/Taxes/` | The rules editor: `TaxRulesEditor` (the folded sections), `IncomeTaxEditor`, `CapitalTaxEditor`, `BracketsEditor` and `YearsFields`, and `TaxText` (the countries' names, where the rules come from, and the summary lines). |
 | `Pages/Plan/` | The plan builder: `PlanPage`, the item and its editors, the moment and pot pickers, `PlanRail`, `PlanWords` (the plan in words), `PlanText` (summaries, item names, "used by") and `PlanResults`. |
 | `Components/` | The page header, the settings card and its groups, the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |

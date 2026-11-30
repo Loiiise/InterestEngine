@@ -105,7 +105,7 @@ inflationRate)` is called once per period and returns the concrete `PeriodRates`
 | `ScenarioRateSelector`, `Maximum` | highest interest, lowest inflation |
 | `ScenarioRateSelector`, `Average` | midpoints |
 | `ScenarioRateSelector`, `Random`, `RateMovement.Independent` | fresh uniform values every period |
-| `ScenarioRateSelector`, `Random`, any other `RateMovement` (default: correlation 0.7, persistence 0.8 a year) | values that move together and slowly; every period's value is still uniform over its range |
+| `ScenarioRateSelector`, `Random`, any other `RateMovement` (default: correlation 0.2, persistence 0.6 a year, from history) | values that move together and keep part of where they were; every period's value is still uniform over its range |
 | `AnnualRateSelector` | wraps another selector: picks the *annual* value first, then converts it to a rate per period |
 
 Picking before converting keeps the meaning of an annual range: 0–10 % a year averages 5 % a year.

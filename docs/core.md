@@ -118,10 +118,15 @@ Left out: annualized rates ("x % a year") and a money-weighted return.
 **`RateMovement`** sets how the rates of `Random` move:
 
 - `RateMovement.Independent`: fresh uniform values every period, which carry nothing over.
-- `RateMovement.Default`: correlation 0.7 and persistence 0.8.
+- `RateMovement.Default`: correlation 0.2 and persistence 0.6, as interest rates moved with inflation in the euro
+  countries from 2003: interest follows inflation a little, and both keep part of where they were for a year or two.
+  The values are the rate history's estimate pooled over every country, rounded to 0.05 (see [rates.md](rates.md)), and
+  a test in the Data project checks that they still match it. Core doesn't read the history itself, so it keeps the
+  rounded values as constants.
   - **Correlation** (−1 to 1): how strongly interest follows inflation.
   - **Persistence** (0 to 1, per year): how much of a rate's distance from the middle of its range is left a year
-    later. At 0.8 a distance halves in about 3 years. It is per year, so monthly and yearly engines behave alike.
+    later. At the default 0.6 a distance halves in about 16 months, at 0.8 in about 3 years. It is per year, so monthly
+    and yearly engines behave alike.
 
   The moving path keeps a hidden standard-normal position per rate and places the rate in its range by the normal
   CDF, so every period's value is still uniform over the range. Whatever the movement, a range means the same; only

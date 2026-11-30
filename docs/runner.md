@@ -124,7 +124,8 @@ to the rate and offers to use it; nothing changes by itself.
 - **Nominal rates.** The history holds effective rates; a mortgage quoted nominally (annual / 12) gets the nominal rate
   that compounds to the same, 3.93 % for 4 % effective. Inflation is always effective.
 - **The movement** is the country's own pooled estimate (`MovementEstimate.Pooled`); a country without interest rates
-  gets the euro area's.
+  gets the euro area's. The default movement (`MovementKind.Default`, Core's `RateMovement.Default`) is the same
+  estimate over every country together.
 - **Nothing to suggest** gives `null`: a history with problems, a rate with fewer than two years in the span, a
   mortgage without a follow-up rate.
 

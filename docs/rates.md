@@ -106,6 +106,13 @@ The engine has one persistence for both rates, while history shows interest rate
 which jumps back after a shock: over 2003–2025 a Dutch or euro-area interest rate keeps 0.73–0.85 of its position a year
 later, inflation 0.50–0.64. The estimate is the average the engine can hold.
 
+**The default movement.** Pooled over every country, 2003–2025, the history gives a correlation of 0.196 and a
+persistence of 0.578. Rounded to 0.05, that is Core's `RateMovement.Default`: a correlation of 0.2 and a persistence of
+0.6. In the same year, interest followed prices only a little, as central banks and banks react to inflation with a
+delay, and a rate kept part of where it was for a year or two. Core doesn't read the history, so the rounded values are
+constants there, and `RateHistoryTests` checks that the pooled estimate still rounds to them, so newer figures that move
+it make the test say so. The website says what the default is based on.
+
 ## On the website
 
 The Runner turns the history into suggestions for a page's rates (see [runner.md](runner.md)): the shared inflation, a
@@ -199,9 +206,6 @@ the download.
   forbid commercial use.
 - **Replaying the past**: a calculation that runs on the actual rates of past years. The engines already take a rate per
   period (`PeriodInput`), so it would need monthly series rather than a rebuild.
-- **The default movement** of the random futures stays the judgement of 0.7 and 0.8 for now: pooled over every
-  country, history gives a correlation of about 0.2 and a persistence of about 0.6, and whether to follow it is an open
-  decision. A page can take a country's own estimate as a custom movement.
 - **A delay** between inflation and interest rates, which history shows: in the euro area an interest rate follows
   inflation more closely a year later (a correlation of 0.41–0.62) than in the same year (0.23–0.38). The random scenario
   moves both at once.
@@ -223,5 +227,5 @@ the download.
 The tests in `tests/InterestEngine.Data.Tests/Rates` check the series and summaries on round, hand-checked rates
 (`RateSeriesTests`, `RateSummaryTests`), the movement on series whose answer is known by construction and on long series
 generated the way the random scenario moves rates (`MovementEstimateTests`, with `TestSupport/Series.cs`), the history
-(`RateHistoryTests`), every file (`RateFilesTests`), the published figures (`PublishedRatesTests`) and the Dutch and
+and the default movement it gives Core (`RateHistoryTests`), every file (`RateFilesTests`), the published figures (`PublishedRatesTests`) and the Dutch and
 euro-area figures (`DutchAndEuroAreaRatesTests`).
