@@ -39,6 +39,16 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2007,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Estonia] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2011,
+                [RateKind.MortgageVariable] = 2011,
+                [RateKind.MortgageFixed1To5Years] = 2012,
+                [RateKind.MortgageFixed5To10Years] = 2013,
+                [RateKind.MortgageFixedOver10Years] = 2014,
+                [RateKind.ConsumerCredit] = 2011,
+            },
             [Country.EuropeanUnion] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -108,6 +118,25 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2003,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Latvia] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2014,
+                [RateKind.MortgageVariable] = 2014,
+                [RateKind.MortgageFixed1To5Years] = 2014,
+                [RateKind.MortgageFixed5To10Years] = 2016,
+                [RateKind.ConsumerCredit] = 2014,
+            },
+            [Country.Lithuania] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2015,
+                [RateKind.MortgageVariable] = 2015,
+                [RateKind.MortgageFixed1To5Years] = 2015,
+                [RateKind.MortgageFixed5To10Years] = 2015,
+                [RateKind.MortgageFixedOver10Years] = 2015,
+                [RateKind.ConsumerCredit] = 2015,
+            },
             [Country.Luxembourg] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -137,6 +166,16 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2004,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Slovakia] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2009,
+                [RateKind.MortgageVariable] = 2009,
+                [RateKind.MortgageFixed1To5Years] = 2009,
+                [RateKind.MortgageFixed5To10Years] = 2009,
+                [RateKind.MortgageFixedOver10Years] = 2009,
+                [RateKind.ConsumerCredit] = 2009,
+            },
             [Country.Slovenia] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -163,11 +202,13 @@ internal static class RateCoverage
     public static readonly IReadOnlyDictionary<(Country Country, RateKind Kind), int[]> Gaps =
         new Dictionary<(Country, RateKind), int[]>
         {
+            [(Country.Estonia, RateKind.MortgageFixedOver10Years)] = [2016, 2017, 2018, 2019, 2020, 2024],
             [(Country.Finland, RateKind.ConsumerCredit)] = [2018],
             [(Country.Greece, RateKind.MortgageFixed1To5Years)] = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022],
             [(Country.Greece, RateKind.MortgageFixed5To10Years)] = [2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021],
             [(Country.Greece, RateKind.MortgageFixedOver10Years)] = [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021],
             [(Country.Greece, RateKind.ConsumerCredit)] = [2015],
+            [(Country.Latvia, RateKind.MortgageFixed5To10Years)] = [2018],
             [(Country.Luxembourg, RateKind.MortgageVariable)] = [2013],
             [(Country.Luxembourg, RateKind.MortgageFixed1To5Years)] = [2013],
             [(Country.Luxembourg, RateKind.MortgageFixed5To10Years)] = [2013],

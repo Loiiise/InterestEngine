@@ -1,0 +1,238 @@
+{
+  "country": "Slovakia",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Slovakia used the euro, from 2009, these are the prices in its own currency, the koruna.", "nl": "Voordat Slowakije de euro had, vanaf 2009, zijn dit de prijzen in de eigen munt, de Slowaakse kroon." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.104 },
+        { "year": 2000, "rate": 0.122 },
+        { "year": 2001, "rate": 0.072 },
+        { "year": 2002, "rate": 0.035 },
+        { "year": 2003, "rate": 0.084 },
+        { "year": 2004, "rate": 0.075 },
+        { "year": 2005, "rate": 0.028 },
+        { "year": 2006, "rate": 0.043 },
+        { "year": 2007, "rate": 0.019 },
+        { "year": 2008, "rate": 0.039 },
+        { "year": 2009, "rate": 0.009 },
+        { "year": 2010, "rate": 0.007 },
+        { "year": 2011, "rate": 0.041 },
+        { "year": 2012, "rate": 0.037 },
+        { "year": 2013, "rate": 0.015 },
+        { "year": 2014, "rate": -0.001 },
+        { "year": 2015, "rate": -0.003 },
+        { "year": 2016, "rate": -0.005 },
+        { "year": 2017, "rate": 0.014 },
+        { "year": 2018, "rate": 0.025 },
+        { "year": 2019, "rate": 0.028 },
+        { "year": 2020, "rate": 0.02 },
+        { "year": 2021, "rate": 0.028 },
+        { "year": 2022, "rate": 0.121 },
+        { "year": 2023, "rate": 0.11 },
+        { "year": 2024, "rate": 0.032 },
+        { "year": 2025, "rate": 0.042 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.0097 },
+        { "year": 2010, "rate": 0.00726 },
+        { "year": 2011, "rate": 0.0096 },
+        { "year": 2012, "rate": 0.00904 },
+        { "year": 2013, "rate": 0.0063 },
+        { "year": 2014, "rate": 0.0049 },
+        { "year": 2015, "rate": 0.00372 },
+        { "year": 2016, "rate": 0.0038 },
+        { "year": 2017, "rate": 0.00285 },
+        { "year": 2018, "rate": 0.00222 },
+        { "year": 2019, "rate": 0.00213 },
+        { "year": 2020, "rate": 0.00102 },
+        { "year": 2021, "rate": 0.00104 },
+        { "year": 2022, "rate": 0.00078 },
+        { "year": 2023, "rate": 0.00615 },
+        { "year": 2024, "rate": 0.01648 },
+        { "year": 2025, "rate": 0.01118 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.05596 },
+        { "year": 2010, "rate": 0.04853 },
+        { "year": 2011, "rate": 0.04772 },
+        { "year": 2012, "rate": 0.0471 },
+        { "year": 2013, "rate": 0.04091 },
+        { "year": 2014, "rate": 0.03708 },
+        { "year": 2015, "rate": 0.03251 },
+        { "year": 2016, "rate": 0.02249 },
+        { "year": 2017, "rate": 0.01856 },
+        { "year": 2018, "rate": 0.01674 },
+        { "year": 2019, "rate": 0.01628 },
+        { "year": 2020, "rate": 0.01294 },
+        { "year": 2021, "rate": 0.01073 },
+        { "year": 2022, "rate": 0.01837 },
+        { "year": 2023, "rate": 0.04014 },
+        { "year": 2024, "rate": 0.04656 },
+        { "year": 2025, "rate": 0.04167 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "A fixed-rate period of 1 to 5 years was by far the usual choice in Slovakia: 91 % of new housing loans in 2021 (Národná banka Slovenska).", "nl": "Een rentevaste periode van 1 tot 5 jaar was in Slowakije veruit de gebruikelijke keuze: 91 % van de nieuwe woningleningen in 2021 (Národná banka Slovenska)." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.05979 },
+        { "year": 2010, "rate": 0.05278 },
+        { "year": 2011, "rate": 0.04781 },
+        { "year": 2012, "rate": 0.04631 },
+        { "year": 2013, "rate": 0.04058 },
+        { "year": 2014, "rate": 0.03264 },
+        { "year": 2015, "rate": 0.02491 },
+        { "year": 2016, "rate": 0.01894 },
+        { "year": 2017, "rate": 0.01828 },
+        { "year": 2018, "rate": 0.01545 },
+        { "year": 2019, "rate": 0.01372 },
+        { "year": 2020, "rate": 0.01113 },
+        { "year": 2021, "rate": 0.00968 },
+        { "year": 2022, "rate": 0.01954 },
+        { "year": 2023, "rate": 0.0379 },
+        { "year": 2024, "rate": 0.041 },
+        { "year": 2025, "rate": 0.03621 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed5To10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.A2C.O.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over five & up to ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.A2C.O.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 5 and up to 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 5 tot en met 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Fixed-rate periods over 5 years were long rare in Slovakia, about 7 % of new housing loans in 2021, rising to 30 % in March 2022 (Národná banka Slovenska), so the earlier years rest on few loans.", "nl": "Rentevaste periodes langer dan 5 jaar waren in Slowakije lang zeldzaam, ongeveer 7 % van de nieuwe woningleningen in 2021, oplopend tot 30 % in maart 2022 (Národná banka Slovenska), dus de eerdere jaren berusten op weinig leningen." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.079 },
+        { "year": 2010, "rate": 0.0657 },
+        { "year": 2011, "rate": 0.05668 },
+        { "year": 2012, "rate": 0.06974 },
+        { "year": 2013, "rate": 0.06461 },
+        { "year": 2014, "rate": 0.06042 },
+        { "year": 2015, "rate": 0.04929 },
+        { "year": 2016, "rate": 0.03389 },
+        { "year": 2017, "rate": 0.01568 },
+        { "year": 2018, "rate": 0.0152 },
+        { "year": 2019, "rate": 0.01337 },
+        { "year": 2020, "rate": 0.01202 },
+        { "year": 2021, "rate": 0.01097 },
+        { "year": 2022, "rate": 0.02182 },
+        { "year": 2023, "rate": 0.03707 },
+        { "year": 2024, "rate": 0.03258 },
+        { "year": 2025, "rate": 0.02952 }
+      ]
+    },
+    {
+      "kind": "MortgageFixedOver10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.A2C.P.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.A2C.P.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Fixed-rate periods over 5 years were long rare in Slovakia, about 7 % of new housing loans in 2021, rising to 30 % in March 2022 (Národná banka Slovenska), so the earlier years rest on few loans.", "nl": "Rentevaste periodes langer dan 5 jaar waren in Slowakije lang zeldzaam, ongeveer 7 % van de nieuwe woningleningen in 2021, oplopend tot 30 % in maart 2022 (Národná banka Slovenska), dus de eerdere jaren berusten op weinig leningen." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.08521 },
+        { "year": 2010, "rate": 0.07553 },
+        { "year": 2011, "rate": 0.05561 },
+        { "year": 2012, "rate": 0.06232 },
+        { "year": 2013, "rate": 0.04372 },
+        { "year": 2014, "rate": 0.04237 },
+        { "year": 2015, "rate": 0.0398 },
+        { "year": 2016, "rate": 0.02194 },
+        { "year": 2017, "rate": 0.01687 },
+        { "year": 2018, "rate": 0.01592 },
+        { "year": 2019, "rate": 0.01563 },
+        { "year": 2020, "rate": 0.01238 },
+        { "year": 2021, "rate": 0.01248 },
+        { "year": 2022, "rate": 0.02282 },
+        { "year": 2023, "rate": 0.04088 },
+        { "year": 2024, "rate": 0.04787 },
+        { "year": 2025, "rate": 0.04582 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.SK.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.SK.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Slovakia used the euro, from 2009: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Slowakije de euro had, vanaf 2009: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.13582 },
+        { "year": 2010, "rate": 0.13352 },
+        { "year": 2011, "rate": 0.14112 },
+        { "year": 2012, "rate": 0.14112 },
+        { "year": 2013, "rate": 0.14311 },
+        { "year": 2014, "rate": 0.12781 },
+        { "year": 2015, "rate": 0.11596 },
+        { "year": 2016, "rate": 0.10272 },
+        { "year": 2017, "rate": 0.08846 },
+        { "year": 2018, "rate": 0.0844 },
+        { "year": 2019, "rate": 0.07912 },
+        { "year": 2020, "rate": 0.08057 },
+        { "year": 2021, "rate": 0.07818 },
+        { "year": 2022, "rate": 0.08163 },
+        { "year": 2023, "rate": 0.09398 },
+        { "year": 2024, "rate": 0.09644 },
+        { "year": 2025, "rate": 0.09278 }
+      ]
+    }
+  ]
+}

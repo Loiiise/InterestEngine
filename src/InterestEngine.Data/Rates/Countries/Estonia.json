@@ -1,0 +1,216 @@
+{
+  "country": "Estonia",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Estonia used the euro, from 2011, these are the prices in its own currency, the kroon.", "nl": "Voordat Estland de euro had, vanaf 2011, zijn dit de prijzen in de eigen munt, de Estse kroon." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.031 },
+        { "year": 2000, "rate": 0.039 },
+        { "year": 2001, "rate": 0.056 },
+        { "year": 2002, "rate": 0.036 },
+        { "year": 2003, "rate": 0.014 },
+        { "year": 2004, "rate": 0.03 },
+        { "year": 2005, "rate": 0.041 },
+        { "year": 2006, "rate": 0.044 },
+        { "year": 2007, "rate": 0.067 },
+        { "year": 2008, "rate": 0.106 },
+        { "year": 2009, "rate": 0.002 },
+        { "year": 2010, "rate": 0.027 },
+        { "year": 2011, "rate": 0.051 },
+        { "year": 2012, "rate": 0.042 },
+        { "year": 2013, "rate": 0.032 },
+        { "year": 2014, "rate": 0.005 },
+        { "year": 2015, "rate": 0.001 },
+        { "year": 2016, "rate": 0.008 },
+        { "year": 2017, "rate": 0.037 },
+        { "year": 2018, "rate": 0.034 },
+        { "year": 2019, "rate": 0.023 },
+        { "year": 2020, "rate": -0.006 },
+        { "year": 2021, "rate": 0.045 },
+        { "year": 2022, "rate": 0.194 },
+        { "year": 2023, "rate": 0.091 },
+        { "year": 2024, "rate": 0.037 },
+        { "year": 2025, "rate": 0.048 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2011, "rate": 0.01279 },
+        { "year": 2012, "rate": 0.01153 },
+        { "year": 2013, "rate": 0.00655 },
+        { "year": 2014, "rate": 0.00749 },
+        { "year": 2015, "rate": 0.00658 },
+        { "year": 2016, "rate": 0.00548 },
+        { "year": 2017, "rate": 0.00499 },
+        { "year": 2018, "rate": 0.00573 },
+        { "year": 2019, "rate": 0.00692 },
+        { "year": 2020, "rate": 0.00682 },
+        { "year": 2021, "rate": 0.00692 },
+        { "year": 2022, "rate": 0.00763 },
+        { "year": 2023, "rate": 0.02225 },
+        { "year": 2024, "rate": 0.03108 },
+        { "year": 2025, "rate": 0.0267 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2011, "rate": 0.03269 },
+        { "year": 2012, "rate": 0.02748 },
+        { "year": 2013, "rate": 0.02418 },
+        { "year": 2014, "rate": 0.02402 },
+        { "year": 2015, "rate": 0.02154 },
+        { "year": 2016, "rate": 0.02169 },
+        { "year": 2017, "rate": 0.02152 },
+        { "year": 2018, "rate": 0.02237 },
+        { "year": 2019, "rate": 0.02296 },
+        { "year": 2020, "rate": 0.02322 },
+        { "year": 2021, "rate": 0.02052 },
+        { "year": 2022, "rate": 0.02597 },
+        { "year": 2023, "rate": 0.05405 },
+        { "year": 2024, "rate": 0.05325 },
+        { "year": 2025, "rate": 0.03862 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Fixed-rate housing loans are uncommon in Estonia, where floating rates linked to the Euribor have dominated since the early 2000s (Eesti Pank), so this series rests on few loans.", "nl": "Woningleningen met een vaste rente zijn ongebruikelijk in Estland, waar sinds begin jaren 2000 de variabele rente die de Euribor volgt overheerst (Eesti Pank), dus deze reeks berust op weinig leningen." }
+      ],
+      "years": [
+        { "year": 2012, "rate": 0.04395 },
+        { "year": 2013, "rate": 0.07284 },
+        { "year": 2014, "rate": 0.06115 },
+        { "year": 2015, "rate": 0.03602 },
+        { "year": 2016, "rate": 0.03308 },
+        { "year": 2017, "rate": 0.03696 },
+        { "year": 2018, "rate": 0.03769 },
+        { "year": 2019, "rate": 0.04165 },
+        { "year": 2020, "rate": 0.04014 },
+        { "year": 2021, "rate": 0.03518 },
+        { "year": 2022, "rate": 0.05084 },
+        { "year": 2023, "rate": 0.07157 },
+        { "year": 2024, "rate": 0.07083 },
+        { "year": 2025, "rate": 0.07453 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed5To10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.A2C.O.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over five & up to ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2C.O.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 5 and up to 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 5 tot en met 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Fixed-rate housing loans are uncommon in Estonia, where floating rates linked to the Euribor have dominated since the early 2000s (Eesti Pank), so this series rests on few loans.", "nl": "Woningleningen met een vaste rente zijn ongebruikelijk in Estland, waar sinds begin jaren 2000 de variabele rente die de Euribor volgt overheerst (Eesti Pank), dus deze reeks berust op weinig leningen." }
+      ],
+      "years": [
+        { "year": 2013, "rate": 0.04804 },
+        { "year": 2014, "rate": 0.04267 },
+        { "year": 2015, "rate": 0.03495 },
+        { "year": 2016, "rate": 0.04191 },
+        { "year": 2017, "rate": 0.06743 },
+        { "year": 2018, "rate": 0.08444 },
+        { "year": 2019, "rate": 0.08626 },
+        { "year": 2020, "rate": 0.0644 },
+        { "year": 2021, "rate": 0.04888 },
+        { "year": 2022, "rate": 0.05959 },
+        { "year": 2023, "rate": 0.09553 },
+        { "year": 2024, "rate": 0.09391 },
+        { "year": 2025, "rate": 0.09752 }
+      ]
+    },
+    {
+      "kind": "MortgageFixedOver10Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.A2C.P.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over ten years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2C.P.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 10 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 10 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Years in which the ECB published fewer than twelve months are left out: 2016, 2017, 2018, 2019, 2020, 2024.", "nl": "Jaren waarin de ECB minder dan twaalf maanden publiceerde, ontbreken: 2016, 2017, 2018, 2019, 2020, 2024." },
+        { "en": "Fixed-rate housing loans are uncommon in Estonia, where floating rates linked to the Euribor have dominated since the early 2000s (Eesti Pank), so this series rests on few loans.", "nl": "Woningleningen met een vaste rente zijn ongebruikelijk in Estland, waar sinds begin jaren 2000 de variabele rente die de Euribor volgt overheerst (Eesti Pank), dus deze reeks berust op weinig leningen." }
+      ],
+      "years": [
+        { "year": 2014, "rate": 0.02296 },
+        { "year": 2015, "rate": 0.02006 },
+        { "year": 2021, "rate": 0.01502 },
+        { "year": 2022, "rate": 0.03147 },
+        { "year": 2023, "rate": 0.07798 },
+        { "year": 2025, "rate": 0.11855 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.EE.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Estonia used the euro, from 2011: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Estland de euro had, vanaf 2011: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Unlike housing loans, Estonian consumer loans often have a fixed rate (Eesti Pank).", "nl": "Anders dan woningleningen hebben Estse consumptieve leningen vaak een vaste rente (Eesti Pank)." }
+      ],
+      "years": [
+        { "year": 2011, "rate": 0.17936 },
+        { "year": 2012, "rate": 0.18398 },
+        { "year": 2013, "rate": 0.17503 },
+        { "year": 2014, "rate": 0.16248 },
+        { "year": 2015, "rate": 0.15181 },
+        { "year": 2016, "rate": 0.1439 },
+        { "year": 2017, "rate": 0.14651 },
+        { "year": 2018, "rate": 0.15456 },
+        { "year": 2019, "rate": 0.15754 },
+        { "year": 2020, "rate": 0.15142 },
+        { "year": 2021, "rate": 0.12847 },
+        { "year": 2022, "rate": 0.13103 },
+        { "year": 2023, "rate": 0.14268 },
+        { "year": 2024, "rate": 0.13957 },
+        { "year": 2025, "rate": 0.13854 }
+      ]
+    }
+  ]
+}
