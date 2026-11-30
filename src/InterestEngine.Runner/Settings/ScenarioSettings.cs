@@ -91,7 +91,7 @@ public sealed class ScenarioSettings
 /// <summary>How the random rates move from period to period (see <see cref="RateMovement"/>).</summary>
 public enum MovementKind
 {
-    /// <summary>Together and slowly, like markets: <see cref="RateMovement.Default"/>.</summary>
+    /// <summary>As rates moved in the euro countries: <see cref="RateMovement.Default"/>.</summary>
     Default,
 
     /// <summary>Fresh, independent values every period: <see cref="RateMovement.Independent"/>.</summary>

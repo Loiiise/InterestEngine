@@ -21,10 +21,10 @@ public class RateMovementTests
     }
 
     [Fact]
-    public void The_default_has_a_correlation_of_0_7_and_a_persistence_of_0_8()
+    public void The_default_has_a_correlation_of_0_2_and_a_persistence_of_0_6()
     {
-        RateMovement.Default.Correlation.ShouldBe(0.7m);
-        RateMovement.Default.Persistence.ShouldBe(0.8m);
+        RateMovement.Default.Correlation.ShouldBe(0.2m);
+        RateMovement.Default.Persistence.ShouldBe(0.6m);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class RateMovementTests
 
     [Fact]
     public void Movements_with_the_same_settings_are_equal() =>
-        new RateMovement { Correlation = 0.7m, Persistence = 0.8m }.ShouldBe(RateMovement.Default);
+        new RateMovement { Correlation = 0.2m, Persistence = 0.6m }.ShouldBe(RateMovement.Default);
 
     [Theory]
     [MemberData(nameof(CorrelationsFromMinusOneToOne))]

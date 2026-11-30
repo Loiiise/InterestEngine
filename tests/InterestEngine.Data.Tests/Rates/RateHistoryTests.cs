@@ -101,6 +101,15 @@ public class RateHistoryTests
     }
 
     [Fact]
+    public void The_default_movement_is_the_pooled_movement_of_every_year_to_steps_of_0_05()
+    {
+        var pooled = RateHistory.Movement();
+
+        Math.Round(pooled.Correlation * 20m, MidpointRounding.AwayFromZero).ShouldBe(RateMovement.Default.Correlation * 20m);
+        Math.Round(pooled.Persistence * 20m, MidpointRounding.AwayFromZero).ShouldBe(RateMovement.Default.Persistence * 20m);
+    }
+
+    [Fact]
     public void A_pooled_span_that_ends_before_it_starts_is_rejected() =>
         Should.Throw<ArgumentOutOfRangeException>(() => RateHistory.Movement(2020, 2010));
 }

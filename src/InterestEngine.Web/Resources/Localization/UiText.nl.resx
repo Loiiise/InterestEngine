@@ -130,8 +130,8 @@
   <data name="From 0 to 1: how much a rate stays where it was." xml:space="preserve">
     <value>Van 0 tot 1: hoeveel een rente blijft waar hij was.</value>
   </data>
-  <data name="Together and slowly, like markets (default)" xml:space="preserve">
-    <value>Samen en langzaam, zoals markten (standaard)</value>
+  <data name="As in the history of the euro countries (default)" xml:space="preserve">
+    <value>Zoals in de geschiedenis van de eurolanden (standaard)</value>
   </data>
   <data name="Independently, every period" xml:space="preserve">
     <value>Los van elkaar, elke periode</value>
@@ -2751,5 +2751,14 @@
   </data>
   <data name="How rates moved in {0}: moving together {1}, staying put {2}." xml:space="preserve">
     <value>Hoe rentes bewogen in {0}: samen bewegen {1}, blijven staan {2}.</value>
+  </data>
+  <data name="The default range comes from prices in {0}, {1}–{2}." xml:space="preserve">
+    <value>De standaardbandbreedte komt uit de prijzen in {0}, {1}–{2}.</value>
+  </data>
+  <data name="Based on how interest rates moved with prices in the euro countries, {0}–{1}: interest followed prices a little (moving together {2}) and rates kept part of where they were for a year or two (staying put {3})." xml:space="preserve">
+    <value>Gebaseerd op hoe rentes met de prijzen meebewogen in de eurolanden, {0}–{1}: de rente volgde de prijzen een beetje (samen bewegen {2}) en rentes bleven een jaar of twee deels waar ze waren (blijven staan {3}).</value>
+  </data>
+  <data name="the Netherlands" xml:space="preserve">
+    <value>Nederland</value>
   </data>
 </root>

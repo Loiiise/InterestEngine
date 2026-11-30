@@ -22,7 +22,8 @@ else
                 </NumberBox>
             </Field>
         </div>
-        <Field Label="@L["How rates move"]" Path="Scenarios.Movement">
+        <Field Label="@L["How rates move"]" Path="Scenarios.Movement"
+               Hint="@(Scenarios.Movement == MovementKind.Default ? HistoryText.DefaultMovement(L) : null)">
             <SelectBox T="MovementKind" Options="Movements" Value="Scenarios.Movement" ValueChanged="v => Set(() => Scenarios.Movement = v)" AriaLabel="@L["How rates move"]" />
         </Field>
         @if (Scenarios.Movement == MovementKind.Custom)
@@ -49,7 +50,7 @@ else
 
     private IReadOnlyList<(MovementKind, string)> Movements =>
     [
-        (MovementKind.Default, L["Together and slowly, like markets (default)"]),
+        (MovementKind.Default, L["As in the history of the euro countries (default)"]),
         (MovementKind.Independent, L["Independently, every period"]),
         (MovementKind.Custom, L["Custom…"]),
     ];

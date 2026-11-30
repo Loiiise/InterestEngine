@@ -20,7 +20,7 @@
                 <div class="shared-groups">
                     <Group Title="@L["Prices (inflation)"]">
                         <Field Label="@L["Prices rise by between"]" Path="Inflation" Unit="FieldUnit.Percent"
-                               Hint="@L["Every calculation follows its own path through this range, so what rises with prices does so alike everywhere. A loan takes the middle."]">
+                               Hint="@($"{L["Every calculation follows its own path through this range, so what rises with prices does so alike everywhere. A loan takes the middle."]} {HistoryText.DefaultInflation(L)}")">
                             <RangeBox Rate="General.Inflation" Changed="Save" />
                         </Field>
                         <HistoryHint Suggest="RateSuggestions.Inflation" Rate="General.Inflation" Changed="Save" />

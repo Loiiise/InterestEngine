@@ -207,22 +207,22 @@ public class MovingRatesTests
     {
         var (interest, inflation) = Sample(RateMovement.Default);
 
-        // Positions whose hidden values correlate by ρ correlate by (6 / π) asin(ρ / 2): 0.68 for 0.7.
+        // Positions whose hidden values correlate by ρ correlate by (6 / π) asin(ρ / 2): 0.19 for 0.2.
         Correlation(interest.SelectMany(path => path), inflation.SelectMany(path => path))
-            .ShouldBe(6 / Math.PI * Math.Asin(0.7 / 2), 0.05);
+            .ShouldBe(6 / Math.PI * Math.Asin(0.2 / 2), 0.05);
     }
 
     [Fact]
-    public void Under_the_default_movement_rates_change_slowly()
+    public void Under_the_default_movement_rates_keep_part_of_where_they_were()
     {
         var (interest, inflation) = Sample(RateMovement.Default);
 
-        // A year apart, positions whose hidden values keep φ of themselves correlate by (6 / π) asin(φ / 2): 0.79 for
-        // a persistence of 0.8.
+        // A year apart, positions whose hidden values keep φ of themselves correlate by (6 / π) asin(φ / 2): 0.58 for
+        // a persistence of 0.6.
         foreach (var positions in new[] { interest, inflation })
         {
             Correlation(positions.SelectMany(path => path[..^1]), positions.SelectMany(path => path[1..]))
-                .ShouldBe(6 / Math.PI * Math.Asin(0.8 / 2), 0.05);
+                .ShouldBe(6 / Math.PI * Math.Asin(0.6 / 2), 0.05);
         }
     }
 
