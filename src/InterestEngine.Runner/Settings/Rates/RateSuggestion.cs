@@ -37,5 +37,5 @@ public sealed record RateSuggestion
     public required decimal Maximum { get; init; }
 
     /// <summary>The range as a page's setting, a new one every time.</summary>
-    public RateSetting ToSetting() => throw new NotImplementedException();
+    public RateSetting ToSetting() => new() { Minimum = Minimum, Maximum = Maximum };
 }

@@ -1,4 +1,5 @@
 using InterestEngine.Data;
+using InterestEngine.Data.Rates;
 
 namespace InterestEngine.Runner;
 
@@ -23,5 +24,36 @@ public sealed class HistoryChoice
     /// </summary>
     /// <param name="field">The path of the choice in its settings, such as <c>History</c>.</param>
     /// <returns>The problems; none when the suggestions can use the choice.</returns>
-    public IReadOnlyList<SettingsIssue> Check(string field) => []; // stub: no checks until implemented
+    public IReadOnlyList<SettingsIssue> Check(string field)
+    {
+        var issues = new List<SettingsIssue>();
+        if (!Enum.IsDefined(Country))
+        {
+            issues.Add(new SettingsIssue($"{field}.{nameof(Country)}", IssueKind.NotDefined));
+            return issues;
+        }
+
+        if (!RateHistory.Kinds(Country).Contains(RateKind.Inflation))
+        {
+            issues.Add(new SettingsIssue($"{field}.{nameof(Country)}", IssueKind.UnknownReference));
+            return issues;
+        }
+
+        var inflation = RateHistory.Series(Country, RateKind.Inflation);
+        if (FromYear is { } from)
+        {
+            Checks.Between(issues, $"{field}.{nameof(FromYear)}", from, inflation.FirstYear, inflation.LastYear);
+        }
+
+        if (ToYear is { } to)
+        {
+            Checks.Between(issues, $"{field}.{nameof(ToYear)}", to, inflation.FirstYear, inflation.LastYear);
+            if (FromYear is { } first && to < first + 1)
+            {
+                issues.Add(new SettingsIssue($"{field}.{nameof(ToYear)}", IssueKind.MustBeAtLeast, first + 1));
+            }
+        }
+
+        return issues;
+    }
 }
