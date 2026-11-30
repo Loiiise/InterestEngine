@@ -19,9 +19,9 @@ public static class HistoryText
     public static string Area(IStringLocalizer<UiText> L, Country country) =>
         country == Country.EuropeanUnion ? L["the euro area"] : TaxText.Country(L, country);
 
-    /// <summary>The same for the start of a sentence or a list.</summary>
+    /// <summary>The same as a name of its own, for a list or the start of a sentence.</summary>
     public static string AreaName(IStringLocalizer<UiText> L, Country country) =>
-        country == Country.EuropeanUnion ? L["The euro area"] : TaxText.Country(L, country);
+        country == Country.EuropeanUnion ? L["The euro area as a whole"] : TaxText.Country(L, country);
 
     /// <summary>What a kind of rate is, as a line starts with it.</summary>
     public static string Kind(IStringLocalizer<UiText> L, RateKind kind) => kind switch
