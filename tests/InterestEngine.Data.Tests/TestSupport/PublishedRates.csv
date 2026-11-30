@@ -1,0 +1,12 @@
+country,kind,year,percent,source,url
+Netherlands,Inflation,2012,2.8,CBS StatLine: Consumer prices; inflation Europe (HICP) 1996-2015,https://www.cbs.nl/en-gb/figures/detail/71099eng
+Netherlands,Inflation,2022,11.6,CBS: Inflation rate 10.0 percent in 2022 (HICP 11.6),https://www.cbs.nl/en-gb/news/2023/02/inflation-rate-10-0-percent-in-2022
+Netherlands,Inflation,2023,4.1,CBS: Inflation rate 3.8 percent in 2023 (HICP 4.1),https://www.cbs.nl/en-gb/news/2024/02/inflation-rate-3-8-percent-in-2023-excluding-energy-at-6-5-percent
+Netherlands,Inflation,2024,3.2,CBS: Inflation rate 3.3 percent in 2024 (HICP 3.2),https://www.cbs.nl/en-gb/news/2025/03/inflation-rate-3-3-percent-in-2024
+Netherlands,Inflation,2025,3.0,CBS: Inflation rate 3.3 percent in 2025 (HICP 3.0),https://www.cbs.nl/en-gb/news/2026/03/inflation-rate-3-3-percent-in-2025
+EuropeanUnion,Inflation,2005,2.2,ECB: introductory statement on the Annual Report 2005,https://www.ecb.europa.eu/press/key/date/2006/html/sp060425.en.html
+EuropeanUnion,Inflation,2012,2.5,CBS StatLine: Consumer prices; inflation Europe (HICP) 1996-2015 (euro area),https://www.cbs.nl/en-gb/figures/detail/71099eng
+EuropeanUnion,Inflation,2022,8.4,CBS: Inflation rate 10.0 percent in 2022 (euro area),https://www.cbs.nl/en-gb/news/2023/02/inflation-rate-10-0-percent-in-2022
+EuropeanUnion,Inflation,2023,5.4,CBS: Inflation rate 3.8 percent in 2023 (euro area),https://www.cbs.nl/en-gb/news/2024/02/inflation-rate-3-8-percent-in-2023-excluding-energy-at-6-5-percent
+EuropeanUnion,Inflation,2024,2.4,CBS: Inflation rate 3.3 percent in 2024 (euro area),https://www.cbs.nl/en-gb/news/2025/03/inflation-rate-3-3-percent-in-2024
+EuropeanUnion,Inflation,2025,2.1,CBS: Inflation rate 3.3 percent in 2025 (euro area),https://www.cbs.nl/en-gb/news/2026/03/inflation-rate-3-3-percent-in-2025

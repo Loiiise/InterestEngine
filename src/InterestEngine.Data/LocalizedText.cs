@@ -1,4 +1,4 @@
-namespace InterestEngine.Data.TaxSystems;
+namespace InterestEngine.Data;
 
 /// <summary>A text in the languages of the website: English always, and Dutch where it is written.</summary>
 /// <param name="En">The English text.</param>
