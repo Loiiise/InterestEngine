@@ -151,6 +151,10 @@ followed another central bank. Beyond that:
 
 | Country | Inflation | Interest rates | Remarks |
 |---|---|---|---|
+|| Finland | 1999–2025 | 2003–2025, all six; consumer credit without 2018 | About 95 % of housing loans follow the Euribor, so the fixed-rate mortgage series rest on few loans. |
+|| Greece | 1999–2025, the drachma until 2000 | 2003–2025; mortgages fixed 1–5 years without 2012–2022, 5–10 years without 2011–2021, over 10 years without 2010–2021; consumer credit without 2015 | Savings: deposits fixed for up to a year, as the ECB has Greek savings accounts only for 2010–2013. |
+|| Ireland | 1999–2025 | savings and mortgages fixed 1–5 and 5–10 years 2018–2025, variable mortgages and consumer credit 2003–2025; none fixed over 10 years | The ECB's Irish savings and fixed-rate series start in July 2017. Until October 2025 the rates were estimated from a sample of banks. With fewer than ten years, savings and fixed-rate suggestions take the euro area's. |
+|| Slovenia | 1999–2025, the tolar until 2006 | 2007–2025, all six | Almost all new mortgages are fixed, so the variable rate rests on few loans. |
 | Austria | 1999–2025 | savings 2015–2025, the rest 2003–2025 | The ECB's Austrian savings accounts start in February 2014. The OeNB notes a break in the reporting from January 2017. |
 | Belgium | 1999–2025 | savings and mortgages 2007–2025, consumer credit 2003–2025 | The ECB's Belgian savings and mortgage series start in October 2006. |
 | European Union (the euro area) | 1999–2025 | 2003–2025, all six | |
