@@ -122,6 +122,7 @@ public class RunnerJsonTests
             PlanRuns = 80,
             TaxChoice = TaxChoice.Own("Mine"),
             TaxRulesChanged = true,
+            History = new HistoryChoice { Country = Country.Belgium, FromYear = 2005, ToYear = 2020 },
         };
         settings.TaxRules.Savings[0].Allowance = 1m;
         settings.TaxRules.IncomeTax[0].Contributions.Add(new SocialContributionData
@@ -138,6 +139,24 @@ public class RunnerJsonTests
         copy.PlanRuns.ShouldBe(80);
         copy.TaxRules.Savings[0].Allowance.ShouldBe(1m);
         copy.TaxRules.IncomeTax[0].Contributions[0].Name.ShouldBe("Premie");
+        (copy.History.Country, copy.History.FromYear, copy.History.ToYear).ShouldBe((Country.Belgium, 2005, 2020));
+    }
+
+    [Fact]
+    public void General_settings_remembered_before_the_history_read_with_the_dutch_history()
+    {
+        var settings = RunnerJson.Deserialize<GeneralSettings>($"{{\"version\":{RunnerJson.CurrentVersion},\"startYear\":2030}}");
+
+        settings.StartYear.ShouldBe(2030);
+        (settings.History.Country, settings.History.FromYear, settings.History.ToYear).ShouldBe((Country.Netherlands, (int?)null, (int?)null));
+    }
+
+    [Fact]
+    public void The_history_is_written_by_name()
+    {
+        var json = RunnerJson.Serialize(new GeneralSettings { History = new HistoryChoice { Country = Country.Belgium } });
+
+        json.ShouldContain("\"history\":{\"country\":\"Belgium\"");
     }
 
     [Fact]

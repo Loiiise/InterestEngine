@@ -19,6 +19,12 @@ public class GeneralSettingsTests
         new CheckCase<GeneralSettings>("a year before the first figures", s => s.TaxChoice = TaxChoice.Of(Country.Netherlands, 2000), new("TaxChoice.Year", IssueKind.MustBeAtLeast, 2001m)),
         new CheckCase<GeneralSettings>("a preset of one's own without a name", s => s.TaxChoice = TaxChoice.Own(" "), new("TaxChoice.Name", IssueKind.Required)),
         new CheckCase<GeneralSettings>("tax rules that break a rule", s => s.TaxRules.IncomeTax[0].Brackets[1].Rate = 1.5m, new(BrokenRate, IssueKind.MustBeAtMost, 1m)),
+        new CheckCase<GeneralSettings>("no history", s => s.History = null!, new("History", IssueKind.Required)),
+        new CheckCase<GeneralSettings>("a history of a country that isn't defined", s => s.History.Country = (Country)99, new("History.Country", IssueKind.NotDefined)),
+        new CheckCase<GeneralSettings>("a history from before its figures", s => s.History.FromYear = 1998, new("History.FromYear", IssueKind.MustBeAtLeast, 1999m)),
+        new CheckCase<GeneralSettings>("a history until after its figures", s => s.History.ToYear = 2026, new("History.ToYear", IssueKind.MustBeAtMost, 2025m)),
+        new CheckCase<GeneralSettings>("a history of one year", s => { s.History.FromYear = 2010; s.History.ToYear = 2010; }, new("History.ToYear", IssueKind.MustBeAtLeast, 2011m)),
+        new CheckCase<GeneralSettings>("a history that ends before it starts", s => { s.History.FromYear = 2010; s.History.ToYear = 2005; }, new("History.ToYear", IssueKind.MustBeAtLeast, 2011m)),
     ];
 
     public static TheoryData<IEngineSettings> Pages =>
@@ -37,7 +43,10 @@ public class GeneralSettingsTests
         settings.Version.ShouldBe(RunnerJson.CurrentVersion);
         settings.StartYear.ShouldBe(2026);
         settings.Currency.ShouldBe(Currency.EUR);
-        (settings.Inflation.Minimum, settings.Inflation.Maximum).ShouldBe((0.01m, 0.03m));
+        (settings.Inflation.Minimum, settings.Inflation.Maximum).ShouldBe((0.002m, 0.044m));
+        settings.History.Country.ShouldBe(Country.Netherlands);
+        settings.History.FromYear.ShouldBeNull();
+        settings.History.ToYear.ShouldBeNull();
         settings.Scenarios.IncludeRandomRuns.ShouldBeFalse();
         settings.Scenarios.Runs.ShouldBe(RandomScenarioOptions.DefaultRuns);
         settings.Scenarios.Seed.ShouldBe(ScenarioSettings.DefaultSeed);
@@ -63,6 +72,51 @@ public class GeneralSettingsTests
         check.Change(settings);
 
         settings.Check().ShouldContain(check.Issue);
+    }
+
+    [Fact]
+    public void Prices_rise_as_the_dutch_history_suggests_unless_set()
+    {
+        var suggestion = RateSuggestions.Inflation(new HistoryChoice())!;
+
+        var inflation = new GeneralSettings().Inflation;
+
+        (inflation.Minimum, inflation.Maximum).ShouldBe((suggestion.Minimum, suggestion.Maximum));
+    }
+
+    [Fact]
+    public void Every_settings_have_a_history_of_their_own() =>
+        new GeneralSettings().History.ShouldNotBeSameAs(new GeneralSettings().History);
+
+    [Fact]
+    public void A_history_of_a_country_without_figures_is_reported()
+    {
+        var country = Enum.GetValues<Country>().Except(RateHistory.Countries).Cast<Country?>().FirstOrDefault();
+        Assert.SkipWhen(country is null, "Every country has a history.");
+
+        new GeneralSettings { History = new HistoryChoice { Country = country!.Value } }.Check()
+            .ShouldContain(new SettingsIssue("History.Country", IssueKind.UnknownReference));
+    }
+
+    [Fact]
+    public void Any_span_of_two_years_or_more_within_the_figures_is_fine()
+    {
+        new GeneralSettings { History = new HistoryChoice { FromYear = 1999, ToYear = 2025 } }.Check().ShouldBeEmpty();
+        new GeneralSettings { History = new HistoryChoice { FromYear = 2024, ToYear = 2025 } }.Check().ShouldBeEmpty();
+        new GeneralSettings { History = new HistoryChoice { Country = Country.Belgium, FromYear = 2010 } }.Check().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Applying_the_settings_leaves_the_history_out()
+    {
+        var settings = new GeneralSettings { History = new HistoryChoice { Country = Country.Belgium, FromYear = 2010 } };
+        var page = new CompoundInterestSettings();
+        var before = RunnerJson.Serialize(page);
+
+        settings.ApplyTo(page);
+
+        RunnerJson.Serialize(page).ShouldNotContain("history");
+        before.ShouldNotContain("history");
     }
 
     [Fact]
