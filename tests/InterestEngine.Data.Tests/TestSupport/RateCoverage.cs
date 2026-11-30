@@ -39,6 +39,21 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2007,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Bulgaria] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+            },
+            [Country.Croatia] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+            },
+            [Country.Cyprus] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2008,
+                [RateKind.MortgageVariable] = 2008,
+                [RateKind.ConsumerCredit] = 2009,
+            },
             [Country.Estonia] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -147,6 +162,14 @@ internal static class RateCoverage
                 [RateKind.MortgageFixedOver10Years] = 2009,
                 [RateKind.ConsumerCredit] = 2003,
             },
+            [Country.Malta] = new Dictionary<RateKind, int>
+            {
+                [RateKind.Inflation] = 1999,
+                [RateKind.Savings] = 2008,
+                [RateKind.MortgageVariable] = 2008,
+                [RateKind.MortgageFixed1To5Years] = 2014,
+                [RateKind.ConsumerCredit] = 2018,
+            },
             [Country.Netherlands] = new Dictionary<RateKind, int>
             {
                 [RateKind.Inflation] = 1999,
@@ -214,6 +237,7 @@ internal static class RateCoverage
             [(Country.Luxembourg, RateKind.MortgageFixed5To10Years)] = [2013],
             [(Country.Luxembourg, RateKind.MortgageFixedOver10Years)] = [2013],
             [(Country.Luxembourg, RateKind.ConsumerCredit)] = [2005, 2013],
+            [(Country.Malta, RateKind.MortgageFixed1To5Years)] = [2017],
             [(Country.Portugal, RateKind.MortgageFixed1To5Years)] = [2006, 2007, 2008, 2009, 2010, 2011],
             [(Country.Portugal, RateKind.MortgageFixed5To10Years)] = [2006, 2007, 2008, 2009, 2010, 2011],
             [(Country.Portugal, RateKind.MortgageFixedOver10Years)] = [2006, 2007, 2008, 2009, 2010, 2011, 2013],
@@ -225,6 +249,7 @@ internal static class RateCoverage
         {
             [(Country.Luxembourg, RateKind.MortgageFixed1To5Years)] = 2022,
             [(Country.Luxembourg, RateKind.MortgageFixed5To10Years)] = 2023,
+            [(Country.Malta, RateKind.Savings)] = 2023,
         };
 
     /// <summary>Every series, as a country and a kind.</summary>

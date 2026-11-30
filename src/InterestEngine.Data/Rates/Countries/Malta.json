@@ -1,0 +1,159 @@
+{
+  "country": "Malta",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Malta used the euro, from 2008, these are the prices in its own currency, the Maltese lira.", "nl": "Voordat Malta de euro had, vanaf 2008, zijn dit de prijzen in de eigen munt, de Maltese lire." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.023 },
+        { "year": 2000, "rate": 0.03 },
+        { "year": 2001, "rate": 0.025 },
+        { "year": 2002, "rate": 0.026 },
+        { "year": 2003, "rate": 0.019 },
+        { "year": 2004, "rate": 0.027 },
+        { "year": 2005, "rate": 0.025 },
+        { "year": 2006, "rate": 0.026 },
+        { "year": 2007, "rate": 0.007 },
+        { "year": 2008, "rate": 0.047 },
+        { "year": 2009, "rate": 0.018 },
+        { "year": 2010, "rate": 0.02 },
+        { "year": 2011, "rate": 0.025 },
+        { "year": 2012, "rate": 0.032 },
+        { "year": 2013, "rate": 0.01 },
+        { "year": 2014, "rate": 0.008 },
+        { "year": 2015, "rate": 0.012 },
+        { "year": 2016, "rate": 0.009 },
+        { "year": 2017, "rate": 0.013 },
+        { "year": 2018, "rate": 0.017 },
+        { "year": 2019, "rate": 0.015 },
+        { "year": 2020, "rate": 0.008 },
+        { "year": 2021, "rate": 0.007 },
+        { "year": 2022, "rate": 0.061 },
+        { "year": 2023, "rate": 0.056 },
+        { "year": 2024, "rate": 0.024 },
+        { "year": 2025, "rate": 0.024 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.MT.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.MT.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Malta used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Malta de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Maltese households' deposits at notice have almost disappeared, to about €3 million in June 2025 (Central Bank of Malta), so the ECB's series stops in July 2024.", "nl": "De Maltese spaartegoeden met opzegtermijn van huishoudens zijn bijna verdwenen, tot ongeveer € 3 miljoen in juni 2025 (Centrale Bank van Malta), dus de reeks van de ECB stopt in juli 2024." }
+      ],
+      "years": [
+        { "year": 2008, "rate": 0.03008 },
+        { "year": 2009, "rate": 0.01725 },
+        { "year": 2010, "rate": 0.01679 },
+        { "year": 2011, "rate": 0.01634 },
+        { "year": 2012, "rate": 0.01612 },
+        { "year": 2013, "rate": 0.01568 },
+        { "year": 2014, "rate": 0.01268 },
+        { "year": 2015, "rate": 0.01004 },
+        { "year": 2016, "rate": 0.0048 },
+        { "year": 2017, "rate": 0.00225 },
+        { "year": 2018, "rate": 0.00178 },
+        { "year": 2019, "rate": 0.00145 },
+        { "year": 2020, "rate": 0.00122 },
+        { "year": 2021, "rate": 0.0011 },
+        { "year": 2022, "rate": 0.00092 },
+        { "year": 2023, "rate": 0.00085 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.MT.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.MT.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Malta used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Malta de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Maltese mortgage rates hardly followed the ECB's rate rises of 2022–2024 (Central Bank of Malta), so this series is flatter than in most euro countries.", "nl": "De Maltese hypotheekrente volgde de renteverhogingen van de ECB in 2022–2024 nauwelijks (Centrale Bank van Malta), dus deze reeks is vlakker dan in de meeste eurolanden." }
+      ],
+      "years": [
+        { "year": 2008, "rate": 0.04957 },
+        { "year": 2009, "rate": 0.03388 },
+        { "year": 2010, "rate": 0.0339 },
+        { "year": 2011, "rate": 0.03342 },
+        { "year": 2012, "rate": 0.03398 },
+        { "year": 2013, "rate": 0.03258 },
+        { "year": 2014, "rate": 0.02974 },
+        { "year": 2015, "rate": 0.02892 },
+        { "year": 2016, "rate": 0.0291 },
+        { "year": 2017, "rate": 0.02912 },
+        { "year": 2018, "rate": 0.02734 },
+        { "year": 2019, "rate": 0.02809 },
+        { "year": 2020, "rate": 0.02562 },
+        { "year": 2021, "rate": 0.01836 },
+        { "year": 2022, "rate": 0.02013 },
+        { "year": 2023, "rate": 0.02565 },
+        { "year": 2024, "rate": 0.02548 },
+        { "year": 2025, "rate": 0.02617 }
+      ]
+    },
+    {
+      "kind": "MortgageFixed1To5Years",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.MT.B.A2C.I.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, fixation period of over one & up to five years (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.MT.B.A2C.I.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a fixed-rate period of over 1 and up to 5 years, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een rentevaste periode van meer dan 1 tot en met 5 jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Malta used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Malta de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Years in which the ECB published fewer than twelve months are left out: 2017.", "nl": "Jaren waarin de ECB minder dan twaalf maanden publiceerde, ontbreken: 2017." }
+      ],
+      "years": [
+        { "year": 2014, "rate": 0.02682 },
+        { "year": 2015, "rate": 0.02497 },
+        { "year": 2016, "rate": 0.02548 },
+        { "year": 2018, "rate": 0.02548 },
+        { "year": 2019, "rate": 0.02403 },
+        { "year": 2020, "rate": 0.02293 },
+        { "year": 2021, "rate": 0.02151 },
+        { "year": 2022, "rate": 0.0201 },
+        { "year": 2023, "rate": 0.01612 },
+        { "year": 2024, "rate": 0.01489 },
+        { "year": 2025, "rate": 0.01527 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.MT.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.MT.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Malta used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Malta de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2018, "rate": 0.04669 },
+        { "year": 2019, "rate": 0.04622 },
+        { "year": 2020, "rate": 0.04518 },
+        { "year": 2021, "rate": 0.04557 },
+        { "year": 2022, "rate": 0.04088 },
+        { "year": 2023, "rate": 0.03338 },
+        { "year": 2024, "rate": 0.04238 },
+        { "year": 2025, "rate": 0.04264 }
+      ]
+    }
+  ]
+}

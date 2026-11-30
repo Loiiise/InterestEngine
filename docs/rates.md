@@ -159,6 +159,10 @@ followed another central bank. Beyond that:
 || Latvia | 1999–2025, the lats until 2013 | 2014–2025; mortgages fixed 5–10 years 2016–2025 without 2018; none fixed over 10 years | Nearly 90 % of loans are variable; the fixed mortgage rates, 6–14 %, lie far above the variable one. |
 || Lithuania | 1999–2025, the litas until 2014 | 2015–2025, all six | The long fixed-rate mortgage series swing by up to two points a year. |
 || Slovakia | 1999–2025, the koruna until 2008 | 2009–2025, all six | Fixed for 1–5 years was the usual mortgage (91 % of new loans in 2021); over 5 years was rare until 2021. |
+|| Bulgaria | 1999–2025, the lev until 2025 | none | It uses the euro since 2026, so it has no complete euro year of interest rates yet; its suggestions take the euro area's. |
+|| Croatia | 1999–2025, the kuna until 2022 | none | It uses the euro since 2023: three years, too few for a series; its suggestions take the euro area's. |
+|| Cyprus | 1999–2025, the pound until 2007 | savings and variable mortgages 2008–2025, consumer credit 2009–2025; no fixed-rate mortgages | Until 2022 nearly all mortgages were variable; by March 2026 only 12.2 % of new ones were. Deposit rates are among the lowest in the euro area. |
+|| Malta | 1999–2025, the lira until 2007 | savings 2008–2023, variable mortgages 2008–2025, mortgages fixed 1–5 years 2014–2025 without 2017, consumer credit 2018–2025 | Savings accounts at notice have nearly disappeared, so that series stops in 2024. Mortgage rates hardly followed the ECB's rises of 2022–2024. |
 | Austria | 1999–2025 | savings 2015–2025, the rest 2003–2025 | The ECB's Austrian savings accounts start in February 2014. The OeNB notes a break in the reporting from January 2017. |
 | Belgium | 1999–2025 | savings and mortgages 2007–2025, consumer credit 2003–2025 | The ECB's Belgian savings and mortgage series start in October 2006. |
 | European Union (the euro area) | 1999–2025 | 2003–2025, all six | |

@@ -1,0 +1,143 @@
+{
+  "country": "Cyprus",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Cyprus used the euro, from 2008, these are the prices in its own currency, the Cypriot pound.", "nl": "Voordat Cyprus de euro had, vanaf 2008, zijn dit de prijzen in de eigen munt, de Cypriotisch pond." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.011 },
+        { "year": 2000, "rate": 0.049 },
+        { "year": 2001, "rate": 0.02 },
+        { "year": 2002, "rate": 0.028 },
+        { "year": 2003, "rate": 0.04 },
+        { "year": 2004, "rate": 0.019 },
+        { "year": 2005, "rate": 0.02 },
+        { "year": 2006, "rate": 0.022 },
+        { "year": 2007, "rate": 0.022 },
+        { "year": 2008, "rate": 0.044 },
+        { "year": 2009, "rate": 0.002 },
+        { "year": 2010, "rate": 0.026 },
+        { "year": 2011, "rate": 0.035 },
+        { "year": 2012, "rate": 0.031 },
+        { "year": 2013, "rate": 0.004 },
+        { "year": 2014, "rate": -0.003 },
+        { "year": 2015, "rate": -0.015 },
+        { "year": 2016, "rate": -0.012 },
+        { "year": 2017, "rate": 0.007 },
+        { "year": 2018, "rate": 0.008 },
+        { "year": 2019, "rate": 0.005 },
+        { "year": 2020, "rate": -0.011 },
+        { "year": 2021, "rate": 0.023 },
+        { "year": 2022, "rate": 0.081 },
+        { "year": 2023, "rate": 0.039 },
+        { "year": 2024, "rate": 0.023 },
+        { "year": 2025, "rate": 0.008 }
+      ]
+    },
+    {
+      "kind": "Savings",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.CY.B.L23.D.R.A.2250.EUR.N, bank interest rates on deposits redeemable at notice of up to three months (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.CY.B.L23.D.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Savings accounts: the rate banks pay households on deposits redeemable at notice of up to three months, new business, from the ECB's MFI interest rate statistics.", "nl": "Spaarrekeningen: de rente die banken huishoudens betalen op spaartegoeden met een opzegtermijn tot drie maanden, nieuwe zaken, uit de rentestatistiek van de ECB." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Cyprus used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Cyprus de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Cypriot deposit rates are among the lowest in the euro area, which the Central Bank of Cyprus puts down to ample liquidity in a small banking sector.", "nl": "De Cypriotische spaarrentes behoren tot de laagste van het eurogebied, wat de Centrale Bank van Cyprus toeschrijft aan ruime liquiditeit in een kleine banksector." }
+      ],
+      "years": [
+        { "year": 2008, "rate": 0.03337 },
+        { "year": 2009, "rate": 0.02614 },
+        { "year": 2010, "rate": 0.024 },
+        { "year": 2011, "rate": 0.02428 },
+        { "year": 2012, "rate": 0.02658 },
+        { "year": 2013, "rate": 0.02171 },
+        { "year": 2014, "rate": 0.01615 },
+        { "year": 2015, "rate": 0.00966 },
+        { "year": 2016, "rate": 0.00793 },
+        { "year": 2017, "rate": 0.00747 },
+        { "year": 2018, "rate": 0.00505 },
+        { "year": 2019, "rate": 0.00222 },
+        { "year": 2020, "rate": 0.00022 },
+        { "year": 2021, "rate": -0.00009 },
+        { "year": 2022, "rate": -0.00003 },
+        { "year": 2023, "rate": 0.00053 },
+        { "year": 2024, "rate": 0.00057 },
+        { "year": 2025, "rate": 0.00021 }
+      ]
+    },
+    {
+      "kind": "MortgageVariable",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.CY.B.A2C.F.R.A.2250.EUR.N, bank interest rates on loans to households for house purchase, variable rate and fixation period of up to one year (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.CY.B.A2C.F.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "New mortgages: the rate on new loans to households for house purchase with a floating rate or a fixed-rate period of up to a year, from the ECB's MFI interest rate statistics.", "nl": "Nieuwe hypotheken: de rente op nieuwe leningen aan huishoudens voor de aankoop van een woning met een variabele rente of een rentevaste periode tot en met een jaar, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Cyprus used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Cyprus de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." },
+        { "en": "Until 2022 almost all new Cypriot mortgages had a variable rate; by March 2026 only 12.2 % did, as most new loans are now fixed for 1 to 5 years first (Central Bank of Cyprus).", "nl": "Tot 2022 had bijna elke nieuwe Cypriotische hypotheek een variabele rente; in maart 2026 nog maar 12,2 %, want de meeste nieuwe leningen staan nu eerst 1 tot 5 jaar vast (Centrale Bank van Cyprus)." }
+      ],
+      "years": [
+        { "year": 2008, "rate": 0.05969 },
+        { "year": 2009, "rate": 0.06054 },
+        { "year": 2010, "rate": 0.04729 },
+        { "year": 2011, "rate": 0.05313 },
+        { "year": 2012, "rate": 0.05328 },
+        { "year": 2013, "rate": 0.05033 },
+        { "year": 2014, "rate": 0.04432 },
+        { "year": 2015, "rate": 0.03589 },
+        { "year": 2016, "rate": 0.0306 },
+        { "year": 2017, "rate": 0.02765 },
+        { "year": 2018, "rate": 0.02413 },
+        { "year": 2019, "rate": 0.02124 },
+        { "year": 2020, "rate": 0.02096 },
+        { "year": 2021, "rate": 0.02171 },
+        { "year": 2022, "rate": 0.02553 },
+        { "year": 2023, "rate": 0.04129 },
+        { "year": 2024, "rate": 0.04702 },
+        { "year": 2025, "rate": 0.03914 }
+      ]
+    },
+    {
+      "kind": "ConsumerCredit",
+      "sources": [
+        { "title": "ECB Data Portal: MIR.M.CY.B.A2B.A.R.A.2250.EUR.N, bank interest rates on loans to households for consumption (new business)", "url": "https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.CY.B.A2B.A.R.A.2250.EUR.N" }
+      ],
+      "notes": [
+        { "en": "Consumer credit: the rate on new loans to households for consumption, every fixed-rate period together, without revolving credit, overdrafts and credit cards, from the ECB's MFI interest rate statistics.", "nl": "Consumptief krediet: de rente op nieuwe leningen aan huishoudens voor consumptie, alle rentevaste perioden samen, zonder doorlopend krediet, rood staan en creditcards, uit de rentestatistiek van de ECB." },
+        { "en": "These are the rates of new loans; the rates of all loans outstanding, which national figures often show, move more slowly.", "nl": "Dit zijn de rentes van nieuwe leningen; de rente op alle uitstaande leningen, die nationale cijfers vaak laten zien, beweegt trager." },
+        { "en": "An annual rate with compounding (effective), as the ECB reports it.", "nl": "Een jaarrente met samengestelde interest (effectief), zoals de ECB die rapporteert." },
+        { "en": "The yearly figure is the average of the twelve months.", "nl": "Het jaarcijfer is het gemiddelde van de twaalf maanden." },
+        { "en": "Only the years Cyprus used the euro, from 2008: rates in another currency followed another central bank.", "nl": "Alleen de jaren dat Cyprus de euro had, vanaf 2008: rentes in een andere munt volgden een andere centrale bank." }
+      ],
+      "years": [
+        { "year": 2009, "rate": 0.07631 },
+        { "year": 2010, "rate": 0.06917 },
+        { "year": 2011, "rate": 0.06936 },
+        { "year": 2012, "rate": 0.07032 },
+        { "year": 2013, "rate": 0.06883 },
+        { "year": 2014, "rate": 0.05888 },
+        { "year": 2015, "rate": 0.04665 },
+        { "year": 2016, "rate": 0.04307 },
+        { "year": 2017, "rate": 0.04026 },
+        { "year": 2018, "rate": 0.03699 },
+        { "year": 2019, "rate": 0.02984 },
+        { "year": 2020, "rate": 0.03094 },
+        { "year": 2021, "rate": 0.03169 },
+        { "year": 2022, "rate": 0.03724 },
+        { "year": 2023, "rate": 0.05561 },
+        { "year": 2024, "rate": 0.06224 },
+        { "year": 2025, "rate": 0.06161 }
+      ]
+    }
+  ]
+}

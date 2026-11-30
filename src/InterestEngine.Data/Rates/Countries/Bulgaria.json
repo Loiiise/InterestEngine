@@ -1,0 +1,45 @@
+{
+  "country": "Bulgaria",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [
+        { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_aind/default/table" }
+      ],
+      "notes": [
+        { "en": "The harmonised index of consumer prices (HICP): the change in the year's average prices against the year before, as Eurostat publishes it.", "nl": "De geharmoniseerde consumentenprijsindex (HICP): de verandering van de gemiddelde prijzen van het jaar ten opzichte van het jaar ervoor, zoals Eurostat die publiceert." },
+        { "en": "Before Bulgaria used the euro, from 2026, these are the prices in its own currency, the lev.", "nl": "Voordat Bulgarije de euro had, vanaf 2026, zijn dit de prijzen in de eigen munt, de Bulgaarse lev." }
+      ],
+      "years": [
+        { "year": 1999, "rate": 0.026 },
+        { "year": 2000, "rate": 0.103 },
+        { "year": 2001, "rate": 0.074 },
+        { "year": 2002, "rate": 0.058 },
+        { "year": 2003, "rate": 0.023 },
+        { "year": 2004, "rate": 0.061 },
+        { "year": 2005, "rate": 0.06 },
+        { "year": 2006, "rate": 0.074 },
+        { "year": 2007, "rate": 0.076 },
+        { "year": 2008, "rate": 0.12 },
+        { "year": 2009, "rate": 0.025 },
+        { "year": 2010, "rate": 0.03 },
+        { "year": 2011, "rate": 0.034 },
+        { "year": 2012, "rate": 0.024 },
+        { "year": 2013, "rate": 0.004 },
+        { "year": 2014, "rate": -0.016 },
+        { "year": 2015, "rate": -0.011 },
+        { "year": 2016, "rate": -0.013 },
+        { "year": 2017, "rate": 0.012 },
+        { "year": 2018, "rate": 0.026 },
+        { "year": 2019, "rate": 0.025 },
+        { "year": 2020, "rate": 0.012 },
+        { "year": 2021, "rate": 0.028 },
+        { "year": 2022, "rate": 0.13 },
+        { "year": 2023, "rate": 0.086 },
+        { "year": 2024, "rate": 0.026 },
+        { "year": 2025, "rate": 0.035 }
+      ]
+    }
+  ]
+}
