@@ -106,6 +106,13 @@ The engine has one persistence for both rates, while history shows interest rate
 which jumps back after a shock: over 2003–2025 a Dutch or euro-area interest rate keeps 0.73–0.85 of its position a year
 later, inflation 0.50–0.64. The estimate is the average the engine can hold.
 
+## On the website
+
+The Runner turns the history into suggestions for a page's rates (see [runner.md](runner.md)): the shared inflation, a
+savings pot's return, a loan's rate and a mortgage's follow-up rate by its fixed-rate period, each rounded to a tenth of
+a point, from the country and span of years chosen on the Settings page. A country with fewer than ten years of a rate
+gets the euro area's figures. The shared inflation starts as what the Dutch history of every year suggests.
+
 ## The files
 
 `src/InterestEngine.Data/Rates/Countries/Netherlands.json`, one per country, named after its `Country` value, written as
@@ -192,6 +199,9 @@ the download.
   forbid commercial use.
 - **Replaying the past**: a calculation that runs on the actual rates of past years. The engines already take a rate per
   period (`PeriodInput`), so it would need monthly series rather than a rebuild.
+- **The default movement** of the random futures stays the judgement of 0.7 and 0.8 for now: pooled over every
+  country, history gives a correlation of about 0.2 and a persistence of about 0.6, and whether to follow it is an open
+  decision. A page can take a country's own estimate as a custom movement.
 - **A delay** between inflation and interest rates, which history shows: in the euro area an interest rate follows
   inflation more closely a year later (a correlation of 0.41–0.62) than in the same year (0.23–0.38). The random scenario
   moves both at once.
