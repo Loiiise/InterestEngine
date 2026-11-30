@@ -1,0 +1,180 @@
+# Rate history
+
+The rates of the past, in `InterestEngine.Data.Rates`: for every country a yearly series of inflation and of the
+interest rates the engines ask for, so a range can be based on what happened rather than on a guess. A series also gives
+its statistics over a span of years, with a range an engine can take, and the history gives an estimate of how interest
+rates move with inflation, in the terms of the random scenario (`RateMovement`).
+
+The engines never see it: they still take a `Rate`. The history only says what a sensible one would be.
+
+## What it holds
+
+| `RateKind` | What it is | Source | Years |
+|---|---|---|---|
+| `Inflation` | The harmonised index of consumer prices (HICP): the change in the year's average prices | Eurostat, `prc_hicp_aind` | from 1999 |
+| `Savings` | Savings accounts: households' deposits redeemable at notice of up to three months (*spaarrekening*) | ECB, MFI interest rate statistics (MIR) | from 2003 |
+| `MortgageVariable` | New mortgages with a floating rate or a fixed-rate period of up to a year | ECB MIR | from 2003 |
+| `MortgageFixed1To5Years` | New mortgages fixed for over 1 and up to 5 years | ECB MIR | from 2003 |
+| `MortgageFixed5To10Years` | New mortgages fixed for over 5 and up to 10 years | ECB MIR | from 2003 |
+| `MortgageFixedOver10Years` | New mortgages fixed for over 10 years | ECB MIR | from 2003 |
+| `ConsumerCredit` | New loans for consumption, every fixed-rate period together, without revolving credit and credit cards | ECB MIR | from 2003 |
+
+- **Why these sources.** Both are harmonised: every country measures the same thing the same way, and one table covers
+  every country, so the figures can be compared and come from a single download rather than from a site per country.
+  The HICP is also what the ECB's price target refers to. A country's own consumer price index can differ: the Dutch CPI
+  counts the costs of living in one's own home, which the HICP leaves out, and rose 10.0 % in 2022 against the HICP's
+  11.6 %.
+- **Yearly values.** The HICP has a yearly figure of its own. The ECB's rates are monthly, and a year's figure is the
+  average of its twelve months; a year that lacks a month is left out, as a gap. Yearly values are what a default and the
+  movement need, as the random scenario's persistence is per year too.
+- **Complete years only.** The last year is the last whole one, 2025 now; a year comes in when its December figures do.
+- **Rates as the ECB reports them**: annual rates with compounding (effective). These are rates of *new* loans and
+  deposits; the rates of everything outstanding, which national figures often show, move more slowly.
+- **The euro area as a whole** is filed as `Country.EuropeanUnion`, with the countries that used the euro in each year
+  (Eurostat's `EA`, the ECB's `U2`). It stands in for countries with too short a history, and for the EU's own staff.
+
+## The history: `RateHistory`
+
+| Member | Meaning |
+|---|---|
+| `Countries` | The countries with a history, in the order of `Country`. |
+| `Kinds(country)` | The kinds of rates a country has a series of, in the order of `RateKind`; none for a country without a history. |
+| `Series(country, kind)` | A country's series of one kind, the same instance every time. |
+| `Movement(country, interest, fromYear?, toYear?)` | How one of a country's interest rates moved with its inflation (below). |
+| `Movement(fromYear?, toYear?)` | The same for every interest rate of every country together, the euro area left out, as its rates are averages of the countries' own. |
+
+An undefined country or kind gives an `ArgumentOutOfRangeException`, a country or kind without a series an
+`ArgumentException`. The files are part of the assembly, read the first time a country is asked for, with JSON code
+generated at compile time, as for the tax systems.
+
+## A series: `RateSeries`
+
+A `RateSeries` is one kind of rate of one country: its `Years` (a `YearRate` each, oldest first, with gaps where a year's
+figures weren't complete), `FirstYear` and `LastYear`, `KnownOn`, `Sources` and `Notes` (in English and Dutch).
+`In(year)` gives the rate of a year, or `null` in a gap or outside the series. A series can also be made from figures of
+one's own, to summarize them or estimate their movement.
+
+`Summarize(fromYear?, toYear?)` describes a span of years, the whole series unless told otherwise, as a `RateSummary`:
+
+| Figure | Meaning |
+|---|---|
+| `FromYear`, `ToYear`, `Count` | The first and last year with a rate in the span, and how many it has. |
+| `Average` | The arithmetic mean of the yearly rates. |
+| `Compounded` | The yearly rate that compounds to what the years did together; for inflation, the yearly rise in prices over the span. |
+| `StandardDeviation` | Of a sample, divided by `Count` − 1. |
+| `Lowest`, `Highest`, `Percentile10`, `Median`, `Percentile90` | As the bands of the random runs work them out (`Distribution`). |
+| `SuggestedRange` | The range an engine can take (below). |
+
+A span needs at least two years with a rate.
+
+### From history to a range
+
+An engine reads a range as every value in it equally likely, every year. So the suggested range is the one whose middle
+80 % covers the middle 80 % of history: its 10th and 90th percentiles are history's.
+
+minimum = P10 − (P90 − P10) / 8, maximum = P90 + (P90 − P10) / 8
+
+A single crisis year then doesn't stretch it. Dutch inflation of 1999–2025 averaged 2.4 % and suggests 0.2–4.4 %
+(exactly 0.245–4.395 %). A range with the same average and spread would be −1.4–6.2 %, as 2022's 11.6 % alone widens it
+by more than two points, and lowest to highest would be 0.1–11.6 %: the worst case would then be 2022 every year. The
+library gives the exact values; a page rounds them when it uses them.
+
+## How rates move: `MovementEstimate`
+
+The random scenario gives each rate a hidden position that keeps a share of itself every year (*persistence*) and takes a
+fresh shock it partly shares with inflation (*correlation*), and places the position in the rate's range by the normal
+distribution (see [core.md](core.md)). The estimate looks at history the same way, so what it finds means the same thing
+to the engine:
+
+1. It takes the years where both inflation and the interest rate have a value.
+2. It turns each series into positions: it ranks the rates and takes the standard normal quantile of (rank − ½) / n, with
+   Core's `StandardNormal`, the function the moving paths use the other way round. Ties share their average rank.
+3. The **persistence** is the correlation of a position with the one a year before, over every pair of consecutive years
+   of both series together, kept between 0 and 1.
+4. The **correlation** is the correlation of the two series' shocks (a year's position minus the persistence times the
+   one before), kept between −1 and 1.
+
+Both are rounded to four decimals, and a correlation that can't be worked out, of a rate that never changed, counts as 0.
+It needs at least three pairs of consecutive years.
+
+`MovementEstimate.Of(inflation, interest, fromYear?, toYear?)` estimates one pair; `Pooled(pairs, …)` several together:
+each pair ranks its own years, and then every pair of consecutive years counts the same. With some 23 years a country's
+own estimate is noisy, so the pooled one is the one to rely on; every interest series counts, so a country's four
+mortgage series weigh more than its one savings rate.
+
+The engine has one persistence for both rates, while history shows interest rates changing more slowly than inflation,
+which jumps back after a shock: over 2003–2025 a Dutch or euro-area interest rate keeps 0.73–0.85 of its position a year
+later, inflation 0.50–0.64. The estimate is the average the engine can hold.
+
+## The files
+
+`src/InterestEngine.Data/Rates/Countries/Netherlands.json`, one per country, named after its `Country` value, written as
+the tax files are: names in camelCase, choices by name, a property the format doesn't have refused, comments and
+trailing commas allowed.
+
+```json
+{
+  "country": "Netherlands",
+  "knownOn": "2026-11-30",
+  "series": [
+    {
+      "kind": "Inflation",
+      "sources": [ { "title": "Eurostat: HICP, annual data, average rate of change, all items (prc_hicp_aind)", "url": "https://ec.europa.eu/eurostat/…" } ],
+      "notes": [ { "en": "The harmonised index of consumer prices (HICP): …", "nl": "De geharmoniseerde consumentenprijsindex (HICP): …" } ],
+      "years": [ { "year": 1999, "rate": 0.02 }, { "year": 2000, "rate": 0.023 }, … ]
+    },
+    …
+  ]
+}
+```
+
+- `knownOn` is the day the figures were downloaded; it holds for every series of the file.
+- The HICP is kept as Eurostat publishes it, to a tenth of a percent; the ECB's yearly averages to a thousandth of a
+  percent.
+- A script turns the downloaded tables into the files; it isn't part of the solution, as the files are what the library
+  reads and the tests check.
+
+## Coverage
+
+| Country | Inflation | Interest rates | Remarks |
+|---|---|---|---|
+| European Union (the euro area) | 1999–2025 | 2003–2025, all six | |
+| Netherlands | 1999–2025 | 2003–2025, savings and the four mortgage rates | No consumer credit: the ECB publishes no total for new Dutch consumer loans, and the partial series it has stop in July 2017. |
+
+**The checks.** The tests read every file: each series covers the years `TestSupport/RateCoverage.cs` lists, ends with
+the last complete year, names its sources (https), has notes in English and Dutch, holds rates between −5 % and 50 %,
+and can be summarized, and every interest rate gives a movement. The figures are compared with what the countries' own
+statistics offices and the ECB published apart from the databases they come from (`TestSupport/PublishedRates.csv`),
+within a tenth of a point: so far inflation only, as no yearly interest rates were found published independently. A few
+years of every Dutch and euro-area series are pinned to the download.
+
+## Left out
+
+- **Returns on shares and bonds, and house prices.** Pensions and investments ask for returns, and the home value for
+  house prices, but they need data of another kind (index levels with dividends) whose open sources stop early or
+  forbid commercial use.
+- **Replaying the past**: a calculation that runs on the actual rates of past years. The engines already take a rate per
+  period (`PeriodInput`), so it would need monthly series rather than a rebuild.
+- **A delay** between inflation and interest rates, which history shows: in the euro area an interest rate follows
+  inflation more closely a year later (a correlation of 0.41–0.62) than in the same year (0.23–0.38). The random scenario
+  moves both at once.
+- Interest rates before 2003, when the ECB's statistics were harmonised, and countries with a currency of their own.
+
+## Where to look in the code
+
+`src/InterestEngine.Data/Rates/`:
+
+| Location | What's there |
+|---|---|
+| `RateHistory.cs` | The history: finding series, reading files, the pooled movement. |
+| `RateSeries.cs`, `YearRate.cs`, `RateSummary.cs` | A series, a year's rate, and the summary with the suggested range. |
+| `MovementEstimate.cs` | The estimate of correlation and persistence. |
+| `RateKind.cs` | The kinds of rates. |
+| `RateHistoryFile.cs` | The format of a file, and its generated JSON code. |
+| `Countries/` | The files. |
+
+The tests in `tests/InterestEngine.Data.Tests/Rates` check the series and summaries on round, hand-checked rates
+(`RateSeriesTests`, `RateSummaryTests`), the movement on series whose answer is known by construction and on long series
+generated the way the random scenario moves rates (`MovementEstimateTests`, with `TestSupport/Series.cs`), the history
+(`RateHistoryTests`), every file (`RateFilesTests`), the published figures (`PublishedRatesTests`) and the Dutch and
+euro-area figures (`DutchAndEuroAreaRatesTests`).

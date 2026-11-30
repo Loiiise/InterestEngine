@@ -19,8 +19,10 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
 - **Tax** holds tax rules and pure tax calculations (brackets, credits, the own home, box 3 with debts). It depends
   only on Core (for `Indexation`).
 - **Data** holds the ready-made tax systems (presets), a JSON file per country with a version for every year of figures,
-  and builds the `TaxSystem`s the engines take (see [data.md](data.md)). It depends only on Core and Tax, and no engine
-  depends on it: an engine takes a `TaxSystem`, whether it came from a preset or was built in code.
+  and builds the `TaxSystem`s the engines take (see [data.md](data.md)). It also holds the history of inflation and
+  interest rates per country, with the ranges it suggests and how its rates moved (see [rates.md](rates.md)). It
+  depends only on Core and Tax, and no engine depends on it: an engine takes a `TaxSystem` and a `Rate`, whether they
+  came from the data or were made in code.
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.

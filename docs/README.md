@@ -3,7 +3,8 @@
 InterestEngine is a C# (.NET 10) library that calculates personal finances over time, the Dutch way: savings and
 investments, loans, mortgages, a private pension (lijfrente), the income tax and taxes on capital, and a household
 **plan** that combines all of them month by month. The taxes are Dutch unless chosen otherwise, with ready-made tax
-systems for every country that uses the euro and for the EU's own staff, year by year. `InterestEngine.Web` is a static
+systems for every country that uses the euro and for the EU's own staff, year by year, and the history of inflation and
+interest rates in those countries to base the rates on. `InterestEngine.Web` is a static
 website on top of it that runs every calculation in the visitor's own browser, through `InterestEngine.Runner`.
 
 Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
@@ -26,6 +27,7 @@ stop. The pages name the files to open when you do need the code.
 | [pension.md](pension.md) | `InterestEngine.Pension`: a lijfrente next to investing the same money elsewhere, with its tax treatment. |
 | [tax.md](tax.md) | `InterestEngine.Tax`: tax systems over calendar years, box 1 with its social contributions and deductions, the own home, box 3 and the debts that lower it. |
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; the 21 euro countries and the EU's own staff, from their first euro year or as far back as their figures go, each compared with OECD or published examples. |
+| [rates.md](rates.md) | `InterestEngine.Data.Rates`: the history of inflation and interest rates per country, year by year, from Eurostat and the ECB; statistics over a span of years with a range an engine can take, and an estimate of how interest rates move with inflation. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
 | [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, the settings they share and the tax presets, checks, options, calculations that run the random runs one at a time, reports and a time estimate. |
 | [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder and the Settings page with the tax rules, how a calculation runs in the browser, remembering, languages, themes and charts. |
@@ -42,7 +44,7 @@ InterestEngine.slnx
 │   ├── InterestEngine.Mortgage           mortgages, built from loans                          → Core, Tax, Loan
 │   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
 │   ├── InterestEngine.Plan               household plan combining the engines                 → all of the above
-│   ├── InterestEngine.Data               ready-made tax systems, from JSON files              → Core, Tax
+│   ├── InterestEngine.Data               ready-made tax systems and rate history, from JSON   → Core, Tax
 │   ├── InterestEngine.Runner             settings, checks and runs for the web pages           → all of the above
 │   └── InterestEngine.Web                the website, Blazor WebAssembly                       → Runner
 └── tests/

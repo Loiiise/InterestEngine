@@ -7,7 +7,8 @@ version for every year from its first euro year, or from the first year its comp
 European Union levies on its own staff (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
-code. The Runner uses it for its defaults and for the rules a page can pick.
+code. The Runner uses it for its defaults and for the rules a page can pick. The project also holds the history of
+inflation and interest rates, described in [rates.md](rates.md).
 
 ## The presets: `TaxSystemPresets`
 
@@ -306,14 +307,15 @@ that disagree with the Commission's without explanation.
 
 ## Where to look in the code
 
-`src/InterestEngine.Data/`:
+`src/InterestEngine.Data/` (the rate history has its own table in [rates.md](rates.md)):
 
 | Location | What's there |
 |---|---|
 | `Country.cs` | The countries. |
 | `TaxSystems/TaxSystemPresets.cs` | The presets: finding versions, reading files, building each system once. |
 | `TaxSystems/TaxSystemFile.cs` | The format of a file, and its generated JSON code. |
-| `TaxSystems/TaxSystemVersion.cs`, `TaxSource.cs`, `LocalizedText.cs` | A version described, its sources and its notes. |
+| `TaxSystems/TaxSystemVersion.cs` | A version described. |
+| `Source.cs`, `LocalizedText.cs` | A source and a note in English and Dutch, shared with the rate history. |
 | `TaxSystems/TaxSystemData.cs` | The rules as plain values, `ToTaxSystem()` and `Copy()`. |
 | `TaxSystems/PensionDeductionData.cs` | The deduction limit as a formula. |
 | `TaxSystems/Countries/` | The files. |
