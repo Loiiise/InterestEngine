@@ -337,7 +337,7 @@
     private string? _open;
     private string? _menu;
 
-    protected override string Key => "plan";
+    protected override string Key => SettingsStore.KeyOf(SettingsPart.Plan);
 
     protected override PlanSettings Example() => PlanSettings.Example();
 

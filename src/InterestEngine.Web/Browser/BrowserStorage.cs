@@ -71,4 +71,36 @@ public sealed class BrowserStorage(IJSRuntime js)
     /// <summary>Hands the visitor a text file, made right here: there is no server to fetch it from.</summary>
     public void SaveFile(string fileName, string contents, string contentType) =>
         Js.InvokeVoid("interestEngine.saveFile", fileName, contents, contentType);
+
+    /// <summary>
+    /// Copies text to the clipboard, such as a settings link; <see langword="false"/> when the browser doesn't allow it,
+    /// as some do outside a secure page or without a click.
+    /// </summary>
+    public async Task<bool> CopyAsync(string text)
+    {
+        try
+        {
+            return await js.InvokeAsync<bool>("interestEngine.copy", text);
+        }
+        catch (JSException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Takes the part after <c>#</c> out of the address without loading anything, so what a settings link carried
+    /// doesn't stay in view and isn't read again on a reload.
+    /// </summary>
+    public void ForgetHash()
+    {
+        try
+        {
+            Js.InvokeVoid("interestEngine.forgetHash");
+        }
+        catch (JSException)
+        {
+            // The address keeps it; nothing else depends on that.
+        }
+    }
 }

@@ -70,6 +70,20 @@ public sealed class GeneralSettings : ISettings
     public bool TaxRulesChanged { get; set; }
 
     /// <summary>
+    /// The settings of a page that <see cref="ApplyTo"/> sets, by the names of their properties. A settings file leaves them
+    /// out of every page (<see cref="SettingsFile"/>), as a page takes them over again when it opens; this list keeps the
+    /// two in step.
+    /// </summary>
+    internal static IReadOnlyList<string> AppliedProperties { get; } =
+    [
+        nameof(IEngineSettings.StartYear),
+        nameof(IEngineSettings.Currency),
+        nameof(IEngineSettings.Inflation),
+        nameof(IEngineSettings.Scenarios),
+        nameof(ITaxedSettings.TaxRules),
+    ];
+
+    /// <summary>
     /// Copies these settings into a page's settings: the start year, the currency, inflation, the random futures (with
     /// <see cref="PlanRuns"/> for a plan) and, for a page that can pay taxes, a copy of the tax rules. The loan takes the
     /// expected inflation as a fixed rate, as it only uses it for amounts in today's money.

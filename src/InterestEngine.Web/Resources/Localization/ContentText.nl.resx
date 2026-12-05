@@ -118,12 +118,6 @@
   <data name="Home.Coming.Currencies" xml:space="preserve">
     <value>&lt;b&gt;Meer valuta:&lt;/b&gt; elk bedrag laat zijn valuta al zien; omrekenen tussen valuta komt later.</value>
   </data>
-  <data name="Home.Coming.Files" xml:space="preserve">
-    <value>&lt;b&gt;Instellingen opslaan en laden:&lt;/b&gt; bewaar een plan in een bestand, deel het, of pak het later weer op.</value>
-  </data>
-  <data name="Home.Coming.Taxes" xml:space="preserve">
-    <value>&lt;b&gt;Je eigen belastingregels:&lt;/b&gt; pas de belastingcijfers aan in plaats van die van dit jaar te gebruiken.</value>
-  </data>
   <data name="Home.Coming.Selling" xml:space="preserve">
     <value>&lt;b&gt;Een huis verkopen&lt;/b&gt; in een plan.</value>
   </data>
@@ -237,5 +231,20 @@
   </data>
   <data name="Settings.How3" xml:space="preserve">
     <value>Je voorinstellingen en instellingen blijven in deze browser; er wordt niets verstuurd. De cijfers van de landen komen altijd van de site zelf, dus ze zijn nooit verouderd.</value>
+  </data>
+  <data name="Export.Lead" xml:space="preserve">
+    <value>Neem wat je hier hebt ingesteld mee naar een ander apparaat, of bewaar een kopie: exporteer het als bestand of link, en importeer het daar.</value>
+  </data>
+  <data name="Export.How1" xml:space="preserve">
+    <value>Het bestand bevat de pagina Instellingen, met je eigen voorinstellingen, en elke rekenmodule en je plan zoals je ze achterliet. Vink uit wat je liever weglaat, bijvoorbeeld als je een plan deelt.</value>
+  </data>
+  <data name="Export.How2" xml:space="preserve">
+    <value>Een link bevat hetzelfde, om naar jezelf of iemand anders te sturen; als je hem opent, kom je hier. Bij importeren zie je wat het bestand of de link bevat en wat het hier zou vervangen; er wordt eerst gevraagd voordat je eigen instellingen vervangen worden, en je kunt het meteen daarna ongedaan maken.</value>
+  </data>
+  <data name="Export.How3" xml:space="preserve">
+    <value>Beide worden in deze browser gemaakt en gelezen: er gaat niets naar de site, en het deel van een link na # bereikt nooit een server. Er staat wel elk bedrag in dat je hebt ingevuld, dus bewaar ze zoals je elk financieel document zou bewaren.</value>
+  </data>
+  <data name="Export.Disclaimer" xml:space="preserve">
+    <value>&lt;b&gt;Resultaten zitten niet in het bestand of de link.&lt;/b&gt; Na een import rekent elke pagina opnieuw als je op Bereken drukt. De willekeurige toekomsten beginnen bij dezelfde seed, dus meestal komen ze hetzelfde uit, maar ze kunnen iets anders uitvallen, bijvoorbeeld als de site intussen is bijgewerkt.</value>
   </data>
 </root>

@@ -6,7 +6,8 @@ stays responsive, and a report of what to show. It knows no web framework, so ev
 is tested with plain xUnit, like the rest of the solution, and the web project on top of it stays thin.
 
 It covers the four engine pages (compound interest, mortgage, pension and loan) and the plan page; the plan's settings
-need a few things of their own, described under [The plan](#the-plan).
+need a few things of their own, described under [The plan](#the-plan). It also writes all of them to one file, or a link,
+to take to another device and read back there (see [Export and import](#export-and-import)).
 
 ## How a calculation goes
 
@@ -49,6 +50,8 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport`, `PlanReport` | One page's report: its figures and headline values. |
 | `MilestoneOutcome` | How likely a plan's milestone is, and when it comes. |
 | `ISettings`, `RunnerJson` | What the browser keeps, and settings as JSON, versioned. |
+| `SettingsFile`, `SettingsPart` | Everything a visitor set, as a file or a link, in parts: the Settings page and every page (see [Export and import](#export-and-import)). |
+| `SettingsImport`, `ImportProblem`, `PartComparison` | What reading a file or a link gave, why a part can't be imported, and what importing a part would do here. |
 
 ## Settings
 
@@ -81,9 +84,10 @@ the Settings page edits them once, as `GeneralSettings`, and a page takes them o
 `ApplyTo(settings)` copies them into the page's own settings.
 
 - **Copies, not references.** Every page keeps its own copy, so its settings stay a whole description of the
-  calculation: the runners, the estimate and the reports work as before, a report's snapshot tells when a change on the
-  Settings page put its results out of date, and a page's settings can be exported on their own. Changing the general
-  settings afterwards doesn't reach a page until it applies them again.
+  calculation: the runners, the estimate and the reports work as before, and a report's snapshot tells when a change on
+  the Settings page put its results out of date. Changing the general settings afterwards doesn't reach a page until it
+  applies them again. A settings file writes them once, under the Settings page, as every page takes them over again
+  when it opens (see [Export and import](#export-and-import)).
 - **The loan** only uses inflation for amounts in today's money, so it takes the expected rate, fixed, and keeps a
   single outcome.
 - **The plan** takes `PlanRuns` random futures (200 unless set) instead of a calculator's 1,000, as a plan month costs
@@ -349,7 +353,8 @@ A provisional report covers the runs done so far, its milestones and taxes inclu
 ## JSON
 
 `RunnerJson.Serialize` and `Deserialize` write and read settings as JSON: a page's settings, the `GeneralSettings` and
-the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers, and later what export and import use.
+the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers, and what a settings file is made of
+(see [Export and import](#export-and-import)).
 
 - **What's in it:** property names in camelCase, choices by name, and the format's `Version` (`CurrentVersion`, now 1).
   A later version is refused with `NotSupportedException`, and a setting missing from the JSON keeps its default. The
@@ -358,6 +363,86 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
 - **What's left out:** worked-out values, such as a rate's expected value.
 - **How it's built:** the JSON code is generated at compile time (`RunnerJsonContext`), and the project is marked
   `IsAotCompatible`, because the web app runs it compiled ahead of time in WebAssembly, where reflection is out.
+
+## Export and import
+
+`SettingsFile` holds everything a visitor set, to keep or to take to another device: the Settings page (`General`, the
+`GeneralSettings`, with `TaxPresets`, the presets of one's own) and the settings of every page. Each is a part
+(`SettingsPart`: `SettingsPage`, `CompoundInterest`, `Mortgage`, `Pension`, `Loan`, `Plan`), so a file can hold some of
+them, and an import can take some of what a file holds. The shared settings and the presets are one part, as the tax rules
+can come from a preset by its name. `Only(parts)` gives a copy with the chosen parts, and `Examples()` what a new visitor
+has.
+
+Results aren't in it: a page calculates them again. The random futures take the same seed (`ScenarioSettings.Seed`), so
+they come out the same, unless the site changed in between, such as newer tax figures for rules that follow them.
+
+### The file and the link
+
+`ToJson()` writes the file as indented JSON:
+
+```json
+{
+  "format": "interestengine.settings",
+  "version": 1,
+  "exportedOn": "2026-12-04",
+  "general": { "version": 1, "startYear": 2026, "currency": "EUR", "inflation": { … }, … },
+  "taxPresets": { "version": 1, "presets": [ … ] },
+  "pages": {
+    "compoundInterest": { "engine": "CompoundInterest", "version": 1, "startingAmount": 10000, … },
+    "mortgage": { … }, "pension": { … }, "loan": { … }, "plan": { … }
+  }
+}
+```
+
+- **A marker and a version.** `format` (`SettingsFile.Format`) tells a settings file from other JSON, such as one page's
+  remembered settings. `version` is `RunnerJson.CurrentVersion`, and every part carries its own as well, since a part is
+  the JSON the browser remembers. It only needs to go up when an older site would misread a newer file: a setting missing
+  from a part keeps its default, and a part the site doesn't know is passed over.
+- **Everything once.** A page leaves out what it takes from the Settings page: the start year, the currency, inflation,
+  the random futures and the tax rules, the properties `GeneralSettings.ApplyTo` sets (`AppliedProperties`, which keeps
+  the two in step). Without that, the tax rules would be in the file five times.
+- **Rules the site can rebuild are named.** Unchanged rules from a country's figures, blank rules, or a preset of one's
+  own in the same file are left out, and `taxChoice` says where they came from. On import such rules follow their preset
+  anyway (`TaxPresetCatalog.Refresh`), so writing them out would change nothing. Changed rules and the presets are written
+  out. The examples take about 10 KB.
+- **The link.** `ToLinkData()` gives what a link carries after `#settings=`: the same JSON, written compactly, compressed
+  with Deflate and in base64url, so it can stand in an address as it is. The examples take about 1,900 characters, a
+  calculator's page alone 250 to 450 and the plan about 1,300, and each preset of one's own adds about a thousand. `ReadLinkData(data)` reads it back as `Read`
+  reads a file.
+
+### Reading
+
+`Read(json)` reads a file part by part into a `SettingsImport`: the parts that could be read (`File`), and why the others
+can't be imported (`Problems`, an `ImportProblem` per part). Nothing is imported yet. Every part is read on its own, so a
+damaged part, or one of a later version, doesn't keep the others from being imported.
+
+- **The whole file** can't be imported (`Problem`) when it's longer than `MaximumLength`, 5 MB (`TooLarge`), isn't JSON
+  with the marker (`NotSettings`), or has a later version (`LaterVersion`). A link that isn't base64url or doesn't unpack
+  isn't settings either, and one that unpacks to more than 5 MB is too large: a few kilobytes can unpack to gigabytes.
+- **A part** has a later version (`LaterVersion`) or is damaged (`Damaged`): another page's settings (by the `engine` it
+  names), a value of the wrong kind, nothing (`null`) where a value is needed, presets with names the catalog wouldn't take
+  (`CheckName`), or rules named by where they came from that the site can't rebuild. A file is read more strictly than
+  what the browser remembers (`RespectNullableAnnotations`), and a part's checks have to be able to run, so what a page
+  couldn't show is caught here.
+- **A file edited by hand** may hold comments, trailing commas and an item's `kind` anywhere in it. Values that break a
+  rule, such as a negative term, are read as they are: the page shows them as it does anything typed in.
+
+### Comparing and importing
+
+- **`CompareWith(here)`** says per part what importing it would do to what this device has (`here`: every part, with the
+  example where a page holds nothing), as a `PartComparison`: whether the file holds the example (`HoldsExample`), is the
+  same as here (`SameAsHere`) or would replace settings of one's own (`ReplacesOwn`), and for the Settings page which
+  presets it adds and which it replaces. Parts are compared as the file writes them, so what a page takes from the Settings
+  page, or the stale values of unchanged rules, make no difference.
+- **`ImportInto(here, parts)`** gives what this device has after importing the chosen parts, as a new `SettingsFile` that
+  shares nothing with the file or with `here`. `here` stays as it is, so a page can put it back.
+  - The Settings page replaces the shared settings here. Its presets join those here: one with the same name, compared as
+    the catalog compares names, takes the place of the one here, and the others are added. Rules from a preset of one's
+    own the file doesn't hold count as changed, so a preset here that happens to have that name can't take their place.
+    Then rules that weren't changed follow their preset, as when the site starts.
+  - Each chosen page replaces the page here and takes the shared settings it then has: the file's when the Settings page
+    is imported too, those here otherwise.
+  - A part not chosen, or not in the file, stays as it is.
 
 ## Left out
 
@@ -368,6 +453,7 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
   or debt taken out during the plan isn't covered either, as no milestone borrows.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be split without changing a
   number.
+- Merging a plan from a settings file into the plan here: a part replaces a page's settings as a whole.
 - A memory limit. Every recorded value is kept, as a `decimal` nominal and real, for every run. A monthly calculation
   of ten years records 120 months, so 100,000 runs of a ten-year mortgage (six figures) keep about 2 GB. The estimate
   shows the red notice for that, but nothing stops it.
@@ -381,10 +467,11 @@ the `OwnTaxPresets`, all of them `ISettings`. That is what the browser remembers
 | `Settings/` | The settings classes, `GeneralSettings`, `RateSetting`, `GrowthSetting`, `ScenarioSettings`, `IncomeSetting`, the issues, `RunnerJson`, and `Checks.cs` with the rules every settings class uses. |
 | `Settings/Rates/` | `HistoryChoice`, `RateSuggestions` and `RateSuggestion`, and `HistoryDefaults` (the Dutch inflation every page starts with). |
 | `Settings/Taxes/` | `TaxChoice`, `TaxPresetCatalog` with the presets of one's own, `TaxRulesChecks`, and `TaxDefaults` (the newest Dutch rules every page starts with). |
+| `Settings/Files/` | `SettingsFile` (the parts, writing the file and the link, reading them part by part, comparing and importing), `SettingsImport`, `SettingsPart`, `ImportProblem` and `PartComparison`. |
 | `Settings/Plan/` | The plan's settings: `PlanSettings.cs` (the values, the example, ranges and periods), `PlanSettings.Mapping.cs` (`Map`), `PlanSettings.Checks.cs` (`Check`), `PlanSettings.Editing.cs` (`UsesOf`, `Remove`, `NextId`), the items (`PlanItems.cs`, `PlanAccounts.cs`, `PlanHomes.cs`, `PlanMilestones.cs`, `PlanRules.cs`) and `PlanMapping`. |
 | `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling. |
 | `Running/Runners.cs` | Each engine's runner: its calculators, starting amount, period and report. |
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
 | `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), and the suggestions of every country and kind (`RateSuggestionsTests`). |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), the suggestions of every country and kind (`RateSuggestionsTests`), and the settings files (`SettingsFile…Tests`): writing, reading part by part, links, comparing and importing, with every part changed from its example in `TestSupport/SettingsFiles.cs`. |

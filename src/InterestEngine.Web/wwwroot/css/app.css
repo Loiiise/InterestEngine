@@ -464,6 +464,39 @@ details.dev[open] > :not(summary) { animation: rise .25s ease; }
    ====================================================================== */
 .settings-grid { display: grid; gap: 18px; margin-top: 18px; }
 .settings-grid > .card + .card { margin-top: 0; }
+
+/* The Export page: the note that results aren't exported, a card to export and one to import, side by side when there's room. */
+.export-note { display: flex; gap: 10px; align-items: flex-start; max-width: 980px; margin: 0 0 18px; padding: 11px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent-line); color: var(--ink-2); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow-sm); }
+.export-note > svg { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--muted); }
+.export-note p { margin: 0; }
+.export-note b { color: var(--ink); }
+.export-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; align-items: start; }
+.export-grid > .card + .card { margin-top: 0; }
+.export-grid .status { margin: 10px 0 0; }
+.status.ok { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-soft-ink); }
+.status.ok > svg { color: var(--accent-soft-ink); }
+.parts-label { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.parts { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.parts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 10px; row-gap: 1px; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+.parts li:last-child { border-bottom: 0; }
+.parts input { margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.parts label { font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.parts .part-status { grid-column: 2; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.parts .replaces { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 6px; padding: 0 5px; }
+.parts .cant { color: var(--danger-ink); }
+.parts li.off label, .parts li.off input { color: var(--muted); cursor: default; }
+.export-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 4px; }
+.link-box { display: block; width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--input-bg); color: var(--ink); font: 12px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; word-break: break-all; resize: vertical; }
+/* The file input lies over the whole drop area, so a click anywhere or a dropped file reaches it. */
+.drop { position: relative; display: grid; justify-items: center; gap: 9px; text-align: center; padding: 26px 16px; border: 1.5px dashed var(--accent-line); border-radius: 14px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; transition: border-color .15s; }
+.drop:hover, .drop:focus-within { border-color: var(--accent); }
+.drop > svg { width: 28px; height: 28px; color: var(--accent-text); }
+.drop .drop-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.import-from { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.import-from .link-button, .export-actions .link-button { font-size: 12.5px; }
+.import-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 12px; font-size: 13px; }
+.import-links a { font-weight: 600; text-decoration: none; }
+.import-problem { margin-bottom: 12px; padding: 10px 12px; border-radius: 11px; background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-ink); font-size: 13px; line-height: 1.5; }
 .shared-groups { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.2fr) minmax(0, 1fr); }
 .shared-groups .group + .group { border-top: 0; border-left: 1px solid var(--border); }
 @media (max-width: 1100px) {

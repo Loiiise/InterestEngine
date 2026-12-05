@@ -65,6 +65,24 @@ public sealed class SharedSettings(BrowserStorage storage)
     }
 
     /// <summary>
+    /// Replaces the shared settings and the presets of one's own, as an import or its undo does, and remembers them. They
+    /// aren't brought in line with their presets again: an import already did that (<see cref="SettingsFile.ImportInto"/>),
+    /// and an undo puts back exactly what was here.
+    /// </summary>
+    /// <param name="general">The shared settings, which this class keeps from now on.</param>
+    /// <param name="presets">The presets of one's own, which the catalog keeps from now on.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public void Replace(GeneralSettings general, OwnTaxPresets presets)
+    {
+        ArgumentNullException.ThrowIfNull(general);
+        ArgumentNullException.ThrowIfNull(presets);
+        Load();
+        _general = general;
+        _catalog = new TaxPresetCatalog(presets);
+        Save();
+    }
+
+    /// <summary>
     /// Puts the prices, the random futures, the start year and the currency back to their defaults. The tax rules stay as
     /// they are, changed or not, and so do the presets of one's own: the rules have a way back of their own, which asks
     /// before it replaces changes.
