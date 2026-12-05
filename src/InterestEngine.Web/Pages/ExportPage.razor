@@ -1,0 +1,503 @@
+@page "/export"
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+@inject SharedSettings Shared
+@inject SettingsStore Store
+@inject BrowserStorage Browser
+@inject NavigationManager Navigation
+@inject IStringLocalizer<UiText> L
+@inject IStringLocalizer<ContentText> C
+
+<PageTitle>@L["Export"] · Locorp Interest Engine</PageTitle>
+
+<section class="page">
+    <PageHeader Icon="export" Tint="t-gray" Title="@L["Export"]" Lead="@C["Export.Lead"]"
+                How="@([C["Export.How1"], C["Export.How2"], C["Export.How3"]])" />
+
+    @* In view, not folded away: it concerns exporting and importing alike. *@
+    <div class="export-note"><Icon Name="info" /><p>@((MarkupString)C["Export.Disclaimer"].Value)</p></div>
+
+    <div class="export-grid">
+        <div class="card">
+            <div class="card-head"><h2>@L["Export"]</h2></div>
+            <div class="card-body">
+                <div class="parts-label" id="export-parts">@L["What goes in the file"]</div>
+                <ul class="parts" aria-labelledby="export-parts">
+                    @foreach (var part in AllParts)
+                    {
+                        <li>
+                            <input type="checkbox" id="@($"export-{part}")" checked="@_exportParts.Contains(part)" @onchange="() => ToggleExport(part)" />
+                            <label for="@($"export-{part}")">@PartName(part)</label>
+                            <span class="part-status">@HereStatus(part)</span>
+                        </li>
+                    }
+                </ul>
+                <div class="export-actions">
+                    <button type="button" class="btn primary" disabled="@(_exportParts.Count == 0)" @onclick="Export"><Icon Name="export" />@L["Export settings"]</button>
+                    <button type="button" class="btn secondary" disabled="@(_exportParts.Count == 0)" @onclick="CopyLink"><Icon Name="link" />@L["Copy link"]</button>
+                </div>
+                @if (_link is not null)
+                {
+                    if (_copied)
+                    {
+                        <div class="status ok" role="status"><Icon Name="check" /><span class="grow">@L["Copied: a link of {0} characters.", Formats.Number(_link.Length)] @LongLink</span></div>
+                    }
+                    else
+                    {
+                        <div class="status changed" role="status"><span class="grow">@L["Your browser didn't let the site copy. Copy the link from here:"] @LongLink</span></div>
+                        <textarea class="link-box" readonly rows="3" aria-label="@L["The settings link"]" onfocus="this.select()" value="@_link"></textarea>
+                    }
+                }
+                <div class="field-hint">@FileName</div>
+                <div class="field-hint">@L["The file and the link hold every amount you filled in, such as your incomes. Keep them as you would any financial document."]</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head"><h2>@L["Import"]</h2></div>
+            <div class="card-body">
+                @if (_imported is not null)
+                {
+                    <div class="status ok" role="status">
+                        <Icon Name="check" />
+                        <span class="grow">@L["Imported: {0}. Press Calculate on a page to see its results.", And(_imported.Select(PartName).ToList())]</span>
+                    </div>
+                    <div class="import-links">
+                        @foreach (var part in _imported)
+                        {
+                            <a href="@Address(part)">@PartName(part) →</a>
+                        }
+                    </div>
+                    <div class="export-actions">
+                        <button type="button" class="btn secondary" @onclick="Undo">@L["Undo"]</button>
+                        <button type="button" class="link-button" @onclick="ChooseAnother">@L["Choose another file"]</button>
+                    </div>
+                    <div class="field-hint">@L["Undo stays here until you leave this page."]</div>
+                }
+                else if (_problem is { } problem)
+                {
+                    <div class="import-problem" role="alert">@ProblemText(problem)</div>
+                    <div class="export-actions">
+                        <button type="button" class="btn secondary" @onclick="ChooseAnother">@L["Choose another file"]</button>
+                    </div>
+                }
+                else if (_import is { } import)
+                {
+                    <div class="import-from">
+                        <span>@FromLine(import)</span>
+                        <button type="button" class="link-button" @onclick="ChooseAnother">@L["Choose another file"]</button>
+                    </div>
+                    @if (_undone)
+                    {
+                        <div class="status" role="status"><Icon Name="again" /><span class="grow">@L["What was here is back."]</span></div>
+                    }
+                    @if (import.Parts.Count == 0)
+                    {
+                        <div class="import-problem" role="alert">@L["Nothing to import: the file holds no settings."]</div>
+                    }
+                    else
+                    {
+                        <ul class="parts">
+                            @foreach (var part in import.Parts)
+                            {
+                                var readable = !import.Problems.ContainsKey(part);
+                                <li class="@(readable ? null : "off")">
+                                    <input type="checkbox" id="@($"import-{part}")" disabled="@(!readable)" checked="@(readable && _importParts.Contains(part))" @onchange="() => ToggleImport(part)" />
+                                    <label for="@($"import-{part}")">@PartName(part)</label>
+                                    <span class="part-status">
+                                        @foreach (var (index, (text, tone)) in ImportStatus(import, part).Index())
+                                        {
+                                            @(index > 0 ? " · " : "")
+                                            @if (tone == Tone.Replaces)
+                                            {
+                                                <span class="replaces">@text</span>
+                                            }
+                                            else if (tone == Tone.Cant)
+                                            {
+                                                <span class="cant">@text</span>
+                                            }
+                                            else
+                                            {
+                                                @text
+                                            }
+                                        }
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                        @if (PagesWithoutSettings)
+                        {
+                            <div class="field-hint">@L["Pages take their prices, tax rules, start year and random futures from the Settings page: from the file when you import it too, from this device otherwise."]</div>
+                        }
+                        @if (_asking)
+                        {
+                            <div class="confirm" role="alert">
+                                <span>@AskLine</span>
+                                <div class="row">
+                                    <button type="button" class="btn primary" @onclick="Import">@L["Import"]</button>
+                                    <button type="button" class="btn ghost" @onclick="() => _asking = false">@L["Cancel"]</button>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="export-actions">
+                                <button type="button" class="btn primary" disabled="@(_importParts.Count == 0)" @onclick="StartImport"><Icon Name="import" />@L["Import"]</button>
+                            </div>
+                        }
+                    }
+                }
+                else
+                {
+                    <div class="drop">
+                        <Icon Name="import" />
+                        <span>@L["Drop a settings file here, or"]</span>
+                        <label class="btn secondary" for="settings-file">@L["Choose a file"]</label>
+                        <InputFile id="settings-file" class="drop-input" accept=".json,application/json" OnChange="OnFileChosen" />
+                    </div>
+                    <div class="field-hint">@L["A file exported on this site, on this device or another. Opening a link does the same. Nothing changes until you press Import."]</div>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@code {
+    /// <summary>What a link to this page carries its settings after.</summary>
+    private const string LinkKey = "#settings=";
+
+    /// <summary>From this length on, some chat apps cut a message short.</summary>
+    private const int LongLinkLength = 2_000;
+
+    private static readonly SettingsPart[] AllParts = Enum.GetValues<SettingsPart>();
+
+    private enum Tone { Plain, Replaces, Cant }
+
+    // What this device has, and whether each part of it is the example.
+    private SettingsFile _here = null!;
+    private Dictionary<SettingsPart, PartComparison> _hereStatus = [];
+
+    // Exporting.
+    private readonly HashSet<SettingsPart> _exportParts = [.. Enum.GetValues<SettingsPart>()];
+    private string? _link;
+    private bool _copied;
+
+    // Importing: what was read, what it would do, and what was here before it, for undo.
+    private SettingsImport? _import;
+    private bool _fromLink;
+    private ImportProblem? _problem;
+    private HashSet<SettingsPart> _importParts = [];
+    private Dictionary<SettingsPart, PartComparison> _comparisons = [];
+    private bool _asking;
+    private bool _undone;
+    private SettingsFile? _before;
+    private List<SettingsPart>? _imported;
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+
+    private static string FileName => $"interestengine-settings-{Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}.json";
+
+    protected override void OnInitialized()
+    {
+        Refresh();
+        ReadLink(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    // A link opened while the page is already open only changes the part after #.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (ReadLink(e.Location))
+        {
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Reads what a link to this page carries, and takes it out of the address.</summary>
+    private bool ReadLink(string address)
+    {
+        var fragment = new Uri(address).Fragment;
+        if (!fragment.StartsWith(LinkKey, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        // Compared with what this browser holds now, which may have changed since the page opened.
+        Refresh();
+        Show(SettingsFile.ReadLinkData(fragment[LinkKey.Length..]), fromLink: true);
+        Browser.ForgetHash();
+        return true;
+    }
+
+    /// <summary>What this device has now: the Settings page and every page, as a settings file.</summary>
+    private void Refresh()
+    {
+        _here = Store.Pages();
+        _here.General = Shared.General;
+        _here.TaxPresets = Shared.Catalog.Own;
+        _here.ExportedOn = Today;
+        _hereStatus = _here.CompareWith(SettingsFile.Examples()).ToDictionary(comparison => comparison.Part);
+        if (_import is not null)
+        {
+            _comparisons = _import.File.CompareWith(_here).ToDictionary(comparison => comparison.Part);
+        }
+    }
+
+    private void ToggleExport(SettingsPart part)
+    {
+        if (!_exportParts.Remove(part))
+        {
+            _exportParts.Add(part);
+        }
+
+        _link = null;
+    }
+
+    private void Export()
+    {
+        Refresh();
+        Browser.SaveFile(FileName, _here.Only(_exportParts).ToJson(), "application/json");
+    }
+
+    private async Task CopyLink()
+    {
+        Refresh();
+        _link = $"{Navigation.BaseUri}export{LinkKey}{_here.Only(_exportParts).ToLinkData()}";
+        _copied = await Browser.CopyAsync(_link);
+    }
+
+    private string LongLink => _link is { Length: > LongLinkLength } ? L["Some apps cut long messages short, and the file always works."] : "";
+
+    private async Task OnFileChosen(InputFileChangeEventArgs e)
+    {
+        ChooseAnother();
+        if (e.File.Size > SettingsFile.MaximumLength)
+        {
+            _problem = ImportProblem.TooLarge;
+            return;
+        }
+
+        try
+        {
+            await using var stream = e.File.OpenReadStream(SettingsFile.MaximumLength);
+            using var reader = new StreamReader(stream);
+            Show(SettingsFile.Read(await reader.ReadToEndAsync()), fromLink: false);
+        }
+        catch (IOException)
+        {
+            _problem = ImportProblem.NotSettings;
+        }
+    }
+
+    /// <summary>Shows what a file or link holds; nothing is imported until Import.</summary>
+    private void Show(SettingsImport import, bool fromLink)
+    {
+        ChooseAnother();
+        _fromLink = fromLink;
+        _problem = import.Problem;
+        _import = import.Problem is null ? import : null;
+        _importParts = [.. import.File.Parts];
+        _comparisons = import.File.CompareWith(_here).ToDictionary(comparison => comparison.Part);
+    }
+
+    private void ChooseAnother()
+    {
+        _import = null;
+        _problem = null;
+        _fromLink = false;
+        _asking = false;
+        _undone = false;
+        _before = null;
+        _imported = null;
+    }
+
+    private void ToggleImport(SettingsPart part)
+    {
+        if (!_importParts.Remove(part))
+        {
+            _importParts.Add(part);
+        }
+
+        _asking = false;
+        _undone = false;
+    }
+
+    private IEnumerable<PartComparison> Chosen => _comparisons.Values.Where(comparison => _importParts.Contains(comparison.Part));
+
+    // As the Settings page asks before other rules replace changed ones, an import asks before it replaces what is yours.
+    private void StartImport()
+    {
+        _undone = false;
+        if (Chosen.Any(comparison => comparison.ReplacesOwn || comparison.ReplacedPresets.Count > 0))
+        {
+            _asking = true;
+        }
+        else
+        {
+            Import();
+        }
+    }
+
+    private void Import()
+    {
+        var parts = AllParts.Where(_importParts.Contains).ToList();
+        Refresh();
+        _before = _here.Only(AllParts);
+        Keep(_import!.File.ImportInto(_here, parts), parts);
+        _imported = parts;
+        _asking = false;
+        Refresh();
+    }
+
+    // Puts back what was here before the import, presets included, as it was.
+    private void Undo()
+    {
+        if (_before is null || _imported is null)
+        {
+            return;
+        }
+
+        Keep(_before, _imported);
+        _before = null;
+        _imported = null;
+        _undone = true;
+        Refresh();
+    }
+
+    /// <summary>Remembers the parts of a file in this browser: the Settings page through the shared settings, the pages in their own place.</summary>
+    private void Keep(SettingsFile file, IReadOnlyCollection<SettingsPart> parts)
+    {
+        if (parts.Contains(SettingsPart.SettingsPage))
+        {
+            Shared.Replace(file.General!, file.TaxPresets ?? new OwnTaxPresets());
+        }
+
+        Store.SavePages(file.Only(parts));
+    }
+
+    private bool PagesWithoutSettings =>
+        _importParts.Any(part => part != SettingsPart.SettingsPage) && !_importParts.Contains(SettingsPart.SettingsPage);
+
+    private string AskLine
+    {
+        get
+        {
+            var chosen = Chosen.ToList();
+            var items = chosen.Where(comparison => comparison.ReplacesOwn).Select(comparison => PartName(comparison.Part))
+                .Concat(chosen.SelectMany(comparison => comparison.ReplacedPresets).Select(name => (string)L["preset {0}", L["“{0}”", name]]))
+                .ToList();
+            return L["This replaces what is yours here: {0}. You can undo it right after.", And(items)];
+        }
+    }
+
+    /// <summary>What a part of this device holds, for the export.</summary>
+    private string HereStatus(SettingsPart part) =>
+        part == SettingsPart.SettingsPage ? SettingsSummary(_here.General!, _here.TaxPresets)
+        : _hereStatus.TryGetValue(part, out var status) && status.HoldsExample ? L["The example"]
+        : L["Your own settings"];
+
+    /// <summary>What a part of the file holds and what importing it would do here, in pieces joined by "·".</summary>
+    private IEnumerable<(string Text, Tone Tone)> ImportStatus(SettingsImport import, SettingsPart part)
+    {
+        if (import.Problems.TryGetValue(part, out var problem))
+        {
+            yield return (problem == ImportProblem.LaterVersion
+                ? L["Can't be imported: made by a newer version of the site."]
+                : L["Can't be imported: this part is damaged."], Tone.Cant);
+            yield break;
+        }
+
+        var comparison = _comparisons[part];
+        string holds = part == SettingsPart.SettingsPage
+            ? comparison.HoldsExample ? L["The defaults"] : SettingsSummary(import.File.General!, import.File.TaxPresets)
+            : comparison.HoldsExample ? L["The example"] : L["Your own settings"];
+        yield return (holds, Tone.Plain);
+
+        if (comparison.SameAsHere)
+        {
+            yield return (L["the same as here"], Tone.Plain);
+        }
+        else if (comparison.ReplacesOwn)
+        {
+            yield return (L["replaces your own settings here"], Tone.Replaces);
+        }
+
+        if (comparison.AddedPresets.Count > 0)
+        {
+            yield return (L["adds {0}", And(Quoted(comparison.AddedPresets))], Tone.Plain);
+        }
+
+        if (comparison.ReplacedPresets.Count > 0)
+        {
+            yield return (comparison.ReplacedPresets.Count == 1
+                ? L["replaces your preset {0}", Quoted(comparison.ReplacedPresets)[0]]
+                : L["replaces your presets {0}", And(Quoted(comparison.ReplacedPresets))], Tone.Replaces);
+        }
+    }
+
+    /// <summary>The Settings page in one line: "taxes: Netherlands, newest (2026) · prices rise 0.2–4.4% · from 2026 · 2 presets of your own".</summary>
+    private string SettingsSummary(GeneralSettings general, OwnTaxPresets? presets)
+    {
+        var parts = new List<string>
+        {
+            L["taxes: {0}", TaxText.Choice(L, general.TaxChoice, general.TaxRulesChanged)],
+            Summaries.Prices(L, general.Inflation),
+            L["from {0}", general.StartYear.ToString(CultureInfo.InvariantCulture)],
+        };
+        var count = presets?.Presets.Count ?? 0;
+        if (count == 1)
+        {
+            parts.Add(L["1 preset of your own"]);
+        }
+        else if (count > 1)
+        {
+            parts.Add(L["{0} presets of your own", Formats.Number(count)]);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    private string FromLine(SettingsImport import) => (_fromLink, import.File.ExportedOn) switch
+    {
+        (true, { } day) => L["From a link made on {0}", Day(day)],
+        (true, null) => L["From a link"],
+        (false, { } day) => L["From a file exported on {0}", Day(day)],
+        _ => L["From a settings file"],
+    };
+
+    private string ProblemText(ImportProblem problem) => (problem, _fromLink) switch
+    {
+        (ImportProblem.TooLarge, false) => L["This file is too large to be a settings file."],
+        (ImportProblem.TooLarge, true) => L["This link holds more than a settings link can."],
+        (ImportProblem.LaterVersion, false) => L["This file was made by a newer version of the site. Reload the page to get it, then try again."],
+        (ImportProblem.LaterVersion, true) => L["This link was made by a newer version of the site. Reload the page to get it, then open the link again."],
+        (_, false) => L["This file can't be imported. It isn't a settings file of this site."],
+        _ => L["This link can't be imported. It may have been cut short: copy all of it and open it again."],
+    };
+
+    private string PartName(SettingsPart part) => part switch
+    {
+        SettingsPart.SettingsPage => L["Settings"],
+        SettingsPart.CompoundInterest => L["Compound interest"],
+        SettingsPart.Mortgage => L["Mortgage"],
+        SettingsPart.Pension => L["Pension"],
+        SettingsPart.Loan => L["Loan"],
+        _ => L["Plan"],
+    };
+
+    private static string Address(SettingsPart part) => part == SettingsPart.SettingsPage ? "settings" : SettingsStore.KeyOf(part);
+
+    private static string Day(DateOnly day) => day.ToString("d MMMM yyyy", CultureInfo.CurrentCulture);
+
+    private List<string> Quoted(IEnumerable<string> names) => names.Select(name => (string)L["“{0}”", name]).ToList();
+
+    /// <summary>A list in words: "a", "a and b", "a, b and c".</summary>
+    private string And(IReadOnlyList<string> items) => items.Count switch
+    {
+        0 => "",
+        1 => items[0],
+        _ => L["{0} and {1}", string.Join(", ", items.Take(items.Count - 1)), items[^1]],
+    };
+}

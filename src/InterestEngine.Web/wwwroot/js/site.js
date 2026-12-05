@@ -25,6 +25,14 @@ window.interestEngine = {
         return () => document.hidden ? -1 : times;
     })(),
 
+    // Copies text, such as a settings link, to the clipboard: false when the browser doesn't allow it.
+    copy: async text => {
+        try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+    },
+
+    // Takes what a settings link carried out of the address, keeping the router's state, without loading anything.
+    forgetHash: () => history.replaceState(history.state, '', location.pathname + location.search),
+
     // A file made in the page, such as a table as CSV: handed over from memory, never uploaded.
     saveFile: (fileName, contents, contentType) => {
         const url = URL.createObjectURL(new Blob([contents], { type: contentType }));

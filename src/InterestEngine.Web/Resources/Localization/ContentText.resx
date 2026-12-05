@@ -118,12 +118,6 @@
   <data name="Home.Coming.Currencies" xml:space="preserve">
     <value>&lt;b&gt;More currencies:&lt;/b&gt; every amount already shows its currency; converting between them comes later.</value>
   </data>
-  <data name="Home.Coming.Files" xml:space="preserve">
-    <value>&lt;b&gt;Save and load your settings:&lt;/b&gt; keep a plan in a file, share it, or pick it up again later.</value>
-  </data>
-  <data name="Home.Coming.Taxes" xml:space="preserve">
-    <value>&lt;b&gt;Your own tax rules:&lt;/b&gt; change the tax figures instead of using this year's Dutch ones.</value>
-  </data>
   <data name="Home.Coming.Selling" xml:space="preserve">
     <value>&lt;b&gt;Selling a home&lt;/b&gt; in a plan.</value>
   </data>
@@ -237,5 +231,20 @@
   </data>
   <data name="Settings.How3" xml:space="preserve">
     <value>Your presets and settings stay in this browser; nothing is sent anywhere. The countries' figures always come from the site, so they're never out of date.</value>
+  </data>
+  <data name="Export.Lead" xml:space="preserve">
+    <value>Take what you set here to another device, or keep a copy: export it as a file or a link, and import it there.</value>
+  </data>
+  <data name="Export.How1" xml:space="preserve">
+    <value>The file holds the Settings page, your presets included, and every calculator and your plan as you left them. Untick what you'd rather leave out, such as when you share a plan.</value>
+  </data>
+  <data name="Export.How2" xml:space="preserve">
+    <value>A link holds the same, to send to yourself or someone else; opening it brings you here. Importing shows what the file or link holds and what it would replace here, asks before it replaces settings of your own, and can be undone right after.</value>
+  </data>
+  <data name="Export.How3" xml:space="preserve">
+    <value>Both are made and read in this browser: nothing is sent to the site, and the part of a link after # never reaches a server. They do hold every amount you filled in, so keep them as you would any financial document.</value>
+  </data>
+  <data name="Export.Disclaimer" xml:space="preserve">
+    <value>&lt;b&gt;Results aren't in the file or the link.&lt;/b&gt; After an import, every page calculates again when you press Calculate. The random futures start from the same seed, so they usually come out the same, but they can come out slightly differently, for example when the site has been updated in between.</value>
   </data>
 </root>

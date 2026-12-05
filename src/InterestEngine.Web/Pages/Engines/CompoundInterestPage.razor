@@ -79,7 +79,7 @@
 </section>
 
 @code {
-    protected override string Key => "compound-interest";
+    protected override string Key => SettingsStore.KeyOf(SettingsPart.CompoundInterest);
 
     protected override CompoundInterestSettings Example() => new();
 

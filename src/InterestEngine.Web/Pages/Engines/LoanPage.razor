@@ -79,7 +79,7 @@
 </section>
 
 @code {
-    protected override string Key => "loan";
+    protected override string Key => SettingsStore.KeyOf(SettingsPart.Loan);
 
     protected override LoanSettings Example() => new();
 

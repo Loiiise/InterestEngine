@@ -2761,4 +2761,133 @@
   <data name="the Netherlands" xml:space="preserve">
     <value>Nederland</value>
   </data>
+  <data name="Export" xml:space="preserve">
+    <value>Exporteren</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importeren</value>
+  </data>
+  <data name="What goes in the file" xml:space="preserve">
+    <value>Wat er in het bestand komt</value>
+  </data>
+  <data name="Export settings" xml:space="preserve">
+    <value>Exporteer instellingen</value>
+  </data>
+  <data name="Copy link" xml:space="preserve">
+    <value>Kopieer link</value>
+  </data>
+  <data name="The defaults" xml:space="preserve">
+    <value>De standaard</value>
+  </data>
+  <data name="Your own settings" xml:space="preserve">
+    <value>Je eigen instellingen</value>
+  </data>
+  <data name="1 preset of your own" xml:space="preserve">
+    <value>1 eigen voorinstelling</value>
+  </data>
+  <data name="{0} presets of your own" xml:space="preserve">
+    <value>{0} eigen voorinstellingen</value>
+  </data>
+  <data name="Copied: a link of {0} characters." xml:space="preserve">
+    <value>Gekopieerd: een link van {0} tekens.</value>
+  </data>
+  <data name="Some apps cut long messages short, and the file always works." xml:space="preserve">
+    <value>Sommige apps knippen lange berichten af, en het bestand werkt altijd.</value>
+  </data>
+  <data name="Your browser didn't let the site copy. Copy the link from here:" xml:space="preserve">
+    <value>Je browser liet de site niet kopiëren. Kopieer de link hier:</value>
+  </data>
+  <data name="The settings link" xml:space="preserve">
+    <value>De instellingenlink</value>
+  </data>
+  <data name="The file and the link hold every amount you filled in, such as your incomes. Keep them as you would any financial document." xml:space="preserve">
+    <value>In het bestand en de link staat elk bedrag dat je hebt ingevuld, zoals je inkomens. Bewaar ze zoals je elk financieel document zou bewaren.</value>
+  </data>
+  <data name="Drop a settings file here, or" xml:space="preserve">
+    <value>Sleep een instellingenbestand hierheen, of</value>
+  </data>
+  <data name="Choose a file" xml:space="preserve">
+    <value>Kies een bestand</value>
+  </data>
+  <data name="A file exported on this site, on this device or another. Opening a link does the same. Nothing changes until you press Import." xml:space="preserve">
+    <value>Een bestand dat op deze site is geëxporteerd, op dit apparaat of een ander. Een link openen werkt net zo. Er verandert niets tot je op Importeren drukt.</value>
+  </data>
+  <data name="From a file exported on {0}" xml:space="preserve">
+    <value>Uit een bestand dat is geëxporteerd op {0}</value>
+  </data>
+  <data name="From a settings file" xml:space="preserve">
+    <value>Uit een instellingenbestand</value>
+  </data>
+  <data name="From a link made on {0}" xml:space="preserve">
+    <value>Uit een link gemaakt op {0}</value>
+  </data>
+  <data name="From a link" xml:space="preserve">
+    <value>Uit een link</value>
+  </data>
+  <data name="Choose another file" xml:space="preserve">
+    <value>Kies een ander bestand</value>
+  </data>
+  <data name="the same as here" xml:space="preserve">
+    <value>hetzelfde als hier</value>
+  </data>
+  <data name="replaces your own settings here" xml:space="preserve">
+    <value>vervangt je eigen instellingen hier</value>
+  </data>
+  <data name="adds {0}" xml:space="preserve">
+    <value>voegt {0} toe</value>
+  </data>
+  <data name="replaces your preset {0}" xml:space="preserve">
+    <value>vervangt je voorinstelling {0}</value>
+  </data>
+  <data name="replaces your presets {0}" xml:space="preserve">
+    <value>vervangt je voorinstellingen {0}</value>
+  </data>
+  <data name="Can't be imported: made by a newer version of the site." xml:space="preserve">
+    <value>Kan niet worden geïmporteerd: gemaakt door een nieuwere versie van de site.</value>
+  </data>
+  <data name="Can't be imported: this part is damaged." xml:space="preserve">
+    <value>Kan niet worden geïmporteerd: dit deel is beschadigd.</value>
+  </data>
+  <data name="Pages take their prices, tax rules, start year and random futures from the Settings page: from the file when you import it too, from this device otherwise." xml:space="preserve">
+    <value>Pagina's nemen hun prijzen, belastingregels, startjaar en willekeurige toekomsten over van de pagina Instellingen: uit het bestand als je die ook importeert, anders die van dit apparaat.</value>
+  </data>
+  <data name="This replaces what is yours here: {0}. You can undo it right after." xml:space="preserve">
+    <value>Dit vervangt wat hier van jou is: {0}. Je kunt het meteen daarna ongedaan maken.</value>
+  </data>
+  <data name="preset {0}" xml:space="preserve">
+    <value>voorinstelling {0}</value>
+  </data>
+  <data name="Imported: {0}. Press Calculate on a page to see its results." xml:space="preserve">
+    <value>Geïmporteerd: {0}. Druk op een pagina op Bereken om de resultaten te zien.</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Ongedaan maken</value>
+  </data>
+  <data name="Undo stays here until you leave this page." xml:space="preserve">
+    <value>Ongedaan maken kan tot je deze pagina verlaat.</value>
+  </data>
+  <data name="What was here is back." xml:space="preserve">
+    <value>Wat hier was, is terug.</value>
+  </data>
+  <data name="Nothing to import: the file holds no settings." xml:space="preserve">
+    <value>Niets te importeren: het bestand bevat geen instellingen.</value>
+  </data>
+  <data name="This file is too large to be a settings file." xml:space="preserve">
+    <value>Dit bestand is te groot voor een instellingenbestand.</value>
+  </data>
+  <data name="This link holds more than a settings link can." xml:space="preserve">
+    <value>Deze link bevat meer dan een instellingenlink kan bevatten.</value>
+  </data>
+  <data name="This file was made by a newer version of the site. Reload the page to get it, then try again." xml:space="preserve">
+    <value>Dit bestand is gemaakt door een nieuwere versie van de site. Laad de pagina opnieuw om die te krijgen, en probeer het dan nog eens.</value>
+  </data>
+  <data name="This link was made by a newer version of the site. Reload the page to get it, then open the link again." xml:space="preserve">
+    <value>Deze link is gemaakt door een nieuwere versie van de site. Laad de pagina opnieuw om die te krijgen, en open de link dan nog eens.</value>
+  </data>
+  <data name="This file can't be imported. It isn't a settings file of this site." xml:space="preserve">
+    <value>Dit bestand kan niet worden geïmporteerd. Het is geen instellingenbestand van deze site.</value>
+  </data>
+  <data name="This link can't be imported. It may have been cut short: copy all of it and open it again." xml:space="preserve">
+    <value>Deze link kan niet worden geïmporteerd. Misschien is hij afgeknipt: kopieer hem helemaal en open hem opnieuw.</value>
+  </data>
 </root>

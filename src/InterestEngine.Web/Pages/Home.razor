@@ -66,7 +66,7 @@ dotnet test --solution InterestEngine.slnx</pre>
         <div class="prose">
             <h3>@C["Home.Coming.Title"]</h3>
             <ul>
-                @foreach (var key in new[] { "History", "Currencies", "Files", "Taxes", "Selling" })
+                @foreach (var key in new[] { "History", "Currencies", "Selling" })
                 {
                     <li>@((MarkupString)C[$"Home.Coming.{key}"].Value)</li>
                 }

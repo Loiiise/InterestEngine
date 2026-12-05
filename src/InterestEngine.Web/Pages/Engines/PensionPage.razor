@@ -83,7 +83,7 @@
 </section>
 
 @code {
-    protected override string Key => "pension";
+    protected override string Key => SettingsStore.KeyOf(SettingsPart.Pension);
 
     protected override PensionSettings Example() => new();
 

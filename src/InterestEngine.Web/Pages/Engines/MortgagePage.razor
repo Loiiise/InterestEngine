@@ -95,7 +95,7 @@
 </section>
 
 @code {
-    protected override string Key => "mortgage";
+    protected override string Key => SettingsStore.KeyOf(SettingsPart.Mortgage);
 
     protected override MortgageSettings Example() => new();
 
