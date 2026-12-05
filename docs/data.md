@@ -10,6 +10,9 @@ The project depends on Core and Tax only, and no engine depends on it: the engin
 code. The Runner uses it for its defaults and for the rules a page can pick. The project also holds the history of
 inflation and interest rates, described in [rates.md](rates.md).
 
+Every version names the sources its figures were read from; [../DATA-SOURCES.md](../DATA-SOURCES.md) gives the
+overview of what those sources are and what they ask of anyone who reuses the figures.
+
 ## The presets: `TaxSystemPresets`
 
 | Member | Meaning |
