@@ -30,7 +30,8 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
   they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
   (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
   the plan, and the settings they share: the tax rules (presets of one's own included), prices, random futures, the
-  start year and the currency, which every page takes a copy of, and the history its rates are suggested from.
+  start year and the currency, which every page takes a copy of, and the history its rates are suggested from. It also
+  writes everything a visitor set to one file or link, and reads it back part by part, to take to another device.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
   Settings page for the ones they share, show their problems in the visitor's language, and draw its reports. It
   depends on Runner only.
