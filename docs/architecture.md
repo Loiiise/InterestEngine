@@ -33,8 +33,8 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
   start year and the currency, which every page takes a copy of, and the history its rates are suggested from. It also
   writes everything a visitor set to one file or link, and reads it back part by part, to take to another device.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
-  Settings page for the ones they share, show their problems in the visitor's language, and draw its reports. It
-  depends on Runner only.
+  Settings page for the ones they share and an Export page that takes all of them to another device, show their problems
+  in the visitor's language, and draw its reports. It depends on Runner only.
 
 Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.

@@ -2,8 +2,9 @@
 
 The website: a static Blazor WebAssembly site that runs every calculation in the visitor's own browser. There's no
 server code, so `dotnet publish` writes plain files that any static host can serve, and nothing anyone types ever
-leaves their device. It has seven pages: Home, the four engines (compound interest, mortgage, pension and loan), the
-plan, and Settings, where everything the others share is set once.
+leaves their device. It has eight pages: Home, the four engines (compound interest, mortgage, pension and loan), the
+plan, Settings, where everything the others share is set once, and Export, which takes everything set on the others to
+another device as a file or a link.
 
 The site holds no financial logic of its own. Everything that can go wrong without a browser lives in
 `InterestEngine.Runner` (see [runner.md](runner.md)): the settings, their checks, the calculations and the reports.
@@ -88,7 +89,8 @@ you calculate.
 What every calculation shares is set here once, so the calculators and the plan all assume the same prices, start year
 and tax rules, and a tax rule changed here reaches every page. It edits the Runner's `GeneralSettings` (see
 [runner.md](runner.md)), and every page takes a copy of them when it opens (`ApplyTo`), which keeps each page's own
-settings a whole description of its calculation. The menu has Settings below Plan, as it applies to the plan too.
+settings a whole description of its calculation. The menu has Settings below Plan, as it applies to the plan too, and
+Export below Settings.
 
 **Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the history the rates
 are suggested from, the random futures, with the number a plan tries, and the details: the start year and the currency.
@@ -132,6 +134,50 @@ figures are from, and says so when the chosen country has too few years and the 
 A page that has its taxes switched off doesn't mention them in its shared line, but it still takes the rules, so
 switching its taxes on uses them.
 
+## The Export page
+
+Everything set on the site can be taken to another device, or kept: the Settings page, with the presets of one's own,
+and every calculator and the plan. The page has a card to export and a card to import, side by side when there's room,
+and above them, in view rather than folded away, the note that results aren't in the file: after an import every page
+calculates again, and though the random futures start from the same seed, they can come out slightly differently, for
+example when the site was updated in between. The Runner does the work (`SettingsFile`, see [runner.md](runner.md)); the
+page collects what this browser holds, hands it over, and stores what an import gives back.
+
+**Export.** Every part has a checkbox, all ticked, and a line that says what it holds: for the Settings page the tax
+rules, prices, start year and the number of presets of one's own, for a page whether it's the example or settings of
+one's own. Unticking leaves a part out, such as everything but the plan when sharing a plan.
+
+- **Export settings** hands over `interestengine-settings-<day>.json`, made in the page as a table's CSV is
+  (`interestEngine.saveFile`), never uploaded.
+- **Copy link** copies a link to this page that carries the same parts after `#settings=`. The browser never sends that
+  part of an address to a server, so the site never sees it. The page says how long the link is, and above 2,000
+  characters that some apps cut long messages short and the file always works. When the browser refuses the clipboard,
+  the link shows in a box to copy by hand.
+- A line under the buttons says that the file and the link hold every amount filled in, to keep as any financial
+  document.
+
+**Import.** A file is chosen or dropped on the dashed area (Blazor's `InputFile`, read in the page, at most 5 MB), or a
+link is opened: it lands on this page, which reads what it carries and takes it out of the address
+(`history.replaceState`), so it doesn't stay in view or get read again on a reload. A link opened while the page is open
+is read too. Nothing changes until Import.
+
+- **The list** shows every part the file holds with a checkbox, ticked, and what it holds; then what importing it does
+  here: *the same as here*, or *replaces your own settings here* in amber, and for the Settings page which presets of
+  one's own it adds and which it replaces (`PartComparison`). A part that can't be imported says why, without a checkbox.
+  When the Settings page isn't imported, a line says that the pages take their prices, tax rules, start year and random
+  futures from this device's Settings page.
+- **Import asks first** when it would replace settings of one's own here, naming the pages and presets, as the Settings
+  page asks before other rules replace changed ones. Otherwise it imports at once.
+- **After an import** a line names what was imported, with a link to each page, and **Undo** puts back what was here
+  before, presets included, until the page is left: the page keeps a copy of everything here from just before the import.
+  The pages wait for Calculate, as for a returning visitor.
+- **A file or link that can't be read** gets one sentence: not a settings file of this site, or a link that may have been
+  cut short; made by a newer version of the site, to reload and try again; or too large.
+
+The shared settings and presets are stored through `SharedSettings.Replace`, which also renews what it holds in memory,
+and the pages through `SettingsStore` (`Pages`, `SavePages`), which names every page's key in one place (`KeyOf`), so
+the pages and the Export page agree.
+
 ## How a calculation runs
 
 1. **Checks.** The page checks its settings on every change (`Check()`), and every field shows its own problem by the
@@ -169,7 +215,9 @@ same way. A browser may refuse storage, in a private window for example; the sit
 remember.
 
 The shared settings are remembered under `interestengine.settings.general`, and the presets of one's own under
-`interestengine.taxpresets` (`SharedSettings`). The countries' figures are never stored: they always come from the site
+`interestengine.taxpresets` (`SharedSettings`); a page under `interestengine.settings.<page>`, with its key from
+`SettingsStore.KeyOf`. The Export page reads and writes the same storage. The language, the theme and the device factor
+stay with the device: they aren't exported. The countries' figures are never stored: they always come from the site
 itself, so when it starts, rules that weren't changed are brought in line with the preset they came from
 (`TaxPresetCatalog.Refresh`), and a correction or a newer year reaches every visitor. Changed rules stay as they are.
 
@@ -222,7 +270,10 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 - An account's own engine table in the plan's results: the table shows each account's balance, not its engine's
   figures.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
-- Import and export of settings and of presets of one's own: the JSON is ready, the buttons aren't.
+- A QR code of a settings link, to move from a laptop to a phone: everything without presets of one's own would just fit
+  one, and it needs a library.
+- Other open tabs of the site keep the settings they had in memory after an import until they're reloaded, and could
+  write them back, as when two tabs are edited at once.
 - Other currencies, and returns of shares, bonds and homes from the past: they wait for the engines and the data.
 
 ## Where to look in the code
@@ -232,17 +283,18 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 | Location | What's there |
 |---|---|
 | `Program.cs`, `App.razor`, `_Imports.razor` | Startup, routing and the shared usings. |
-| `Layout/MainLayout.razor` | The menu (with Settings below Plan, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
+| `Layout/MainLayout.razor` | The menu (with Settings below Plan and Export below Settings, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
 | `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page. |
 | `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
 | `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the picker, the status line, saving, renaming and deleting presets. |
+| `Pages/ExportPage.razor` | The Export page: the parts to export, the file and the link, reading a file or a link, the list of what it holds and does here, asking first, importing and undo. |
 | `Components/History/` | `HistoryHint` (what history suggests for a rate, with Use), `HistoryChart` (a series per year with the suggested range) and `HistoryText` (the euro area's name, the kinds of rates, the line, and where the default inflation and movement come from). |
 | `Pages/Taxes/` | The rules editor: `TaxRulesEditor` (the folded sections), `IncomeTaxEditor`, `CapitalTaxEditor`, `BracketsEditor` and `YearsFields`, and `TaxText` (the countries' names, where the rules come from, and the summary lines). |
 | `Pages/Plan/` | The plan builder: `PlanPage`, the item and its editors, the moment and pot pickers, `PlanRail`, `PlanWords` (the plan in words), `PlanText` (summaries, item names, "used by") and `PlanResults`. |
 | `Components/` | The page header, the settings card and its groups, the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |
 | `Formatting/` | `Formats` (amounts, rates, months), `IssueText` (the check messages) and `FieldUnit`. |
 | `Localization/` | The languages, the marker classes of the resource files, and `TextCasing`. |
-| `Browser/` | Storage, the theme, the language, the remembered settings, the shared settings and the presets of one's own (`SharedSettings`), and the device factor (`DeviceSpeed`). |
+| `Browser/` | Storage (also the clipboard and the address after `#`), the theme, the language, the remembered settings with every page's key (`SettingsStore`), the shared settings and the presets of one's own (`SharedSettings`), and the device factor (`DeviceSpeed`). |
 | `Resources/Localization/` | `UiText.nl.resx`, `ContentText.resx` and `ContentText.nl.resx`. |
 | `wwwroot/` | `index.html` (theme and language before the runtime starts), `css/app.css`, `js/site.js` and the logos under `img/logo`. |
 

@@ -30,7 +30,7 @@ stop. The pages name the files to open when you do need the code.
 | [rates.md](rates.md) | `InterestEngine.Data.Rates`: the history of inflation and interest rates per country, year by year, from Eurostat and the ECB; statistics over a span of years with a range an engine can take, and an estimate of how interest rates move with inflation. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
 | [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, the settings they share and the tax presets, checks, options, calculations that run the random runs one at a time, reports and a time estimate; and every setting as one file or link, to take to another device. |
-| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder and the Settings page with the tax rules and the history the rates are suggested from, how a calculation runs in the browser, remembering, languages, themes and charts. |
+| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, the Settings page with the tax rules and the history the rates are suggested from, the Export page that takes everything to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts. |
 
 ## The solution
 
