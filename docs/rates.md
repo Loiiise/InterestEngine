@@ -32,6 +32,9 @@ The engines never see it: they still take a `Rate`. The history only says what a
   deposits; the rates of everything outstanding, which national figures often show, move more slowly.
 - **The euro area as a whole** is filed as `Country.EuropeanUnion`, with the countries that used the euro in each year
   (Eurostat's `EA`, the ECB's `U2`). It stands in for countries with too short a history, and for the EU's own staff.
+- **Reusing the figures.** Eurostat and the ECB both allow it, commercially too, as long as their source is quoted.
+  [../DATA-SOURCES.md](../DATA-SOURCES.md) sets out what that asks, and why the yearly interest rates here are
+  described as averages worked out from the ECB's monthly series rather than as figures the ECB published.
 
 ## The history: `RateHistory`
 

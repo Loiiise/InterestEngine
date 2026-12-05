@@ -17,6 +17,11 @@ Read this page first, then the page of the project you work on. The pages explai
 XML documentation comments (`///`) on every public member are the reference for details, and the code is the last
 stop. The pages name the files to open when you do need the code.
 
+The repository has three pages of its own, outside `docs/`: [README.md](../README.md) introduces the project to
+someone who has just found it, [DATA-SOURCES.md](../DATA-SOURCES.md) says where the figures in
+`InterestEngine.Data` come from and what reusing them asks of you, and [LICENSE](../LICENSE) is the MIT license
+the code is under.
+
 | Page | What it covers |
 |---|---|
 | [architecture.md](architecture.md) | How the projects fit together: the engine contract, scenarios, engines built from other engines, statelessness, results, taxes. **Read second.** |
