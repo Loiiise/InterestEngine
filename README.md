@@ -48,13 +48,15 @@ visitor's own browser, so **nothing you type ever leaves your device**. It has t
 builder, charts of the whole range of outcomes, English and Dutch, a light and a dark theme, and it remembers your
 settings on your own machine.
 
-It isn't hosted anywhere yet; that is the next job. To run it:
+Every change on `main` that passes CI is built into a small container image that serves those files, and deployed
+(see [Deploying](docs/web.md#deploying)). To run it yourself:
 
 ```bash
 dotnet run --project src/InterestEngine.Web
 ```
 
-and open <http://localhost:5280>.
+and open <http://localhost:5280>. Or run the image the server runs, with `docker compose up --build`, on
+<http://localhost:8080>.
 
 ## Using the library
 

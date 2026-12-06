@@ -34,7 +34,9 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
   writes everything a visitor set to one file or link, and reads it back part by part, to take to another device.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
   Settings page for the ones they share and an Export page that takes all of them to another device, show their problems
-  in the visitor's language, and draw its reports. It depends on Runner only.
+  in the visitor's language, and draw its reports. It depends on Runner only. It is released as a container image
+  that does nothing but serve the published files, from this repository's workflows (see
+  [web.md](web.md#deploying)).
 
 Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
 exception: the mortgage is built from loans, so Mortgage depends on Loan.
