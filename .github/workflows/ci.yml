@@ -53,11 +53,15 @@ jobs:
       - name: Install WebAssembly tools
         run: dotnet workload install wasm-tools
 
+      # Warnings fail the run, here and in the publish below. Directory.Build.props already makes the compiler's
+      # warnings errors; /warnaserror also catches what the compiler doesn't raise: NuGet's (a vulnerable or a
+      # mismatched package), MSBuild's, and the trimming and AOT warnings of the publish. A warning that only ever
+      # scrolls by in a log is one nobody reads.
       - name: Restore
-        run: dotnet restore InterestEngine.slnx
+        run: dotnet restore InterestEngine.slnx /warnaserror
 
       - name: Build
-        run: dotnet build InterestEngine.slnx --configuration ${{ matrix.configuration }} --no-restore
+        run: dotnet build InterestEngine.slnx --configuration ${{ matrix.configuration }} --no-restore /warnaserror
 
       - name: Test
         run: >
@@ -73,7 +77,7 @@ jobs:
       # doesn't, so only a publish shows that what gets deployed is sound.
       - name: Verify the published site
         if: matrix.configuration == 'Release'
-        run: dotnet publish src/InterestEngine.Web --configuration Release --output published
+        run: dotnet publish src/InterestEngine.Web --configuration Release --output published /warnaserror
 
       - name: Publish test summary
         if: ${{ !cancelled() }}

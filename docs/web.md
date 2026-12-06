@@ -2,7 +2,8 @@
 
 The website: a static Blazor WebAssembly site that runs every calculation in the visitor's own browser. There's no
 server code, so `dotnet publish` writes plain files that any static host can serve, and nothing anyone types ever
-leaves their device. It has eight pages: Home, the four engines (compound interest, mortgage, pension and loan), the
+leaves their device. Every change on `main` that passes CI is released as an image that serves those files (see
+[Deploying](#deploying)). It has eight pages: Home, the four engines (compound interest, mortgage, pension and loan), the
 plan, Settings, where everything the others share is set once, and Export, which takes everything set on the others to
 another device as a file or a link.
 
@@ -33,6 +34,66 @@ run at 1.4–2× their native time instead of 10–16× in the interpreter. That
 otherwise be picked and ask for the WebAssembly tools of its own band (`wasm-tools-net10`), though every project
 targets net10.0. CI installs it and publishes the site in its Release job, because only a publish trims and compiles
 ahead of time, so only a publish shows that what gets deployed is sound.
+
+To run the site the way the server does, in the image the deploy builds (see [Deploying](#deploying)):
+
+```bash
+docker compose up --build
+```
+
+The site is then on `http://localhost:8080`.
+
+## Deploying
+
+Every change on `main` that passes CI is released: the site is built into a container image, pushed to GitHub's
+container registry (GHCR) and started on the server. Two workflows in `.github/workflows` do it.
+
+- **CI** (`ci.yml`) restores, builds and tests the solution in Debug and Release, on every push and pull request to
+  `main`, and publishes the site in the Release job. Warnings fail it: `Directory.Build.props` already makes the
+  compiler's warnings errors, and `/warnaserror` on the restore, the build and the publish does the same for NuGet's
+  (a vulnerable or mismatched package), MSBuild's, and the trimming and AOT warnings only a publish raises. A warning
+  that only scrolls by in a log is one nobody reads.
+- **Build and deploy** (`deploy.yml`) runs only after CI has passed on a push to `main`, or when started by hand. It
+  checks out the commit CI tested, not whatever `main` has moved on to since, builds the image and pushes it as
+  `ghcr.io/loiiise/interestengine`, tagged `latest` and with the commit's hash. Then it connects to the server over
+  SSH, pulls the image and starts the new container. One deploy runs at a time, so two quick merges can't race each
+  other to `latest`.
+
+**The image** (`Dockerfile`) has two stages. The first publishes the site in the .NET SDK image, with the `wasm-tools`
+workload and Python, which emscripten's linker (`emcc`) needs for the ahead-of-time compilation and the SDK image
+doesn't carry. The second is a plain `caddy:2-alpine` file server with `wwwroot` copied in: a standalone WebAssembly
+site is static files, so the image carries no .NET at all, and nothing a visitor types ever reaches it.
+
+**The server in the image** (`Caddyfile`) listens on port 8080 and does three things a static site needs:
+
+- an address that isn't a file, such as `/mortgage` after a refresh, gets `index.html`, so the router in the browser
+  can take over; but not under `/_framework/`, where a missing file means the browser holds the file list of another
+  deploy, and a 404 fails where it shows instead of an integrity check failing on the loading screen;
+- the `.br` and `.gz` files the publish writes next to every file are served as they are, which makes the download
+  several times smaller;
+- only files whose name carries their content hash (most of `/_framework/`) are cached for good; everything else,
+  `index.html`, `dotnet.js` and `blazor.webassembly.js` among them, is checked again on every visit, so a new deploy
+  always arrives.
+
+It has no password and no TLS: the site is public on purpose, as there's nothing behind it to guard, and the server's
+own edge terminates TLS in front of it.
+
+**The healthcheck.** The image checks itself: the start page has to come back with a 200, which shows that Caddy took
+its configuration and that the site is in the image. The deploy starts the container with `docker compose up -d
+--wait`, so a container that never turns healthy ends as a failed deploy, with its state and logs in the output,
+rather than as a site that answers with errors.
+
+**What lives in another repository.** How the server runs the site isn't described here: the stack file at
+`~/InterestEngine/docker-compose.yml`, the route to the container and its TLS live in another repository, which puts
+them on the server on its own deploys. That stack names the image and port 8080, so changing either is a change in
+both repositories, together. Until the stack file is on the server, a deploy pushes the image and stops there,
+successfully: there is nothing yet to start. (`docker-compose.yml` in this repository is only for running the image
+locally.)
+
+**What the deploy needs.** Three Actions secrets in this repository: `VPS_HOST`, `VPS_USER` and `VPS_SSH_KEY`, the
+server, the user to connect as and its private key. Pushing the image needs nothing extra: the workflow's own
+`GITHUB_TOKEN` may write packages, and the image's `org.opencontainers.image.source` label links the package on GHCR
+to this repository.
 
 ## The pages
 
@@ -264,7 +325,10 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 
 ## Left out
 
-- The deploy: the Dockerfile, the Caddyfile and the workflow that publishes to the server come as a step of their own.
+- Going back after a failed deploy. A container that doesn't turn healthy is left as it is, for its logs, and the
+  previous one is already gone; going back means reverting on `main`, or starting an older image by its hash on the
+  server by hand.
+- A preview of a pull request somewhere to try it: only `main` is deployed.
 - The Inter font isn't bundled yet; the site falls back on the system font. Bundling it means adding its files under
   `wwwroot/fonts` and a `@font-face` in `app.css`.
 - An account's own engine table in the plan's results: the table shows each account's balance, not its engine's
@@ -297,6 +361,16 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 | `Browser/` | Storage (also the clipboard and the address after `#`), the theme, the language, the remembered settings with every page's key (`SettingsStore`), the shared settings and the presets of one's own (`SharedSettings`), and the device factor (`DeviceSpeed`). |
 | `Resources/Localization/` | `UiText.nl.resx`, `ContentText.resx` and `ContentText.nl.resx`. |
 | `wwwroot/` | `index.html` (theme and language before the runtime starts), `css/app.css`, `js/site.js` and the logos under `img/logo`. |
+
+At the root of the repository, the release:
+
+| Location | What's there |
+|---|---|
+| `.github/workflows/ci.yml` | CI: restore, build, test and publish, with warnings as errors. |
+| `.github/workflows/deploy.yml` | Build and deploy: the image to GHCR, then the server over SSH. |
+| `Dockerfile`, `.dockerignore` | The image: the publish, then the file server with the site in it, and its healthcheck. |
+| `Caddyfile` | The file server's configuration: routes in the browser, the pre-compressed files and caching. |
+| `docker-compose.yml` | Builds and runs the image locally, on port 8080. |
 
 The site isn't unit-tested: what can go wrong without a browser is tested in `tests/InterestEngine.Runner.Tests`, and
 the site itself is checked in the browser, page by page, in both languages, both themes and at phone width.

@@ -1,0 +1,10 @@
+# Builds the image from source and serves the site on http://localhost:8080, the way the server does. It is not the
+# server's stack: that one, with the route in front of it, lives in another repository and pulls the image the deploy
+# workflow pushes rather than building it. The site keeps everything in the visitor's browser, so this container has
+# no database, no volume and nothing to back up.
+services:
+  interestengine:
+    build: .
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
