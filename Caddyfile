@@ -1,0 +1,48 @@
+# The web server inside the image, not configuration for the host it runs on: it belongs to the image the same way
+# index.html does. The :8080 below is the port the container exposes, and the server's stack and its route, which
+# live in another repository, forward to it. Changing it means changing the Dockerfile and both of those in the same
+# breath.
+#
+# There is no TLS and no password here. The server's own edge terminates TLS in front of this container, and the
+# site is public on purpose: every calculation runs in the visitor's own browser and nothing they type is sent back,
+# so there is nothing behind this server to guard.
+:8080 {
+	root * /srv
+
+	# Blazor resolves routes in the browser. Anything that is not a real file has to come back as index.html so the
+	# router can take over, otherwise refreshing on /mortgage is a 404.
+	#
+	# Except under /_framework/, where nothing is a route. A file asked for there that is not here means the browser
+	# is holding a list of files from another deploy than this one, and index.html in its place is the worst possible
+	# answer: it arrives with a 200, fails the integrity check the runtime makes against the list, and leaves the site
+	# on its loading screen without a word. A 404 fails where it shows.
+	@clientRoute {
+		not path /_framework/*
+		not file
+	}
+	rewrite @clientRoute /index.html
+
+	file_server {
+		# Publishing writes .br and .gz next to every asset. Serving those as-is is the difference between a very
+		# large download and a reasonable one: with the engines compiled ahead of time the site is some 6 MB with
+		# brotli and over 30 MB without. Without this the pre-compressed files are dead weight.
+		precompressed br gzip
+	}
+
+	# Only a file with its content hash in its name can be kept forever: a new version of it is a new name. Publishing
+	# gives almost everything under /_framework/ one, as the segment before the extension, but not all of it.
+	# dotnet.js, which holds the list of the other files and the hash each must match, keeps its plain name, and so
+	# does blazor.webassembly.js; so does index.html, and everything outside /_framework/. A browser keeping any of
+	# those would run an old version, or ask for files a newer deploy no longer has. So everything is revalidated
+	# before use unless it is certainly hashed. That costs a small request that comes back 304 while nothing has
+	# changed, and is the only way a deploy reliably arrives.
+	#
+	# The long-lived one is applied as the response goes out, after the other has been set, so it is the one that
+	# stands where both apply. It only applies to a file that is really there: a 404 for a hashed name should not be
+	# remembered for a year either.
+	@hashedFramework path_regexp ^/_framework/.+\.[0-9a-z]{10}\.[0-9a-z]+$
+	header Cache-Control "no-cache"
+	header @hashedFramework Cache-Control "public, max-age=31536000, immutable" {
+		match status 2xx 304
+	}
+}
