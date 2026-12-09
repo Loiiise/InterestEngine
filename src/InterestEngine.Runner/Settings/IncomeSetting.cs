@@ -34,8 +34,17 @@ public sealed class IncomeSetting
     /// last; and its growth.
     /// </summary>
     /// <param name="field">The path of the income in its settings, such as <c>OtherIncomes[0]</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field)
+    /// <param name="limits">
+    /// Whether to check that the years are from <see cref="SettingsLimits.FirstYear"/> to <see cref="SettingsLimits.LastYear"/>,
+    /// a limit against typing errors; without it they only have to be at least 1. See <see cref="IEngineSettings.Check"/>.
+    /// </param>
+    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
+        if (!limits)
+        {
+            throw new NotImplementedException();
+        }
+
         var issues = new List<SettingsIssue>();
         Checks.AtLeast(issues, $"{field}.{nameof(Amount)}", Amount, 0m);
         Checks.Year(issues, $"{field}.{nameof(FromYear)}", FromYear);

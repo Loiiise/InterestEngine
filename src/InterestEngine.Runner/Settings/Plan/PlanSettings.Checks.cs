@@ -20,7 +20,8 @@ public sealed partial class PlanSettings
     /// what only the taxes use: the tax rules, the taxpayers and the asset classes.
     /// </para>
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check() => new Checker(this).Check();
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true) =>
+        limits ? new Checker(this).Check() : throw new NotImplementedException();
 
     /// <summary>
     /// Walks the settings in their order and reports every value the engine or the mapping would reject, with the limits a

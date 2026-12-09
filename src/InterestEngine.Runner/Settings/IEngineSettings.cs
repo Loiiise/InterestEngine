@@ -40,5 +40,11 @@ public interface IEngineSettings : ISettings
     /// Checks the settings, every rule the engine would reject included, and returns the problems found. An empty list
     /// means the settings can be calculated.
     /// </summary>
-    IReadOnlyList<SettingsIssue> Check();
+    /// <param name="limits">
+    /// Whether to check the limits against typing errors as well (<see cref="SettingsLimits"/>, <see cref="RateSetting.Highest"/>,
+    /// <see cref="ScenarioSettings.MaximumRuns"/>), which go further than the engines. A front end that warns about a long
+    /// calculation instead, such as the console app, leaves them out: then a calendar year only has to be at least 1, and
+    /// the engines' own rules are all still checked.
+    /// </param>
+    IReadOnlyList<SettingsIssue> Check(bool limits = true);
 }

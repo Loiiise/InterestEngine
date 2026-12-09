@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The program people type: interestengine savings 10000 5% 30. -->
+    <AssemblyName>interestengine</AssemblyName>
+    <RootNamespace>InterestEngine.ConsoleApp</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- It is released as one native program per platform, compiled ahead of time, so it must stay free of reflection. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- Numbers are read and written the same way on every computer, whatever its language. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InterestEngine.Runner\InterestEngine.Runner.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="InterestEngine.ConsoleApp.Tests" />
+  </ItemGroup>
+
+</Project>

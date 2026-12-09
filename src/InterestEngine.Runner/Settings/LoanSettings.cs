@@ -92,8 +92,13 @@ public sealed class LoanSettings : IEngineSettings
     /// when paid yearly), the payment of a fixed-payment loan, both rates, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check()
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
+        if (!limits)
+        {
+            throw new NotImplementedException();
+        }
+
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, nameof(Amount), Amount, 0m);
         Checks.Between(issues, nameof(TermInMonths), TermInMonths, 1, SettingsLimits.MaximumYears * 12);

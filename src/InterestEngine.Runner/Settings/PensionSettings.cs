@@ -145,8 +145,13 @@ public sealed class PensionSettings : ITaxedSettings
     /// year, the pension accrual, the other incomes, what is saved already, the start year, the scenarios, and that every
     /// choice is a defined value. When taxed, it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check()
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
+        if (!limits)
+        {
+            throw new NotImplementedException();
+        }
+
         var issues = new List<SettingsIssue>();
         Checks.AtLeast(issues, nameof(Contribution), Contribution, 0m);
         Checks.Between(issues, nameof(AccumulationYears), AccumulationYears, 0, SettingsLimits.MaximumYears);
