@@ -103,8 +103,17 @@
   <data name="Home.Open.Text2" xml:space="preserve">
     <value>Grote berekeningen, zoals een huishoudplan met duizenden toekomsten, duren even in een browser, en langer op een telefoon. Op je eigen computer gaan ze tot twee keer zo snel, zonder de grenzen van de browser.</value>
   </data>
+  <data name="Home.Open.Program" xml:space="preserve">
+    <value>Daarvoor is er &lt;code&gt;interestengine&lt;/code&gt;: dezelfde berekeningen als programma voor Windows, macOS en Linux, zonder iets te installeren. Het schrijft elke maand of elk jaar naar CSV-bestanden, voor een spreadsheet of een eigen script. Bewaar je plan als bestand op de pagina Exporteren, en draai dan:</value>
+  </data>
+  <data name="Home.Open.Download" xml:space="preserve">
+    <value>Download het programma</value>
+  </data>
+  <data name="Home.Open.Docs" xml:space="preserve">
+    <value>Zo gebruik je het</value>
+  </data>
   <data name="Home.Open.Fold" xml:space="preserve">
-    <value>Thuis in de terminal? Draai het zelf</value>
+    <value>Liever zelf bouwen vanuit de code?</value>
   </data>
   <data name="Home.Open.Need" xml:space="preserve">
     <value>Je hebt de .NET 10 SDK nodig. Begin daarna met het voorbeeld in &lt;code&gt;docs/README.md&lt;/code&gt;.</value>
