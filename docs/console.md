@@ -446,8 +446,10 @@ compiler, 1.6 s against 1.3 s for the savings example's 1,000.
 - **Release** (`.github/workflows/release.yml`) runs when a version tag such as `v1.0.0` is pushed:
   1. the tests, as CI runs them: it calls `ci.yml`;
   2. per platform, `dotnet publish src/InterestEngine.ConsoleApp --configuration Release --runtime <platform>
-     -p:Version=<version> /warnaserror`, then an archive holding one folder with the program, `LICENSE`, `README.md` and
-     `DATA-SOURCES.md`, but not the debug symbols the publish puts next to it;
+     -p:Version=<version> -warnaserror`, then an archive holding one folder with the program, `LICENSE`, `README.md` and
+     `DATA-SOURCES.md`, but not the debug symbols the publish puts next to it. The switch has a dash here, where CI has
+     a slash, because on Windows the step runs in Git Bash, which takes an argument starting with `/` for a path and
+     rewrites it. A platform that fails doesn't cancel the others, so one run shows them all;
   3. the release: `SHA256SUMS`, a build provenance attestation per archive, and a GitHub release with the archives and
      notes generated from the commits (`gh release create <tag> --verify-tag --generate-notes`).
 
@@ -467,7 +469,10 @@ compiler, 1.6 s against 1.3 s for the savings example's 1,000.
   `sha256sum -c SHA256SUMS --ignore-missing`, and `gh attestation verify <archive> --repo Loiiise/InterestEngine` shows
   it was built by this repository's release workflow, from the commit of its tag.
 
-To release, push a version tag: `git tag v1.0.0 && git push origin v1.0.0`. Nothing is published before that.
+To release, push a version tag: `git tag v1.0.0 && git push origin v1.0.0`. Nothing is published before that, nor by a
+run that fails: the release is made only after all six archives are built. After a failed run, re-run it if GitHub
+hiccuped; otherwise delete the tag (`git tag -d v1.0.0`, then `git push --delete origin v1.0.0`), fix the problem, and
+tag the fix.
 
 ## Left out
 
