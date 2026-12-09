@@ -34,7 +34,8 @@ internal static class Help
         "                           scenario, and with --runs how often and when in the futures\n" +
         "  <name>-percentiles.csv   with --runs, P10 to P90 of the main figures over the random\n" +
         "                           futures, at every year end (every period of a short calculation)\n" +
-        "  <name>-settings.json     with --save-settings, the settings that ran, as a website settings file\n" +
+        "  <name>-settings.json     with --save-settings, the settings that ran, as a website\n" +
+        "                           settings file\n" +
         "  <name>-summary.txt       with --save-summary, the summary, with the command and when it ran\n" +
         "\n" +
         "-o - writes the expected table to standard output instead, and the summary to standard error.\n" +
@@ -82,9 +83,11 @@ internal static class Help
         "contents do.\n" +
         "\n" +
         "  --settings my-settings.json   a file, read from the folder the command runs in\n" +
-        "  --settings '<link>'           a share link: the settings are in the link itself, after #settings=,\n" +
-        "                                so nothing is fetched; quote it, as a shell reads # and & its own way\n" +
-        "  --settings -                  the file from standard input: cat my-plan.json | interestengine plan -\n" +
+        "  --settings '<link>'           a share link: the settings are in the link itself, after\n" +
+        "                                #settings=, so nothing is fetched; quote it, as a shell reads\n" +
+        "                                # and & its own way\n" +
+        "  --settings -                  the file from standard input:\n" +
+        "                                cat my-plan.json | interestengine plan -\n" +
         "\n" +
         "The command's page must be in the file: a file without it is refused, never run with the example in its place. " +
         "A file without the shared settings takes the website's. Values and flags change what the file says. A file " +
