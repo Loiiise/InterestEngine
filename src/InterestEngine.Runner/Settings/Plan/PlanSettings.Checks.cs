@@ -20,16 +20,16 @@ public sealed partial class PlanSettings
     /// what only the taxes use: the tax rules, the taxpayers and the asset classes.
     /// </para>
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true) =>
-        limits ? new Checker(this).Check() : throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true) => new Checker(this, limits).Check();
 
     /// <summary>
     /// Walks the settings in their order and reports every value the engine or the mapping would reject, with the limits a
-    /// page adds to catch typing errors.
+    /// page adds to catch typing errors unless told to leave them out.
     /// </summary>
     private sealed class Checker
     {
         private readonly PlanSettings _plan;
+        private readonly bool _limits;
         private readonly List<SettingsIssue> _issues = [];
         private readonly HashSet<string> _pots;
         private readonly HashSet<string> _pensions;
@@ -43,9 +43,10 @@ public sealed partial class PlanSettings
         private readonly HashSet<string> _milestoneNames = new(StringComparer.Ordinal);
         private int _ownHomes;
 
-        public Checker(PlanSettings plan)
+        public Checker(PlanSettings plan, bool limits)
         {
             _plan = plan;
+            _limits = limits;
             _pots = [.. plan.Accounts.OfType<PotSetting>().Select(pot => pot.Id)];
             _pensions = [.. plan.Accounts.OfType<PensionAccountSetting>().Select(pension => pension.Id)];
             for (var index = 0; index < plan.Milestones.Count; index++)
@@ -73,17 +74,17 @@ public sealed partial class PlanSettings
 
         private void CheckBasics()
         {
-            Checks.Year(_issues, nameof(StartYear), _plan.StartYear);
-            Checks.Between(_issues, nameof(Years), _plan.Years, 1, SettingsLimits.MaximumYears);
-            _issues.AddRange(_plan.Inflation.Check(nameof(Inflation)));
+            Checks.Year(_issues, nameof(StartYear), _plan.StartYear, _limits);
+            Checks.Limited(_issues, nameof(Years), _plan.Years, 1, SettingsLimits.MaximumYears, _limits);
+            _issues.AddRange(_plan.Inflation.Check(nameof(Inflation), _limits));
             Checks.Defined(_issues, nameof(Currency), _plan.Currency);
-            _issues.AddRange(_plan.Scenarios.Check(nameof(Scenarios)));
+            _issues.AddRange(_plan.Scenarios.Check(nameof(Scenarios), _limits));
         }
 
         private void CheckCash()
         {
             var cash = _plan.Cash;
-            _issues.AddRange(cash.InterestRate.Check($"{nameof(Cash)}.{nameof(CashSetting.InterestRate)}"));
+            _issues.AddRange(cash.InterestRate.Check($"{nameof(Cash)}.{nameof(CashSetting.InterestRate)}", _limits));
             Checks.AtLeast(_issues, $"{nameof(Cash)}.{nameof(CashSetting.Reserve)}", cash.Reserve, 0m);
             _issues.AddRange(cash.ReserveGrowth.Check($"{nameof(Cash)}.{nameof(CashSetting.ReserveGrowth)}"));
             CheckAssetClass($"{nameof(Cash)}.{nameof(CashSetting.AssetClass)}", cash.AssetClass);
@@ -115,10 +116,10 @@ public sealed partial class PlanSettings
         {
             for (var index = 0; index < taxpayer.Incomes.Count; index++)
             {
-                _issues.AddRange(taxpayer.Incomes[index].Check(Checks.Item($"{field}.{nameof(TaxpayerSetting.Incomes)}", index)));
+                _issues.AddRange(taxpayer.Incomes[index].Check(Checks.Item($"{field}.{nameof(TaxpayerSetting.Incomes)}", index), _limits));
             }
 
-            Checks.Year(_issues, $"{field}.{nameof(TaxpayerSetting.StatePensionYear)}", taxpayer.StatePensionYear);
+            Checks.Year(_issues, $"{field}.{nameof(TaxpayerSetting.StatePensionYear)}", taxpayer.StatePensionYear, _limits);
             Checks.AtLeast(_issues, $"{field}.{nameof(TaxpayerSetting.PensionAccrual)}", taxpayer.PensionAccrual, 0m);
         }
 
@@ -156,7 +157,7 @@ public sealed partial class PlanSettings
                 var real = $"{field}.{nameof(CashFlowSetting.RealTarget)}";
                 Checks.Above(_issues, amount, item.MonthlyAmount, 0m);
                 Checks.Above(_issues, $"{real}.{nameof(RealTargetSetting.MonthlyAmount)}", target.MonthlyAmount, 0m);
-                Checks.Between(_issues, $"{real}.{nameof(RealTargetSetting.Years)}", target.Years, 1, SettingsLimits.MaximumYears);
+                Checks.Limited(_issues, $"{real}.{nameof(RealTargetSetting.Years)}", target.Years, 1, SettingsLimits.MaximumYears, _limits);
                 if (!FollowsInflation(item.Growth))
                 {
                     Add(growth, IssueKind.MustFollowInflation);
@@ -201,14 +202,14 @@ public sealed partial class PlanSettings
         private void CheckPot(string field, PotSetting pot)
         {
             Checks.AtLeast(_issues, $"{field}.{nameof(PotSetting.StartingBalance)}", pot.StartingBalance, 0m);
-            _issues.AddRange(pot.Return.Check($"{field}.{nameof(PotSetting.Return)}"));
+            _issues.AddRange(pot.Return.Check($"{field}.{nameof(PotSetting.Return)}", _limits));
             CheckAssetClass($"{field}.{nameof(PotSetting.AssetClass)}", pot.AssetClass);
         }
 
         private void CheckLoan(string field, LoanAccountSetting loan)
         {
             Checks.Above(_issues, $"{field}.{nameof(LoanAccountSetting.Principal)}", loan.Principal, 0m);
-            _issues.AddRange(loan.InterestRate.Check($"{field}.{nameof(LoanAccountSetting.InterestRate)}"));
+            _issues.AddRange(loan.InterestRate.Check($"{field}.{nameof(LoanAccountSetting.InterestRate)}", _limits));
             Checks.Defined(_issues, $"{field}.{nameof(LoanAccountSetting.RepaymentType)}", loan.RepaymentType);
             if (loan.RepaymentType == LoanRepaymentType.FixedPayment)
             {
@@ -226,7 +227,7 @@ public sealed partial class PlanSettings
             else
             {
                 var term = $"{field}.{nameof(LoanAccountSetting.TermInMonths)}";
-                Checks.Between(_issues, term, loan.TermInMonths, 1, SettingsLimits.MaximumYears * 12);
+                Checks.Limited(_issues, term, loan.TermInMonths, 1, SettingsLimits.MaximumYears * 12, _limits);
             }
 
             Checks.Defined(_issues, $"{field}.{nameof(LoanAccountSetting.RateConvention)}", loan.RateConvention);
@@ -235,7 +236,7 @@ public sealed partial class PlanSettings
         private void CheckDebt(string field, DebtSetting debt)
         {
             Checks.Above(_issues, $"{field}.{nameof(DebtSetting.Owed)}", debt.Owed, 0m);
-            _issues.AddRange(debt.InterestRate.Check($"{field}.{nameof(DebtSetting.InterestRate)}"));
+            _issues.AddRange(debt.InterestRate.Check($"{field}.{nameof(DebtSetting.InterestRate)}", _limits));
             Checks.Above(_issues, $"{field}.{nameof(DebtSetting.MonthlyRepayment)}", debt.MonthlyRepayment, 0m);
             _issues.AddRange(debt.RepaymentGrowth.Check($"{field}.{nameof(DebtSetting.RepaymentGrowth)}"));
         }
@@ -243,11 +244,11 @@ public sealed partial class PlanSettings
         private void CheckPension(string field, PensionAccountSetting pension)
         {
             Checks.AtLeast(_issues, $"{field}.{nameof(PensionAccountSetting.StartingBalance)}", pension.StartingBalance, 0m);
-            _issues.AddRange(pension.Return.Check($"{field}.{nameof(PensionAccountSetting.Return)}"));
+            _issues.AddRange(pension.Return.Check($"{field}.{nameof(PensionAccountSetting.Return)}", _limits));
             var accumulation = $"{field}.{nameof(PensionAccountSetting.AccumulationYears)}";
-            Checks.Between(_issues, accumulation, pension.AccumulationYears, 0, SettingsLimits.MaximumYears);
+            Checks.Limited(_issues, accumulation, pension.AccumulationYears, 0, SettingsLimits.MaximumYears, _limits);
             var payout = $"{field}.{nameof(PensionAccountSetting.PayoutYears)}";
-            Checks.Between(_issues, payout, pension.PayoutYears, 1, SettingsLimits.MaximumYears);
+            Checks.Limited(_issues, payout, pension.PayoutYears, 1, SettingsLimits.MaximumYears, _limits);
 
             // An untaxed plan has no partners to tell apart, so there it doesn't matter who holds the pension.
             if (pension.HeldByPartner && _plan.Taxed && _plan.Partner is null)
@@ -306,9 +307,9 @@ public sealed partial class PlanSettings
             }
 
             Checks.Defined(_issues, $"{field}.{nameof(MortgageSetting.RepaymentType)}", mortgage.RepaymentType);
-            Checks.Rate(_issues, $"{field}.{nameof(MortgageSetting.InterestRate)}", mortgage.InterestRate);
+            Checks.Rate(_issues, $"{field}.{nameof(MortgageSetting.InterestRate)}", mortgage.InterestRate, _limits);
             var term = $"{field}.{nameof(MortgageSetting.TermYears)}";
-            Checks.Between(_issues, term, mortgage.TermYears, 1, SettingsLimits.MaximumMortgageYears);
+            Checks.Limited(_issues, term, mortgage.TermYears, 1, SettingsLimits.MaximumMortgageYears, _limits);
             if (mortgage.FixedRateMonths is { } fixedRateMonths)
             {
                 Checks.AtLeast(_issues, $"{field}.{nameof(MortgageSetting.FixedRateMonths)}", fixedRateMonths, 1);
@@ -316,7 +317,7 @@ public sealed partial class PlanSettings
 
             if (mortgage.FollowUpRate is { } followUpRate)
             {
-                _issues.AddRange(followUpRate.Check($"{field}.{nameof(MortgageSetting.FollowUpRate)}"));
+                _issues.AddRange(followUpRate.Check($"{field}.{nameof(MortgageSetting.FollowUpRate)}", _limits));
             }
 
             if (mortgage.InterestDeductionMonths is { } deductionMonths)
@@ -326,7 +327,7 @@ public sealed partial class PlanSettings
 
             for (var index = 0; index < mortgage.AdditionalParts.Count; index++)
             {
-                mortgage.AdditionalParts[index].Check(_issues, Checks.Item($"{field}.{nameof(MortgageSetting.AdditionalParts)}", index));
+                mortgage.AdditionalParts[index].Check(_issues, Checks.Item($"{field}.{nameof(MortgageSetting.AdditionalParts)}", index), _limits);
             }
 
             Checks.Defined(_issues, $"{field}.{nameof(MortgageSetting.RateConvention)}", mortgage.RateConvention);
@@ -532,7 +533,7 @@ public sealed partial class PlanSettings
 
         /// <summary>The calendar year of a moment: from the plan's start year, as no month comes before the first.</summary>
         private void CheckYear(string field, int year) =>
-            Checks.Between(_issues, $"{field}.{nameof(MomentSetting.Year)}", year, _plan.StartYear, SettingsLimits.LastYear);
+            Checks.Limited(_issues, $"{field}.{nameof(MomentSetting.Year)}", year, _plan.StartYear, SettingsLimits.LastYear, _limits);
 
         /// <summary>An asset class, which only a taxed plan uses.</summary>
         private void CheckAssetClass(string field, AssetClass? assetClass)

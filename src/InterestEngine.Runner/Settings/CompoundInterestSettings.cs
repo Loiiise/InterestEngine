@@ -111,16 +111,11 @@ public sealed class CompoundInterestSettings : ITaxedSettings
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
-        Checks.Between(issues, nameof(Years), Years, 1, SettingsLimits.MaximumYears);
+        Checks.Limited(issues, nameof(Years), Years, 1, SettingsLimits.MaximumYears, limits);
         Checks.Defined(issues, nameof(Period), Period);
-        issues.AddRange(Return.Check(nameof(Return)));
-        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(Return.Check(nameof(Return), limits));
+        issues.AddRange(Inflation.Check(nameof(Inflation), limits));
         issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
         if (Taxed)
         {
@@ -128,11 +123,11 @@ public sealed class CompoundInterestSettings : ITaxedSettings
             issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
         }
 
-        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
         Checks.Defined(issues, nameof(ContributionTiming), ContributionTiming);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
         return issues;
     }
 }

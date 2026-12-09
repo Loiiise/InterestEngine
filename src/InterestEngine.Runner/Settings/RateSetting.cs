@@ -67,14 +67,13 @@ public sealed class RateSetting
     /// <param name="limits">Whether to check <see cref="Highest"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
     public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, field, Minimum, -1m);
-        Checks.AtMost(issues, field, Maximum, Highest);
+        if (limits)
+        {
+            Checks.AtMost(issues, field, Maximum, Highest);
+        }
+
         if (Maximum < Minimum)
         {
             issues.Add(new SettingsIssue(field, IssueKind.MaximumBelowMinimum));

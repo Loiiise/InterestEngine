@@ -40,15 +40,10 @@ public sealed class IncomeSetting
     /// </param>
     public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
         Checks.AtLeast(issues, $"{field}.{nameof(Amount)}", Amount, 0m);
-        Checks.Year(issues, $"{field}.{nameof(FromYear)}", FromYear);
-        Checks.Year(issues, $"{field}.{nameof(UntilYear)}", UntilYear);
+        Checks.Year(issues, $"{field}.{nameof(FromYear)}", FromYear, limits);
+        Checks.Year(issues, $"{field}.{nameof(UntilYear)}", UntilYear, limits);
         if (FromYear is { } from && UntilYear is { } until && from > until)
         {
             issues.Add(new SettingsIssue(field, IssueKind.YearsReversed));

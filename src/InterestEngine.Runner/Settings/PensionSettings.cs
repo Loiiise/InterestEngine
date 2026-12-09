@@ -147,36 +147,31 @@ public sealed class PensionSettings : ITaxedSettings
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
         Checks.AtLeast(issues, nameof(Contribution), Contribution, 0m);
-        Checks.Between(issues, nameof(AccumulationYears), AccumulationYears, 0, SettingsLimits.MaximumYears);
-        Checks.Between(issues, nameof(PayoutYears), PayoutYears, 1, SettingsLimits.MaximumYears);
+        Checks.Limited(issues, nameof(AccumulationYears), AccumulationYears, 0, SettingsLimits.MaximumYears, limits);
+        Checks.Limited(issues, nameof(PayoutYears), PayoutYears, 1, SettingsLimits.MaximumYears, limits);
         Checks.AtLeast(issues, nameof(StartingCapital), StartingCapital, 0m);
-        issues.AddRange(Return.Check(nameof(Return)));
-        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(Return.Check(nameof(Return), limits));
+        issues.AddRange(Inflation.Check(nameof(Inflation), limits));
         issues.AddRange(ContributionGrowth.Check(nameof(ContributionGrowth)));
         if (Taxed)
         {
             issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
             Checks.AtLeast(issues, nameof(Salary), Salary, 0m);
             Checks.AtLeast(issues, nameof(StatePension), StatePension, 0m);
-            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);
+            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear, limits);
             Checks.AtLeast(issues, nameof(PensionAccrual), PensionAccrual, 0m);
             for (var index = 0; index < OtherIncomes.Count; index++)
             {
-                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index)));
+                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index), limits));
             }
         }
 
         Checks.Defined(issues, nameof(AlternativeAssetClass), AlternativeAssetClass);
-        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
         return issues;
     }
 }

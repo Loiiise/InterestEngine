@@ -43,19 +43,41 @@ internal static class Checks
         }
     }
 
-    /// <summary>An agreed rate: above −100 % and at most <see cref="RateSetting.Highest"/>.</summary>
-    public static void Rate(List<SettingsIssue> issues, string field, decimal rate)
+    /// <summary>
+    /// The value must be at least the lowest, and at most the limit when <paramref name="limits"/>: a limit against typing
+    /// errors (see <see cref="IEngineSettings.Check"/>), where the lowest is a rule of the engine.
+    /// </summary>
+    public static void Limited(List<SettingsIssue> issues, string field, decimal value, decimal lowest, decimal limit, bool limits)
     {
-        Above(issues, field, rate, -1m);
-        AtMost(issues, field, rate, RateSetting.Highest);
+        if (limits)
+        {
+            Between(issues, field, value, lowest, limit);
+        }
+        else
+        {
+            AtLeast(issues, field, value, lowest);
+        }
     }
 
-    /// <summary>A calendar year, when set: from <see cref="SettingsLimits.FirstYear"/> to <see cref="SettingsLimits.LastYear"/>.</summary>
-    public static void Year(List<SettingsIssue> issues, string field, int? year)
+    /// <summary>An agreed rate: above −100 %, and at most <see cref="RateSetting.Highest"/> when <paramref name="limits"/>.</summary>
+    public static void Rate(List<SettingsIssue> issues, string field, decimal rate, bool limits = true)
+    {
+        Above(issues, field, rate, -1m);
+        if (limits)
+        {
+            AtMost(issues, field, rate, RateSetting.Highest);
+        }
+    }
+
+    /// <summary>
+    /// A calendar year, when set: from <see cref="SettingsLimits.FirstYear"/> to <see cref="SettingsLimits.LastYear"/> when
+    /// <paramref name="limits"/>, and otherwise at least 1, the first year the taxes know.
+    /// </summary>
+    public static void Year(List<SettingsIssue> issues, string field, int? year, bool limits = true)
     {
         if (year is { } value)
         {
-            Between(issues, field, value, SettingsLimits.FirstYear, SettingsLimits.LastYear);
+            Limited(issues, field, value, limits ? SettingsLimits.FirstYear : 1, SettingsLimits.LastYear, limits);
         }
     }
 

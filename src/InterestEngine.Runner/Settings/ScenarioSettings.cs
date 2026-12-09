@@ -71,18 +71,13 @@ public sealed class ScenarioSettings
     /// <param name="limits">Whether to check <see cref="MaximumRuns"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
     public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
         if (!IncludeRandomRuns)
         {
             return issues;
         }
 
-        Checks.Between(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns);
+        Checks.Limited(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns, limits);
         Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
         if (Movement == MovementKind.Custom)
         {

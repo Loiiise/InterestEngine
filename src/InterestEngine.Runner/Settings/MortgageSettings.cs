@@ -142,16 +142,11 @@ public sealed class MortgageSettings : ITaxedSettings
     /// </remarks>
     public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
-        if (!limits)
-        {
-            throw new NotImplementedException();
-        }
-
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, nameof(Amount), Amount, 0m);
         Checks.Defined(issues, nameof(RepaymentType), RepaymentType);
-        Checks.Rate(issues, nameof(InterestRate), InterestRate);
-        Checks.Between(issues, nameof(TermYears), TermYears, 1, SettingsLimits.MaximumMortgageYears);
+        Checks.Rate(issues, nameof(InterestRate), InterestRate, limits);
+        Checks.Limited(issues, nameof(TermYears), TermYears, 1, SettingsLimits.MaximumMortgageYears, limits);
         if (FixedRateMonths is { } fixedRateMonths)
         {
             Checks.AtLeast(issues, nameof(FixedRateMonths), fixedRateMonths, 1);
@@ -164,7 +159,7 @@ public sealed class MortgageSettings : ITaxedSettings
 
         for (var index = 0; index < AdditionalParts.Count; index++)
         {
-            AdditionalParts[index].Check(issues, Checks.Item(nameof(AdditionalParts), index));
+            AdditionalParts[index].Check(issues, Checks.Item(nameof(AdditionalParts), index), limits);
         }
 
         if (AdditionalParts.Sum(part => part.Principal) > Amount)
@@ -174,28 +169,28 @@ public sealed class MortgageSettings : ITaxedSettings
 
         if (FollowUpRate is { } followUpRate)
         {
-            issues.AddRange(followUpRate.Check(nameof(FollowUpRate)));
+            issues.AddRange(followUpRate.Check(nameof(FollowUpRate), limits));
         }
 
-        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(Inflation.Check(nameof(Inflation), limits));
         Checks.AtLeast(issues, nameof(HomeValue), HomeValue, 0m);
         issues.AddRange(HomeValueGrowth.Check(nameof(HomeValueGrowth)));
         if (Taxed)
         {
             issues.AddRange(TaxRulesChecks.Check(TaxRules, nameof(TaxRules)));
-            issues.AddRange(Income.Check(nameof(Income)));
+            issues.AddRange(Income.Check(nameof(Income), limits));
             for (var index = 0; index < OtherIncomes.Count; index++)
             {
-                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index)));
+                issues.AddRange(OtherIncomes[index].Check(Checks.Item(nameof(OtherIncomes), index), limits));
             }
 
-            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear);
+            Checks.Year(issues, nameof(StatePensionYear), StatePensionYear, limits);
         }
 
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
-        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
         return issues;
     }
 }
@@ -233,12 +228,12 @@ public sealed class MortgagePartSetting
     };
 
     /// <summary>Checks the part, the way the mortgage checks its main part, under the part's path.</summary>
-    internal void Check(List<SettingsIssue> issues, string field)
+    internal void Check(List<SettingsIssue> issues, string field, bool limits = true)
     {
         Checks.Above(issues, $"{field}.{nameof(Principal)}", Principal, 0m);
         Checks.Defined(issues, $"{field}.{nameof(RepaymentType)}", RepaymentType);
-        Checks.Rate(issues, $"{field}.{nameof(InterestRate)}", InterestRate);
-        Checks.Between(issues, $"{field}.{nameof(TermYears)}", TermYears, 1, SettingsLimits.MaximumMortgageYears);
+        Checks.Rate(issues, $"{field}.{nameof(InterestRate)}", InterestRate, limits);
+        Checks.Limited(issues, $"{field}.{nameof(TermYears)}", TermYears, 1, SettingsLimits.MaximumMortgageYears, limits);
         if (FixedRateMonths is { } fixedRateMonths)
         {
             Checks.AtLeast(issues, $"{field}.{nameof(FixedRateMonths)}", fixedRateMonths, 1);
