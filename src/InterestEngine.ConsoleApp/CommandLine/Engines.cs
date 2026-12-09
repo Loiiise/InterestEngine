@@ -84,8 +84,23 @@ internal static class Engines
             new("<payout years>", "--payout-years", "how many years it pays out, like 20"),
         ]);
 
+    /// <summary>A household's plan, from a settings file or the website's example.</summary>
+    public static readonly EngineInfo Plan = new(
+        EngineKind.Plan,
+        "plan",
+        null,
+        "a household's plan, from a settings file",
+        "A household's plan, month by month: income and expenses, savings, investments, loans and pensions, homes with their " +
+        "mortgages, milestones and the rules that move money between them, with the taxes of you and a fiscal partner. A " +
+        "plan is too big for flags, so it reads a settings file made on the website's Export page or by --save-settings, or " +
+        "a share link. --example runs the website's example plan.",
+        "interestengine plan --example",
+        [
+            new("<settings file or link>", "--settings", "a website settings file with a plan, a share link, or - for standard input"),
+        ]);
+
     /// <summary>Every engine, in the order help lists them.</summary>
-    public static readonly IReadOnlyList<EngineInfo> All = [CompoundInterest, Loan, Mortgage, Pension];
+    public static readonly IReadOnlyList<EngineInfo> All = [CompoundInterest, Loan, Mortgage, Pension, Plan];
 
     /// <summary>The engine a word names, by its name or its other name, in any case.</summary>
     public static EngineInfo? Find(string word) =>

@@ -6,13 +6,19 @@ using InterestEngine.Runner;
 namespace InterestEngine.ConsoleApp;
 
 /// <summary>A country's tax rules as <c>--tax</c> picked them: the country and the year of its figures.</summary>
-internal sealed record TaxPick(Country Country, int Year)
+internal sealed record TaxPick(Country Country, int Year, bool Newest = false)
 {
     /// <summary>How the summary names it: Netherlands 2026.</summary>
     public string Name => $"{TaxCountries.NameOf(Country)} {Year.ToString(CultureInfo.InvariantCulture)}";
 
     /// <summary>The rules of this pick, a copy of the website's preset.</summary>
     public TaxSystemData Rules() => new TaxPresetCatalog(new OwnTaxPresets()).RulesOf(TaxChoice.Of(Country, Year));
+
+    /// <summary>
+    /// The choice a settings file keeps: the newest rules when no year was given, so they follow the next year's, or the
+    /// rules of the year.
+    /// </summary>
+    public TaxChoice Choice => Newest ? TaxChoice.Newest(Country) : TaxChoice.Of(Country, Year);
 }
 
 /// <summary>
@@ -58,7 +64,7 @@ internal static class TaxCountries
         var years = TaxSystemPresets.Years(country);
         if (colon < 0)
         {
-            return new TaxPick(country, years[^1]);
+            return new TaxPick(country, years[^1], Newest: true);
         }
 
         var year = ValueReader.Year("--tax", text[(colon + 1)..]);
@@ -75,7 +81,7 @@ internal static class TaxCountries
     /// <summary>The pick of the website's shared settings, as <c>--example</c> starts from.</summary>
     public static TaxPick? Of(TaxChoice choice) =>
         choice is { Kind: TaxChoiceKind.Country } && TaxSystemPresets.Years(choice.Country) is { Count: > 0 } years
-            ? new TaxPick(choice.Country, choice.Year is { } year ? years.LastOrDefault(known => known <= year, years[0]) : years[^1])
+            ? new TaxPick(choice.Country, choice.Year is { } year ? years.LastOrDefault(known => known <= year, years[0]) : years[^1], choice.Year is null)
             : null;
 
     private static Country? Find(string name)

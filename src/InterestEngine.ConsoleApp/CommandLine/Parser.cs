@@ -188,7 +188,8 @@ internal static class Parser
             values[free[index]] = new GivenValue(positional[index], "");
         }
 
-        var example = flags.Keys.Any(flag => flag.Name == "--example");
+        // The example and a settings file give every value, so the values are optional then.
+        var example = flags.Keys.Any(flag => flag.Name is "--example" or "--settings");
         var missing = engine.Values.Where(slot => !values.ContainsKey(slot)).ToList();
         if (missing.Count > 0 && !example)
         {

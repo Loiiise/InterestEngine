@@ -86,8 +86,16 @@ public class PlanCommandTests : IDisposable
     }
 
     [Fact]
-    public void Tax_none_takes_the_taxes_off() =>
-        _console.SettingsOf<PlanSettings>("plan", "--example", "--tax", "none").Taxed.ShouldBeFalse();
+    public void Tax_none_takes_the_taxes_off()
+    {
+        // The example's net salary and contribution need taxes, so --tax none runs it on rules that tax nothing.
+        var plan = _console.SettingsOf<PlanSettings>("plan", "--example", "--tax", "none");
+
+        plan.Taxed.ShouldBeTrue();
+        plan.TaxRules.IncomeTax.ShouldBeEmpty();
+        plan.TaxRules.Savings.ShouldBeEmpty();
+        plan.TaxRules.Investments.ShouldBeEmpty();
+    }
 
     [Fact]
     public void Every_engines_flags_change_the_plan_too()

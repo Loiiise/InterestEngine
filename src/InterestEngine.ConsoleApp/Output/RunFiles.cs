@@ -62,12 +62,24 @@ internal sealed class RunFiles
     public string Shown(FileKind kind) =>
         _options.Folder.Length == 0 ? Relative(kind, Number) : Path.Combine(_options.Folder, Relative(kind, Number));
 
-    /// <summary>Writes the tables, each in full under a temporary name, then gives them their names.</summary>
-    /// <returns>The files written, with their rows.</returns>
+    /// <summary>
+    /// Writes the tables and the text files, each in full under a temporary name, then gives them all their names, so a
+    /// run leaves every file or none.
+    /// </summary>
+    /// <param name="tables">The tables.</param>
+    /// <param name="style">How the tables write their fields.</param>
+    /// <param name="texts">The text files after the tables: the settings that ran and the summary.</param>
+    /// <param name="textOf">
+    /// A text file's text, given every file the run writes; the summary lists them. It's asked after the tables are written,
+    /// so their rows are known.
+    /// </param>
+    /// <returns>The files written, the tables with their rows.</returns>
     /// <exception cref="FilesException">A folder can't be made or a file can't be written; nothing is left behind.</exception>
-    public IReadOnlyList<WrittenFile> Write(IReadOnlyList<TableFile> tables, CsvStyle style)
+    public IReadOnlyList<WrittenFile> Write(
+        IReadOnlyList<TableFile> tables, CsvStyle style, IReadOnlyList<FileKind> texts, Func<IReadOnlyList<WrittenFile>, FileKind, string> textOf)
     {
         var temporary = new List<string>();
+        var targets = new List<string>();
         var written = new List<WrittenFile>();
         var madeRunFolder = false;
         var runFolder = Path.Combine(Folder, Prefix(Number) + _options.Name);
@@ -82,22 +94,21 @@ internal sealed class RunFiles
 
             foreach (var table in tables)
             {
-                var target = Path.Combine(Folder, Relative(table.Kind, Number));
-                var temp = Path.Combine(Path.GetDirectoryName(target)!, $".interestengine-{Guid.NewGuid():N}.tmp");
-                temporary.Add(temp);
-                int rows;
-                using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write))
-                using (var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
-                {
-                    rows = table.Write(writer, style);
-                }
-
+                var rows = 0;
+                WriteFile(table.Kind, writer => rows = table.Write(writer, style));
                 written.Add(new WrittenFile(Shown(table.Kind), Calculation.Description(table.Kind), rows));
             }
 
-            for (var index = 0; index < tables.Count; index++)
+            written.AddRange(texts.Select(kind => new WrittenFile(Shown(kind), Calculation.Description(kind), null)));
+            foreach (var kind in texts)
             {
-                File.Move(temporary[index], Path.Combine(Folder, Relative(tables[index].Kind, Number)), overwrite: _options.NoPrefix);
+                var text = textOf(written, kind);
+                WriteFile(kind, writer => writer.Write(text));
+            }
+
+            for (var index = 0; index < temporary.Count; index++)
+            {
+                File.Move(temporary[index], targets[index], overwrite: _options.NoPrefix);
                 temporary[index] = "";
             }
 
@@ -119,6 +130,18 @@ internal sealed class RunFiles
                 ? new FilesException($"The folder '{FolderShown}' can't be made: a file has that name. Choose another folder with -o.")
                 : new FilesException($"The files can't be written in '{FolderShown}': {exception.Message} Nothing was written.");
         }
+
+        // Writes a file in full under a temporary name next to where it goes, in UTF-8 without a byte order mark.
+        void WriteFile(FileKind kind, Action<TextWriter> write)
+        {
+            var target = Path.Combine(Folder, Relative(kind, Number));
+            var temp = Path.Combine(Path.GetDirectoryName(target)!, $".interestengine-{Guid.NewGuid():N}.tmp");
+            temporary.Add(temp);
+            targets.Add(target);
+            using var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write);
+            using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            write(writer);
+        }
     }
 
     /// <summary>The start of every file name of the run: the stamp, the number after the first, and the program's name.</summary>
@@ -128,7 +151,7 @@ internal sealed class RunFiles
     /// <summary>A file's path from the folder.</summary>
     private string Relative(FileKind kind, int number)
     {
-        var file = _options.Name + Calculation.Suffix(kind) + ".csv";
+        var file = _options.Name + Calculation.Suffix(kind) + Calculation.Extension(kind);
         return _options.NoPrefix ? file
             : _options.RunFolder ? Path.Combine(Prefix(number) + _options.Name, file)
             : Prefix(number) + file;

@@ -133,11 +133,13 @@ internal static class Flags
         "to take taxes off. The countries: at, be, bg, hr, cy, ee, fi, fr, de, gr (or el), ie, it, lv, lt, lu, mt, nl, pt, " +
         "sk, si, es, and eu for the European Union; by name netherlands, germany, european-union and so on.";
 
-    private static readonly EngineKind[] Every = [EngineKind.CompoundInterest, EngineKind.Loan, EngineKind.Mortgage, EngineKind.Pension];
+    private static readonly EngineKind[] Every =
+        [EngineKind.CompoundInterest, EngineKind.Loan, EngineKind.Mortgage, EngineKind.Pension, EngineKind.Plan];
     private static readonly EngineKind[] Savings = [EngineKind.CompoundInterest];
     private static readonly EngineKind[] Loan = [EngineKind.Loan];
     private static readonly EngineKind[] Mortgage = [EngineKind.Mortgage];
     private static readonly EngineKind[] Pension = [EngineKind.Pension];
+    private static readonly EngineKind[] Plan = [EngineKind.Plan];
 
     /// <summary>Every flag, in the order help lists them.</summary>
     public static readonly IReadOnlyList<Flag> All =
@@ -206,6 +208,16 @@ internal static class Flags
                     About = "How many years the pot grows. It's compound-interest's third value, <years>. There's no upper limit: a long calculation says beforehand how long it will take.",
                     Value = "whole years: 30 or 30y, or months that make whole years, like 24m",
                     Examples = ["interestengine savings 10000 5% 30", "interestengine savings 10000 5% --years 40"],
+                },
+                new()
+                {
+                    Engines = Plan,
+                    Placeholder = "<duration>",
+                    Default = "the file's",
+                    Summary = "how many years",
+                    About = "How many years the plan runs, from January of its start year, in place of the years the settings file or the example gives.",
+                    Value = "whole years: 30 or 30y, or months that make whole years, like 24m",
+                    Examples = ["interestengine plan my-plan.json --years 30"],
                 },
             ],
         },
@@ -359,6 +371,24 @@ internal static class Flags
                 },
             ],
         },
+        new()
+        {
+            Name = "--starting-cash",
+            Group = FlagGroup.Own,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Plan,
+                    Placeholder = "<amount>",
+                    Default = "the file's",
+                    Summary = "the cash at the start",
+                    About = "The cash the plan starts with, on the current account (betaalrekening) next to the accounts, in place of what the settings file or the example says. The plan's rules move it to the accounts from there.",
+                    Value = AmountValue,
+                    Examples = ["interestengine plan my-plan.json --starting-cash 5000"],
+                },
+            ],
+        },
 
         // The engines' own flags.
         new()
@@ -498,6 +528,17 @@ internal static class Flags
                     WorksWith = "--state-pension, --state-pension-year, --pension-accrual, --other-income, --alternative-asset-class",
                     Writes = "the tax columns, advantage, and the alternative's columns, alternative_opening_balance to alternative_deferred_tax",
                     Examples = ["interestengine pension 5000 5% 25 20 --tax nl --salary 60000"],
+                },
+                new()
+                {
+                    Engines = Plan,
+                    Placeholder = "<country>[:<year>]",
+                    Default = "the file's",
+                    Summary = "the household's taxes, or none to take them off",
+                    About = "Taxes the plan with the country's rules from the website's presets, in place of the rules of the settings file or the example: the income tax of you and a fiscal partner, with the own home (eigen woning) and the pensions, and box 3 on what the household owns, settled once a year. --tax none takes the taxes off. A net salary worked out from the gross income, or a contribution without an amount, which pays the most that can be deducted, needs taxes: such a plan runs on rules that tax nothing, so the net salary is the whole gross income and the contribution still pays the room to deduct (jaarruimte) of the plan's rules, without the tax benefit.",
+                    Value = TaxValue,
+                    Writes = "the taxes column and <name>-taxes.csv",
+                    Examples = ["interestengine plan my-plan.json --tax nl:2025", "interestengine plan --example --tax none"],
                 },
             ],
         },
@@ -1026,6 +1067,26 @@ internal static class Flags
                 },
             ],
         },
+        new()
+        {
+            Name = "--settings",
+            Short = "-s",
+            Group = FlagGroup.EveryEngine,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<file, link or ->",
+                    Default = "none",
+                    Summary = "start from a website settings file",
+                    About = "Starts from the engine's page in a settings file of the website, the one its Export page writes, or in a share link, with the shared settings that come with it. - reads the file from standard input. Values and flags then change it, so the values are optional. The plan takes its file as its value too.",
+                    Value = "a file, like my-settings.json, a share link with #settings= in it, or -",
+                    WorksWith = "--save-settings, which writes such a file",
+                    Examples = ["interestengine mortgage --settings my-settings.json --income 70000", "interestengine plan my-plan.json"],
+                },
+            ],
+        },
 
         // The files and the screen.
         new()
@@ -1108,8 +1169,42 @@ internal static class Flags
                 {
                     Engines = Every,
                     Summary = "no CSV files: only the summary",
-                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly and --exact) don't count then.",
+                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly and --exact) don't count then; --save-settings and --save-summary still write their files.",
                     Examples = ["interestengine mortgage --example --no-tables"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--save-settings",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.Switch,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Summary = "also a website settings file of what ran",
+                    About = "Also writes the settings the command ran as a settings file of the website: the shared settings (the start year, inflation, the random futures and the tax choice) and the engine's page. The website's Export page imports it, and --settings reads it again, so it holds the command to keep, edit or run later.",
+                    Writes = "<name>-settings.json",
+                    Examples = ["interestengine mortgage --example --income 70000 --save-settings", "interestengine plan --example --no-tables --save-settings"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--save-summary",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.Switch,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Summary = "also the summary as a text file",
+                    About = "Also writes the summary to a text file, after the command and the time it started, so you can check up on a run later. It's written with --quiet too, and with --no-tables it's the only file. Together with --save-settings it's everything needed to run it again.",
+                    Writes = "<name>-summary.txt",
+                    Examples = ["interestengine mortgage --example --save-summary", "interestengine loan 15000 7.9% 5 --no-tables --save-summary"],
                 },
             ],
         },

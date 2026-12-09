@@ -10,8 +10,9 @@ public sealed partial class PlanSettings
     /// <para>
     /// Beyond every value, it checks the ids and names (required and unique), that every id refers to an item of the
     /// right kind, that a milestone only waits for an earlier one, the homes and purchases, the rules, and what needs the
-    /// taxes or a fiscal partner. A taxed plan checks its tax rules (<see cref="TaxRulesChecks.Check"/>), and that they can
-    /// tax the household's holdings together (<see cref="TaxRulesChecks.CheckJoint"/>).
+    /// taxes or a fiscal partner. A taxed plan checks its tax rules (<see cref="TaxRulesChecks.Check"/>), that they can tax
+    /// the household's holdings together (<see cref="TaxRulesChecks.CheckJoint"/>), and that they have a limit on pension
+    /// deductions when a contribution without an amount pays the most that can be deducted.
     /// </para>
     /// <para>
     /// Ids are unique among the accounts and milestones, names among the accounts and mortgages, among the homes, and among
@@ -490,6 +491,11 @@ public sealed partial class PlanSettings
             {
                 // Maxing out pays the room to deduct, which the taxes work out.
                 Add(amount, IssueKind.RequiresTaxes);
+            }
+            else if (_plan.TaxRules?.PensionDeductionLimit is null)
+            {
+                // Without a limit every contribution is deducted in full, so there's no most to pay.
+                Add(amount, IssueKind.RequiresDeductionLimit);
             }
 
             _issues.AddRange(contribution.AmountGrowth.Check($"{field}.{nameof(ContributeSetting.AmountGrowth)}"));

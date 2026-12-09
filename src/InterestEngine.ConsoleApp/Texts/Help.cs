@@ -27,8 +27,15 @@ internal static class Help
         "  <name>-parts.csv         with --part, the mortgage's loan parts, a row per part per month\n" +
         "                           (part 1 is the main part), and with a range -parts-minimum.csv\n" +
         "                           and -parts-maximum.csv\n" +
+        "  <name>-accounts.csv      the plan's accounts, a row per account per month, and with a range\n" +
+        "                           -accounts-minimum.csv and -accounts-maximum.csv\n" +
+        "  <name>-taxes.csv         a taxed plan's taxes, a row per year, with the same twins\n" +
+        "  <name>-milestones.csv    the plan's milestones, a row each: the month it's reached in each\n" +
+        "                           scenario, and with --runs how often and when in the futures\n" +
         "  <name>-percentiles.csv   with --runs, P10 to P90 of the main figures over the random\n" +
         "                           futures, at every year end (every period of a short calculation)\n" +
+        "  <name>-settings.json     with --save-settings, the settings that ran, as a website settings file\n" +
+        "  <name>-summary.txt       with --save-summary, the summary, with the command and when it ran\n" +
         "\n" +
         "-o - writes the expected table to standard output instead, and the summary to standard error.\n" +
         "\n" +
@@ -50,6 +57,9 @@ internal static class Help
         "    pension            contribution, payout, total_contributions and total_payouts; taxed, the\n" +
         "                       taxes (deducted_contribution to total_net_payouts), advantage, and the\n" +
         "                       money invested instead, with alternative_ before its labels\n" +
+        "    plan               income, expenses, taxes, home_value and the cash (cash_opening_balance\n" +
+        "                       to cash_closing_balance); the balance is net worth, and the milestones\n" +
+        "                       reached that month come last, split by |\n" +
         "  interest_rate   the interest rate of the period\n" +
         "  inflation_rate, real_interest_rate, price_index\n" +
         "                  with --inflation: the period's inflation, the rate on top of it, and how much\n" +
@@ -61,6 +71,37 @@ internal static class Help
         "monthly table per year. --negative-debt writes a loan's or mortgage's debt below zero, as the plan does.";
 
     /// <summary>The program's version: its release and the start of its commit, like 1.0.0+3f2a9c1.</summary>
+    /// <summary>What <c>help settings</c> and <c>help --settings</c> add to the flag's help: settings files and tax rules.</summary>
+    private const string SettingsFiles =
+        "Settings files\n" +
+        "\n" +
+        "A settings file is the one the website's Export page writes: the shared settings of its Settings page (the start " +
+        "year, inflation, the random futures and the tax rules) and a page for each calculator and the plan. --settings " +
+        "imports it over the website's examples, the way the Export page imports it, so a file made on the website runs " +
+        "here unchanged, and a file written by hand only needs what differs from the example. Its name doesn't matter: its " +
+        "contents do.\n" +
+        "\n" +
+        "  --settings my-settings.json   a file, read from the folder the command runs in\n" +
+        "  --settings '<link>'           a share link: the settings are in the link itself, after #settings=,\n" +
+        "                                so nothing is fetched; quote it, as a shell reads # and & its own way\n" +
+        "  --settings -                  the file from standard input: cat my-plan.json | interestengine plan -\n" +
+        "\n" +
+        "The command's page must be in the file: a file without it is refused, never run with the example in its place. " +
+        "A file without the shared settings takes the website's. Values and flags change what the file says. A file " +
+        "that can't be used stops the command with exit code 3: one that isn't a settings file, was made by a newer " +
+        "version of the website, is too large, or has a page that can't be read. A settings issue in a file names its " +
+        "place in it, like pages.plan.accounts[1].interestRate.maximum.\n" +
+        "\n" +
+        "--save-settings writes what a command ran as such a file, with the shared settings and the one page: the Export " +
+        "page imports it, and --settings reads it again. --example starts from the website's example instead, with the " +
+        "website's shared settings.\n" +
+        "\n" +
+        "Tax rules\n" +
+        "\n" +
+        "--tax picks a country's rules from the website's presets, by its two-letter code or its name, and its newest " +
+        "year unless one follows: nl, netherlands, nl:2025, de, european-union or eu. --tax none takes the taxes off a " +
+        "file or the example. Rules of your own, made on the website's Settings page, come with a settings file.";
+
     public static string Version
     {
         get
@@ -119,7 +160,7 @@ internal static class Help
         text.Append("InterestEngine ").Append(Release).Append(": personal finances over time, the Dutch way, written to CSV files.\n\n");
         text.Append("Usage:  interestengine <engine> <values> [flags]\n");
         text.Append("        interestengine help [<engine>] [<flag>]\n");
-        text.Append("        interestengine help output\n\n");
+        text.Append("        interestengine help output | settings\n\n");
         text.Append("Engines:\n");
         foreach (var engine in Engines.All)
         {
@@ -131,11 +172,13 @@ internal static class Help
         text.Append("\nExamples:\n");
         text.Append("  interestengine savings 10000 5% 30 --contribution 200\n");
         text.Append("  interestengine mortgage 350000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000\n");
-        text.Append("  interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000\n\n");
+        text.Append("  interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000\n");
+        text.Append("  interestengine plan my-plan.json -o results\n\n");
         text.Append("Each run writes CSV files in the current folder, named with the time it started, such as\n");
         text.Append("2026-12-07-1432-interestengine-loan.csv, and a summary on the screen.\n");
         text.Append("'interestengine help <engine>' lists its flags, 'interestengine help <flag>' explains one,\n");
-        text.Append("'interestengine help output' explains the files and columns.\n");
+        text.Append("'interestengine help output' explains the files and columns, and 'interestengine help settings'\n");
+        text.Append("the website's settings files.\n");
         text.Append('\n');
         Paragraph(text, Words.Disclaimer);
         return text.ToString();
@@ -234,6 +277,14 @@ internal static class Help
         {
             text.Append('\n');
             Paragraph(text, Files);
+        }
+
+        if (flag.Name == "--settings")
+        {
+            text.Append('\n');
+            Paragraph(text, SettingsFiles);
+            text.Append('\n');
+            Paragraph(text, Words.Disclaimer);
         }
 
         return text.ToString();

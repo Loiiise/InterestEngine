@@ -4,6 +4,7 @@ using InterestEngine.Core;
 using InterestEngine.Loan;
 using InterestEngine.Mortgage;
 using InterestEngine.Pension;
+using InterestEngine.Plan;
 using InterestEngine.Runner;
 
 namespace InterestEngine.ConsoleApp;
@@ -30,6 +31,11 @@ internal sealed record CsvStyle(char Separator, char DecimalMark, bool Exact, bo
 
 /// <summary>A row of a table: the period it belongs to, the loan part for the parts file, and the result.</summary>
 internal readonly record struct TableRow<TResult>(int Period, int? Part, TResult Result);
+
+/// <summary>A column of text, written after every other column: the plan's milestones.</summary>
+/// <param name="Label">The label on the first line.</param>
+/// <param name="Value">The text of a row.</param>
+internal sealed record TextColumn<TResult>(string Label, Func<TResult, string> Value);
 
 /// <summary>
 /// The columns of an engine's tables and how they're written. Every table starts with period, year, month (for monthly
@@ -152,6 +158,42 @@ internal static class Tables
     }
 
     /// <summary>The figures of compound interest's percentiles.</summary>
+    /// <summary>
+    /// The plan's columns: the money every result has (its balance is net worth), income and expenses, the taxes when it's
+    /// taxed, the home value with a home, owned or bought, and the cash.
+    /// </summary>
+    /// <param name="settings">The plan.</param>
+    /// <param name="taxed">Whether the run shows taxes; not on rules that tax nothing.</param>
+    public static List<MoneyColumn<PlanPeriodResult>> Plan(PlanSettings settings, bool taxed)
+    {
+        var columns = Common<PlanPeriodResult>();
+        columns.Add(new("income", result => result.Income));
+        columns.Add(new("expenses", result => result.Expenses));
+        if (taxed)
+        {
+            columns.Add(new("taxes", result => result.Taxes));
+        }
+
+        // A home is owned from the start, or bought by a milestone.
+        if (settings.Homes.Count > 0 || settings.Milestones.OfType<PurchaseSetting>().Any())
+        {
+            columns.Add(new("home_value", result => result.HomeValue));
+        }
+
+        columns.Add(new("cash_opening_balance", result => result.Cash.OpeningBalance));
+        columns.Add(new("cash_adjustment", result => result.Cash.Adjustment));
+        columns.Add(new("cash_interest", result => result.Cash.Interest));
+        columns.Add(new("cash_closing_balance", result => result.Cash.ClosingBalance));
+        return columns;
+    }
+
+    /// <summary>The milestones a month of the plan reaches, by their names, split by |.</summary>
+    public static TextColumn<PlanPeriodResult> Milestones() =>
+        new("milestones", result => string.Join('|', result.Milestones.Select(milestone => milestone.Name)));
+
+    /// <summary>The figures of the plan's percentiles file: net worth.</summary>
+    public static List<PercentileColumn<PlanPeriodResult>> PlanPercentiles() => [new("closing_balance", PlanReport.NetWorth)];
+
     public static List<PercentileColumn<CompoundInterestPeriodResult>> SavingsPercentiles() =>
     [
         new("closing_balance", CompoundInterestReport.Balance),
@@ -215,7 +257,8 @@ internal static class Tables
         bool parts,
         bool inflation,
         int startYear,
-        CsvStyle style)
+        CsvStyle style,
+        TextColumn<TResult>? text = null)
         where TResult : PeriodResult
     {
         var labels = new List<string> { "period", "year" };
@@ -236,6 +279,11 @@ internal static class Tables
         {
             labels.AddRange(["inflation_rate", "real_interest_rate", "price_index"]);
             labels.AddRange(money.Select(column => column.Label + "_real"));
+        }
+
+        if (text is not null)
+        {
+            labels.Add(text.Label);
         }
 
         Line(writer, labels, style);
@@ -272,6 +320,11 @@ internal static class Tables
                 {
                     fields.Add(style.Amount(Signed(column.Value(row.Result).Real, column.Debt, style)));
                 }
+            }
+
+            if (text is not null)
+            {
+                fields.Add(text.Value(row.Result));
             }
 
             Line(writer, fields, style);
@@ -346,6 +399,208 @@ internal static class Tables
     }
 
     /// <summary>The rows of a path: monthly or yearly as calculated, or added up per year with <c>--yearly</c>.</summary>
+    /// <summary>
+    /// Writes the plan's accounts: a row per account per period, in the plan's order, with its name and kind, and with
+    /// inflation the same amounts in today's money.
+    /// </summary>
+    /// <returns>The number of rows written, without the labels.</returns>
+    public static int WriteAccounts(
+        TextWriter writer, IReadOnlyList<PlanPeriodResult> path, Func<PlanAccount, string> kindOf, bool monthly, bool inflation, int startYear, CsvStyle style)
+    {
+        string[] money = ["opening_balance", "deposits", "withdrawals", "interest", "closing_balance"];
+        var labels = new List<string> { "period", "year" };
+        if (monthly)
+        {
+            labels.Add("month");
+        }
+
+        labels.AddRange(["account", "kind", "currency", .. money]);
+        if (inflation)
+        {
+            labels.AddRange(money.Select(label => label + "_real"));
+        }
+
+        Line(writer, labels, style);
+        var count = 0;
+        var fields = new List<string>(labels.Count);
+        for (var index = 0; index < path.Count; index++)
+        {
+            var result = path[index];
+            foreach (var account in result.Accounts)
+            {
+                fields.Clear();
+                AddPeriod(fields, index + 1, monthly, startYear);
+                fields.Add(account.Account.Name);
+                fields.Add(kindOf(account.Account));
+                fields.Add(result.Currency.ToString());
+                Amount[] amounts = [account.OpeningBalance, account.Deposits, account.Withdrawals, account.Interest, account.ClosingBalance];
+                fields.AddRange(amounts.Select(amount => style.Amount(amount.Nominal)));
+                if (inflation)
+                {
+                    fields.AddRange(amounts.Select(amount => style.Amount(amount.Real)));
+                }
+
+                Line(writer, fields, style);
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Writes the plan's taxes: a row per year, with the income tax, box 3 and with a fiscal partner the partner's income
+    /// tax, and with inflation the same in today's money.
+    /// </summary>
+    /// <param name="writer">Where the table goes.</param>
+    /// <param name="years">The plan's path, added up per year.</param>
+    /// <param name="partner">Whether the plan has a fiscal partner, whose income tax has columns of its own.</param>
+    /// <param name="inflation">Whether to add the amounts in today's money.</param>
+    /// <param name="startYear">The calendar year of the first row.</param>
+    /// <param name="style">How the fields are written.</param>
+    /// <returns>The number of rows written, without the labels.</returns>
+    public static int WriteTaxes(
+        TextWriter writer, IReadOnlyList<PlanPeriodResult> years, bool partner, bool inflation, int startYear, CsvStyle style)
+    {
+        var columns = new List<(string Label, Func<PlanPeriodResult, Amount> Value)>();
+        columns.AddRange(IncomeTax.Select(column => (column.Label, Of(result => result.IncomeTax, column.Value))));
+        columns.AddRange(CapitalTax.Select(column =>
+            (column.Label, (Func<PlanPeriodResult, Amount>)(result => result.CapitalTax is { } tax ? column.Value(tax) : default))));
+        if (partner)
+        {
+            columns.AddRange(IncomeTax.Select(column => ("partner_" + column.Label, Of(result => result.PartnerIncomeTax, column.Value))));
+        }
+
+        var labels = new List<string> { "period", "year", "currency" };
+        labels.AddRange(columns.Select(column => column.Label));
+        if (inflation)
+        {
+            labels.AddRange(columns.Select(column => column.Label + "_real"));
+        }
+
+        Line(writer, labels, style);
+        var fields = new List<string>(labels.Count);
+        for (var index = 0; index < years.Count; index++)
+        {
+            var year = years[index];
+            fields.Clear();
+            AddPeriod(fields, index + 1, monthly: false, startYear);
+            fields.Add(year.Currency.ToString());
+            fields.AddRange(columns.Select(column => style.Amount(column.Value(year).Nominal)));
+            if (inflation)
+            {
+                fields.AddRange(columns.Select(column => style.Amount(column.Value(year).Real)));
+            }
+
+            Line(writer, fields, style);
+        }
+
+        return years.Count;
+
+        static Func<PlanPeriodResult, Amount> Of(Func<PlanPeriodResult, PlanIncomeTax?> taxOf, Func<PlanIncomeTax, Amount> value) =>
+            result => taxOf(result) is { } tax ? value(tax) : default;
+    }
+
+    /// <summary>
+    /// Writes the plan's milestones: a row each, with the month the expected path reaches it, the months of the minimum
+    /// and maximum scenarios, and with random futures the share of them that reach it and when. A month a path doesn't
+    /// reach it in is left empty.
+    /// </summary>
+    /// <returns>The number of rows written, without the labels.</returns>
+    public static int WriteMilestones(TextWriter writer, PlanReport report, int startYear, CsvStyle style)
+    {
+        var scenarios = report.Scenarios;
+        var ranges = scenarios is { Minimum: not null, Maximum: not null };
+        var futures = scenarios.HasRandomRuns;
+        var labels = new List<string> { "milestone", "name", "period", "year", "month" };
+        if (ranges)
+        {
+            labels.AddRange(["minimum_period", "maximum_period"]);
+        }
+
+        if (futures)
+        {
+            labels.AddRange(["share", "period_p10", "period_p25", "period_median", "period_p75", "period_p90"]);
+        }
+
+        Line(writer, labels, style);
+        var fields = new List<string>(labels.Count);
+        foreach (var outcome in report.Milestones)
+        {
+            fields.Clear();
+            fields.Add(outcome.Id);
+            fields.Add(outcome.Name);
+            if (report.MonthReached(scenarios.Average, outcome.Id) is { } month)
+            {
+                AddPeriod(fields, month, monthly: true, startYear);
+            }
+            else
+            {
+                fields.AddRange(["", "", ""]);
+            }
+
+            if (ranges)
+            {
+                fields.Add(Optional(report.MonthReached(scenarios.Minimum!, outcome.Id)));
+                fields.Add(Optional(report.MonthReached(scenarios.Maximum!, outcome.Id)));
+            }
+
+            if (futures)
+            {
+                fields.Add(style.Rate(outcome.Share));
+                var months = outcome.Month;
+                foreach (var percentile in new Func<Percentiles, decimal>[] { bands => bands.P10, bands => bands.P25, bands => bands.Median, bands => bands.P75, bands => bands.P90 })
+                {
+                    fields.Add(months is { } bands ? Whole((long)Math.Round(percentile(bands), MidpointRounding.AwayFromZero)) : "");
+                }
+            }
+
+            Line(writer, fields, style);
+        }
+
+        return report.Milestones.Count;
+
+        static string Optional(int? month) => month is { } reached ? Whole(reached) : "";
+    }
+
+    /// <summary>The income tax's columns, in their order.</summary>
+    private static readonly (string Label, Func<PlanIncomeTax, Amount> Value)[] IncomeTax =
+    [
+        ("own_income", tax => tax.OwnIncome),
+        ("deducted_contributions", tax => tax.DeductedContributions),
+        ("taxable_payouts", tax => tax.TaxablePayouts),
+        ("imputed_rent", tax => tax.ImputedRent),
+        ("deductible_interest", tax => tax.DeductibleInterest),
+        ("excess_imputed_rent_deduction", tax => tax.ExcessImputedRentDeduction),
+        ("taxable_income", tax => tax.TaxableIncome),
+        ("income_tax", tax => tax.Tax),
+        ("income_tax_on_own_income", tax => tax.TaxOnOwnIncome),
+        ("settlement", tax => tax.Settlement),
+    ];
+
+    /// <summary>Box 3's columns, in their order.</summary>
+    private static readonly (string Label, Func<PlanCapitalTax, Amount> Value)[] CapitalTax =
+    [
+        ("capital", tax => tax.Capital),
+        ("debts", tax => tax.Debts),
+        ("debt_interest", tax => tax.DebtInterest),
+        ("capital_return", tax => tax.Return),
+        ("taxable_capital", tax => tax.TaxableAmount),
+        ("capital_tax", tax => tax.Tax),
+        ("losses_carried_forward", tax => tax.LossesCarriedForward),
+    ];
+
+    /// <summary>A row's period, its calendar year, and for a monthly row its calendar month.</summary>
+    private static void AddPeriod(List<string> fields, int period, bool monthly, int startYear)
+    {
+        fields.Add(Whole(period));
+        fields.Add(Whole(monthly ? startYear + ((period - 1) / 12) : startYear + period - 1));
+        if (monthly)
+        {
+            fields.Add(Whole(((period - 1) % 12) + 1));
+        }
+    }
+
     public static IEnumerable<TableRow<TResult>> Rows<TResult>(IReadOnlyList<TResult> path)
         where TResult : PeriodResult =>
         path.Select((result, index) => new TableRow<TResult>(index + 1, null, result));

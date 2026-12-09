@@ -40,13 +40,29 @@ internal sealed record FuturesValue(Percentiles Percentiles) : SummaryValue
 }
 
 /// <summary>A line of the summary's table: a label and its value, or a line of text when there's no value.</summary>
-internal sealed record SummaryRow(string Label, SummaryValue? Value, bool Indented = false);
+/// <summary>
+/// A value in words, such as the month a milestone is reached, with its ranges in words: written as it is, from the left of
+/// its column.
+/// </summary>
+/// <param name="Text">The value.</param>
+/// <param name="First">The range of the scenarios, or the likely range of the futures, when it has one.</param>
+/// <param name="Second">The wide range of the futures, when it has one.</param>
+internal sealed record TextValue(string Text, (string Low, string High)? First = null, (string Low, string High)? Second = null) : SummaryValue
+{
+    /// <summary>Not a number: a text value is never added up or turned over.</summary>
+    public override decimal Main => 0m;
+
+    public override SummaryValue Negated() => this;
+}
+
+/// <summary>A line of the summary's table: a label and its value, or a line of text alone, and a note after the value.</summary>
+internal sealed record SummaryRow(string Label, SummaryValue? Value, bool Indented = false, string? Note = null);
 
 /// <summary>What the summary says of a run: the settings in words and the headline values.</summary>
 internal sealed record SummaryContent(IReadOnlyList<string> Settings, IReadOnlyList<SummaryRow> Rows);
 
 /// <summary>A file a run wrote: its path as shown, what it holds, and its rows.</summary>
-internal sealed record WrittenFile(string Path, string Description, int Rows);
+internal sealed record WrittenFile(string Path, string Description, int? Rows);
 
 /// <summary>
 /// The summary after a run: the settings in words, the report's headline values in the website's words, with the range
@@ -61,6 +77,16 @@ internal static class Summary
     /// <param name="scenarios">Whether there are scenarios, so the values have a range.</param>
     /// <param name="files">What was written: the files, or a sentence when there are none.</param>
     public static void Write(TextWriter writer, SummaryContent content, string? futures, bool scenarios, IReadOnlyList<string> files)
+    {
+        writer.Write(Text(content, futures, scenarios, files));
+        writer.Flush();
+    }
+
+    /// <summary>
+    /// The summary as one text: the settings in words, the futures, the headline values, the files written and the
+    /// disclaimer, every line ending in '\n'. It's what the screen shows and what <c>--save-summary</c> keeps.
+    /// </summary>
+    public static string Text(SummaryContent content, string? futures, bool scenarios, IReadOnlyList<string> files)
     {
         var text = new StringBuilder();
         foreach (var line in content.Settings)
@@ -91,8 +117,7 @@ internal static class Summary
             text.Append(line).Append('\n');
         }
 
-        writer.Write(text.ToString());
-        writer.Flush();
+        return text.ToString();
     }
 
     /// <summary>The lines that say what was written: one file with its rows, or each file, with what it holds when they differ.</summary>
@@ -100,20 +125,21 @@ internal static class Summary
     {
         if (files.Count == 1)
         {
-            return [$"Wrote {files[0].Path} ({Rows(files[0].Rows)})."];
+            return [files[0].Rows is { } rows ? $"Wrote {files[0].Path} ({Rows(rows)})." : $"Wrote {files[0].Path}."];
         }
 
         var lines = new List<string>();
-        if (files.Select(file => file.Rows).Distinct().Count() == 1)
+        if (files.All(file => file.Rows is not null) && files.Select(file => file.Rows).Distinct().Count() == 1)
         {
-            lines.Add($"Wrote {files.Count} files, {Rows(files[0].Rows)} each:");
+            lines.Add($"Wrote {files.Count} files, {Rows(files[0].Rows!.Value)} each:");
             lines.AddRange(files.Select(file => $"  {file.Path}"));
             return lines;
         }
 
         var width = files.Max(file => file.Path.Length);
         lines.Add($"Wrote {files.Count} files:");
-        lines.AddRange(files.Select(file => $"  {file.Path.PadRight(width)}   {file.Description}, {Rows(file.Rows)}"));
+        lines.AddRange(files.Select(file =>
+            $"  {file.Path.PadRight(width)}   {file.Description}{(file.Rows is { } rows ? $", {Rows(rows)}" : "")}"));
         return lines;
     }
 
@@ -162,23 +188,29 @@ internal static class Summary
 
     private static decimal Pick(Amount amount, bool real) => real ? amount.Real : amount.Nominal;
 
-    /// <summary>The table of headline values: a label column, then the values right-aligned, then their ranges.</summary>
+    /// <summary>
+    /// The table of headline values: a label column, then the values, amounts from the right and words from the left, then
+    /// their ranges, and a note after them.
+    /// </summary>
     private static List<string> Table(IReadOnlyList<SummaryRow> rows, bool futures, bool scenarios)
     {
-        var valued = rows.Where(row => row.Value is not null).ToList();
-        var labelWidth = valued.Count == 0 ? 0 : valued.Max(row => row.Label.Length + (row.Indented ? 2 : 0));
+        var table = rows.Select(row => (Row: row, Cells: row.Value is null ? null : CellsOf(row.Value))).ToList();
+        var valued = table.Where(line => line.Cells is not null).Select(line => (line.Row, Cells: line.Cells!)).ToList();
+        var labelWidth = valued.Count == 0 ? 0 : valued.Max(line => line.Row.Label.Length + (line.Row.Indented ? 2 : 0));
         var main = futures ? "most likely" : scenarios ? "expected" : "";
 
         // The values' column is as wide as its widest value; a longer header may stick out to the left by up to two
         // characters, into the gap after the labels, rather than push the values away from them.
-        var mainWidth = Math.Max(main.Length - 2, valued.Count == 0 ? 0 : valued.Max(row => Words.Money(row.Value!.Main).Length));
-
-        var first = valued.Select(row => First(row.Value!)).Where(range => range is not null).Select(range => range!.Value).ToList();
-        var second = valued.Select(row => Second(row.Value!)).Where(range => range is not null).Select(range => range!.Value).ToList();
-        var firstLow = first.Count == 0 ? 0 : first.Max(range => Words.Money(range.Low).Length);
-        var firstHigh = first.Count == 0 ? 0 : first.Max(range => Words.Money(range.High).Length);
-        var secondLow = second.Count == 0 ? 0 : second.Max(range => Words.Money(range.Low).Length);
-
+        var mainWidth = Math.Max(main.Length - 2, valued.Count == 0 ? 0 : valued.Max(line => line.Cells.Main.Length));
+        var first = valued.Where(line => line.Cells.First is not null).Select(line => line.Cells.First!.Value).ToList();
+        var second = valued.Where(line => line.Cells.Second is not null).Select(line => line.Cells.Second!.Value).ToList();
+        var firstLow = first.Count == 0 ? 0 : first.Max(range => range.Low.Length);
+        var firstHigh = first.Count == 0 ? 0 : first.Max(range => range.High.Length);
+        var secondLow = second.Count == 0 ? 0 : second.Max(range => range.Low.Length);
+        var secondHigh = second.Count == 0 ? 0 : second.Max(range => range.High.Length);
+        var noteColumn = 2 + labelWidth + 3 + mainWidth
+            + (first.Count > 0 ? 3 + firstLow + 4 + firstHigh : 0)
+            + (second.Count > 0 ? 3 + secondLow + 4 + secondHigh : 0);
         var lines = new List<string>();
         if (main.Length > 0 && first.Count > 0)
         {
@@ -199,9 +231,9 @@ internal static class Summary
             lines.Add(header.ToString().TrimEnd());
         }
 
-        foreach (var row in rows)
+        foreach (var (row, cells) in table)
         {
-            if (row.Value is null)
+            if (cells is null)
             {
                 lines.Add($"  {row.Label}");
                 continue;
@@ -209,28 +241,47 @@ internal static class Summary
 
             var indent = row.Indented ? "  " : "";
             var line = new StringBuilder("  ").Append(indent).Append(row.Label.PadRight(labelWidth - indent.Length))
-                .Append("   ").Append(Words.Money(row.Value.Main).PadLeft(mainWidth));
-            var likely = First(row.Value);
-            var wide = Second(row.Value);
-            if (likely is { } range)
+                .Append("   ").Append(cells.Text ? cells.Main.PadRight(mainWidth) : cells.Main.PadLeft(mainWidth));
+            if (cells.First is { } likely)
             {
-                line.Append("   ").Append(Words.Money(range.Low).PadLeft(firstLow)).Append(" to ").Append(Words.Money(range.High).PadRight(firstHigh));
+                line.Append("   ").Append(Range(likely, cells.Text, firstLow, firstHigh));
             }
-            else if (wide is not null)
+            else if (cells.Second is not null)
             {
                 line.Append(' ', 3 + firstLow + 4 + firstHigh);
             }
 
-            if (wide is { } outer)
+            if (cells.Second is { } wide)
             {
-                line.Append("   ").Append(Words.Money(outer.Low).PadLeft(secondLow)).Append(" to ").Append(Words.Money(outer.High));
+                line.Append("   ").Append(Range(wide, cells.Text, secondLow, secondHigh));
             }
 
-            lines.Add(line.ToString().TrimEnd());
+            var text = line.ToString().TrimEnd();
+            lines.Add(row.Note is { } note ? $"{text.PadRight(noteColumn)}   {note}" : text);
         }
 
         return lines;
     }
+
+    /// <summary>A range in its column: amounts with the lows from the right, words from the left.</summary>
+    private static string Range((string Low, string High) range, bool text, int lowWidth, int highWidth) => text
+        ? $"{range.Low} to {range.High}".PadRight(lowWidth + 4 + highWidth)
+        : $"{range.Low.PadLeft(lowWidth)} to {range.High.PadRight(highWidth)}";
+
+    /// <summary>A value as the table writes it: its main value and ranges as text, and whether they're words.</summary>
+    private static Cells CellsOf(SummaryValue value) => value is TextValue words
+        ? new Cells(words.Text, true, Differ(words.First), Differ(words.Second))
+        : new Cells(Words.Money(value.Main), false, Money(First(value)), Money(Second(value)));
+
+    private static (string Low, string High)? Money((decimal Low, decimal High)? range) =>
+        range is { } amounts ? (Words.Money(amounts.Low), Words.Money(amounts.High)) : null;
+
+    /// <summary>A range in words, when its ends differ.</summary>
+    private static (string Low, string High)? Differ((string Low, string High)? range) =>
+        range is { } words && words.Low != words.High ? words : null;
+
+    /// <summary>A value of the table as text.</summary>
+    private sealed record Cells(string Main, bool Text, (string Low, string High)? First, (string Low, string High)? Second);
 
     /// <summary>The first range of a value, when its ends differ: the scenarios', or the likely range (P25 to P75).</summary>
     private static (decimal Low, decimal High)? First(SummaryValue value) => value switch

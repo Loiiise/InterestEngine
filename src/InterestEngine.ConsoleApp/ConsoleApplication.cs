@@ -1,3 +1,4 @@
+using System.Globalization;
 using InterestEngine.Runner;
 
 namespace InterestEngine.ConsoleApp;
@@ -25,7 +26,7 @@ internal static class ConsoleApplication
                     Write(environment.Out, $"interestengine {Help.Version}\n");
                     return ExitCodes.Done;
                 case RunCommand run:
-                    return await RunAsync(SettingsBuilder.Build(run, environment), environment).ConfigureAwait(false);
+                    return await RunAsync(SettingsBuilder.Build(run, environment), args, environment).ConfigureAwait(false);
                 default:
                     return ExitCodes.Usage;
             }
@@ -34,6 +35,12 @@ internal static class ConsoleApplication
         {
             Write(environment.Error, exception.Message + "\n");
             return ExitCodes.Usage;
+        }
+        catch (FilesException exception)
+        {
+            // A settings file that can't be read or used.
+            Write(environment.Error, exception.Message + "\n");
+            return ExitCodes.Files;
         }
     }
 
@@ -47,17 +54,33 @@ internal static class ConsoleApplication
             : throw new UsageException("This command runs no engine.");
 
     /// <summary>Runs an engine: warns before a long run, calculates, writes the tables and prints the summary.</summary>
-    private static async Task<int> RunAsync(RunPlan plan, ConsoleEnvironment environment)
+    private static async Task<int> RunAsync(RunPlan plan, IReadOnlyList<string> args, ConsoleEnvironment environment)
     {
+        var started = environment.Time.GetLocalNow();
         var output = plan.Output;
         var status = new Status(environment, output);
+        foreach (var warning in plan.Warnings)
+        {
+            status.Warn(warning);
+        }
+
         var calculation = Calculation.For(plan);
         var settings = plan.Settings;
+        var texts = new List<FileKind>();
+        if (output.SaveSettings)
+        {
+            texts.Add(FileKind.Settings);
+        }
+
+        if (output.SaveSummary)
+        {
+            texts.Add(FileKind.Summary);
+        }
 
         RunFiles? files = null;
-        if (!output.ToStandardOutput && !output.NoTables)
+        if (output.WritesFiles)
         {
-            files = new RunFiles(output, environment, calculation.Files);
+            files = new RunFiles(output, environment, [.. output.NoTables ? [] : calculation.Files, .. texts]);
             if (files.FolderIsAFile)
             {
                 status.Error($"The folder '{files.FolderShown}' can't be made: a file has that name. Choose another folder with -o.");
@@ -91,6 +114,11 @@ internal static class ConsoleApplication
             status.Warn("Ctrl+C stops it.");
         }
 
+        if (Texts.Read(plan) is { } read)
+        {
+            status.Step(read);
+        }
+
         foreach (var line in calculation.Describe())
         {
             status.Step(line);
@@ -119,7 +147,7 @@ internal static class ConsoleApplication
         {
             foreach (var issue in exception.Issues)
             {
-                status.Error(IssueTexts.Of(issue));
+                status.Error(IssueTexts.Of(issue, plan.PlaceOf));
             }
 
             return ExitCodes.Settings;
@@ -152,24 +180,36 @@ internal static class ConsoleApplication
 
         status.Clear();
         var style = CsvStyle.Of(output);
-        IReadOnlyList<string> written;
+        string SummaryOf(IReadOnlyList<string> written) => Summary.Text(calculated.Summary, calculated.Futures, calculated.Scenarios, written);
+        string summary;
         if (output.ToStandardOutput)
         {
             var rows = calculated.Tables[0].Write(environment.Out, style);
             environment.Out.Flush();
-            written = [$"Wrote the expected path to standard output ({Summary.Rows(rows)})."];
+            summary = SummaryOf([$"Wrote the expected path to standard output ({Summary.Rows(rows)})."]);
         }
         else if (files is null)
         {
-            written = ["No files written (--no-tables)."];
+            summary = SummaryOf(["No files written (--no-tables)."]);
         }
         else
         {
             files.Renumber();
+            string? listed = null;
             IReadOnlyList<WrittenFile> done;
             try
             {
-                done = files.Write(calculated.Tables, style);
+                done = files.Write(output.NoTables ? [] : calculated.Tables, style, texts, (all, kind) =>
+                {
+                    if (kind == FileKind.Settings)
+                    {
+                        return SavedSettings.Json(plan, started);
+                    }
+
+                    // The summary in its file is the one on the screen, which lists the summary file too.
+                    listed ??= SummaryOf(Summary.Files(all));
+                    return SummaryFile(args, started) + listed;
+                });
             }
             catch (FilesException exception)
             {
@@ -179,24 +219,25 @@ internal static class ConsoleApplication
 
             foreach (var file in done)
             {
-                status.Step($"Wrote {file.Path} ({Summary.Rows(file.Rows)})");
+                status.Step(file.Rows is { } rows ? $"Wrote {file.Path} ({Summary.Rows(rows)})" : $"Wrote {file.Path}");
             }
 
-            written = Summary.Files(done);
+            summary = listed ?? SummaryOf(Summary.Files(done));
         }
 
         if (!output.Quiet)
         {
-            Summary.Write(
-                output.ToStandardOutput ? environment.Error : environment.Out,
-                calculated.Summary,
-                calculated.Futures,
-                calculated.Scenarios,
-                written);
+            Write(output.ToStandardOutput ? environment.Error : environment.Out, summary);
         }
 
         return ExitCodes.Done;
     }
+
+    /// <summary>What the summary file says before the summary: the command, quoted where a shell needs it, and when it started.</summary>
+    private static string SummaryFile(IReadOnlyList<string> args, DateTimeOffset started) =>
+        $"interestengine {string.Join(' ', args.Select(Words.Quoted))}\n" +
+        $"Started {started.ToString("yyyy-MM-dd HH:mm:ss zzz", CultureInfo.InvariantCulture)}\n" +
+        "\n";
 
     /// <summary>The rates given as a range, for the line about the scenarios.</summary>
     private static string Ranges(IEngineSettings settings)
@@ -223,6 +264,27 @@ internal static class ConsoleApplication
                 break;
             case PensionSettings pension:
                 Add("return", pension.Return);
+                break;
+            case PlanSettings planSettings:
+                Add("cash", planSettings.Cash.InterestRate);
+                foreach (var account in planSettings.Accounts)
+                {
+                    Add(account.Name, account switch
+                    {
+                        PotSetting pot => pot.Return,
+                        LoanAccountSetting loan => loan.InterestRate,
+                        DebtSetting debt => debt.InterestRate,
+                        PensionAccountSetting pensionAccount => pensionAccount.Return,
+                        _ => null,
+                    });
+                }
+
+                var homes = planSettings.Homes.Concat(planSettings.Milestones.OfType<PurchaseSetting>().Select(purchase => purchase.Home));
+                foreach (var mortgage in homes.SelectMany(home => home.Mortgages))
+                {
+                    Add($"{mortgage.Name} after its fixed period", mortgage.FollowUpRate);
+                }
+
                 break;
         }
 

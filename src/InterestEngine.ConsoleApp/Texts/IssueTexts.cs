@@ -21,6 +21,9 @@ internal static partial class IssueTexts
         Amount,
     }
 
+    /// <summary>What names a setting without a flag of its own, such as one of a plan's accounts.</summary>
+    private const string Unnamed = "a setting";
+
     private static readonly Dictionary<string, FieldText> Fields = new(StringComparer.Ordinal)
     {
         ["StartingAmount"] = new("starting amount", "--starting-amount", Unit.Amount),
@@ -63,13 +66,21 @@ internal static partial class IssueTexts
         ["Scenarios.Movement"] = new("movement", "--movement"),
         ["Scenarios.Correlation"] = new("correlation", "--correlation"),
         ["Scenarios.Persistence"] = new("persistence", "--persistence"),
+        ["StartingCash"] = new("starting cash", "--starting-cash", Unit.Amount),
     };
 
     /// <summary>The sentence of a problem.</summary>
-    public static string Of(SettingsIssue issue)
+    /// <param name="issue">The issue.</param>
+    /// <param name="placeOf">
+    /// Where a settings file has the setting, given the setting and its flag; <see langword="null"/> when a flag gave it.
+    /// </param>
+    public static string Of(SettingsIssue issue, Func<string, string, string?>? placeOf = null)
     {
         var field = FieldOf(issue.Field);
-        var name = $"The {field.Words} ({field.Flag})";
+        var place = placeOf?.Invoke(issue.Field, field.Flag);
+        var name = place is null ? $"The {field.Words} ({field.Flag})"
+            : field.Flag == Unnamed ? $"The setting {place}"
+            : $"The {field.Words} ({place})";
         var limit = issue.Limit is { } value ? Limit(value, field.Unit, issue.Field) : "";
         return issue.Kind switch
         {
@@ -84,6 +95,12 @@ internal static partial class IssueTexts
                 "the amount after the parts.",
             IssueKind.YearsReversed => $"{name} has from= after until=: write the first year first.",
             IssueKind.NotDefined => $"{name} isn't one of the choices.",
+            IssueKind.RequiresTaxes =>
+                $"{name} needs taxes, which are off in the plan: name rules with --tax, like --tax nl, or run it on rules that " +
+                "tax nothing with --tax none.",
+            IssueKind.RequiresDeductionLimit =>
+                $"{name} needs tax rules with a limit on pension deductions (jaarruimte): a contribution without an amount pays " +
+                "the most that can be deducted. Give it an amount, or name rules that have one, like --tax nl.",
             _ => $"{name} can't be used: {Names.Kebab(issue.Kind.ToString()).Replace('-', ' ')}.",
         };
     }
@@ -138,7 +155,7 @@ internal static partial class IssueTexts
             return new FieldText($"{parent.Words}{(member.Length > 1 ? $": {Member(member)}" : "")}", parent.Flag, UnitOf(member));
         }
 
-        return new FieldText(Names.Kebab(field.Replace(".", "", StringComparison.Ordinal)).Replace('-', ' '), "a setting");
+        return new FieldText(Names.Kebab(field.Replace(".", "", StringComparison.Ordinal)).Replace('-', ' '), Unnamed);
     }
 
     private static string Member(string member) => member.TrimStart('.') switch

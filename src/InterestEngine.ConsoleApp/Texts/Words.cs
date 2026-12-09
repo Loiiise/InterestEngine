@@ -139,6 +139,15 @@ internal static class Words
     /// <summary>The disclaimer's lines, wrapped.</summary>
     public static IEnumerable<string> DisclaimerLines => Wrap(Disclaimer);
 
+    /// <summary>
+    /// A word as a shell takes it back: as it is when it holds only characters no shell reads its own way, otherwise in
+    /// single quotes, with a quote in it written as '\''.
+    /// </summary>
+    public static string Quoted(string word) =>
+        word.Length > 0 && word.All(character => char.IsAsciiLetterOrDigit(character) || "_-.,:/=%+@".Contains(character))
+            ? word
+            : "'" + word.Replace("'", "'\\''", StringComparison.Ordinal) + "'";
+
     private static string Unit(double value, string unit)
     {
         var whole = (long)Math.Round(value, MidpointRounding.AwayFromZero);

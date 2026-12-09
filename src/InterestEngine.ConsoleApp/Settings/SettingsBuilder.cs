@@ -46,6 +46,15 @@ internal sealed record OutputOptions
     /// <summary>Whether nothing but errors is shown (<c>--quiet</c>).</summary>
     public bool Quiet { get; init; }
 
+    /// <summary>Whether a website settings file of what ran is written too (<c>--save-settings</c>).</summary>
+    public bool SaveSettings { get; init; }
+
+    /// <summary>Whether the summary is written to a file too (<c>--save-summary</c>).</summary>
+    public bool SaveSummary { get; init; }
+
+    /// <summary>Whether any file is written: tables, or a settings or summary file.</summary>
+    public bool WritesFiles => !ToStandardOutput && (!NoTables || SaveSettings || SaveSummary);
+
     /// <summary>Whether the debt is written below zero (<c>--negative-debt</c>).</summary>
     public bool NegativeDebt { get; init; }
 }
@@ -54,40 +63,142 @@ internal sealed record OutputOptions
 /// <param name="Engine">The engine.</param>
 /// <param name="Settings">The settings to calculate.</param>
 /// <param name="Output">Where and how it writes.</param>
-/// <param name="Tax">The country and year of the tax rules, when they came from a preset.</param>
+/// <param name="Tax">The country and year of the tax rules <c>--tax</c> picked; <see langword="null"/> without it.</param>
 /// <param name="Example">Whether it started from the website's example.</param>
-internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, OutputOptions Output, TaxPick? Tax, bool Example);
+internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, OutputOptions Output, TaxPick? Tax, bool Example)
+{
+    /// <summary>The settings file it started from; <see langword="null"/> for the plain base and the example.</summary>
+    public SettingsSource? Source { get; init; }
+
+    /// <summary>
+    /// The shared settings it started from: a file's, or the website's for the example, a file without them and the plain
+    /// base. A settings file of what ran keeps the tax choice and the inflation history from them.
+    /// </summary>
+    public GeneralSettings General { get; init; } = new();
+
+    /// <summary>How the texts name the tax rules of a taxed run, like Netherlands 2026; <see langword="null"/> when they have no name.</summary>
+    public string? TaxName { get; init; }
+
+    /// <summary>The flags the command gave, a value given by its position under its flag.</summary>
+    public IReadOnlySet<string> Given { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Whether <c>--tax none</c> runs the plan on rules that tax nothing (<see cref="UntaxedPlans"/>), as it needs taxes for
+    /// its net salary or a contribution without an amount. The run shows as untaxed: no taxes line, column or file.
+    /// </summary>
+    public bool OnRulesThatTaxNothing { get; init; }
+
+    /// <summary>Whether the run shows taxes: it's taxed, and not on rules that tax nothing.</summary>
+    public bool ShowsTaxes => Settings.IsTaxed() && !OnRulesThatTaxNothing;
+
+    /// <summary>What the run warns about before it calculates.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>
+    /// Where a settings file has a setting that an issue is about, like <c>pages.loan.amount in loan.json</c>: only for a
+    /// run from a file, and only when no flag of the command gave the setting.
+    /// </summary>
+    /// <param name="field">The setting, as the issue names it.</param>
+    /// <param name="flag">The flag that gives the setting, as the issue's text names it.</param>
+    public string? PlaceOf(string field, string flag)
+    {
+        if (Source is null || Given.Contains(flag.Split(' ')[0]))
+        {
+            return null;
+        }
+
+        return Source.PlaceOf(field) is { } place ? $"{place} in {Source.Shown}" : null;
+    }
+}
 
 /// <summary>
-/// Builds a run from a command: the engine's base (the plain base, or the website's example with <c>--example</c>),
-/// then the values, then the flags. A flag the calculation would ignore is refused with the reason, checked on the
-/// final settings, so a value the base already has is fine.
+/// Builds a run from a command: the engine's base (the plain base, the website's example with <c>--example</c>, or a
+/// website settings file with <c>--settings</c>), then the values, then the flags. A flag the calculation would ignore
+/// is refused with the reason, checked on the final settings, so a value the base already has is fine.
 /// </summary>
 internal static class SettingsBuilder
 {
     /// <summary>Builds the run.</summary>
     /// <exception cref="UsageException">A value can't be read, or a flag wouldn't count.</exception>
+    /// <exception cref="FilesException">The settings file can't be read, or doesn't hold the engine's page.</exception>
     public static RunPlan Build(RunCommand command, ConsoleEnvironment environment)
     {
         var engine = command.Engine;
         var example = command.Has("--example");
-        var thisYear = environment.Time.GetLocalNow().Year;
-        var exampleTax = TaxCountries.Of(new GeneralSettings().TaxChoice);
-        var builder = new Builder(command);
-        IEngineSettings settings = engine.Kind switch
+        var file = command.Values.FirstOrDefault(pair => pair.Key.Flag == "--settings").Value?.Text ?? command.ValueOf("--settings");
+        if (file is not null && example)
         {
-            EngineKind.CompoundInterest => builder.Savings(example ? Example(new CompoundInterestSettings()) : PlainSavings(thisYear)),
-            EngineKind.Loan => builder.Loan(example ? Example(new LoanSettings()) : PlainLoan(thisYear)),
-            EngineKind.Mortgage => builder.Mortgage(example ? Example(new MortgageSettings()) : PlainMortgage(thisYear)),
-            EngineKind.Pension => builder.Pension(example ? Example(new PensionSettings()) : PlainPension(thisYear)),
-            _ => throw new UsageException($"{engine.Name} can't be run with values and flags."),
+            throw new UsageException(command.Has("--settings")
+                ? "--settings and --example both say where the settings start: give one of them."
+                : "A settings file and --example both say where the settings start: give one of them.");
+        }
+
+        if (file is { Length: 0 })
+        {
+            throw new UsageException("--settings needs a settings file, a share link, or - for standard input.");
+        }
+
+        var source = file is null ? null : SettingsSource.Read(file, engine, environment);
+        var start = source?.Page() ?? (example ? ExampleOf(engine.Kind) : PlainOf(engine, environment.Time.GetLocalNow().Year));
+        var builder = new Builder(command);
+        IEngineSettings settings = start switch
+        {
+            CompoundInterestSettings savings => builder.Savings(savings),
+            LoanSettings loan => builder.Loan(loan),
+            MortgageSettings mortgage => builder.Mortgage(mortgage),
+            PensionSettings pension => builder.Pension(pension),
+            _ => builder.Plan((PlanSettings)start),
         };
 
         builder.Shared(settings);
         var output = builder.Output(settings);
-        var tax = builder.Tax ?? (example ? exampleTax : null);
-        return new RunPlan(engine, settings, output, settings.IsTaxed() ? tax : null, example);
+        var general = source?.General ?? new GeneralSettings();
+        var given = new HashSet<string>(command.Flags.Keys.Select(flag => flag.Name), StringComparer.Ordinal);
+        given.UnionWith(command.Values.Keys.Select(slot => slot.Flag));
+        var rulesName = source is not null || example ? TaxNameOf(general) : null;
+        var nothingTaxed = builder.OnRulesThatTaxNothing;
+        return new RunPlan(engine, settings, output, builder.Tax, example)
+        {
+            Source = source,
+            General = general,
+            TaxName = !settings.IsTaxed() || nothingTaxed ? null
+                : builder.Tax is { } pick ? pick.Name
+                : rulesName,
+            Given = given,
+            OnRulesThatTaxNothing = nothingTaxed,
+            Warnings = nothingTaxed && UntaxedPlans.Warning((PlanSettings)settings, rulesName) is { } warning ? [warning] : [],
+        };
     }
+
+    /// <summary>How the texts name the tax rules of shared settings: a country's year, or the name of rules of one's own.</summary>
+    private static string? TaxNameOf(GeneralSettings general) => general switch
+    {
+        // Rules changed by hand after they were picked aren't the preset any more.
+        { TaxRulesChanged: true } => null,
+        { TaxChoice: { Kind: TaxChoiceKind.Own, Name: { } name } } => name,
+        { TaxChoice.Kind: TaxChoiceKind.Blank } => "rules of your own, from blank",
+        _ => TaxCountries.Of(general.TaxChoice)?.Name,
+    };
+
+    /// <summary>The website's example of an engine.</summary>
+    private static IEngineSettings ExampleOf(EngineKind engine) => engine switch
+    {
+        EngineKind.CompoundInterest => Example(new CompoundInterestSettings()),
+        EngineKind.Loan => Example(new LoanSettings()),
+        EngineKind.Mortgage => Example(new MortgageSettings()),
+        EngineKind.Pension => Example(new PensionSettings()),
+        _ => Example(PlanSettings.Example()),
+    };
+
+    /// <summary>The plain base of an engine: nothing the command doesn't say. The plan has none: it needs a file.</summary>
+    private static IEngineSettings PlainOf(EngineInfo engine, int thisYear) => engine.Kind switch
+    {
+        EngineKind.CompoundInterest => PlainSavings(thisYear),
+        EngineKind.Loan => PlainLoan(thisYear),
+        EngineKind.Mortgage => PlainMortgage(thisYear),
+        EngineKind.Pension => PlainPension(thisYear),
+        _ => throw new UsageException($"{engine.Name} needs a settings file or --example: {engine.Usage}."),
+    };
 
     /// <summary>The website's example of an engine as a first visitor sees it: its page's example with the shared settings.</summary>
     private static TSettings Example<TSettings>(TSettings settings)
@@ -145,6 +256,9 @@ internal static class SettingsBuilder
         /// <summary>The tax rules <c>--tax</c> picked; <see langword="null"/> when it wasn't given or said none.</summary>
         public TaxPick? Tax { get; private set; }
 
+        /// <summary>Whether <c>--tax none</c> put a plan that needs taxes on rules that tax nothing.</summary>
+        public bool OnRulesThatTaxNothing { get; private set; }
+
         public CompoundInterestSettings Savings(CompoundInterestSettings settings)
         {
             Value("--starting-amount", text => settings.StartingAmount = ValueReader.Amount(Where("--starting-amount"), text));
@@ -165,6 +279,24 @@ internal static class SettingsBuilder
             Counts("--contribution-timing", settings.Contribution != 0m,
                 "--contribution-timing only counts when there is a contribution: add --contribution, like --contribution 200, " +
                 "or leave --contribution-timing out.");
+            return settings;
+        }
+
+        public PlanSettings Plan(PlanSettings settings)
+        {
+            Flag("--years", text => settings.Years = ValueReader.Years("--years", text));
+            Flag("--starting-cash", text => settings.StartingCash = ValueReader.Amount("--starting-cash", text));
+            Flag("--tax", text =>
+            {
+                settings.Taxed = Taxes(settings, text);
+                if (!settings.Taxed && UntaxedPlans.NeedTaxes(settings))
+                {
+                    // Its net salary or a contribution without an amount only works with taxes: rules that tax nothing.
+                    settings.TaxRules = UntaxedPlans.RulesThatTaxNothing(settings.TaxRules);
+                    settings.Taxed = true;
+                    OnRulesThatTaxNothing = true;
+                }
+            });
             return settings;
         }
 
@@ -451,6 +583,8 @@ internal static class SettingsBuilder
                 Verbose = command.Has("--verbose"),
                 Quiet = command.Has("--quiet"),
                 NegativeDebt = command.Has("--negative-debt"),
+                SaveSettings = command.Has("--save-settings"),
+                SaveSummary = command.Has("--save-summary"),
             };
 
             if (options.Verbose && options.Quiet)
@@ -460,7 +594,7 @@ internal static class SettingsBuilder
 
             if (toStandardOutput)
             {
-                foreach (var flag in new[] { "--name", "--run-folder", "--no-prefix", "--no-tables" })
+                foreach (var flag in new[] { "--name", "--run-folder", "--no-prefix", "--no-tables", "--save-settings", "--save-summary" })
                 {
                     Counts(flag, false,
                         $"{flag} only counts when files are written, and -o - writes the table to standard output instead. Leave " +
@@ -561,6 +695,7 @@ internal static class SettingsBuilder
         private static string RangeExample(IEngineSettings settings) => settings switch
         {
             LoanSettings => "a rate like 5%..9%",
+            PlanSettings => "--inflation 1%..3%, or a return as a range in the settings file",
             MortgageSettings => "--follow-up-rate 3%..6% after a --fixed-period, or --inflation 1%..3%",
             _ => "a return like 2%..8%, or --inflation 1%..3%",
         };

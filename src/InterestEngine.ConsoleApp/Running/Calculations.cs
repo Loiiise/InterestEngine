@@ -3,6 +3,7 @@ using InterestEngine.Core;
 using InterestEngine.Loan;
 using InterestEngine.Mortgage;
 using InterestEngine.Pension;
+using InterestEngine.Plan;
 using InterestEngine.Runner;
 
 namespace InterestEngine.ConsoleApp;
@@ -10,7 +11,7 @@ namespace InterestEngine.ConsoleApp;
 /// <summary>The files a run can write, in the order the summary lists them.</summary>
 internal enum FileKind
 {
-    /// <summary>The expected path: every rate in the middle of its range.</summary>
+    /// <summary>The expected path: every range at its midpoint.</summary>
     Expected,
 
     /// <summary>The minimum scenario.</summary>
@@ -19,17 +20,44 @@ internal enum FileKind
     /// <summary>The maximum scenario.</summary>
     Maximum,
 
-    /// <summary>The loan parts of the expected path.</summary>
+    /// <summary>The mortgage's loan parts of the expected path.</summary>
     Parts,
 
-    /// <summary>The loan parts of the minimum scenario.</summary>
+    /// <summary>The mortgage's loan parts of the minimum scenario.</summary>
     PartsMinimum,
 
-    /// <summary>The loan parts of the maximum scenario.</summary>
+    /// <summary>The mortgage's loan parts of the maximum scenario.</summary>
     PartsMaximum,
+
+    /// <summary>The plan's accounts of the expected path.</summary>
+    Accounts,
+
+    /// <summary>The plan's accounts of the minimum scenario.</summary>
+    AccountsMinimum,
+
+    /// <summary>The plan's accounts of the maximum scenario.</summary>
+    AccountsMaximum,
+
+    /// <summary>The plan's taxes of the expected path, a row per year.</summary>
+    Taxes,
+
+    /// <summary>The plan's taxes of the minimum scenario.</summary>
+    TaxesMinimum,
+
+    /// <summary>The plan's taxes of the maximum scenario.</summary>
+    TaxesMaximum,
+
+    /// <summary>The plan's milestones, a row each.</summary>
+    Milestones,
 
     /// <summary>The percentiles of the random futures.</summary>
     Percentiles,
+
+    /// <summary>The settings that ran, as a website settings file (<c>--save-settings</c>).</summary>
+    Settings,
+
+    /// <summary>The summary, with the command and when it started (<c>--save-summary</c>).</summary>
+    Summary,
 }
 
 /// <summary>How far the random futures are.</summary>
@@ -65,7 +93,24 @@ internal abstract class Calculation
         FileKind.Parts => "-parts",
         FileKind.PartsMinimum => "-parts-minimum",
         FileKind.PartsMaximum => "-parts-maximum",
+        FileKind.Accounts => "-accounts",
+        FileKind.AccountsMinimum => "-accounts-minimum",
+        FileKind.AccountsMaximum => "-accounts-maximum",
+        FileKind.Taxes => "-taxes",
+        FileKind.TaxesMinimum => "-taxes-minimum",
+        FileKind.TaxesMaximum => "-taxes-maximum",
+        FileKind.Milestones => "-milestones",
+        FileKind.Settings => "-settings",
+        FileKind.Summary => "-summary",
         _ => "-percentiles",
+    };
+
+    /// <summary>The extension of a file: .json for the settings, .txt for the summary, .csv for every table.</summary>
+    public static string Extension(FileKind kind) => kind switch
+    {
+        FileKind.Settings => ".json",
+        FileKind.Summary => ".txt",
+        _ => ".csv",
     };
 
     /// <summary>What a file holds, for the summary.</summary>
@@ -77,6 +122,15 @@ internal abstract class Calculation
         FileKind.Parts => "the loan parts of the expected path",
         FileKind.PartsMinimum => "the loan parts of the minimum scenario",
         FileKind.PartsMaximum => "the loan parts of the maximum scenario",
+        FileKind.Accounts => "the accounts of the expected path",
+        FileKind.AccountsMinimum => "the accounts of the minimum scenario",
+        FileKind.AccountsMaximum => "the accounts of the maximum scenario",
+        FileKind.Taxes => "the taxes of the expected path",
+        FileKind.TaxesMinimum => "the taxes of the minimum scenario",
+        FileKind.TaxesMaximum => "the taxes of the maximum scenario",
+        FileKind.Milestones => "the milestones",
+        FileKind.Settings => "the settings that ran",
+        FileKind.Summary => "this summary",
         _ => "the futures' percentiles",
     };
 
@@ -87,6 +141,7 @@ internal abstract class Calculation
         LoanSettings settings => Loan(plan, settings),
         MortgageSettings settings => Mortgage(plan, settings),
         PensionSettings settings => Pension(plan, settings),
+        PlanSettings settings => new PlanCalculation(plan, settings),
         _ => throw new ArgumentException("These settings have no calculation of the console app.", nameof(plan)),
     };
 
@@ -97,7 +152,7 @@ internal abstract class Calculation
             Period = settings.Period,
             Columns = Tables.Savings(settings),
             Percentiles = Tables.SavingsPercentiles(),
-            Words = () => Texts.Savings(settings, plan.Tax),
+            Words = () => Texts.Savings(settings, plan.TaxName),
             Headlines = report => Texts.Savings(report, settings),
         };
 
@@ -118,7 +173,7 @@ internal abstract class Calculation
             Columns = Tables.Mortgage(settings),
             Percentiles = Tables.MortgagePercentiles(settings),
             HasParts = settings.AdditionalParts.Count > 0,
-            Words = () => Texts.Mortgage(settings, plan.Tax),
+            Words = () => Texts.Mortgage(settings, plan.TaxName),
             Headlines = report => Texts.Mortgage(report, settings),
         };
 
@@ -128,7 +183,7 @@ internal abstract class Calculation
             Period = Period.Year,
             Columns = Tables.Pension(settings),
             Percentiles = Tables.PensionPercentiles(settings),
-            Words = () => Texts.Pension(settings, plan.Tax),
+            Words = () => Texts.Pension(settings, plan.TaxName),
             Headlines = report => Texts.Pension(report, settings),
         };
 }
@@ -198,7 +253,7 @@ internal sealed class EngineCalculation<TSettings, TResult, TReport>(
     public override async Task<Calculated> RunAsync(IProgress<FuturesProgress> progress, CancellationToken cancellationToken)
     {
         var options = new RunnerOptions { CheckLimits = false, ProvisionalInterval = Timeout.InfiniteTimeSpan };
-        var report = await run(settings, new Relay(progress), options, cancellationToken).ConfigureAwait(false);
+        var report = await run(settings, new ProgressRelay<TReport>(progress), options, cancellationToken).ConfigureAwait(false);
         var scenarios = scenariosOf(report);
         var tables = new List<TableFile>();
         foreach (var kind in Files)
@@ -258,11 +313,12 @@ internal sealed class EngineCalculation<TSettings, TResult, TReport>(
             }
         }
     }
+}
 
-    /// <summary>Passes the Runner's progress on as it comes, on the calculation's own thread.</summary>
-    private sealed class Relay(IProgress<FuturesProgress> progress) : IProgress<RunProgress<TReport>>
-    {
-        public void Report(RunProgress<TReport> value) =>
-            progress.Report(new FuturesProgress(value.RunsDone, value.TotalRuns, value.Elapsed, value.Remaining));
-    }
+/// <summary>Passes the Runner's progress of the random futures on to the screen.</summary>
+internal sealed class ProgressRelay<TReport>(IProgress<FuturesProgress> progress) : IProgress<RunProgress<TReport>>
+    where TReport : class
+{
+    public void Report(RunProgress<TReport> value) =>
+        progress.Report(new FuturesProgress(value.RunsDone, value.TotalRuns, value.Elapsed, value.Remaining));
 }
