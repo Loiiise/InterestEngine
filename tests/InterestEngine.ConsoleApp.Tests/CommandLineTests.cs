@@ -183,4 +183,21 @@ public class CommandLineTests : IDisposable
         result.Out.ShouldStartWith("interestengine ");
         result.OutLines.Count.ShouldBe(1);
     }
+
+    [Fact]
+    public async Task The_version_is_the_release_and_its_commit()
+    {
+        var result = await _console.RunAsync("--version");
+
+        // 1.0.0+3f2a9c1 for a release; the commit is left out when the code was built outside its repository.
+        result.Out.ShouldMatch(@"^interestengine \d+\.\d+\.\d+(-[0-9A-Za-z.]+)?(\+[0-9a-f]{7})?\n$");
+    }
+
+    [Fact]
+    public async Task A_build_of_your_own_says_it_isnt_a_release()
+    {
+        var result = await _console.RunAsync("--version");
+
+        result.Out.ShouldStartWith("interestengine 0.0.0-dev");
+    }
 }

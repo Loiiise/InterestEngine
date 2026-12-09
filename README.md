@@ -58,6 +58,52 @@ dotnet run --project src/InterestEngine.Web
 and open <http://localhost:5280>. Or run the image the server runs, with `docker compose up --build`, on
 <http://localhost:8080>.
 
+## The command line
+
+`interestengine` runs the same engines in a terminal and writes every month or year to CSV files, for a spreadsheet
+or a script of your own, with a short summary on the screen:
+
+```bash
+interestengine savings 10000 5% 30 --contribution 200
+interestengine mortgage 350000 4% --tax nl --income 65000 --home-value 400000
+interestengine plan my-plan.json -o results
+```
+
+A plan comes from the website: its Export page writes a settings file, and a share link works too. Every engine also
+starts from the website's example with `--example`. `interestengine help` explains every engine, flag and column.
+
+It is one program per platform, with nothing to install. Download the archive for yours from the
+[newest release](https://github.com/Loiiise/InterestEngine/releases/latest), unpack it, and run the program in the
+folder:
+
+| Platform | Download |
+|---|---|
+| Linux, Intel/AMD | [interestengine-linux-x64.tar.gz](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-linux-x64.tar.gz) |
+| Linux, Arm | [interestengine-linux-arm64.tar.gz](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-linux-arm64.tar.gz) |
+| Windows, Intel/AMD | [interestengine-win-x64.zip](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-win-x64.zip) |
+| Windows, Arm | [interestengine-win-arm64.zip](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-win-arm64.zip) |
+| macOS, Apple silicon | [interestengine-osx-arm64.tar.gz](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-osx-arm64.tar.gz) |
+| macOS, Intel | [interestengine-osx-x64.tar.gz](https://github.com/Loiiise/InterestEngine/releases/latest/download/interestengine-osx-x64.tar.gz) |
+
+```bash
+tar -xzf interestengine-linux-x64.tar.gz
+./interestengine/interestengine --version
+```
+
+On Linux it needs glibc 2.34 or newer: Ubuntu 22.04, Debian 12, RHEL 9 and later. Two things to know:
+
+- **The programs aren't signed**, as that takes a paid certificate per platform. So macOS asks before it runs one
+  downloaded in a browser (`xattr -d com.apple.quarantine interestengine` lifts that), and Windows SmartScreen asks
+  once: choose "More info", then "Run anyway".
+- **A download can be checked.** Every release has a `SHA256SUMS` file: `sha256sum -c SHA256SUMS --ignore-missing`
+  checks the archives next to it. Every archive also has a build provenance attestation: `gh attestation verify
+  interestengine-linux-x64.tar.gz --repo Loiiise/InterestEngine` shows it was built by this repository's release
+  workflow, from the commit of its tag.
+
+To build it yourself, `dotnet run --project src/InterestEngine.ConsoleApp -- savings 10000 5% 30` runs it from the
+code, and `dotnet publish src/InterestEngine.ConsoleApp -c Release -r linux-x64` compiles the native program for a
+platform.
+
 ## Using the library
 
 Each engine works the same way: build its options, pick a calculator, and ask it for the periods.

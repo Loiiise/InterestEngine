@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The release runs the same tests first (release.yml).
+  workflow_call:
 
 permissions:
   contents: read
@@ -78,6 +80,12 @@ jobs:
       - name: Verify the published site
         if: matrix.configuration == 'Release'
         run: dotnet publish src/InterestEngine.Web --configuration Release --output published /warnaserror
+
+      # The console app is released as a native program per platform, compiled ahead of time (release.yml). Publishing
+      # one here makes code that can't be compiled that way fail on its branch, not on the day of a release.
+      - name: Verify the console app compiles ahead of time
+        if: matrix.configuration == 'Release'
+        run: dotnet publish src/InterestEngine.ConsoleApp --configuration Release --runtime linux-x64 --output published-console /warnaserror
 
       - name: Publish test summary
         if: ${{ !cancelled() }}
