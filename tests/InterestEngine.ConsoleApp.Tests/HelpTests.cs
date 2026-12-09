@@ -1,14 +1,18 @@
 namespace InterestEngine.ConsoleApp.Tests;
 
 // Help: the overview with every engine and the disclaimer; each engine's help with its values and every flag it takes;
-// every flag's own help, with or without its dashes and for one engine; help on the output; suggestions for typos.
+// every flag's own help, with or without its dashes and for one engine; help on the output and on settings files;
+// suggestions for typos.
 public class HelpTests : IDisposable
 {
     private static readonly string[] EveryEngine =
-        ["--inflation", "--start-year", "--runs", "--seed", "--movement", "--correlation", "--persistence", "--example"];
+        ["--inflation", "--start-year", "--runs", "--seed", "--movement", "--correlation", "--persistence", "--example", "--settings"];
 
     private static readonly string[] Output =
-        ["--output", "--name", "--run-folder", "--no-prefix", "--no-tables", "--separator", "--decimal", "--yearly", "--exact", "--verbose", "--quiet"];
+        [
+            "--output", "--name", "--run-folder", "--no-prefix", "--no-tables", "--save-settings", "--save-summary", "--separator", "--decimal",
+            "--yearly", "--exact", "--verbose", "--quiet",
+        ];
 
     private static readonly Dictionary<string, string[]> Own = new()
     {
@@ -25,6 +29,7 @@ public class HelpTests : IDisposable
             "--contribution", "--return", "--saving-years", "--payout-years", "--starting-capital", "--contribution-growth", "--tax", "--salary",
             "--state-pension", "--state-pension-year", "--pension-accrual", "--other-income", "--alternative-asset-class",
         ],
+        ["plan"] = ["--years", "--starting-cash", "--tax"],
     };
 
     private static readonly Dictionary<string, string> Usage = new()
@@ -33,6 +38,7 @@ public class HelpTests : IDisposable
         ["loan"] = "interestengine loan <amount> <rate> <term>",
         ["mortgage"] = "interestengine mortgage <amount> <rate>",
         ["pension"] = "interestengine pension <contribution> <return> <saving years> <payout years>",
+        ["plan"] = "interestengine plan <settings file or link>",
     };
 
     private readonly TestConsole _console = new();
@@ -57,6 +63,7 @@ public class HelpTests : IDisposable
 
         result.Out.ShouldContain("savings");
         result.Out.ShouldContain("interestengine help <engine>");
+        result.Out.ShouldContain("interestengine help output | settings");
         Text.Words(result.Out).ShouldEndWith(Text.Disclaimer);
         result.Error.ShouldBeEmpty();
     }
@@ -163,6 +170,39 @@ public class HelpTests : IDisposable
         {
             help.ShouldContain(text);
         }
+    }
+
+    [Fact]
+    public async Task Help_on_settings_explains_files_links_standard_input_and_the_tax_countries()
+    {
+        var result = await _console.RunAsync("help", "settings");
+
+        result.ExitCode.ShouldBe(ExitCodes.Done);
+        foreach (var text in new[] { "--settings", "Export page", "#settings=", "standard input", "--save-settings", "--example", "--tax", "nl", "european-union" })
+        {
+            result.Out.ShouldContain(text);
+        }
+
+        Text.Words(result.Out).ShouldEndWith(Text.Disclaimer);
+    }
+
+    [Fact]
+    public async Task The_plans_help_names_its_file_by_position_or_by_flag()
+    {
+        var help = (await _console.RunAsync("help", "plan")).Out;
+
+        help.ShouldContain("<settings file or link>, --settings");
+        help.ShouldContain("interestengine plan --example");
+    }
+
+    [Fact]
+    public async Task The_plans_tax_has_its_own_help()
+    {
+        var help = await _console.RunAsync("help", "plan", "--tax");
+
+        help.ExitCode.ShouldBe(ExitCodes.Done);
+        help.Out.ShouldContain("plan");
+        help.Out.ShouldNotContain("box 3 on the pot");
     }
 
     [Fact]

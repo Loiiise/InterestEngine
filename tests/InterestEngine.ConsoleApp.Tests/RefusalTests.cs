@@ -58,6 +58,8 @@ public class RefusalTests : IDisposable
         new RefusalCase("a movement and a correlation", "--correlation", [.. SavingsRange, "--runs", "100", "--movement", "independent", "--correlation", "0.5"],
             [.. SavingsRange, "--runs", "100", "--correlation", "0.5"]),
         new RefusalCase("a run folder without a prefix", "--no-prefix", [.. Loan, "--run-folder", "--no-prefix"], [.. Loan, "--run-folder"]),
+        new RefusalCase("the settings file without files", "--save-settings", [.. Loan, "-o", "-", "--save-settings"], [.. Loan, "--save-settings"]),
+        new RefusalCase("the summary file without files", "--save-summary", [.. Loan, "-o", "-", "--save-summary"], [.. Loan, "--no-tables", "--save-summary"]),
     ];
 
     [Theory]
@@ -72,6 +74,15 @@ public class RefusalTests : IDisposable
     public void The_refusal_says_why_and_what_to_do() =>
         _console.Refusal("mortgage", "350000", "4%", "--income", "65000")
             .ShouldBe("--income only counts when the mortgage is taxed. Add --tax nl, or leave --income out.");
+
+    [Fact]
+    public void A_file_and_the_example_are_two_bases_of_which_one_is_given() =>
+        _console.Refusal("savings", "--example", "--settings", "savings.json")
+            .ShouldBe("--settings and --example both say where the settings start: give one of them.");
+
+    [Fact]
+    public void The_plan_shows_its_debts_below_zero_already() =>
+        _console.Refusal("plan", "--example", "--negative-debt").ShouldContain("--negative-debt isn't a flag of plan");
 
     [Fact]
     public void A_yearly_engine_has_no_yearly_rows_to_add_up() =>
