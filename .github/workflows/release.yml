@@ -29,6 +29,9 @@ jobs:
     timeout-minutes: 30
 
     strategy:
+      # One platform failing doesn't cancel the others, so a run shows every platform's result. The release
+      # still needs all six.
+      fail-fast: false
       matrix:
         include:
           - { rid: linux-x64, os: ubuntu-22.04, program: interestengine, archive: tar.gz }
@@ -55,7 +58,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install --yes clang
 
       # The tag gives the version (v1.0.0 gives 1.0.0) and the SDK adds the commit, so --version prints
-      # interestengine 1.0.0+3f2a9c1. Warnings fail it, the trimming and NativeAOT ones included.
+      # interestengine 1.0.0+3f2a9c1. Warnings fail it, the trimming and NativeAOT ones included. The switch is
+      # -warnaserror, not CI's /warnaserror: on Windows this runs in Git Bash, which takes an argument starting with a
+      # slash for a path and rewrites it (to C:/Program Files/Git/warnaserror, a second project to MSBuild).
       - name: Publish
         shell: bash
         run: >
@@ -64,7 +69,7 @@ jobs:
           --runtime ${{ matrix.rid }}
           --output publish
           -p:Version="${GITHUB_REF_NAME#v}"
-          /warnaserror
+          -warnaserror
 
       # The archive holds one folder with the program, the license, the README and the sources of the data it carries;
       # not the debug symbols or the libraries' documentation, which the publish puts next to it.
