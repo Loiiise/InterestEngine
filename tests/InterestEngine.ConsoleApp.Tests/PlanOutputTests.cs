@@ -247,8 +247,9 @@ public class PlanOutputTests : IDisposable
     [Fact]
     public async Task An_untaxed_plan_has_no_taxes_column_or_file()
     {
+        // The example needs taxes for its net salary and its contribution, so --tax none runs it on rules that tax nothing.
         var settings = Example();
-        settings.Taxed = false;
+        settings.TaxRules = Expected.RulesThatTaxNothing(settings.TaxRules);
         var report = await Report(settings);
 
         await _console.RunAsync("plan", "--example", "--tax", "none");

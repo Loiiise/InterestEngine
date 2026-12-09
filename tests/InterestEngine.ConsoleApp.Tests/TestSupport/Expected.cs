@@ -30,6 +30,17 @@ internal static class Expected
     public static TaxSystemData Rules(Country country, int? year = null) =>
         new TaxPresetCatalog(new OwnTaxPresets()).RulesOf(year is { } calendarYear ? TaxChoice.Of(country, calendarYear) : TaxChoice.Newest(country));
 
+    /// <summary>
+    /// The rules <c>--tax none</c> runs a plan on when the plan needs taxes: none of the rules that tax, only the limit on
+    /// pension deductions (jaarruimte) and how the amounts follow prices, so a contribution without an amount pays the
+    /// same room.
+    /// </summary>
+    public static TaxSystemData RulesThatTaxNothing(TaxSystemData rules)
+    {
+        var copy = rules.Copy();
+        return new() { PensionDeductionLimit = copy.PensionDeductionLimit, AmountsIndexation = copy.AmountsIndexation };
+    }
+
     /// <summary>The plain base of compound interest with its three values: nothing the command doesn't say.</summary>
     public static CompoundInterestSettings Savings(decimal startingAmount, decimal rate, int years) => new()
     {
