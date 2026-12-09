@@ -54,6 +54,12 @@ public enum IssueKind
     /// <summary>The setting needs the plan to be taxed, such as the net income or a contribution that maxes out.</summary>
     RequiresTaxes,
 
+    /// <summary>
+    /// A contribution without an amount pays the most that can be deducted, which needs tax rules with a limit on pension
+    /// deductions (<i>jaarruimte</i>).
+    /// </summary>
+    RequiresDeductionLimit,
+
     /// <summary>The setting needs a fiscal partner, such as a pension the partner holds.</summary>
     RequiresPartner,
 

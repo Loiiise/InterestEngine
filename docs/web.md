@@ -10,7 +10,8 @@ another device as a file or a link.
 The site holds no financial logic of its own. Everything that can go wrong without a browser lives in
 `InterestEngine.Runner` (see [runner.md](runner.md)): the settings, their checks, the calculations and the reports.
 The site edits those settings, shows their problems in the visitor's language, starts the calculations and draws the
-reports.
+reports. The console app stands on the same Runner (see [console.md](console.md)), so a command calculates what a page
+does, and the home page offers it for calculations too long for a browser.
 
 ## Running it
 
@@ -49,10 +50,13 @@ Every change on `main` that passes CI is released: the site is built into a cont
 container registry (GHCR) and started on the server. Two workflows in `.github/workflows` do it.
 
 - **CI** (`ci.yml`) restores, builds and tests the solution in Debug and Release, on every push and pull request to
-  `main`, and publishes the site in the Release job. Warnings fail it: `Directory.Build.props` already makes the
-  compiler's warnings errors, and `/warnaserror` on the restore, the build and the publish does the same for NuGet's
-  (a vulnerable or mismatched package), MSBuild's, and the trimming and AOT warnings only a publish raises. A warning
-  that only scrolls by in a log is one nobody reads.
+  `main`. The Release job also publishes the site, and the console app for linux-x64 compiled ahead of time, so code
+  that can't be compiled that way fails on its branch. The console app's release, which runs these same tests first
+  (`workflow_call`), has a workflow of its own (see [console.md](console.md#releasing)); the site's image never contains
+  the program. Warnings fail it: `Directory.Build.props` already makes the compiler's warnings errors, and
+  `/warnaserror` on the restore, the build and the publish does the same for NuGet's (a vulnerable or mismatched
+  package), MSBuild's, and the trimming and AOT warnings only a publish raises. A warning that only scrolls by in a log
+  is one nobody reads.
 - **Build and deploy** (`deploy.yml`) runs only after CI has passed on a push to `main`, or when started by hand. It
   checks out the commit CI tested, not whatever `main` has moved on to since, builds the image and pushes it as
   `ghcr.io/loiiise/interestengine`, tagged `latest` and with the commit's hash. Then it connects to the server over
@@ -96,6 +100,12 @@ server, the user to connect as and its private key. Pushing the image needs noth
 to this repository.
 
 ## The pages
+
+**The home page** says what the site works out and why it shows ranges, with a card per calculator and the plan. Its
+section "Free, open, and yours to run" (`#run-yourself`) points to the code on GitHub and offers the console app for
+calculations too long for a browser: what it's for, a download button for the newest release, one example and a link to
+[console.md](console.md), with the build from the code folded away under them. The red note of a long calculation links
+there (see [The estimate](#how-a-calculation-runs)).
 
 Every engine page has the same anatomy:
 
@@ -255,7 +265,8 @@ only when asked, can be cancelled, keeps the last report, and says whether that 
 
 **The estimate.** Before you press Calculate, the results header says how long it will take on this device
 (`RunEstimate`). Up to 15 seconds that's all; up to 90 an amber note says it may take a while; above that a red note
-suggests running it on your own computer. It is only as good as what it knows of the device (`DeviceSpeed`):
+suggests running it on your own computer, and links to the home page's download of the console app. It is only as good
+as what it knows of the device (`DeviceSpeed`):
 
 - **A first measurement.** The first estimate measures this device with a short sample of random futures, about 60
   milliseconds of them (`RunEstimate.MeasureDevice`), so even a first visit gets an estimate that fits. A development
@@ -348,7 +359,7 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 |---|---|
 | `Program.cs`, `App.razor`, `_Imports.razor` | Startup, routing and the shared usings. |
 | `Layout/MainLayout.razor` | The menu (with Settings below Plan and Export below Settings, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
-| `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page. |
+| `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page, with the console app's download under "Free, open, and yours to run". |
 | `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
 | `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the picker, the status line, saving, renaming and deleting presets. |
 | `Pages/ExportPage.razor` | The Export page: the parts to export, the file and the link, reading a file or a link, the list of what it holds and does here, asking first, importing and undo. |
@@ -366,7 +377,8 @@ At the root of the repository, the release:
 
 | Location | What's there |
 |---|---|
-| `.github/workflows/ci.yml` | CI: restore, build, test and publish, with warnings as errors. |
+| `.github/workflows/ci.yml` | CI: restore, build, test and publish, the console app compiled ahead of time included, with warnings as errors. The console app's release runs it too. |
+| `.github/workflows/release.yml` | The console app's release, on a version tag: the tests, a native program per platform and a GitHub release (see [console.md](console.md#releasing)). |
 | `.github/workflows/deploy.yml` | Build and deploy: the image to GHCR, then the server over SSH. |
 | `Dockerfile`, `.dockerignore` | The image: the publish, then the file server with the site in it, and its healthcheck. |
 | `Caddyfile` | The file server's configuration: routes in the browser, the pre-compressed files and caching. |

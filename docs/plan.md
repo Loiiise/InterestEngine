@@ -229,7 +229,8 @@ month's result lists it in `Milestones`.
     contributes from cash above the reserve, then from `PaidFrom`.
   - Without a `YearlyAmount` it **maxes out**: it contributes the year's deduction limit of the pension's holder minus
     what earlier contributions that year, to that holder's pensions, took of it. That needs a taxation with a
-    `PensionDeductionLimit`.
+    `PensionDeductionLimit`, even one whose rules tax nothing otherwise: that's how the console app runs a plan without
+    taxes (see [console.md](console.md#a-plan-without-taxes)).
   - A window starting mid-year first contributes the next January.
 - **`Withdrawals`** (pots, in order) refill cash *to zero* when spending, repayments, and mortgage and loan payments take
   it below zero. Each pot gives what it holds; a pot below zero gives nothing. What's still missing takes cash below zero.
@@ -442,7 +443,9 @@ Beyond each account's own options:
   - In a year with a debt rule, its rules on holdings agree across the asset classes, as debts count against capital
     taxed as one: one per class, differing only in their deemed return. In any year, at most one tax that carries losses
     forward, as the household keeps one pool of losses. Rules on realized gains aren't checked.
-  - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit.
+  - `NetIncomeFromTaxation` and a max-out contribution need a taxation, and max out also a deduction limit. The plan's
+    settings in the Runner catch both before (`RequiresTaxes`, `RequiresDeductionLimit`, see
+    [runner.md](runner.md#the-plan)).
   - Asset classes are defined values (checked only in a taxed plan).
   - A fiscal partner needs a taxation, is a valid taxation, and has the same system and start year; two systems are
     the same when their rules are equal.

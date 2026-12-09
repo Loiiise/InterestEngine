@@ -103,8 +103,17 @@
   <data name="Home.Open.Text2" xml:space="preserve">
     <value>Big calculations, like a household plan with thousands of futures, take a while in a browser, and longer on a phone. On your own computer they run up to twice as fast, without the browser's limits.</value>
   </data>
+  <data name="Home.Open.Program" xml:space="preserve">
+    <value>That's what &lt;code&gt;interestengine&lt;/code&gt; is for: the same calculations as a program for Windows, macOS and Linux, with nothing to install. It writes every month or year to CSV files, for a spreadsheet or a script of your own. Save your plan as a file on the Export page, then run:</value>
+  </data>
+  <data name="Home.Open.Download" xml:space="preserve">
+    <value>Download the program</value>
+  </data>
+  <data name="Home.Open.Docs" xml:space="preserve">
+    <value>How to use it</value>
+  </data>
   <data name="Home.Open.Fold" xml:space="preserve">
-    <value>Know your way around a terminal? Run it yourself</value>
+    <value>Rather build it from the code?</value>
   </data>
   <data name="Home.Open.Need" xml:space="preserve">
     <value>You'll need the .NET 10 SDK. Then start from the example in &lt;code&gt;docs/README.md&lt;/code&gt;.</value>

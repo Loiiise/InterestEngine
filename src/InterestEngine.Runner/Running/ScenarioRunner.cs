@@ -39,7 +39,7 @@ internal static class ScenarioRunner
     {
         ArgumentNullException.ThrowIfNull(settings);
         options ??= new RunnerOptions();
-        var issues = settings.Check();
+        var issues = settings.Check(options.CheckLimits);
         if (issues.Count > 0)
         {
             throw new InvalidSettingsException(issues);

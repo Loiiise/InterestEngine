@@ -2521,6 +2521,9 @@
   <data name="This applies in a year another rule of the same kind does too." xml:space="preserve">
     <value>Dit geldt in een jaar waarin ook een andere regel van dezelfde soort geldt.</value>
   </data>
+  <data name="This needs tax rules with a limit on pension deductions (jaarruimte)." xml:space="preserve">
+    <value>Hiervoor zijn belastingregels met een jaarruimte nodig.</value>
+  </data>
   <data name="This needs the taxes switched on." xml:space="preserve">
     <value>Hiervoor moeten de belastingen aan staan.</value>
   </data>

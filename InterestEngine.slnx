@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/InterestEngine.CompoundInterest/InterestEngine.CompoundInterest.csproj" />
+    <Project Path="src/InterestEngine.ConsoleApp/InterestEngine.ConsoleApp.csproj" />
     <Project Path="src/InterestEngine.Core/InterestEngine.Core.csproj" />
     <Project Path="src/InterestEngine.Data/InterestEngine.Data.csproj" />
     <Project Path="src/InterestEngine.Loan/InterestEngine.Loan.csproj" />
@@ -13,6 +14,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/InterestEngine.CompoundInterest.Tests/InterestEngine.CompoundInterest.Tests.csproj" />
+    <Project Path="tests/InterestEngine.ConsoleApp.Tests/InterestEngine.ConsoleApp.Tests.csproj" />
     <Project Path="tests/InterestEngine.Core.Tests/InterestEngine.Core.Tests.csproj" />
     <Project Path="tests/InterestEngine.Data.Tests/InterestEngine.Data.Tests.csproj" />
     <Project Path="tests/InterestEngine.Loan.Tests/InterestEngine.Loan.Tests.csproj" />

@@ -1,0 +1,139 @@
+# Releases the console app, interestengine. On a pushed version tag (v1.0.0) it runs the tests as CI does, compiles the
+# program ahead of time (NativeAOT) for six platforms, and publishes a GitHub release with an archive per platform,
+# their SHA256SUMS and a build provenance attestation. The archives' names hold no version, so
+# releases/latest/download/interestengine-linux-x64.tar.gz always gives the newest: the README and the home page link
+# there. Nothing secret is needed; the workflow's own token creates the release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish (${{ matrix.rid }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    strategy:
+      # One platform failing doesn't cancel the others, so a run shows every platform's result. The release
+      # still needs all six.
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-22.04, program: interestengine, archive: tar.gz }
+          - { rid: linux-arm64, os: ubuntu-22.04-arm, program: interestengine, archive: tar.gz }
+          - { rid: win-x64, os: windows-latest, program: interestengine.exe, archive: zip }
+          - { rid: win-arm64, os: windows-11-arm, program: interestengine.exe, archive: zip }
+          - { rid: osx-arm64, os: macos-latest, program: interestengine, archive: tar.gz }
+          # Built on Apple silicon, cross-compiled for Intel.
+          - { rid: osx-x64, os: macos-latest, program: interestengine, archive: tar.gz }
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # NativeAOT links the program with the platform's own tools: clang on Linux, Visual Studio's on Windows and
+      # Xcode's on macOS, which those runners already have. Built on Ubuntu 22.04, it needs glibc 2.34 or newer.
+      - name: Install clang
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes clang
+
+      # The tag gives the version (v1.0.0 gives 1.0.0) and the SDK adds the commit, so --version prints
+      # interestengine 1.0.0+3f2a9c1. Warnings fail it, the trimming and NativeAOT ones included. The switch is
+      # -warnaserror, not CI's /warnaserror: on Windows this runs in Git Bash, which takes an argument starting with a
+      # slash for a path and rewrites it (to C:/Program Files/Git/warnaserror, a second project to MSBuild).
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish src/InterestEngine.ConsoleApp
+          --configuration Release
+          --runtime ${{ matrix.rid }}
+          --output publish
+          -p:Version="${GITHUB_REF_NAME#v}"
+          -warnaserror
+
+      # The archive holds one folder with the program, the license, the README and the sources of the data it carries;
+      # not the debug symbols or the libraries' documentation, which the publish puts next to it.
+      - name: Gather the files
+        shell: bash
+        run: |
+          mkdir -p dist/interestengine
+          cp "publish/${{ matrix.program }}" LICENSE README.md DATA-SOURCES.md dist/interestengine/
+
+      - name: Archive (tar.gz)
+        if: matrix.archive == 'tar.gz'
+        working-directory: dist
+        run: tar -czf "interestengine-${{ matrix.rid }}.tar.gz" interestengine
+
+      - name: Archive (zip)
+        if: matrix.archive == 'zip'
+        working-directory: dist
+        shell: pwsh
+        run: Compress-Archive -Path interestengine -DestinationPath "interestengine-${{ matrix.rid }}.zip"
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: interestengine-${{ matrix.rid }}
+          path: dist/interestengine-${{ matrix.rid }}.${{ matrix.archive }}
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Creating the release and uploading its files.
+      contents: write
+      # Signing the attestation with the workflow's identity, and storing it.
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Download the archives
+        uses: actions/download-artifact@v8
+        with:
+          pattern: interestengine-*
+          path: dist
+          merge-multiple: true
+
+      # sha256sum -c SHA256SUMS --ignore-missing checks a download against these.
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum interestengine-* > SHA256SUMS
+
+      # gh attestation verify <archive> --repo <this repository> shows an archive was built here, from the tag's commit.
+      - name: Attest the archives
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/interestengine-*
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME"
+          --repo "$GITHUB_REPOSITORY"
+          --verify-tag
+          --generate-notes
+          dist/interestengine-* dist/SHA256SUMS

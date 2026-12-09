@@ -1,0 +1,529 @@
+# InterestEngine.ConsoleApp
+
+The command line: a program called `interestengine` that runs the website's calculations in a terminal and writes every
+month or year to CSV files, for a spreadsheet or a script of one's own, with a short summary on the screen. It stands
+on `InterestEngine.Runner` next to the website (see [runner.md](runner.md)), so a command is checked, calculated and
+reported exactly as a page is: the program turns words into the Runner's settings, and its reports into files. It is
+released as one native program per platform that needs no .NET (see [Releasing](#releasing)).
+
+```bash
+interestengine savings 10000 5% 30 --contribution 200
+interestengine mortgage 350000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000
+interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000
+interestengine plan my-plan.json -o results
+```
+
+The program's own help is the reference: `interestengine help` gives the overview, `help <engine>` every flag of an
+engine with its default, `help <flag>` one flag in full, `help output` the files and every column, and `help settings`
+the settings files and the tax rules. This page explains what it does, and why.
+
+## Commands
+
+```
+interestengine <engine> <values> [flags]
+interestengine help [<engine>] [<flag>]
+interestengine help output | settings
+interestengine --version
+```
+
+The first word names the engine, the values it can't do without come next, in a fixed order, and everything optional
+is a flag.
+
+| Engine | Values |
+|---|---|
+| `compound-interest`, also `savings` | `<starting amount> <return> <years>` |
+| `loan` | `<amount> <rate> <term>` |
+| `mortgage` | `<amount> <rate>` |
+| `pension` | `<contribution> <return> <saving years> <payout years>` |
+| `plan` | `<settings file or link>` |
+
+- **Every value has a flag too** (`--starting-amount`, `--return`, `--years`, and so on), so a script can name them and
+  a value from a settings file can be changed by name. Each is given once.
+- **The mortgage needs no term**, as nearly every Dutch mortgage (*hypotheek*) runs 30 years; `--term` changes it. Its
+  rate is the one of the fixed-rate period (*rentevaste periode*), so a range belongs to `--follow-up-rate`, the rate
+  after it.
+- **A loan with a fixed payment** (`--payment 300`) runs until it's paid off, and its term is how long the table goes
+  on, as on the website. The summary says in which month it's paid off.
+- **The plan is too big for flags**: a household with its accounts, homes, milestones and rules. It reads a settings file
+  made on the website's Export page or by `--save-settings`, or a share link. `interestengine plan --example` runs the
+  website's example plan.
+- **Flags** take `--flag value` or `--flag=value`. The short ones are `-o`, `-s`, `-v`, `-q` and `-h`. A word that starts
+  with `-` and a digit is a value (`--contribution -200`), and `--` ends the flags. A flag given twice is refused, unless
+  it can repeat (`--part`, `--other-income`).
+- **A mistake is named, with the way out.** An unknown engine or flag gets a suggestion (*Unknown engine 'mortage'. Did
+  you mean 'mortgage'?*), and every refusal names the flag, the value or the place in the file, and says how to put it
+  right: *'7.9' isn't a rate: write it with a %, like 7.9%.*
+- **`--version`** prints the release and its commit, `interestengine 1.0.0+3f2a9c1`. A build of one's own says
+  `0.0.0-dev`.
+
+## Where the settings start
+
+Every command starts from one base, then takes the values, then the flags. A flag always wins.
+
+| Base | Chosen by | Starts from |
+|---|---|---|
+| Plain | nothing | The engine with plain defaults, plus the values. |
+| The example | `--example` | The website's example for the engine, with the website's shared settings, as a first visitor sees the page: the Dutch inflation history (0.2 % to 4.4 %), the newest Dutch tax rules and the website's start year. |
+| A file | `--settings`, `-s` | The engine's page in a website settings file or share link; `-` reads the file from standard input. |
+
+**Why plain.** A page on the website starts from a worked example because it needs something to show. A command should
+do what it says: `interestengine savings 10000 5% 30` is 5 % on 10,000 for 30 years, not that plus the example's 200 a
+month, growing with prices. So a plain calculation holds nothing the command doesn't say: no inflation, no taxes, no
+growth and no random futures, from this year on. Where an engine needs a choice anyway, it takes the website's default:
+paid monthly (a pension yearly), an effective rate (a mortgage's nominal, as Dutch lenders charge it), an annuity. Those
+say what a rate means; they don't assume something about one's life the way inflation does.
+
+**A flag the calculation would ignore is refused.** On the website a field that doesn't count is hidden. On a command
+line it would silently do nothing, and the result would read as if it had counted. So the program checks, on the final
+settings, that every flag it was given counts, and stops with the reason when one doesn't:
+
+```
+$ interestengine mortgage 350000 4% --income 65000
+--income only counts when the mortgage is taxed. Add --tax nl, or leave --income out.
+```
+
+The incomes, the salary, the state pension, the pension accrual and the asset classes count only when taxed; `--payment`
+only for a fixed-payment loan; `--follow-up-rate` only when the rate isn't fixed for the whole term;
+`--home-value-growth` only with a home value; the contribution's growth and timing only with a contribution; `--runs`
+only with a range, and the seed and the movement only with random futures; `--negative-debt` only for the loan and the
+mortgage; and the flags about files only when files are written. A value the base already has is fine
+(`--inflation 0%`): the rule is about flags, not values, so `interestengine mortgage --example --income 70000` is fine
+too, as the example is taxed.
+
+**Taxes are off until named.** `--tax <country>[:<year>]` picks a country's rules from the website's presets (see
+[data.md](data.md)), by its two-letter code or its name (`nl`, `netherlands`, `de`, `european-union` or `eu`), and its
+newest year unless one follows (`nl:2025`). `--tax none` takes the taxes off a file or the example. Rules of one's own,
+made on the website's Settings page, come with a settings file. On the plain base a taxed mortgage needs `--income`
+and `--home-value`, as the imputed rent (*eigenwoningforfait*) comes from the home's value, and a taxed pension needs
+`--salary`, as the room to deduct (*jaarruimte*) comes from it. Without them the result would be wrong without saying
+so.
+
+## Settings files
+
+- **One format: the website's settings file**, the one its Export page writes (see
+  [runner.md](runner.md#export-and-import)). `--settings` reads it with `SettingsFile.Read` and imports it over the
+  website's examples, the way the Export page imports it, so a file made on the website runs here unchanged, and a file
+  written by hand only needs what differs from the example. A share link (`…#settings=…`) works the same, and nothing
+  is fetched: the settings are in the link itself. A file's name doesn't matter, its contents do.
+- **The command's page must be in the file.** A file without it is refused, never run with the website's example in its
+  place, as a result from settings nobody gave is the worst kind of wrong. A file without the shared settings takes the
+  website's, as the Export page does.
+- **Its problems are the Export page's**: not a settings file, made by a newer version of the website, too large, or a
+  page that can't be read, each with exit code 3. A settings issue in a file names its place in it, such as
+  `pages.plan.accounts[1].interestRate.maximum`.
+- **`--save-settings`** adds `<name>-settings.json` to the run's files: what the command ran, as a website settings file
+  with the shared settings (the start year, inflation, the random futures and the tax rules) and the one page. The
+  Export page imports it, and `--settings` reads it again. `interestengine plan --example --no-tables --save-settings`
+  writes just the example plan, to edit and run.
+
+## A plan without taxes
+
+`--tax none` takes a plan's taxes off, and most plans then simply run untaxed. Two settings can't do without tax rules,
+though: a net salary worked out from the gross income (`NetIncomeFromTaxation`), and a contribution to a pension without
+an amount, which pays the most that can be deducted (it *maxes out*, see [plan.md](plan.md#rules)). A plan with them
+still means something without taxes, so rather than refuse it, the program runs it on **rules that tax nothing**: blank
+tax rules that keep only the deduction limit (*jaarruimte*) and the indexation of amounts of the rules the plan had.
+
+- The net salary is the whole gross income.
+- A contribution without an amount still pays the room to deduct of the plan's rules, only without the tax benefit.
+- Before the run, a warning says what that means for this plan. It's one line, so a log keeps it whole; here it's
+  wrapped:
+
+  ```
+  --tax none: the plan runs on rules that tax nothing, so its net salary is the whole gross income, and the
+  contribution to Lijfrente still pays the room to deduct (jaarruimte) that Netherlands 2026 gives, without the tax
+  benefit.
+  ```
+
+- The plan shows as untaxed: "no taxes" in the summary, and no taxes column or file.
+- `--save-settings` saves the rules that ran: the rules that tax nothing, under a blank choice (`TaxChoice.Blank()`)
+  and marked as changed, so the file holds them. The website then runs the plan as it ran here, and `--settings` reads
+  it back to the same result.
+
+Rules without a deduction limit, blank or one's own, can't pay a contribution without an amount, as every contribution
+would then be deducted whole. The Runner refuses such a plan before it runs (`RequiresDeductionLimit`, see
+[runner.md](runner.md#the-plan)): give the contribution an amount, or name rules that have a limit, like `--tax nl`.
+
+The website doesn't do this: there an untaxed plan with these settings is still refused (`RequiresTaxes`), and its plan
+builder asks for the taxes to be switched on.
+
+## Writing values
+
+| Kind | Written as | Refused, with a hint |
+|---|---|---|
+| Amount | `350000`, `1234.56`; `-200` where a withdrawal makes sense | `350.000`, `350,000`, `350k`, a third decimal |
+| Rate | `4%`, `4.25%`, `-1%` | `4` or `0.04` |
+| Range | `2%..8%`, lowest first | `8%..2%` |
+| Duration | `30` or `30y` for years, `18m` for months | `1.5y`; months where the engine counts whole years |
+| Year | `2040` | anything but a whole number |
+| Growth | `none`, `inflation`, `2%`, `1%+inflation`, `1%+50%inflation` | |
+| Choice | `interest-only`, `fixed-payment`, `real-estate` | anything else, with the choices listed |
+| Income | `65000`, or `amount=65000,growth=2%,from=2030,until=2055` | |
+| Loan part | `principal=50000,rate=3.5%,repayment=interest-only,term=30y`, and `fixed-period=` and `deduction-period=` | |
+| Name | `house`, `plan-a`, `Plan_2` | see [Names](#names) |
+
+- **Why the %.** Without it, `4` and `0.04` would both look like a rate, and one of them would be read wrong. With it
+  every rate is plain to read. The CSV writes rates as fractions (`0.04`), which a spreadsheet formats as a percentage.
+- **Why no thousands separators.** `350.000` is 350 in English and 350,000 in Dutch. Refusing both separators means
+  neither reader is surprised. Values are always written with a `.`, whatever `--decimal` says, as that flag is about the
+  output.
+- **Durations are years unless they say `m`**, everywhere, the loan's term included (`5` or `60m`). The summary repeats
+  the term in words, so 60 years for a car loan won't go unnoticed.
+- **No upper limits.** The Runner's limits against typing errors (at most 100 years, 100,000 random runs, and so on) are
+  the website's: the program turns them off (`RunnerOptions.CheckLimits`, see [runner.md](runner.md#checks)) and warns
+  about a long run instead (see [While it runs](#while-it-runs)). A 500-year loan or a million futures are accepted;
+  only a number past the whole numbers the engines count with is refused, as it can't be stored at all. The engines'
+  own rules are checked as on the website.
+
+## Files and their names
+
+Every file of a run starts with the same prefix: the time the command started, to the minute, and the program's name.
+Then comes the run's name, the engine's or what `--name` says, and what the file holds. So
+`interestengine mortgage --example`, started on 7 December 2026 at 14:32, writes:
+
+```
+2026-12-07-1432-interestengine-mortgage.csv
+2026-12-07-1432-interestengine-mortgage-minimum.csv
+2026-12-07-1432-interestengine-mortgage-maximum.csv
+```
+
+| File, after the prefix | When | What it holds |
+|---|---|---|
+| `<name>.csv` | always | the expected path: every range at its midpoint |
+| `<name>-minimum.csv`, `<name>-maximum.csv` | a rate is a range | the minimum scenario (the lowest rates with the highest inflation) and the maximum (the other way round) |
+| `<name>-percentiles.csv` | `--runs` | P10, P25, the median, P75 and P90 of the main figures over the random futures |
+| `<name>-parts.csv` | `--part` | the mortgage's loan parts (*leningdelen*), a row per part per month |
+| `<name>-accounts.csv` | the plan | the plan's accounts, a row per account per month |
+| `<name>-taxes.csv` | a taxed plan | the plan's taxes, a row per year |
+| `<name>-milestones.csv` | a plan with milestones | the plan's milestones, a row each |
+| `<name>-settings.json` | `--save-settings` | the settings that ran, as a website settings file |
+| `<name>-summary.txt` | `--save-summary` | the summary, with the command that made it and when |
+
+With a range, the parts, accounts and taxes files get a minimum and a maximum twin too (`<name>-accounts-minimum.csv`):
+every table of a path has one per scenario. So the plan's example writes ten files.
+
+- **Where they go.** `-o` names the folder, made when it isn't there, which can be any folder the system allows, spaces
+  and all. `--run-folder` puts a run's files in a folder of their own, named with the prefix
+  (`2026-12-07-1432-interestengine-mortgage/mortgage.csv`). `--no-prefix` gives short names, which the next run
+  replaces. `--no-tables` writes no CSV files, only what `--save-settings` and `--save-summary` ask for. `-o -` writes
+  the expected table to standard output and no files, so it can go straight into another command:
+
+  ```bash
+  interestengine loan 15000 7.9% 5 -o - | cut -d ';' -f 1,8
+  ```
+
+- **The stamp is the local time to the minute**, `2026-12-07-1432`, without a colon, which can't be in a file name on
+  Windows. Minutes are what one recognizes when looking for a run.
+- **Nothing is overwritten.** When a name the run needs is taken, by a second run in the same minute say, the whole run
+  moves to the next number, so its files still share one prefix: `2026-12-07-1432-2-interestengine-mortgage.csv`. Only
+  `--no-prefix` replaces files, as it asks for fixed names.
+- **Each file is written whole and then put in place**, from a temporary file, so a crash or Ctrl+C never leaves half a
+  file.
+- **The summary file** holds the command, the time, the summary and the disclaimer. Together with `--save-settings`
+  it's everything needed to check up on a run, or run it again.
+
+### Names
+
+A name, the engine's or what `--name` says, uses these 64 characters and nothing else: the letters A to Z and a to z,
+the digits 0 to 9, `-` and `_`. They are the characters every system stores the same way and no program reads as
+anything else:
+
+- a space makes every command that uses the files need quotes;
+- a dot is where an extension starts, and Windows drops one at the end of a folder name, which `--run-folder` makes. The
+  program adds `.csv`, `.json` and `.txt` itself, so `--name car.csv` is refused with a hint of its own;
+- accented letters (é, ü) are stored in different ways on different systems, so a name could change on its way to
+  another computer;
+- `\ / : * ? " < > |` can't be in a file name on Windows at all.
+
+A name starts with a letter or digit, so no file starts with `-`, which other commands would take for a flag. Windows'
+device names (`CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9`) are refused in capitals or not, on every
+system, so a name that works once works everywhere. A refusal writes out the whole set and names each character that
+can't be used; one that can't be seen, such as a non-breaking space copied from a document, by its code (`U+00A0`).
+
+A name has at most 199 characters: a file name can have 255 on Windows, macOS and Linux, and the longest prefix (35
+characters, with a run number) and ending (21, `-accounts-minimum.csv`) take the rest. When a file's whole path comes
+to more than 218 characters, the most Excel on Windows opens, the program says so before it starts, and then writes the
+files anyway.
+
+## CSV
+
+- **Separator `;`**, which spreadsheets in Dutch and most European settings split on, and which can't be mistaken for a
+  decimal comma. `--separator` takes another character, or `tab`.
+- **Decimal mark `.`**, or `,` with `--decimal ,`, which Excel set to Dutch needs to read a number. Never a thousands
+  separator.
+- **Rounded only when written.** Every figure is calculated with every digit: the yearly rows, the totals, the amounts in
+  today's money. A number is rounded once, when it becomes text, in a file or on the screen: amounts to cents, rates and
+  the price index to eight decimals, half away from zero, as the website shows them. `--exact` writes every digit the
+  engine has.
+- **Rates as fractions**: `0.05` is 5 %.
+- **Labels in snake_case** on the first line, the same label for the same thing in every file. A field is quoted, as RFC
+  4180 says, when it holds the separator, a quote or a line end, as a name in a plan can.
+- **UTF-8 without a byte order mark, lines ending in `\n`**, which every spreadsheet reads and which keeps `cut` and
+  `awk` clean.
+
+## Columns
+
+A row per period, a file per path:
+
+```
+$ interestengine loan 15000 7.9% 5 -o -
+period;year;month;currency;opening_balance;adjustment;interest;closing_balance;total_adjustments;total_interest;payment;repayment;total_payments;total_repayments;interest_rate
+1;2026;1;EUR;15000.00;-301.48;95.35;14793.87;-301.48;95.35;301.48;206.13;301.48;206.13;0.00635634
+2;2026;2;EUR;14793.87;-301.48;94.03;14586.42;-602.96;189.38;301.48;207.44;602.96;413.58;0.00635634
+```
+
+The columns come in this order:
+
+1. `period`, the month of the calculation from 1, or its year in a yearly table; `year` and `month`, the calendar year
+   and month (a yearly table has no month); and `currency`, `EUR`, so that a second currency changes no file's layout;
+2. the money every result has: `opening_balance`, `adjustment` (money in, or out below zero), `interest`,
+   `closing_balance`, `total_adjustments` and `total_interest`;
+3. the engine's own money (below);
+4. `interest_rate`;
+5. with inflation, `inflation_rate`, `real_interest_rate` and `price_index`, then every money column again in today's
+   money, with `_real` added to its label;
+6. text, such as the milestones the plan reached that month, split by `|`, last.
+
+- **There's no row 0.** Period 1's `opening_balance` is where the calculation starts, and every calculation starts in
+  January of its start year.
+- **Running totals.** Every `total_` column adds up from period 1, so `total_interest` is all the interest so far.
+  `price_index` is the inflation so far: `1.10408080` means prices are 10.4 % higher than at the start.
+- **A yearly row** (`--yearly`, or a yearly engine) adds up its months the way the website's yearly table does
+  (`ScenarioReport.Yearly`): money that comes and goes is summed, the balances are the year's first opening and last
+  closing balance, the totals the last month's, and the rates compound. A loan of 18 months has a last yearly row of
+  six months.
+- **A column the calculation can't fill is left out**, rather than written full of zeros: the inflation columns without
+  inflation; the tax columns without taxes; the partner's without a partner; the shortfall and planned contribution
+  without a withdrawal; the home value and equity without a home value; the pension's alternative without taxes, as
+  it's there to compare the tax effects; and the parts file without extra parts.
+- **A record every row has once becomes columns with a prefix**: the pension's alternative
+  (`alternative_closing_balance`), the plan's cash (`cash_closing_balance`). **A list inside a row becomes a long file**,
+  with a column naming the item: the mortgage's parts (`part`), the plan's accounts (`account`, `kind`). A spreadsheet's
+  filter or pivot table picks one out, and a plan with nine accounts doesn't need ninety columns. What comes once a year
+  goes to a yearly file: the plan's taxes.
+- **Debts are positive** in the loan's and the mortgage's files, where the balance is what's owed, and **negative in the
+  plan's**, where a debt counts against net worth. `--negative-debt` turns the loan's and the mortgage's balance columns
+  over, as the plan shows them. Payments, repayments and the tax columns stay as they are, and in the percentiles file
+  the order turns over too: P10 becomes the largest debt.
+
+| File | Its own columns |
+|---|---|
+| compound interest | `contribution`; with a withdrawal `shortfall` and `planned_contribution`; taxed `tax`, `total_tax` and `deferred_tax` |
+| loan | `payment`, `repayment`, `total_payments` and `total_repayments` |
+| mortgage | the loan's, and `deductible_interest`; with a home value `home_value` and `equity`; taxed `imputed_rent`, `excess_imputed_rent_deduction`, `tax_benefit`, `net_payment`, `total_tax_benefit` and `total_net_payments` |
+| mortgage `-parts` | `part` (1 is the main part), then a loan's columns |
+| pension | `contribution`, `payout`, `total_contributions` and `total_payouts`; taxed `deducted_contribution`, `tax_refund`, `net_contribution`, `payout_tax`, `net_payout`, `total_tax_refunds`, `total_payout_tax`, `total_net_payouts` and `advantage`, and the money invested instead, from `alternative_opening_balance` to `alternative_deferred_tax` |
+| plan | the money every result has, where the balance is net worth; `income`, `expenses`, taxed `taxes`, with a home `home_value`, and the cash from `cash_opening_balance` to `cash_closing_balance`. Its `interest_rate` is the month's return on net worth, and `milestones` come last |
+| plan `-accounts` | `account` (its name, unique in a plan), `kind` (`pot`, `loan`, `debt`, `pension` or `mortgage`), `currency`, `opening_balance`, `deposits`, `withdrawals`, `interest` and `closing_balance` |
+| plan `-taxes` | `period`, `year` and `currency`, then the income tax (box 1): `own_income`, `deducted_contributions`, `taxable_payouts`, `imputed_rent`, `deductible_interest`, `excess_imputed_rent_deduction`, `taxable_income`, `income_tax`, `income_tax_on_own_income` and `settlement`; and box 3: `capital`, `debts`, `debt_interest`, `capital_return`, `taxable_capital`, `capital_tax` and `losses_carried_forward`. With a fiscal partner, the income tax columns again with `partner_` |
+| plan `-milestones` | `milestone` (its id) and `name`; the `period`, `year` and `month` it's reached in the expected path, `minimum_period` and `maximum_period`; with random futures, `share` (of the futures that reach it) and `period_p10` to `period_p90` |
+
+The percentiles file has `<column>_p10`, `_p25`, `_median`, `_p75` and `_p90` for each figure the Runner measures over
+the futures, named after its column, and the same again in today's money (`closing_balance_real_p10`). Its rows are
+the periods the Runner records them (see [runner.md](runner.md#running)): every period of a yearly engine or of a
+monthly calculation of ten years or less, and otherwise the year ends.
+
+| Engine | Figures |
+|---|---|
+| compound interest | `closing_balance`, `total_interest`, `total_adjustments` |
+| loan | `closing_balance`, `total_interest`, `total_payments` |
+| mortgage | `payment`, `closing_balance`, `home_value`, `equity`, `total_interest`, `total_tax_benefit`, each when its column is written |
+| pension | `closing_balance`, and taxed `alternative_closing_balance`, `advantage` and `total_net_payouts` |
+| plan | `closing_balance`, net worth |
+
+The website's example random run isn't written: it's one future picked to look typical, and the percentiles describe
+them all.
+
+## The summary
+
+After the run, the program prints the settings in words and the report's headline values, the ones the website shows
+above its tables and in its words, then the files it wrote and the disclaimer:
+
+```
+$ interestengine savings 10000 2%..8% 30 --contribution 200 --runs 1000
+Compound interest in EUR: 10,000.00 at 2% to 8% for 30 years, 200.00 a month. No inflation, no taxes.
+1,000 random futures, seed 42.
+
+                   most likely   likely range               wide range (8 in 10)
+  Final balance     207,526.84   189,602.09 to 226,336.47   176,321.16 to 242,262.80
+  Interest earned   125,526.84   107,602.09 to 144,336.47    94,321.16 to 160,262.80
+  Contributions      72,000.00
+
+Wrote 4 files:
+  2026-12-07-1432-interestengine-compound-interest.csv               the expected path, 360 rows
+  2026-12-07-1432-interestengine-compound-interest-minimum.csv       the minimum scenario, 360 rows
+  2026-12-07-1432-interestengine-compound-interest-maximum.csv       the maximum scenario, 360 rows
+  2026-12-07-1432-interestengine-compound-interest-percentiles.csv   the futures' percentiles, 30 rows
+```
+
+Without random futures it's the expected path, with the range between the minimum and the maximum scenario where they
+differ. With them it's the most likely value (the median), the likely range (P25 to P75) and the wide range (P10 to
+P90, 8 in 10 futures). With inflation, a line under an amount says it in today's money. A plan adds when each milestone
+comes, with random futures in how many of them, and the taxes over the years.
+
+## While it runs
+
+- **Before a long run, a warning.** When the Runner's estimate (`RunEstimate`, measured on this computer) comes to more
+  than 15 seconds, where the website starts showing its notice, or the run needs more than 1 GB of memory, the program
+  says so before it starts, and how to stop it:
+
+  ```
+  $ interestengine plan --example --runs 100000
+  This takes a while: 100,000 random futures over 40 years, about 28 minutes, and 130 MB of memory.
+  Ctrl+C stops it.
+  ```
+
+  The memory counts 32 bytes per figure per recorded period for every future (the nominal and the real amount), and the
+  paths kept for the files. It is compared with what .NET may use, which in a container is the container's limit: when
+  the run needs more, the warning says it will most likely run out.
+- **Progress.** While the futures run, one line shows how far it is and how long is left, updated in place and cleared at
+  the end. It shows only on a terminal, and only when the run takes more than a second.
+- **`--verbose`** (`-v`) puts every step on its own line with the time: what was read, the settings in words, the
+  scenarios, the futures every second, and every file written. No line is updated in place, so it reads well in a log.
+- **`--quiet`** (`-q`) shows nothing but errors: no warning, no progress and no summary.
+- **Standard error** gets all of it but the summary, so it never mixes with the table of `-o -`, which sends the summary
+  there too.
+- **Ctrl+C** stops a run before its next future, and nothing is written.
+
+A run can take as long and as many futures as one likes, so three things can still stop it, and each says so:
+
+- **Numbers past what a `decimal` holds**, about 7.9 × 10²⁸, as a pot growing 8 % a year for 800 years reaches. The
+  message says where it got to and what to change.
+- **Memory running out.** The program says what it was doing, what the run needs, what the computer has, and that fewer
+  `--runs`, or fewer years, need less. Nothing is half written.
+- **The system stopping it.** On Linux the system usually ends a program that takes more memory than there is, without
+  telling the program: the shell then says it was killed, with exit code 137, and the warning beforehand is the
+  explanation. Windows refuses the memory instead, so the program can say so, and macOS moves memory to disk, so the run
+  slows down rather than stops.
+
+| Exit code | Means |
+|---|---|
+| 0 | Done: the run was written, or help or the version shown. |
+| 1 | The settings break a rule of the engine, or the calculation outgrew decimals or memory. |
+| 2 | The command can't be used: an unknown engine or flag, a value that can't be read or is missing, a name that can't be used, or a flag that wouldn't count. |
+| 3 | A file can't be read or written. |
+| 130 | Stopped with Ctrl+C: nothing is written. |
+
+## Inside
+
+`Program.cs` only hands its arguments to `ConsoleApplication.RunAsync(args, environment)`, which returns the exit code.
+The `ConsoleEnvironment` carries what the program gets from the system: standard output, error and input, the current
+folder, whether the output and the errors go to a terminal, a `TimeProvider` for the stamp and this year, the memory
+.NET may use, and Ctrl+C as a cancellation token. So a test passes string writers, a temporary folder and a fixed
+time, and runs the whole program in memory.
+
+A command goes through four parts:
+
+1. **The command line** (`CommandLine/`) turns words into a command, with a table of flags per engine: each flag's
+   parser, help, default, and when it counts.
+2. **Settings** (`Settings/`) builds the engine's Runner settings from the base, the values and the flags, and refuses
+   the flags that wouldn't count.
+3. **Running** (`Running/`) calculates through the engine's runner, with the limits against typing errors off
+   (`RunnerOptions.CheckLimits = false`), and shows the warning and the progress.
+4. **Output and Texts** (`Output/`, `Texts/`) turn the report into files and words: the names, the columns and the CSV
+   writer; the help, the summary, and a message per kind of settings issue, in English, as the website writes them in
+   English and Dutch.
+
+The program uses invariant globalization, so numbers are read and written the same way on every computer, whatever its
+language. It stays free of reflection, so that it compiles ahead of time: the build already reports what wouldn't.
+
+## Releasing
+
+The program is released as one native program per platform, compiled ahead of time (NativeAOT). It needs nothing but the
+system's C library, starts in milliseconds and holds every country's tax figures. On Linux it needs glibc 2.34 or newer
+(Ubuntu 22.04, Debian 12, RHEL 9 and later). Its random futures run a little slower than under .NET's just-in-time
+compiler, 1.6 s against 1.3 s for the savings example's 1,000.
+
+| Platform | Built on | Download |
+|---|---|---|
+| Linux, Intel/AMD | `ubuntu-22.04` | `interestengine-linux-x64.tar.gz` |
+| Linux, Arm | `ubuntu-22.04-arm` | `interestengine-linux-arm64.tar.gz` |
+| Windows, Intel/AMD | `windows-latest` | `interestengine-win-x64.zip` |
+| Windows, Arm | `windows-11-arm` | `interestengine-win-arm64.zip` |
+| macOS, Apple silicon | `macos-latest` | `interestengine-osx-arm64.tar.gz` |
+| macOS, Intel | `macos-latest`, cross-compiled | `interestengine-osx-x64.tar.gz` |
+
+- **Release** (`.github/workflows/release.yml`) runs when a version tag such as `v1.0.0` is pushed:
+  1. the tests, as CI runs them: it calls `ci.yml`;
+  2. per platform, `dotnet publish src/InterestEngine.ConsoleApp --configuration Release --runtime <platform>
+     -p:Version=<version> -warnaserror`, then an archive holding one folder with the program, `LICENSE`, `README.md` and
+     `DATA-SOURCES.md`, but not the debug symbols the publish puts next to it. The switch has a dash here, where CI has
+     a slash, because on Windows the step runs in Git Bash, which takes an argument starting with `/` for a path and
+     rewrites it. A platform that fails doesn't cancel the others, so one run shows them all;
+  3. the release: `SHA256SUMS`, a build provenance attestation per archive, and a GitHub release with the archives and
+     notes generated from the commits (`gh release create <tag> --verify-tag --generate-notes`).
+
+  It needs `contents: write`, `id-token: write` and `attestations: write`, and nothing secret: the workflow's own token
+  creates the release.
+- **The version.** The project sets `0.0.0-dev`, so a build of one's own says so. A release sets its tag's version, and
+  the SDK adds the commit: `interestengine 1.0.0+3f2a9c1`.
+- **The names hold no version**, so `releases/latest/download/interestengine-linux-x64.tar.gz` always gives the newest.
+  The README and the website's home page link there, and `--version` and the release page say which it is. The first
+  tag should therefore exist before the home page's link reaches `main`.
+- **CI checks it on every push** (`ci.yml`): it publishes the program for linux-x64, compiled ahead of time, with
+  `/warnaserror`, so code that can't be compiled that way fails on its branch, not on the day of a release. The
+  website's image never contains the program (see [web.md](web.md#deploying)).
+- **The programs aren't signed**, as that takes a paid certificate per platform. So macOS asks before it runs one
+  downloaded in a browser (`xattr -d com.apple.quarantine interestengine` lifts that), and Windows SmartScreen asks once
+  ("More info", then "Run anyway"). A download can be checked against `SHA256SUMS` with
+  `sha256sum -c SHA256SUMS --ignore-missing`, and `gh attestation verify <archive> --repo Loiiise/InterestEngine` shows
+  it was built by this repository's release workflow, from the commit of its tag.
+
+To release, push a version tag: `git tag v1.0.0 && git push origin v1.0.0`. Nothing is published before that, nor by a
+run that fails: the release is made only after all six archives are built. After a failed run, re-run it if GitHub
+hiccuped; otherwise delete the tag (`git tag -d v1.0.0`, then `git push --delete origin v1.0.0`), fix the problem, and
+tag the fix.
+
+## Left out
+
+- Other currencies. There's only the euro, so there's no `--currency` yet; the column is ready for it.
+- More bands (P5 to P95). The Runner records five percentiles, and the website draws them; with 1,000 futures, P1 would
+  rest on ten of them.
+- Futures on all cores, which needs a change to the Runner. Without limits, long runs are where it would show.
+- Duplicate running totals (`accumulated_interest` next to `total_interest`), and a count of years next to `year`, which
+  is `year` minus the start year plus one.
+- The example random run and the headline values as files: the summary file has the headline values.
+- Every page of a settings file in one command. One command runs one engine; a script can run five.
+- Choosing columns (`--columns`): a spreadsheet hides what isn't needed.
+- Excel's `sep=` line and a byte order mark, which break other readers.
+- Dutch texts in the program. The terms are in parentheses, as in these docs.
+- A file with a single page's settings as JSON: `--settings` reads the website's settings file.
+- An untaxed plan on rules that tax nothing on the website too: there, untaxed still means the taxes are off.
+- Signing for Windows and macOS, Homebrew, winget and Scoop, an Alpine (musl) build and a Docker image.
+
+## Where to look in the code
+
+`src/InterestEngine.ConsoleApp/`:
+
+| Location | What's there |
+|---|---|
+| `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warning, the run, the files and the summary. |
+| `ConsoleEnvironment.cs`, `ExitCodes.cs`, `UsageException.cs` | What the program gets from the system, what it returns to the shell, and the refusal of a command that can't be used. |
+| `CommandLine/` | `Parser` (words into a command), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
+| `Values/ValueReader.cs` | Every kind of value, read or refused with its hint. |
+| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
+| `Running/` | `Calculations` (each engine through its runner, the tables of its report, and the progress of the futures), `PlanCalculation` (the plan's tables), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
+| `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns of every file), `CsvFormat` and `RunFiles` (each file written whole, then put in place). |
+| `Texts/` | `Help`, `Summary`, `Texts` (the settings and the plan in words), `IssueTexts` (a message per kind of settings issue), `Words` (amounts, rates, durations, sizes and times in words, wrapping, and the disclaimer) and `Names` (kebab-case names, and lists joined with "and" or "or"). |
+
+The release is `.github/workflows/release.yml`, and `ci.yml` publishes the program for linux-x64 on every push.
+
+The tests in `tests/InterestEngine.ConsoleApp.Tests` run the whole program in memory: `TestSupport/TestConsole.cs`
+gives it string writers, a temporary folder of its own and a clock fixed at 7 December 2026, 14:32:07. The Runner's
+report is their oracle. The engines are tested where they live, so these tests check what the program adds: the words
+that become settings, and the report that becomes files.
+
+- The command line (`CommandLineTests`), every value read or refused (`ValueTests`) and help (`HelpTests`).
+- Per engine, the settings (`…CommandTests`: the plain base, each flag and the example, compared as their `RunnerJson`)
+  and the files (`…OutputTests`: each cell the report's value rounded once, `--yearly` as `ScenarioReport.Yearly`, the
+  columns left out, the scenarios and the percentiles).
+- The refusals, each both ways (`RefusalTests`), the taxes (`TaxTests`) and a plan without taxes (`UntaxedPlanTests`).
+- Settings files in and out (`SettingsFileTests`, `SaveTests`): a file, a link and standard input, and a saved file that
+  reads without a problem and runs to the same result.
+- Names and files (`NameTests`, `NamesAndFilesTests`) and the CSV (`CsvTests`).
+- The summary (`SummaryTests`, `PlanSummaryTests`) and what happens while it runs (`RunningTests`): the warning, the
+  progress, `--verbose`, and runs that outgrow decimals or memory or are stopped, each writing nothing.
+
+`TestSupport/Expected.cs` works out what the tests expect without the program, and `CsvTable` and `Cells` read a file
+back and compare it with the report. The Runner's optional limits are tested in `tests/InterestEngine.Runner.Tests`
+(`SettingsLimitsTests`).

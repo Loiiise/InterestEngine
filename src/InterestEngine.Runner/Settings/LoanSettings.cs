@@ -92,11 +92,11 @@ public sealed class LoanSettings : IEngineSettings
     /// when paid yearly), the payment of a fixed-payment loan, both rates, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check()
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
     {
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, nameof(Amount), Amount, 0m);
-        Checks.Between(issues, nameof(TermInMonths), TermInMonths, 1, SettingsLimits.MaximumYears * 12);
+        Checks.Limited(issues, nameof(TermInMonths), TermInMonths, 1, SettingsLimits.MaximumYears * 12, limits);
         if (Period == Period.Year && TermInMonths % 12 != 0)
         {
             issues.Add(new SettingsIssue(nameof(TermInMonths), IssueKind.MustBeWholeYears));
@@ -114,14 +114,14 @@ public sealed class LoanSettings : IEngineSettings
             }
         }
 
-        issues.AddRange(InterestRate.Check(nameof(InterestRate)));
-        issues.AddRange(Inflation.Check(nameof(Inflation)));
+        issues.AddRange(InterestRate.Check(nameof(InterestRate), limits));
+        issues.AddRange(Inflation.Check(nameof(Inflation), limits));
         Checks.Defined(issues, nameof(RepaymentType), RepaymentType);
         Checks.Defined(issues, nameof(Period), Period);
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
-        Checks.Year(issues, nameof(StartYear), StartYear);
+        Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios)));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
         return issues;
     }
 }

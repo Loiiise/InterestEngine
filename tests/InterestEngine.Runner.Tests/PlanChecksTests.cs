@@ -32,6 +32,7 @@ public class PlanChecksTests
         new CheckCase<PlanSettings>("a partner's state pension year too early", s => s.Partner = new() { StatePensionYear = SettingsLimits.FirstYear - 1 }, new("Partner.StatePensionYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
         new CheckCase<PlanSettings>("the net income without taxes", s => s.Taxed = false, new("NetIncomeFromTaxation", IssueKind.RequiresTaxes)),
         new CheckCase<PlanSettings>("maxing out without taxes", s => { s.Taxed = false; s.NetIncomeFromTaxation = false; }, new("Rules[1].YearlyAmount", IssueKind.RequiresTaxes)),
+        new CheckCase<PlanSettings>("maxing out under rules without a deduction limit", s => s.TaxRules.PensionDeductionLimit = null, new("Rules[1].YearlyAmount", IssueKind.RequiresDeductionLimit)),
         new CheckCase<PlanSettings>("a partner's pension without a partner", s => s.Pension().HeldByPartner = true, new("Accounts[3].HeldByPartner", IssueKind.RequiresPartner)),
 
         // The cash flow
@@ -190,6 +191,16 @@ public class PlanChecksTests
         check.Change(plan);
 
         plan.Check().ShouldContain(check.Issue);
+    }
+
+    [Theory]
+    [MemberData(nameof(EngineRules))]
+    public void Every_rule_of_the_engine_is_caught_without_the_limits_too(RuleCase<PlanSettings> rule)
+    {
+        var plan = PlanSamples.Example(years: 1, runs: 1);
+        rule.Change(plan);
+
+        plan.Check(limits: false).ShouldNotBeEmpty();
     }
 
     [Theory]

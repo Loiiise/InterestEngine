@@ -355,7 +355,8 @@ table.data td .tag { display: inline-block; font-size: 11px; padding: 0 8px; bor
 .eyebrow svg { width: 14px; height: 14px; }
 .hero h1 { font-size: 38px; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.03em; font-weight: 700; max-width: 17ch; }
 .hero p { margin: 0 0 24px; font-size: 16px; color: var(--ink-2); max-width: 60ch; line-height: 1.62; }
-.hero .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hero .actions, .prose .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.prose .actions { margin: 4px 0 2px; }
 .hero svg.big { width: 176px; height: 176px; color: var(--ink); opacity: .92; }
 .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 30px; }
 .pillar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px; box-shadow: var(--shadow-sm); }

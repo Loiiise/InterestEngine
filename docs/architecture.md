@@ -11,7 +11,7 @@ Core  ←  Tax  ←  CompoundInterest, Pension
 Core, Tax, Loan  ←  Mortgage
 all engines  ←  Plan
 Core, Tax  ←  Data
-all of the above, Plan and Data included  ←  Runner  ←  Web
+all of the above, Plan and Data included  ←  Runner  ←  Web, ConsoleApp
 ```
 
 - **Core** knows nothing about money products or taxes: it defines what an engine is, how rates are picked, how a
@@ -26,20 +26,27 @@ all of the above, Plan and Data included  ←  Runner  ←  Web
 - **The engines** (compound interest, loan, mortgage, pension) each calculate one financial product. All but the loan
   use Tax for their own tax treatment; a loan on its own is untaxed, and in a plan it counts as a box 3 debt.
 - **Plan** runs several engines together for one household.
-- **Runner** sits between the web pages and the engines: the settings a page edits and their checks, the engine options
-  they become, calculations that take the three scenarios and, when asked, the random runs one at a time, and reports
-  (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest. It covers the four engines and
-  the plan, and the settings they share: the tax rules (presets of one's own included), prices, random futures, the
-  start year and the currency, which every page takes a copy of, and the history its rates are suggested from. It also
-  writes everything a visitor set to one file or link, and reads it back part by part, to take to another device.
+- **Runner** sits between the front ends and the engines: the settings a page or a command edits and their checks, the
+  engine options they become, calculations that take the three scenarios and, when asked, the random runs one at a time,
+  and reports (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest, and a front end of
+  another kind can stand on it as well. Its limits against typing errors are the website's: a front end may leave them
+  out, and the engines' own rules are checked either way. It covers the four engines and the plan, and the settings they
+  share: the tax rules (presets of one's own included), prices, random futures, the start year and the currency, which
+  every page takes a copy of, and the history its rates are suggested from. It also writes everything a visitor set to
+  one file or link, and reads it back part by part, to take to another device.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
   Settings page for the ones they share and an Export page that takes all of them to another device, show their problems
   in the visitor's language, and draw its reports. It depends on Runner only. It is released as a container image
   that does nothing but serve the published files, from this repository's workflows (see
   [web.md](web.md#deploying)).
+- **ConsoleApp** is the command line (see [console.md](console.md)): a program, `interestengine`, that builds the
+  Runner's settings from words, a website settings file or a share link, runs them through the same runners without the
+  limits against typing errors, and writes the reports to CSV files. It depends on Runner only. It is released as one
+  native program per platform, compiled ahead of time, when a version tag is pushed (see
+  [console.md](console.md#releasing)).
 
-Nothing depends on Web, only Web depends on Runner, only Runner depends on Plan and Data, and the engines don't depend on each other, with one
-exception: the mortgage is built from loans, so Mortgage depends on Loan.
+Nothing depends on Web or ConsoleApp, only they depend on Runner, only Runner depends on Plan and Data, and the engines
+don't depend on each other, with one exception: the mortgage is built from loans, so Mortgage depends on Loan.
 
 ## The engine contract
 

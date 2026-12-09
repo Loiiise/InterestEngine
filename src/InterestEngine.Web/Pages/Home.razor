@@ -52,6 +52,13 @@
             <h3>@C["Home.Open.Title"]</h3>
             <p>@((MarkupString)C["Home.Open.Text1"].Value)</p>
             <p>@C["Home.Open.Text2"]</p>
+            <p>@((MarkupString)C["Home.Open.Program"].Value)</p>
+            <pre>interestengine plan my-plan.json</pre>
+            @* The archives' names hold no version, so the newest release always has them (release.yml). *@
+            <div class="actions">
+                <a class="btn primary" href="https://github.com/Loiiise/InterestEngine/releases/latest" target="_blank" rel="noopener"><Icon Name="import" /><span>@C["Home.Open.Download"]</span></a>
+                <a class="btn link" href="https://github.com/Loiiise/InterestEngine/blob/main/docs/console.md" target="_blank" rel="noopener"><span>@C["Home.Open.Docs"]</span><Icon Name="external" /></a>
+            </div>
             <details class="dev">
                 <summary>@C["Home.Open.Fold"]</summary>
                 <pre>git clone https://github.com/Loiiise/InterestEngine.git

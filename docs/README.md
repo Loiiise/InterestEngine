@@ -5,7 +5,9 @@ investments, loans, mortgages, a private pension (lijfrente), the income tax and
 **plan** that combines all of them month by month. The taxes are Dutch unless chosen otherwise, with ready-made tax
 systems for every country that uses the euro and for the EU's own staff, year by year, and the history of inflation and
 interest rates in those countries to base the rates on. `InterestEngine.Web` is a static
-website on top of it that runs every calculation in the visitor's own browser, through `InterestEngine.Runner`.
+website on top of it that runs every calculation in the visitor's own browser, and `InterestEngine.ConsoleApp` a
+command-line program, `interestengine`, that runs the same calculations in a terminal and writes them to CSV files; both
+stand on `InterestEngine.Runner`.
 
 Everything is calculated in `decimal`, period by period, in **nominal** money (euros of the moment) and in **real**
 money (purchasing power at the start), and every calculation can run under uncertain rates as four **scenarios**
@@ -34,8 +36,9 @@ the code is under.
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; the 21 euro countries and the EU's own staff, from their first euro year or as far back as their figures go, each compared with OECD or published examples. |
 | [rates.md](rates.md) | `InterestEngine.Data.Rates`: the history of inflation and interest rates per country, year by year, from Eurostat and the ECB; statistics over a span of years with a range an engine can take, and an estimate of how interest rates move with inflation. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
-| [runner.md](runner.md) | `InterestEngine.Runner`: what a web page needs between its form and the engines, for the four engine pages and the plan: settings, the settings they share and the tax presets, checks, options, calculations that run the random runs one at a time, reports and a time estimate; and every setting as one file or link, to take to another device. |
-| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, the Settings page with the tax rules and the history the rates are suggested from, the Export page that takes everything to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts; and how it is released, from CI to the server. |
+| [runner.md](runner.md) | `InterestEngine.Runner`: what a front end, the website or the console app, needs between its settings and the engines, for the four engines and the plan: settings, the settings they share and the tax presets, checks (with limits against typing errors that a front end may leave out), options, calculations that run the random runs one at a time, reports and a time estimate; and every setting as one file or link, to take to another device. |
+| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, the Settings page with the tax rules and the history the rates are suggested from, the Export page that takes everything to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts, and the home page's download of the console app; and how it is released, from CI to the server. |
+| [console.md](console.md) | `InterestEngine.ConsoleApp`: the command-line program `interestengine`: its commands and where their settings start, the website's settings files, a plan without taxes, writing values, the files with every column, the summary, what happens while it runs, and how it is released as a native program per platform. |
 
 ## The solution
 
@@ -50,8 +53,9 @@ InterestEngine.slnx
 │   ├── InterestEngine.Pension            lijfrente pensions                                   → Core, Tax
 │   ├── InterestEngine.Plan               household plan combining the engines                 → all of the above
 │   ├── InterestEngine.Data               ready-made tax systems and rate history, from JSON   → Core, Tax
-│   ├── InterestEngine.Runner             settings, checks and runs for the web pages           → all of the above
-│   └── InterestEngine.Web                the website, Blazor WebAssembly                       → Runner
+│   ├── InterestEngine.Runner             settings, checks and runs for the front ends         → all of the above
+│   ├── InterestEngine.Web                the website, Blazor WebAssembly                      → Runner
+│   └── InterestEngine.ConsoleApp         the command line, interestengine                     → Runner
 └── tests/
     └── InterestEngine.<Project>.Tests    one xUnit project per source project
 ```
@@ -153,8 +157,10 @@ dotnet test --project tests/InterestEngine.Plan.Tests
   generates its XML documentation, so **every public member needs an XML doc comment** and a missing one, or a broken
   `cref`, fails the build.
 - CI restores, builds and publishes with `/warnaserror`, so NuGet's and MSBuild's warnings, and the trimming and AOT
-  warnings of the website's publish, fail it as well; `dotnet build InterestEngine.slnx /warnaserror` shows locally
-  what CI will say. Every change on `main` that passes CI is deployed (see [web.md](web.md#deploying)).
+  warnings of the publishes of the website and of the console app, compiled ahead of time, fail it as well;
+  `dotnet build InterestEngine.slnx /warnaserror` shows locally what CI will say. Every change on `main` that passes CI
+  is deployed (see [web.md](web.md#deploying)), and a pushed version tag releases the console app (see
+  [console.md](console.md#releasing)).
 - Package versions are managed centrally in `Directory.Packages.props`.
 - Options and results are records with `init` properties. Collections in results that must compare by value have
   their own types (`RandomRuns<T>`, `MortgagePartResults`, `PlanAccountResults`, `ReachedMilestones`, `Brackets`).

@@ -30,6 +30,7 @@ public static class IssueText
             IssueKind.UnknownReference => L["Pick one from the list."],
             IssueKind.NotEarlier => L["Pick a milestone that comes before this one."],
             IssueKind.RequiresTaxes => L["This needs the taxes switched on."],
+            IssueKind.RequiresDeductionLimit => L["This needs tax rules with a limit on pension deductions (jaarruimte)."],
             IssueKind.RequiresPartner => L["This needs a fiscal partner."],
             IssueKind.TooManyOwnHomes => L["You can live in one home at a time: a home can't be sold yet."],
             IssueKind.OneMortgageBorrowsTheRest => L["Exactly one mortgage should borrow the rest of the price."],

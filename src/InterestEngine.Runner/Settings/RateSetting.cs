@@ -64,11 +64,16 @@ public sealed class RateSetting
     /// the highest at most <see cref="Highest"/>, and the highest at least the lowest.
     /// </summary>
     /// <param name="field">The path of the rate in its settings, such as <c>Return</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field)
+    /// <param name="limits">Whether to check <see cref="Highest"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
+    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, field, Minimum, -1m);
-        Checks.AtMost(issues, field, Maximum, Highest);
+        if (limits)
+        {
+            Checks.AtMost(issues, field, Maximum, Highest);
+        }
+
         if (Maximum < Minimum)
         {
             issues.Add(new SettingsIssue(field, IssueKind.MaximumBelowMinimum));

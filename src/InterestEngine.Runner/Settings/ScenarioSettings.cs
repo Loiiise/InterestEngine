@@ -68,7 +68,8 @@ public sealed class ScenarioSettings
     /// persistence (0 to 1). Without random runs nothing here is used, so nothing is checked.
     /// </summary>
     /// <param name="field">The path of the scenario settings, such as <c>Scenarios</c>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field)
+    /// <param name="limits">Whether to check <see cref="MaximumRuns"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
+    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
     {
         var issues = new List<SettingsIssue>();
         if (!IncludeRandomRuns)
@@ -76,7 +77,7 @@ public sealed class ScenarioSettings
             return issues;
         }
 
-        Checks.Between(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns);
+        Checks.Limited(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns, limits);
         Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
         if (Movement == MovementKind.Custom)
         {

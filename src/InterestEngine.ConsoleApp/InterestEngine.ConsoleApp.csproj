@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The program people type: interestengine savings 10000 5% 30. -->
+    <AssemblyName>interestengine</AssemblyName>
+    <RootNamespace>InterestEngine.ConsoleApp</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- A build of your own says so. A release sets its tag's version (release.yml); the SDK adds the commit to both. -->
+    <Version>0.0.0-dev</Version>
+    <!-- It is released as one native program per platform, compiled ahead of time (NativeAOT), so it must stay free of
+         reflection; the build already reports what wouldn't compile that way. -->
+    <PublishAot>true</PublishAot>
+    <!-- The debug symbols go in a file of their own, which the release leaves out, so the program stays small. -->
+    <StripSymbols>true</StripSymbols>
+    <!-- Numbers are read and written the same way on every computer, whatever its language. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InterestEngine.Runner\InterestEngine.Runner.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="InterestEngine.ConsoleApp.Tests" />
+  </ItemGroup>
+
+</Project>
