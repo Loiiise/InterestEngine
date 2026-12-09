@@ -7,8 +7,8 @@ version for every year from its first euro year, or from the first year its comp
 European Union levies on its own staff (see [Coverage](#coverage)).
 
 The project depends on Core and Tax only, and no engine depends on it: the engines take a `TaxSystem`, built here or in
-code. The Runner uses it for its defaults and for the rules a page can pick. The project also holds the history of
-inflation and interest rates, described in [rates.md](rates.md).
+code. The Runner uses it for its defaults and for the rules a page can pick, and the console app for the rules `--tax`
+names. The project also holds the history of inflation and interest rates, described in [rates.md](rates.md).
 
 Every version names the sources its figures were read from; [../DATA-SOURCES.md](../DATA-SOURCES.md) gives the
 overview of what those sources are and what they ask of anyone who reuses the figures.
@@ -51,9 +51,10 @@ Amounts from before a country used the euro are converted at its fixed conversio
 ## The files
 
 They're in `TaxSystems/Countries/`, one per country, named after its `Country` value: `Netherlands.json`. They're part of
-the assembly, so the tests, the Runner and the website all have them without fetching anything. A country's file is read
-the first time it's asked for, with JSON code generated at compile time, as the website runs everything compiled ahead
-of time in WebAssembly, where reflection is out. Every version is built into a `TaxSystem` once.
+the assembly, so the tests, the Runner, the website and the console app all have them without fetching anything. A
+country's file is read the first time it's asked for, with JSON code generated at compile time, as the website and the
+console app run everything compiled ahead of time, in WebAssembly and as a native program, where reflection is out.
+Every version is built into a `TaxSystem` once.
 
 ```json
 {

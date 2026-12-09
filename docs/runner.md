@@ -1,9 +1,11 @@
 # InterestEngine.Runner
 
-What a web page needs between its form and the engines: the settings the page edits, the checks on them, the engine
+What a front end needs between its settings and the engines: the settings a page edits, the checks on them, the engine
 options they become, a calculation that runs the scenarios and, when asked, the random runs one at a time while the page
 stays responsive, and a report of what to show. It knows no web framework, so everything that can go wrong without a browser
-is tested with plain xUnit, like the rest of the solution, and the web project on top of it stays thin.
+is tested with plain xUnit, like the rest of the solution, and the web project on top of it stays thin. The console app
+stands on it too (see [console.md](console.md)): it builds the same settings from a command, runs them through the same
+runners and writes the reports to files, so a command calculates exactly what a page does.
 
 It covers the four engine pages (compound interest, mortgage, pension and loan) and the plan page; the plan's settings
 need a few things of their own, described under [The plan](#the-plan). It also writes all of them to one file, or a link,
@@ -18,7 +20,7 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 1. **Settings.** A page edits one settings object: plain values, mutable so a form can bind to them. The defaults are
    the page's worked example.
 2. **Checks.** `Check()` returns the problems before any engine sees the settings. Every rule an engine would reject is
-   caught here first, plus a few limits against typing errors.
+   caught here first, plus a few limits against typing errors, which a front end may leave out.
 3. **Options.** `ToOptions()` turns the settings into the engine's own options record.
 4. **Runner.** `…Runner.RunAsync` calculates. With fixed rates it is one path with the plain calculator. With a range
    it is the three scenarios in full, then, when the settings include them, the random runs one at a time.
@@ -44,7 +46,7 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
 | `InvalidSettingsException` | Thrown when settings with problems are calculated. |
 | `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner`, `PlanRunner` | Calculate one page's settings. |
-| `RunnerOptions`, `RunProgress<TReport>` | How a calculation shares the thread, and how far it is. |
+| `RunnerOptions`, `RunProgress<TReport>` | How a calculation shares the thread and whether it keeps to the limits against typing errors, and how far it is. |
 | `RunEstimate`, `EstimateTier` | How long a calculation will take, and which notice goes with it. |
 | `ScenarioReport<TResult>`, `Figure<TResult>`, `Percentiles`, `AmountPercentiles` | What a calculation gives, for any engine. |
 | `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport`, `PlanReport` | One page's report: its figures and headline values. |
@@ -176,6 +178,12 @@ no change here.
   - at most 100 years (a mortgage or a loan part at most 50);
   - at most 100,000 random runs;
   - calendar years from 1900 to 2200 (`SettingsLimits`).
+
+  They are the website's, there to catch a typing error before a calculation starts; the engines have no such limits.
+  So they are optional: `Check(limits: false)` leaves exactly them out and keeps every rule of the engines (a calendar
+  year then only has to be at least 1), and `RunnerOptions.CheckLimits`, on unless a front end turns it off, decides
+  which check `RunAsync` makes. The website keeps them. The console app turns them off and warns about a long
+  calculation instead, with the time and the memory it will take (see [console.md](console.md#while-it-runs)).
 
 ## Running
 
@@ -315,7 +323,9 @@ the same settings:
 - a rule that also takes from pots has an amount or a target (`RequiresAmountOrTarget`), and doesn't take from the pot
   it saves into (`PaysFromItself`);
 - an item with a real target rises with prices (`MustFollowInflation`);
-- what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them;
+- what needs the taxes (`RequiresTaxes`) or a fiscal partner (`RequiresPartner`) has them, and a contribution without
+  an amount, which pays the most that can be deducted, has tax rules with a limit on pension deductions (*jaarruimte*,
+  `RequiresDeductionLimit`), as without one every contribution is deducted whole and there's no most to pay;
 - the tax rules can tax the household's holdings, as the plan does: in a year with a debt rule at most one rule on
   holdings per asset class (`Overlaps`) and the rules of the classes alike but for their deemed return
   (`RulesDisagree`), as debts count against capital taxed as one; and in any year at most one tax that carries losses
@@ -455,8 +465,8 @@ damaged part, or one of a later version, doesn't keep the others from being impo
   number.
 - Merging a plan from a settings file into the plan here: a part replaces a page's settings as a whole.
 - A memory limit. Every recorded value is kept, as a `decimal` nominal and real, for every run. A monthly calculation
-  of ten years records 120 months, so 100,000 runs of a ten-year mortgage (six figures) keep about 2 GB. The estimate
-  shows the red notice for that, but nothing stops it.
+  of ten years records 120 months, so 100,000 runs of a ten-year mortgage (six figures) keep about 2 GB. The website's
+  estimate shows the red notice for that, and the console app warns with the memory it needs, but nothing stops it.
 
 ## Where to look in the code
 
@@ -469,9 +479,9 @@ damaged part, or one of a later version, doesn't keep the others from being impo
 | `Settings/Taxes/` | `TaxChoice`, `TaxPresetCatalog` with the presets of one's own, `TaxRulesChecks`, and `TaxDefaults` (the newest Dutch rules every page starts with). |
 | `Settings/Files/` | `SettingsFile` (the parts, writing the file and the link, reading them part by part, comparing and importing), `SettingsImport`, `SettingsPart`, `ImportProblem` and `PartComparison`. |
 | `Settings/Plan/` | The plan's settings: `PlanSettings.cs` (the values, the example, ranges and periods), `PlanSettings.Mapping.cs` (`Map`), `PlanSettings.Checks.cs` (`Check`), `PlanSettings.Editing.cs` (`UsesOf`, `Remove`, `NextId`), the items (`PlanItems.cs`, `PlanAccounts.cs`, `PlanHomes.cs`, `PlanMilestones.cs`, `PlanRules.cs`) and `PlanMapping`. |
-| `Running/ScenarioRunner.cs` | The calculation for every engine: the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling. |
+| `Running/ScenarioRunner.cs`, `Running/RunnerOptions.cs` | The calculation for every engine: the check it makes first, the copy, the scenarios, the runs one at a time, the recorded figures, the hook through which a report keeps more of every run, progress, yielding and cancelling; and the options a front end sets for it. |
 | `Running/Runners.cs` | Each engine's runner: its calculators, starting amount, period and report. |
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
 | `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch; per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), the suggestions of every country and kind (`RateSuggestionsTests`), and the settings files (`SettingsFile…Tests`): writing, reading part by part, links, comparing and importing, with every part changed from its example in `TestSupport/SettingsFiles.cs`. |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch, with and without the limits against typing errors, and the limits themselves (`SettingsLimitsTests`); per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), the suggestions of every country and kind (`RateSuggestionsTests`), and the settings files (`SettingsFile…Tests`): writing, reading part by part, links, comparing and importing, with every part changed from its example in `TestSupport/SettingsFiles.cs`. |

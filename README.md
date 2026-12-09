@@ -2,7 +2,8 @@
 
 **What could your money do over the years?** InterestEngine works out savings, loans, mortgages and pensions over
 time — with the taxes on them — and puts them together into a plan for a whole household, month by month. It is a C#
-library (.NET 10), and a website on top of it that does all its arithmetic in your own browser.
+library (.NET 10), with a website on top of it that does all its arithmetic in your own browser, and a command-line
+program that writes it all to CSV files.
 
 It began as a few small calculations out of curiosity about questions like *what does saving a little more each month
 do over thirty years?*, *is a private pension really worth it?* and *what happens to a mortgage when the rate goes up
@@ -70,7 +71,8 @@ interestengine plan my-plan.json -o results
 ```
 
 A plan comes from the website: its Export page writes a settings file, and a share link works too. Every engine also
-starts from the website's example with `--example`. `interestengine help` explains every engine, flag and column.
+starts from the website's example with `--example`. `interestengine help` explains every engine, flag and column,
+and [docs/console.md](docs/console.md) what the program does, and why.
 
 It is one program per platform, with nothing to install. Download the archive for yours from the
 [newest release](https://github.com/Loiiise/InterestEngine/releases/latest), unpack it, and run the program in the
@@ -132,7 +134,7 @@ var worstCase = last.Minimum.ClosingBalance.Real;   // every month at 2 % with 3
 
 The projects, each usable on its own: `Core` (the engine contract, rates, scenarios), `Tax`, `CompoundInterest`,
 `Loan`, `Mortgage`, `Pension`, `Plan` (all of them together), `Data` (the ready-made tax systems and the rate
-history), `Runner` (what a page needs between a form and the engines) and `Web`.
+history), `Runner` (what a front end needs between its settings and the engines), `Web` and `ConsoleApp`.
 
 ## Building and testing
 
