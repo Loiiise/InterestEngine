@@ -22,7 +22,6 @@ public class ValueTests
     [InlineData("350.000")]
     [InlineData("350,000")]
     [InlineData("1.234")]
-    [InlineData("350k")]
     [InlineData("1e5")]
     [InlineData("12 000")]
     [InlineData("€100")]
@@ -33,7 +32,163 @@ public class ValueTests
         var message = Should.Throw<UsageException>(() => ValueReader.Amount("--contribution", text)).Message;
 
         message.ShouldStartWith($"'{text}' for --contribution isn't an amount");
-        message.ShouldContain("like 350000");
+        message.ShouldContain("like 350000, 350_000 or 1234.56");
+    }
+
+    // An _ between two digits is dropped before a number is read, however many there are and wherever they stand between
+    // digits, so a long number can be grouped the way its writer reads it.
+    [Theory]
+    [InlineData("1_000", "1000")]
+    [InlineData("1_0_0_0", "1000")]
+    [InlineData("100_0", "1000")]
+    [InlineData("1_______0__00", "1000")]
+    [InlineData("350_000", "350000")]
+    [InlineData("1_000_000.5", "1000000.5")]
+    [InlineData("1_234.56", "1234.56")]
+    [InlineData("1234.5_6", "1234.56")]
+    [InlineData("1_234.5_6", "1234.56")]
+    [InlineData("-2_00", "-200")]
+    public void An_underscore_between_digits_is_dropped_from_an_amount(string text, string expected) =>
+        ValueReader.Amount("--contribution", text).ShouldBe(decimal.Parse(expected, CultureInfo.InvariantCulture));
+
+    // An _ needs a digit on both sides: not at either end, and not next to the sign or the decimal point. A third decimal
+    // stays a third decimal when an _ stands between them.
+    [Theory]
+    [InlineData("_1000")]
+    [InlineData("1000_")]
+    [InlineData("_")]
+    [InlineData("1__")]
+    [InlineData("-_200")]
+    [InlineData("_-200")]
+    [InlineData("1_.5")]
+    [InlineData("1._5")]
+    [InlineData("1234.5_6_7")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_an_amount(string text)
+    {
+        var message = Should.Throw<UsageException>(() => ValueReader.Amount("--contribution", text)).Message;
+
+        message.ShouldStartWith($"'{text}' for --contribution isn't an amount");
+        message.ShouldContain("like 350000, 350_000 or 1234.56");
+    }
+
+    [Fact]
+    public void An_underscore_between_digits_is_dropped_from_every_kind_of_number()
+    {
+        ValueReader.Rate("--return", "1_0%").ShouldBe(0.10m);
+        ValueReader.Rate("--return", "0.12_5%").ShouldBe(0.00125m);
+        var range = ValueReader.RateOrRange("--return", "1_0%..2_0%");
+        range.Minimum.ShouldBe(0.10m);
+        range.Maximum.ShouldBe(0.20m);
+        ValueReader.Months("--term", "36_0m").ShouldBe(360);
+        ValueReader.Months("--term", "3_0y").ShouldBe(360);
+        ValueReader.Months("--term", "3_0").ShouldBe(360);
+        ValueReader.Years("--term", "2_4m").ShouldBe(2);
+        ValueReader.Years("--term", "3_0y").ShouldBe(30);
+        ValueReader.Year("--start-year", "2_040").ShouldBe(2040);
+        ValueReader.WholeNumber("--runs", "100_000").ShouldBe(100_000);
+        ValueReader.WholeNumber("--seed", "-1_0").ShouldBe(-10);
+        ValueReader.Number("--correlation", "0.2_5").ShouldBe(0.25m);
+    }
+
+    [Fact]
+    public void An_underscore_between_digits_is_dropped_from_the_numbers_inside_a_value()
+    {
+        var growth = ValueReader.Growth("--contribution-growth", "1_0%+5_0%inflation");
+        growth.AnnualIncrease.ShouldBe(0.10m);
+        growth.InflationLinkage.ShouldBe(0.50m);
+
+        var income = ValueReader.Income("--income", "amount=65_000,from=2_030");
+        income.Amount.ShouldBe(65_000m);
+        income.FromYear.ShouldBe(2030);
+        ValueReader.Income("--income", "65_000").Amount.ShouldBe(65_000m);
+
+        var part = ValueReader.Part("--part", "principal=50_000,rate=3.5%,term=3_0y,fixed-period=12_0m");
+        part.Principal.ShouldBe(50_000m);
+        part.TermYears.ShouldBe(30);
+        part.FixedRateMonths.ShouldBe(120);
+    }
+
+    [Theory]
+    [InlineData("5_%")]
+    [InlineData("_5%")]
+    [InlineData("5%_")]
+    [InlineData("-_1%")]
+    [InlineData("4_.5%")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_rate(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.Rate("--return", text)).Message.ShouldStartWith($"'{text}' for --return isn't a rate");
+
+    [Theory]
+    [InlineData("2%_..8%")]
+    [InlineData("2%.._8%")]
+    [InlineData("2_%..8%")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_range(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.RateOrRange("--return", text)).Message.ShouldStartWith($"'{text}' for --return isn't a rate or range");
+
+    [Theory]
+    [InlineData("30_y")]
+    [InlineData("30y_")]
+    [InlineData("_30")]
+    [InlineData("30_")]
+    [InlineData("18_m")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_duration(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.Months("--term", text)).Message.ShouldStartWith($"'{text}' for --term isn't a duration");
+
+    [Theory]
+    [InlineData("_2040")]
+    [InlineData("2040_")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_year(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.Year("--start-year", text)).Message.ShouldStartWith($"'{text}' for --start-year isn't a year");
+
+    [Theory]
+    [InlineData("_1000")]
+    [InlineData("1000_")]
+    [InlineData("-_10")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_whole_number(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.WholeNumber("--runs", text)).Message.ShouldStartWith($"'{text}' for --runs isn't a whole number");
+
+    [Theory]
+    [InlineData("0_.5")]
+    [InlineData("0._5")]
+    [InlineData("0.5_")]
+    public void An_underscore_without_a_digit_on_both_sides_is_not_a_number(string text) =>
+        Should.Throw<UsageException>(() => ValueReader.Number("--correlation", text)).Message.ShouldStartWith($"'{text}' for --correlation isn't a number");
+
+    // k and M aren't read, as m already means months in a duration and the words past a million differ by language, but
+    // the refusal writes the number out.
+    [Theory]
+    [InlineData("350k", "350_000")]
+    [InlineData("350K", "350_000")]
+    [InlineData("1.5k", "1_500")]
+    [InlineData("0.5k", "500")]
+    [InlineData("-2k", "-2_000")]
+    [InlineData("2M", "2_000_000")]
+    [InlineData("2m", "2_000_000")]
+    [InlineData("2.5M", "2_500_000")]
+    [InlineData("1_000k", "1_000_000")]
+    [InlineData("1.23456k", "1_234.56")]
+    public void An_amount_with_k_or_m_is_refused_with_the_number_written_out(string text, string written)
+    {
+        Should.Throw<UsageException>(() => ValueReader.Amount("--contribution", text))
+            .Message.ShouldBe($"'{text}' for --contribution isn't an amount: write it out, like {written}.");
+        Should.Throw<UsageException>(() => ValueReader.Amount("", text))
+            .Message.ShouldBe($"'{text}' isn't an amount: write it out, like {written}.");
+    }
+
+    [Theory]
+    [InlineData("10k", "10_000")]
+    [InlineData("10K", "10_000")]
+    [InlineData("1.5k", "1_500")]
+    [InlineData("1M", "1_000_000")]
+    [InlineData("1m", "1_000_000")]
+    public void A_whole_number_with_k_or_m_is_refused_with_the_number_written_out(string text, string written) =>
+        Should.Throw<UsageException>(() => ValueReader.WholeNumber("--runs", text))
+            .Message.ShouldBe($"'{text}' for --runs isn't a whole number: write it out, like {written}.");
+
+    [Fact]
+    public void A_number_with_k_or_m_that_would_still_be_refused_written_out_gets_the_usual_hint()
+    {
+        Should.Throw<UsageException>(() => ValueReader.Amount("--contribution", "1.234567k")).Message.ShouldContain("like 350000, 350_000 or 1234.56");
+        Should.Throw<UsageException>(() => ValueReader.WholeNumber("--runs", "1.0005k")).Message.ShouldContain("like 1000 or 10_000");
     }
 
     [Fact]
@@ -182,8 +337,13 @@ public class ValueTests
     [InlineData("1,000")]
     [InlineData("1e3")]
     [InlineData("abc")]
-    public void Anything_else_is_not_a_whole_number(string text) =>
-        Should.Throw<UsageException>(() => ValueReader.WholeNumber("--runs", text)).Message.ShouldStartWith($"'{text}' for --runs isn't a whole number");
+    public void Anything_else_is_not_a_whole_number(string text)
+    {
+        var message = Should.Throw<UsageException>(() => ValueReader.WholeNumber("--runs", text)).Message;
+
+        message.ShouldStartWith($"'{text}' for --runs isn't a whole number");
+        message.ShouldContain("like 1000 or 10_000");
+    }
 
     [Fact]
     public void A_whole_number_too_large_for_the_engines_is_refused() =>

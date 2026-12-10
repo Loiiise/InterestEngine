@@ -124,6 +124,21 @@ public class HelpTests : IDisposable
         help.ShouldContain("Examples:");
     }
 
+    [Theory]
+    [InlineData("--starting-amount")]
+    [InlineData("--amount")]
+    [InlineData("--home-value")]
+    public async Task The_help_of_an_amount_says_an_underscore_may_group_its_digits(string flag)
+    {
+        var help = Text.Words((await _console.RunAsync("help", flag)).Out);
+
+        help.ShouldContain("no thousands separators but _ between digits if you like, like 350000, 350_000 or 1234.56");
+    }
+
+    [Fact]
+    public async Task The_overview_shows_an_underscore_in_an_example() =>
+        (await _console.RunAsync("help")).Out.ShouldContain("  interestengine mortgage 350_000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000\n");
+
     [Fact]
     public async Task The_help_of_part_explains_its_keys()
     {
