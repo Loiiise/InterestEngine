@@ -50,6 +50,30 @@ public class CommandLineTests : IDisposable
     {
         _console.SettingsOf<CompoundInterestSettings>("savings", "100000", "3%", "30", "--contribution", "-500").Contribution.ShouldBe(-500m);
         _console.SettingsOf<CompoundInterestSettings>("savings", "10000", "-1%", "30").Return.Minimum.ShouldBe(-0.01m);
+        _console.SettingsOf<CompoundInterestSettings>("savings", "100000", "3%", "30", "--contribution", "-5_00").Contribution.ShouldBe(-500m);
+    }
+
+    [Fact]
+    public void An_underscore_between_digits_changes_nothing()
+    {
+        _console.SettingsOf("savings", "10_000", "5%", "3_0", "--contribution", "2_00", "--inflation", "1%..3%", "--runs", "1_000")
+            .ShouldBeSettings(_console.SettingsOf("savings", "10000", "5%", "30", "--contribution", "200", "--inflation", "1%..3%", "--runs", "1000"));
+        _console.SettingsOf("loan", "15_000", "7.9%", "6_0m", "--payment=3_00")
+            .ShouldBeSettings(_console.SettingsOf("loan", "15000", "7.9%", "60m", "--payment=300"));
+        _console.SettingsOf("mortgage", "350_000", "4%", "--tax", "nl:2_025", "--income", "amount=65_000,from=2_030", "--home-value", "400_000")
+            .ShouldBeSettings(_console.SettingsOf("mortgage", "350000", "4%", "--tax", "nl:2025", "--income", "amount=65000,from=2030", "--home-value", "400000"));
+        _console.SettingsOf("pension", "5_000", "2%..8%", "2_5", "2_0", "--tax", "nl", "--salary", "60_000")
+            .ShouldBeSettings(_console.SettingsOf("pension", "5000", "2%..8%", "25", "20", "--tax", "nl", "--salary", "60000"));
+    }
+
+    [Fact]
+    public async Task A_misplaced_underscore_is_refused_with_usage_exit_code()
+    {
+        var result = await _console.RunAsync("savings", "10000_", "5%", "30");
+
+        result.ExitCode.ShouldBe(ExitCodes.Usage);
+        result.Error.ShouldContain("'10000_' isn't an amount");
+        result.Error.ShouldContain("350_000");
     }
 
     [Fact]

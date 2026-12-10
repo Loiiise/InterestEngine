@@ -12,25 +12,34 @@ namespace InterestEngine.ConsoleApp;
 /// </summary>
 /// <remarks>
 /// Values are always written with a '.', whatever <c>--decimal</c> says, as that flag is about the output. Thousands
-/// separators are refused, as <c>350.000</c> is 350 in English and 350,000 in Dutch. A rate needs a <c>%</c>, so
-/// <c>4</c> and <c>0.04</c> can't be mistaken for each other.
+/// separators are refused, as <c>350.000</c> is 350 in English and 350,000 in Dutch. An <c>_</c> between two digits is
+/// dropped before a number is read, however many there are, as it can't mean anything else: <c>350_000</c> is 350000.
+/// One without a digit on both sides stays, so the number is refused. <c>k</c> and <c>M</c> are refused with the number
+/// written out, as <c>m</c> means months in a duration. A rate needs a <c>%</c>, so <c>4</c> and <c>0.04</c> can't be
+/// mistaken for each other.
 /// </remarks>
 internal static partial class ValueReader
 {
     /// <summary>The most months a calculation can count: the engines count periods with whole numbers.</summary>
     private const string MostMonths = "2,147,483,647";
 
-    /// <summary>An amount: <c>350000</c>, <c>1234.56</c> or <c>-200</c>, with at most two decimals and no thousands separators.</summary>
+    /// <summary>An amount: <c>350000</c>, <c>350_000</c>, <c>1234.56</c> or <c>-200</c>, with at most two decimals and no thousands separators.</summary>
     public static decimal Amount(string what, string text)
     {
-        if (AmountPattern().IsMatch(text) && decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount))
+        var plain = WithoutUnderscores(text);
+        if (AmountPattern().IsMatch(plain) && decimal.TryParse(plain, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount))
         {
             return amount;
         }
 
+        if (WrittenOut(plain, decimals: 2) is { } written)
+        {
+            throw new UsageException($"{Quoted(what, text)} isn't an amount: write it out, like {written}.");
+        }
+
         throw new UsageException(
             $"{Quoted(what, text)} isn't an amount: write it with digits and at most two decimals after a '.', without " +
-            "thousands separators, like 350000 or 1234.56.");
+            "thousands separators, like 350000, 350_000 or 1234.56.");
     }
 
     /// <summary>A rate with a <c>%</c>: <c>4%</c>, <c>4.25%</c>, <c>-1%</c>, as a fraction (0.04).</summary>
@@ -82,7 +91,7 @@ internal static partial class ValueReader
     /// <summary>A duration in months: <c>30</c> or <c>30y</c> for years, <c>18m</c> for months.</summary>
     public static int Months(string what, string text)
     {
-        var match = DurationPattern().Match(text);
+        var match = DurationPattern().Match(WithoutUnderscores(text));
         if (!match.Success)
         {
             throw new UsageException(
@@ -116,7 +125,7 @@ internal static partial class ValueReader
     /// <summary>A duration in whole years, for an engine that counts in them: <c>30</c>, <c>30y</c>, or <c>24m</c>.</summary>
     public static int Years(string what, string text)
     {
-        var match = DurationPattern().Match(text);
+        var match = DurationPattern().Match(WithoutUnderscores(text));
         if (match.Success && match.Groups["number"].Value.Contains('.', StringComparison.Ordinal))
         {
             throw new UsageException($"{Quoted(what, text)} isn't a whole number of years: this counts in whole years, like 30 or 30y.");
@@ -134,7 +143,8 @@ internal static partial class ValueReader
     /// <summary>A calendar year: <c>2040</c>.</summary>
     public static int Year(string what, string text)
     {
-        if (DigitsPattern().IsMatch(text) && int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var year))
+        var plain = WithoutUnderscores(text);
+        if (DigitsPattern().IsMatch(plain) && int.TryParse(plain, NumberStyles.None, CultureInfo.InvariantCulture, out var year))
         {
             return year;
         }
@@ -142,15 +152,18 @@ internal static partial class ValueReader
         throw new UsageException($"{Quoted(what, text)} isn't a year: write it with digits, like 2040.");
     }
 
-    /// <summary>A whole number, such as the random futures or the seed.</summary>
+    /// <summary>A whole number, such as the random futures or the seed: <c>1000</c> or <c>10_000</c>.</summary>
     public static int WholeNumber(string what, string text)
     {
-        if (!WholePattern().IsMatch(text))
+        var plain = WithoutUnderscores(text);
+        if (!WholePattern().IsMatch(plain))
         {
-            throw new UsageException($"{Quoted(what, text)} isn't a whole number: write it with digits only, like 1000.");
+            throw WrittenOut(plain, decimals: 0) is { } written
+                ? new UsageException($"{Quoted(what, text)} isn't a whole number: write it out, like {written}.")
+                : new UsageException($"{Quoted(what, text)} isn't a whole number: write it with digits, like 1000 or 10_000.");
         }
 
-        if (!int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
+        if (!int.TryParse(plain, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
         {
             throw new UsageException(
                 $"{Quoted(what, text)} is too large: the engines count with whole numbers, which stop at {MostMonths}.");
@@ -345,8 +358,42 @@ internal static partial class ValueReader
     private static bool TryNumber(string text, out decimal number)
     {
         number = 0m;
-        return NumberPattern().IsMatch(text)
-            && decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
+        var plain = WithoutUnderscores(text);
+        return NumberPattern().IsMatch(plain)
+            && decimal.TryParse(plain, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out number);
+    }
+
+    /// <summary>
+    /// The text without the <c>_</c> that stand between two digits. One without a digit on both sides stays, so the
+    /// patterns, which have no <c>_</c>, refuse the number.
+    /// </summary>
+    private static string WithoutUnderscores(string text) =>
+        text.Contains('_', StringComparison.Ordinal) ? UnderscoresPattern().Replace(text, "") : text;
+
+    /// <summary>
+    /// A number with <c>k</c> or <c>M</c> (or <c>K</c> and <c>m</c>) written out with an <c>_</c> between thousands,
+    /// like <c>350k</c> as <c>350_000</c>, for a refusal to show; or null when it isn't one, or would still be refused
+    /// written out, with more than <paramref name="decimals"/> decimals.
+    /// </summary>
+    private static string? WrittenOut(string plain, int decimals)
+    {
+        var match = ScaledPattern().Match(plain);
+        if (!match.Success
+            || !decimal.TryParse(match.Groups["number"].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
+        {
+            return null;
+        }
+
+        var factor = match.Groups["unit"].Value is "k" or "K" ? 1_000m : 1_000_000m;
+        if (Math.Abs(number) > decimal.MaxValue / factor)
+        {
+            return null;
+        }
+
+        var value = number * factor;
+        return decimal.Round(value, decimals) == value
+            ? value.ToString("#,0.############################", CultureInfo.InvariantCulture).Replace(',', '_')
+            : null;
     }
 
     /// <summary>How a number given without a % would be written as a rate: 0.04 as 4%, and 4 or 7.9 as they are.</summary>
@@ -377,4 +424,10 @@ internal static partial class ValueReader
 
     [GeneratedRegex(@"^-?[0-9]+$", RegexOptions.CultureInvariant)]
     private static partial Regex WholePattern();
+
+    [GeneratedRegex(@"(?<=[0-9])_+(?=[0-9])", RegexOptions.CultureInvariant)]
+    private static partial Regex UnderscoresPattern();
+
+    [GeneratedRegex(@"^(?<number>-?[0-9]+(\.[0-9]+)?)(?<unit>[kKmM])$", RegexOptions.CultureInvariant)]
+    private static partial Regex ScaledPattern();
 }

@@ -174,7 +174,7 @@ internal static class Help
 
         text.Append("\nExamples:\n");
         text.Append("  interestengine savings 10000 5% 30 --contribution 200\n");
-        text.Append("  interestengine mortgage 350000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000\n");
+        text.Append("  interestengine mortgage 350_000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000\n");
         text.Append("  interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000\n");
         text.Append("  interestengine plan my-plan.json -o results\n\n");
         text.Append("Each run writes CSV files in the current folder, named with the time it started, such as\n");
