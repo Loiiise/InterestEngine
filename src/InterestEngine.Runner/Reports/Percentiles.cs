@@ -1,3 +1,4 @@
+using System.Globalization;
 using InterestEngine.Core;
 
 namespace InterestEngine.Runner;
@@ -10,10 +11,8 @@ namespace InterestEngine.Runner;
 /// </summary>
 public sealed class Percentiles : IEquatable<Percentiles>
 {
-    private readonly decimal _p10;
-    private readonly decimal _p25;
-    private readonly decimal _p75;
-    private readonly decimal _p90;
+    /// <summary>Every band measured with its edges, from the narrowest to the widest, the standard ones among them.</summary>
+    private readonly BandEdges[] _bands;
 
     /// <summary>The percentiles of the standard bands alone.</summary>
     /// <param name="p10">The 10th percentile.</param>
@@ -22,12 +21,8 @@ public sealed class Percentiles : IEquatable<Percentiles>
     /// <param name="p75">The 75th percentile.</param>
     /// <param name="p90">The 90th percentile.</param>
     public Percentiles(decimal p10, decimal p25, decimal median, decimal p75, decimal p90)
+        : this([new BandEdges(Band.Likely, p25, p75), new BandEdges(Band.Wide, p10, p90)], median)
     {
-        _p10 = p10;
-        _p25 = p25;
-        Median = median;
-        _p75 = p75;
-        _p90 = p90;
     }
 
     /// <summary>The median and the edges of every band.</summary>
@@ -37,30 +32,54 @@ public sealed class Percentiles : IEquatable<Percentiles>
     /// <exception cref="ArgumentException">
     /// A band is there twice, a standard band is missing, or a band wasn't made with <see cref="Band.Of"/>.
     /// </exception>
-    public Percentiles(decimal median, IEnumerable<BandEdges> bands) => throw new NotImplementedException();
+    public Percentiles(decimal median, IEnumerable<BandEdges> bands)
+        : this(Checked(bands), median)
+    {
+    }
+
+    /// <summary>The median and the edges of every band, already checked and sorted.</summary>
+    private Percentiles(BandEdges[] sortedBands, decimal median)
+    {
+        _bands = sortedBands;
+        Median = median;
+    }
 
     /// <summary>The 50th percentile: the value the bands centre on.</summary>
     public decimal Median { get; }
 
     /// <summary>The 10th percentile: the low edge of <see cref="Band.Wide"/>.</summary>
-    public decimal P10 => _p10;
+    public decimal P10 => this[Band.Wide].Low;
 
     /// <summary>The 25th percentile: the low edge of <see cref="Band.Likely"/>.</summary>
-    public decimal P25 => _p25;
+    public decimal P25 => this[Band.Likely].Low;
 
     /// <summary>The 75th percentile: the high edge of <see cref="Band.Likely"/>.</summary>
-    public decimal P75 => _p75;
+    public decimal P75 => this[Band.Likely].High;
 
     /// <summary>The 90th percentile: the high edge of <see cref="Band.Wide"/>.</summary>
-    public decimal P90 => _p90;
+    public decimal P90 => this[Band.Wide].High;
 
     /// <summary>Every band measured with its edges, from the narrowest to the widest.</summary>
-    public IReadOnlyList<BandEdges> Bands => throw new NotImplementedException();
+    public IReadOnlyList<BandEdges> Bands => _bands;
 
     /// <summary>The edges of a band.</summary>
     /// <param name="band">One of the bands measured.</param>
     /// <exception cref="KeyNotFoundException">The band isn't measured.</exception>
-    public BandEdges this[Band band] => throw new NotImplementedException();
+    public BandEdges this[Band band]
+    {
+        get
+        {
+            foreach (var edges in _bands)
+            {
+                if (edges.Band == band)
+                {
+                    return edges;
+                }
+            }
+
+            throw new KeyNotFoundException($"The band {band} isn't measured.");
+        }
+    }
 
     /// <summary>
     /// The percentiles of a distribution over the runs: the median and the edges of the standard bands and of the bands
@@ -73,64 +92,96 @@ public sealed class Percentiles : IEquatable<Percentiles>
     public static Percentiles Of(Distribution distribution, IEnumerable<Band>? bands = null)
     {
         ArgumentNullException.ThrowIfNull(distribution);
-        if (bands is not null && bands.Any())
-        {
-            throw new NotImplementedException();
-        }
-
-        return new Percentiles(
-            distribution.Percentile(10m),
-            distribution.Percentile(25m),
-            distribution.Percentile(50m),
-            distribution.Percentile(75m),
-            distribution.Percentile(90m));
+        return Of(distribution, Band.Measured(bands));
     }
 
     /// <summary>The percentiles of a single value, as a calculation with fixed rates has: every edge is that value.</summary>
     /// <param name="value">The value.</param>
     /// <param name="bands">The bands to give besides the standard ones.</param>
     /// <exception cref="ArgumentException">A band wasn't made with <see cref="Band.Of"/>.</exception>
-    public static Percentiles Single(decimal value, IEnumerable<Band>? bands = null)
-    {
-        if (bands is not null && bands.Any())
-        {
-            throw new NotImplementedException();
-        }
-
-        return new(value, value, value, value, value);
-    }
+    public static Percentiles Single(decimal value, IEnumerable<Band>? bands = null) => Single(value, Band.Measured(bands));
 
     /// <summary>
     /// The percentiles of the figure turned over, such as a debt written below zero: every value negated, and the edges of
     /// each band swapped, so P10 becomes minus P90. That's exact for <c>PERCENTILE.INC</c>: the percentile <i>p</i> of the
     /// negated values is minus the percentile 100 − <i>p</i> of the values.
     /// </summary>
-    public Percentiles Negated() => throw new NotImplementedException();
+    public Percentiles Negated() =>
+        new([.. _bands.Select(edges => edges with { Low = -edges.High, High = -edges.Low })], -Median);
+
+    /// <summary>The percentiles of a distribution at the bands measured (<see cref="Band.Measured"/>).</summary>
+    internal static Percentiles Of(Distribution distribution, IReadOnlyList<Band> measured) =>
+        new(
+            [.. measured.Select(band => new BandEdges(band, distribution.Percentile(band.Lower), distribution.Percentile(band.Upper)))],
+            distribution.Percentile(50m));
+
+    /// <summary>The percentiles of a single value at the bands measured (<see cref="Band.Measured"/>).</summary>
+    internal static Percentiles Single(decimal value, IReadOnlyList<Band> measured) =>
+        new([.. measured.Select(band => new BandEdges(band, value, value))], value);
 
     /// <summary>Whether two sets of percentiles hold the same bands with the same values.</summary>
     /// <param name="other">The other percentiles.</param>
     public bool Equals(Percentiles? other) =>
-        other is not null
-        && Median == other.Median
-        && P10 == other.P10
-        && P25 == other.P25
-        && P75 == other.P75
-        && P90 == other.P90;
+        other is not null && Median == other.Median && _bands.AsSpan().SequenceEqual(other._bands);
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as Percentiles);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => HashCode.Combine(Median, P10, P25, P75, P90);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Median);
+        foreach (var edges in _bands)
+        {
+            hash.Add(edges);
+        }
+
+        return hash.ToHashCode();
+    }
 
     /// <summary>The median and each band's edges, for messages: <c>median 6, 50% 3.5 to 8.5, 80% 2 to 10</c>.</summary>
-    public override string ToString() => $"median {Median}, 50% {P25} to {P75}, 80% {P10} to {P90}";
+    public override string ToString() =>
+        string.Join(
+            ", ",
+            _bands.Select(edges => string.Create(CultureInfo.InvariantCulture, $"{edges.Band} {edges.Low} to {edges.High}"))
+                .Prepend(string.Create(CultureInfo.InvariantCulture, $"median {Median}")));
 
     /// <summary>Whether two sets of percentiles are equal; see <see cref="Equals(Percentiles?)"/>.</summary>
     public static bool operator ==(Percentiles? left, Percentiles? right) => Equals(left, right);
 
     /// <summary>Whether two sets of percentiles differ; see <see cref="Equals(Percentiles?)"/>.</summary>
     public static bool operator !=(Percentiles? left, Percentiles? right) => !Equals(left, right);
+
+    /// <summary>The edges of every band, checked and sorted: each band made with <see cref="Band.Of"/> and there once, the standard ones among them.</summary>
+    private static BandEdges[] Checked(IEnumerable<BandEdges> bands)
+    {
+        ArgumentNullException.ThrowIfNull(bands);
+        var sorted = bands.ToArray();
+        foreach (var edges in sorted)
+        {
+            edges.Band.ThrowIfNotMade(nameof(bands));
+        }
+
+        Array.Sort(sorted, (left, right) => left.Band.CompareTo(right.Band));
+        for (var index = 1; index < sorted.Length; index++)
+        {
+            if (sorted[index].Band == sorted[index - 1].Band)
+            {
+                throw new ArgumentException($"The band {sorted[index].Band} is there twice: each band has one pair of edges.", nameof(bands));
+            }
+        }
+
+        foreach (var standard in Band.Standard)
+        {
+            if (!Array.Exists(sorted, edges => edges.Band == standard))
+            {
+                throw new ArgumentException($"The standard band {standard} is missing: every set of percentiles has it.", nameof(bands));
+            }
+        }
+
+        return sorted;
+    }
 }
 
 /// <summary>The percentiles of an amount, nominal and in money of the first year.</summary>
@@ -138,7 +189,7 @@ public sealed class Percentiles : IEquatable<Percentiles>
 /// <param name="Real">The percentiles of the real amounts.</param>
 public sealed record AmountPercentiles(Percentiles Nominal, Percentiles Real)
 {
-    /// <summary>The percentiles of a single amount: every edge is that amount.</summary>
-    internal static AmountPercentiles Single(Amount amount, IEnumerable<Band>? bands = null) =>
-        new(Percentiles.Single(amount.Nominal, bands), Percentiles.Single(amount.Real, bands));
+    /// <summary>The percentiles of a single amount at the bands measured (<see cref="Band.Measured"/>): every edge is that amount.</summary>
+    internal static AmountPercentiles Single(Amount amount, IReadOnlyList<Band> measured) =>
+        new(Percentiles.Single(amount.Nominal, measured), Percentiles.Single(amount.Real, measured));
 }

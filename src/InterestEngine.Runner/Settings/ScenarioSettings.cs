@@ -25,7 +25,10 @@ public sealed class ScenarioSettings
     /// </summary>
     public bool IncludeRandomRuns { get; set; }
 
-    /// <summary>The number of random runs, from 1 to <see cref="MaximumRuns"/>; 1,000 unless set.</summary>
+    /// <summary>
+    /// The number of random runs, from 100 to <see cref="MaximumRuns"/>; 1,000 unless set. A hundred put ten runs beyond
+    /// each edge of the standard bands; a wider band asked for takes more (<see cref="Band.RunsNeeded"/>).
+    /// </summary>
     public int Runs { get; set; } = RandomScenarioOptions.DefaultRuns;
 
     /// <summary>
@@ -75,17 +78,13 @@ public sealed class ScenarioSettings
     public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
+        var fewest = Band.FewestRuns(bands);
         if (!IncludeRandomRuns)
         {
             return issues;
         }
 
-        if (bands is { Count: > 0 })
-        {
-            throw new NotImplementedException();
-        }
-
-        Checks.Limited(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns, limits);
+        CheckRuns(issues, $"{field}.{nameof(Runs)}", Runs, fewest, limits);
         Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
         if (Movement == MovementKind.Custom)
         {
@@ -94,6 +93,27 @@ public sealed class ScenarioSettings
         }
 
         return issues;
+    }
+
+    /// <summary>
+    /// Checks a number of random runs: at least <paramref name="fewest"/> for the bands (a rule, so always checked), and at
+    /// most <see cref="MaximumRuns"/> with the limits.
+    /// </summary>
+    /// <param name="issues">The list to add a problem to.</param>
+    /// <param name="field">The path of the runs, such as <c>Scenarios.Runs</c>.</param>
+    /// <param name="runs">The number of runs.</param>
+    /// <param name="fewest">The fewest runs the bands need (<see cref="Band.FewestRuns"/>).</param>
+    /// <param name="limits">Whether to check <see cref="MaximumRuns"/>.</param>
+    internal static void CheckRuns(List<SettingsIssue> issues, string field, int runs, int fewest, bool limits)
+    {
+        if (runs < fewest)
+        {
+            issues.Add(new SettingsIssue(field, IssueKind.TooFewRunsForBands, fewest));
+        }
+        else if (limits)
+        {
+            Checks.AtMost(issues, field, runs, MaximumRuns);
+        }
     }
 }
 

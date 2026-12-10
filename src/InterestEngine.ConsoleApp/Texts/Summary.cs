@@ -35,8 +35,7 @@ internal sealed record FuturesValue(Percentiles Percentiles) : SummaryValue
 {
     public override decimal Main => Percentiles.Median;
 
-    public override SummaryValue Negated() =>
-        new FuturesValue(new Percentiles(-Percentiles.P90, -Percentiles.P75, -Percentiles.Median, -Percentiles.P25, -Percentiles.P10));
+    public override SummaryValue Negated() => new FuturesValue(Percentiles.Negated());
 }
 
 /// <summary>A line of the summary's table: a label and its value, or a line of text when there's no value.</summary>

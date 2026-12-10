@@ -36,7 +36,7 @@ public sealed class PensionReport
     /// </summary>
     public AmountPercentiles PotAtRetirement =>
         Settings.AccumulationYears == 0
-            ? AmountPercentiles.Single(new Amount(Settings.StartingCapital, Settings.StartingCapital))
+            ? AmountPercentiles.Single(new Amount(Settings.StartingCapital, Settings.StartingCapital), Scenarios.MeasuredBands)
             : Scenarios.At(Pot, Settings.AccumulationYears)
                 ?? throw new InvalidOperationException("The last year of saving isn't recorded.");
 

@@ -100,15 +100,22 @@ internal sealed class PlanRun
             Snapshot = snapshot,
             Mapping = mapping,
             Scenarios = scenarios,
-            Milestones = scenarios.HasRandomRuns ? OutcomesOfRuns(copy, scenarios.Runs) : OutcomesOfPath(copy, scenarios.Average),
+            Milestones = scenarios.HasRandomRuns
+                ? OutcomesOfRuns(copy, scenarios.Runs, scenarios.MeasuredBands)
+                : OutcomesOfPath(copy, scenarios.Average, scenarios.MeasuredBands),
             TotalTaxes = scenarios.HasRandomRuns
-                ? new AmountPercentiles(PercentilesOf(_nominalTaxes, scenarios.Runs), PercentilesOf(_realTaxes, scenarios.Runs))
-                : AmountPercentiles.Single(TotalTaxes(scenarios.Average)),
+                ? new AmountPercentiles(
+                    PercentilesOf(_nominalTaxes, scenarios.Runs, scenarios.MeasuredBands),
+                    PercentilesOf(_realTaxes, scenarios.Runs, scenarios.MeasuredBands))
+                : AmountPercentiles.Single(TotalTaxes(scenarios.Average), scenarios.MeasuredBands),
         };
     }
 
-    /// <summary>Each milestone's share of the first runs that reach it, and the percentiles of the month they do.</summary>
-    private MilestoneOutcome[] OutcomesOfRuns(PlanSettings copy, int runs) =>
+    /// <summary>
+    /// Each milestone's share of the first runs that reach it, and the percentiles of the month they do: over the runs that
+    /// reach it, so fewer than all of them when some never do.
+    /// </summary>
+    private MilestoneOutcome[] OutcomesOfRuns(PlanSettings copy, int runs, IReadOnlyList<Band> bands) =>
     [
         .. copy.Milestones.Select((milestone, index) =>
         {
@@ -117,18 +124,18 @@ internal sealed class PlanRun
                 milestone.Id,
                 milestone.Name,
                 runs > 0 ? months.Length / (decimal)runs : 0m,
-                months.Length > 0 ? Percentiles.Of(new Distribution(months)) : null);
+                months.Length > 0 ? Percentiles.Of(new Distribution(months), bands) : null);
         }),
     ];
 
     /// <summary>Each milestone of one path: certain in its month when the path reaches it, and never otherwise.</summary>
-    private MilestoneOutcome[] OutcomesOfPath(PlanSettings copy, IReadOnlyList<PlanPeriodResult> path)
+    private MilestoneOutcome[] OutcomesOfPath(PlanSettings copy, IReadOnlyList<PlanPeriodResult> path, IReadOnlyList<Band> bands)
     {
         var reachedIn = ReachedIn(path);
         return
         [
             .. copy.Milestones.Select((milestone, index) => reachedIn[index] is { } month
-                ? new MilestoneOutcome(milestone.Id, milestone.Name, 1m, Percentiles.Single(month))
+                ? new MilestoneOutcome(milestone.Id, milestone.Name, 1m, Percentiles.Single(month, bands))
                 : new MilestoneOutcome(milestone.Id, milestone.Name, 0m, null)),
         ];
     }
@@ -166,5 +173,6 @@ internal sealed class PlanRun
         return new Amount(nominal, real);
     }
 
-    private static Percentiles PercentilesOf(decimal[] values, int runs) => Percentiles.Of(new Distribution(values.Take(runs)));
+    private static Percentiles PercentilesOf(decimal[] values, int runs, IReadOnlyList<Band> bands) =>
+        Percentiles.Of(new Distribution(values.Take(runs)), bands);
 }

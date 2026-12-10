@@ -20,6 +20,7 @@ public static class IssueText
             IssueKind.MustBeAtLeast => L["At least {0}.", limit],
             IssueKind.MustBeAtMost => L["At most {0}.", limit],
             IssueKind.MustBeAbove => L["More than {0}.", limit],
+            IssueKind.TooFewRunsForBands => L["At least {0}, so that at least ten futures fall outside the wide range on each side.", limit],
             IssueKind.MaximumBelowMinimum => L["The highest is below the lowest."],
             IssueKind.MustBeWholeYears => L["Whole years only, for a loan paid once a year."],
             IssueKind.Required => L["Fill this in."],

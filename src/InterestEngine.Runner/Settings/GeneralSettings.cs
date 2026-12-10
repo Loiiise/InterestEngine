@@ -46,8 +46,9 @@ public sealed class GeneralSettings : ISettings
     public ScenarioSettings Scenarios { get; set; } = new();
 
     /// <summary>
-    /// The random futures a plan takes, from 1 to <see cref="ScenarioSettings.MaximumRuns"/>: fewer than a calculator, as
-    /// a plan month costs as much as several periods of an engine. <see cref="PlanSettings.DefaultRuns"/> unless set.
+    /// The random futures a plan takes, from 100 (<see cref="Band.FewestRuns"/>) to <see cref="ScenarioSettings.MaximumRuns"/>:
+    /// fewer than a calculator, as a plan month costs as much as several periods of an engine.
+    /// <see cref="PlanSettings.DefaultRuns"/> unless set.
     /// </summary>
     public int PlanRuns { get; set; } = PlanSettings.DefaultRuns;
 
@@ -128,7 +129,7 @@ public sealed class GeneralSettings : ISettings
         issues.AddRange(Scenarios.Check(nameof(Scenarios)));
         if (Scenarios.IncludeRandomRuns)
         {
-            Checks.Between(issues, nameof(PlanRuns), PlanRuns, 1, ScenarioSettings.MaximumRuns);
+            ScenarioSettings.CheckRuns(issues, nameof(PlanRuns), PlanRuns, Band.FewestRuns(), limits: true);
         }
 
         CheckTaxChoice(issues);
