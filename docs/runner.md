@@ -41,14 +41,15 @@ settings  →  Check()  →  ToOptions()  →  runner  →  report
 | `PlanMapping` | A plan's engine options, with the engine object of every account and milestone by id. |
 | `RateSetting` | A rate as a page edits it (below). |
 | `GrowthSetting` | How an amount changes each year: it stays the same, rises with prices, or a custom increase plus a share of inflation. Becomes an `Indexation`. |
-| `ScenarioSettings` | The random runs: whether to take them at all (off unless set), how many ("futures to try", 1,000 unless set), the seed (42) and how the rates move. |
+| `ScenarioSettings` | The random runs: whether to take them at all (off unless set), how many ("futures to try", 1,000 unless set, and at least 100), the seed (42) and how the rates move. |
 | `IncomeSetting` | An income for the taxes: an amount, its growth, and the calendar years it is earned in. |
 | `SettingsIssue`, `IssueKind` | A problem with one setting: its path, the rule it breaks, and the rule's limit. |
 | `InvalidSettingsException` | Thrown when settings with problems are calculated. |
 | `CompoundInterestRunner`, `MortgageRunner`, `PensionRunner`, `LoanRunner`, `PlanRunner` | Calculate one page's settings. |
-| `RunnerOptions`, `RunProgress<TReport>` | How a calculation shares the thread and whether it keeps to the limits against typing errors, and how far it is. |
+| `RunnerOptions`, `RunProgress<TReport>` | How a calculation shares the thread, whether it keeps to the limits against typing errors and which bands it measures besides the standard ones, and how far it is. |
 | `RunEstimate`, `EstimateTier` | How long a calculation will take, and which notice goes with it. |
 | `ScenarioReport<TResult>`, `Figure<TResult>`, `Percentiles`, `AmountPercentiles` | What a calculation gives, for any engine. |
+| `Band`, `BandEdges` | A band of the random runs, the middle share of them, such as 95 % from P2.5 to P97.5, with the runs it needs; and its two edges in a report (see [Bands](#bands)). |
 | `CompoundInterestReport`, `MortgageReport`, `PensionReport`, `LoanReport`, `PlanReport` | One page's report: its figures and headline values. |
 | `MilestoneOutcome` | How likely a plan's milestone is, and when it comes. |
 | `ISettings`, `RunnerJson` | What the browser keeps, and settings as JSON, versioned. |
@@ -173,6 +174,11 @@ no change here.
   they start, timelines that overlap (`Overlaps`), a capital tax with a setting its base doesn't use (`NotUsedByBase`),
   the deduction formula and the indexation. The tests pair every one with `TaxSystemData.ToTaxSystem()` rejecting the
   same rules. An untaxed page doesn't check them.
+- **Enough runs for the bands.** Every band needs ten runs beyond each of its edges (see [Bands](#bands)), so with
+  random runs on, `Scenarios.Runs` must be at least what the widest band needs: 100 for the standard bands, more for the
+  bands a front end asks for (`Check(limits, bands)`). The issue is `TooFewRunsForBands`, with that number as its
+  limit. It's a rule of the statistics, not a limit against typing errors, so it stays when the limits are off. The
+  Settings page's numbers, the futures to try and the plan's own (`PlanRuns`), are checked for the standard bands.
 - **A few limits against typing errors** go further than the engines:
   - rates at most 100 % a year;
   - at most 100 years (a mortgage or a loan part at most 50);
@@ -228,14 +234,18 @@ no change here.
 | `ExampleRun` | Every period of the first random run; `null` with fixed rates and without random runs. |
 | `Runs`, `Seed` | The number of random runs (0 without them) and their seed. |
 | `RecordedPeriods` | The period numbers the bands are recorded at. |
+| `MeasuredBands` | The bands its percentiles have, from the narrowest: the standard ones and those the options asked for. |
 | `Bands(figure)`, `AtEnd(figure)` | The percentiles of a figure at every recorded period, and at the last one. |
 | `Yearly(path, period)` | A path summarized per year (`Summarize` on every 12 months), for a yearly table. |
 
-A `Figure` picks an `Amount` from a result. Bands are `AmountPercentiles`: the 10th, 25th, 50th, 75th and 90th
-percentile, nominal and real, as `Distribution.Percentile` works them out (Excel's `PERCENTILE.INC`). A page calls the
-median *most likely*, P25–P75 the *likely range* and P10–P90 the *wide range*. With fixed rates all five are the path's
-value. Without random runs all five are the average scenario's value, so the headline values are the *expected* case,
-and a page takes the range from the minimum and maximum scenarios: the *worst* and the *best case*.
+A `Figure` picks an `Amount` from a result. Its bands are `AmountPercentiles`: a `Percentiles` nominal and one real,
+each with the median and the edges of every band measured, as `Distribution.Percentile` works them out (Excel's
+`PERCENTILE.INC`). The standard bands are always there: 50 %, P25 to P75, which a page calls the *likely range*, and
+80 %, P10 to P90, the *wide range*; the median is *most likely*. A front end asks for more with `RunnerOptions.Bands`
+(see [Bands](#bands)). `percentiles[band]` gives a band's `BandEdges` (`Low` and `High`), and `P10`, `P25`, `P75` and
+`P90` the standard ones' edges. With fixed rates every percentile is the path's value. Without random runs every one is
+the average scenario's value, so the headline values are the *expected* case, and a page takes the range from the
+minimum and maximum scenarios: the *worst* and the *best case*.
 
 Each engine's report records its own figures and adds the headline values a page writes its summary sentence from:
 
@@ -246,6 +256,28 @@ Each engine's report records its own figures and adds the headline values a page
 | `PensionReport` | pension pot, the alternative, the advantage, net payouts | pot at retirement, first payout before and after tax, final advantage, total tax refunds |
 | `LoanReport` | debt, interest, payments | first payment, total interest (the cost of the credit), total paid, the period it is paid off |
 | `PlanReport` | net worth | final net worth, each milestone's chance and month, total taxes (see [The plan](#the-plan)) |
+
+## Bands
+
+A band is the middle share of the random runs: 95 % leaves 2.5 % of them below it and 2.5 % above, so it runs from the
+2.5th to the 97.5th percentile. It's the probabilistically symmetric coverage interval of the supplement on Monte Carlo
+methods to the Guide to the expression of uncertainty in measurement (JCGM 101:2008), the one a fan chart draws too:
+the same share is left out on either side, so every band holds the narrower ones and the median sits inside them all.
+A band describes how far the outcomes spread under the ranges a visitor gave, not how sure those ranges are, so it
+isn't a confidence interval.
+
+- **Ten runs beyond each edge.** A percentile near the edge of the runs rests on the few runs beyond it; with too few
+  it's hardly more than the most extreme run. So a band needs at least ten runs beyond each of its edges: a band that
+  leaves *p* % outside needs 2,000 / *p* runs, rounded up (`RunsNeeded`). 50 % needs 40, 80 % 100, 95 % 400, 99 % 2,000
+  and 99.9 % 20,000. Ten keeps an edge from being a guess; more runs still make it steadier.
+- **At least 100 runs.** The standard bands are always measured, and the wide range needs 100, so that's the fewest
+  random runs any calculation takes (`FewestRuns`), whatever bands it asks for.
+- **Any share above 0 % and below 100 %**, in steps of 0.1 % (`Band.Of(95m)`), so P2.5 and P0.05 are edges but a
+  percentile with three decimals isn't. `Band.Fan` is six bands at once, 50, 80, 90, 95, 98 and 99 %, for a fan chart,
+  and needs 2,000 runs.
+- **A run option, not a setting** (`RunnerOptions.Bands`). Bands change what a report measures, not what is
+  calculated: the same settings and seed give the same runs whatever the bands. So they aren't in a settings file or
+  remembered by the browser, and only the check of the runs depends on them.
 
 ## The estimate
 
@@ -349,7 +381,8 @@ are included, a plan takes 200 unless set (`PlanSettings.DefaultRuns`). Of every
 periods, and also the month each milestone is reached in and the run's total taxes. So the `PlanReport` has:
 
 - `Milestones`: for each milestone the share of the runs that reach it, and the percentiles of the month they do
-  (`MilestoneOutcome`). Without random runs the share is 1 or 0, and the month the average scenario's (with fixed rates
+  (`MilestoneOutcome`), with the same bands as net worth. The month's percentiles are over the runs that reach it
+  only, so with a share of 40 % they rest on 40 % of the runs. Without random runs the share is 1 or 0, and the month the average scenario's (with fixed rates
   the one path's).
 - `TotalTaxes`: every run's taxes added up first, refunds counted, and then the percentiles. They describe whole runs,
   which adding up the months' percentiles wouldn't. Without random runs, the average scenario's total.
@@ -457,6 +490,10 @@ damaged part, or one of a later version, doesn't keep the others from being impo
 ## Left out
 
 - Messages for the issues: the web app writes them, in English and Dutch.
+- How steady a band's edges are: a confidence interval on a percentile itself, from the order statistics or by
+  bootstrapping. Ten runs beyond each edge keeps an edge from being a guess, and more runs make it steadier.
+- A check that a milestone's months have ten runs beyond each edge of every band: they're over the runs that reach it,
+  which may be fewer than the band needs. The share says how many there are.
 - Bands per account in the plan. Of every run it keeps net worth, the milestones and the taxes, so a page shows an
   account's own figures for the scenarios and the example run only.
 - Paying off a debt faster than its repayment: the engine's `Save` into a pot below zero wouldn't stop at zero. A loan
@@ -483,5 +520,5 @@ damaged part, or one of a later version, doesn't keep the others from being impo
 | `Running/Runners.cs` | Each engine's runner: its calculators, starting amount, period and report. |
 | `Running/PlanRunner.cs` | The plan's runner, and `PlanRun`: the mapping of the copy, and the milestones and taxes it keeps of every run. |
 | `Running/RunEstimate.cs` | The estimate and its tiers. |
-| `Reports/` | `ScenarioReport`, the figures and percentiles, and each page's report. |
-| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch, with and without the limits against typing errors, and the limits themselves (`SettingsLimitsTests`); per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), the suggestions of every country and kind (`RateSuggestionsTests`), and the settings files (`SettingsFile…Tests`): writing, reading part by part, links, comparing and importing, with every part changed from its example in `TestSupport/SettingsFiles.cs`. |
+| `Reports/` | `ScenarioReport`, the figures and percentiles (`Percentiles.cs`), the bands and the runs each needs (`Band.cs`), and each page's report. |
+| `tests/InterestEngine.Runner.Tests` | Per settings class the defaults, the options, the checks and the engine rules they catch, with and without the limits against typing errors, and the limits themselves (`SettingsLimitsTests`); per runner the paths, the scenarios alone without random runs, the library's runs and bands, and the headline values; progress, provisional reports and cancelling; the estimate and the device factor; JSON round trips. The bands (`BandTests`: their edges, the runs each needs and the shares refused; `PercentilesTests`; `BandsRunnerTests`: every engine and the plan with a band asked for, and the check of the runs). For the plan (`Plan…Tests`) also the mapping of every item and moment, the editing, and the milestones and taxes over the runs; `TestSupport/PlanSamples.cs` holds its plans. The shared settings and their copies (`GeneralSettingsTests`), every tax rules check paired with the rules being rejected (`TaxRulesChecksTests`), the catalog (`TaxPresetCatalogTests`), the suggestions of every country and kind (`RateSuggestionsTests`), and the settings files (`SettingsFile…Tests`): writing, reading part by part, links, comparing and importing, with every part changed from its example in `TestSupport/SettingsFiles.cs`. |
