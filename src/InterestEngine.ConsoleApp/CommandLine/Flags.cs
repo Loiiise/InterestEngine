@@ -115,7 +115,8 @@ internal sealed class Flag
 internal static class Flags
 {
     private const string AmountValue =
-        "an amount: digits, at most two decimals after a '.', no thousands separators, like 350000 or 1234.56";
+        "an amount: digits, at most two decimals after a '.', no thousands separators but _ between digits if you like, like " +
+        "350000, 350_000 or 1234.56";
 
     private const string RangeValue = "a rate with a %, like 5% or 4.25%, or a range lowest first, like 2%..8%";
 
