@@ -345,7 +345,7 @@ internal static class Texts
             };
             return new SummaryRow(
                 outcome.Name,
-                new TextValue(Rounded(months.Median), (Rounded(months.P25), Rounded(months.P75)), (Rounded(months.P10), Rounded(months.P90))),
+                new MonthsValue(months, Rounded),
                 Note: $"in {share} of the futures");
         }
 

@@ -78,6 +78,9 @@ internal abstract class Calculation
     /// <summary>The files the run will write, known before it calculates.</summary>
     public abstract IReadOnlyList<FileKind> Files { get; }
 
+    /// <summary>The columns of its percentiles file, known before it calculates; 0 when it writes none.</summary>
+    public abstract int PercentileColumns { get; }
+
     /// <summary>The settings in words, as the summary starts.</summary>
     public abstract IReadOnlyList<string> Describe();
 
@@ -248,11 +251,15 @@ internal sealed class EngineCalculation<TSettings, TResult, TReport>(
         }
     }
 
+    public override int PercentileColumns => Files.Contains(FileKind.Percentiles)
+        ? Tables.PercentileColumns(Percentiles.Count, plan.Output.Bands, Period == Period.Month, Inflation)
+        : 0;
+
     public override IReadOnlyList<string> Describe() => Words();
 
     public override async Task<Calculated> RunAsync(IProgress<FuturesProgress> progress, CancellationToken cancellationToken)
     {
-        var options = new RunnerOptions { CheckLimits = false, ProvisionalInterval = Timeout.InfiniteTimeSpan };
+        var options = new RunnerOptions { CheckLimits = false, ProvisionalInterval = Timeout.InfiniteTimeSpan, Bands = plan.Output.Bands };
         var report = await run(settings, new ProgressRelay<TReport>(progress), options, cancellationToken).ConfigureAwait(false);
         var scenarios = scenariosOf(report);
         var tables = new List<TableFile>();
@@ -267,7 +274,8 @@ internal sealed class EngineCalculation<TSettings, TResult, TReport>(
                 FileKind.PartsMinimum => (writer, style) => WriteParts(writer, scenarios.Minimum!, style),
                 FileKind.PartsMaximum => (writer, style) => WriteParts(writer, scenarios.Maximum!, style),
                 _ => (writer, style) => Tables.WritePercentiles(
-                    writer, scenarios, Percentiles, Period == Period.Month, Inflation, settings.StartYear, settings.Currency.ToString(), style),
+                    writer, scenarios, Percentiles, Period == Period.Month, Inflation, settings.StartYear, settings.Currency.ToString(),
+                    plan.Output.Bands, style),
             }));
         }
 

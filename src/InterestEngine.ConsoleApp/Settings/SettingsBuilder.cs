@@ -1,3 +1,4 @@
+using System.Globalization;
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
 using InterestEngine.Loan;
@@ -265,6 +266,9 @@ internal static class SettingsBuilder
         /// <summary>Whether <c>--tax none</c> put a plan that needs taxes on rules that tax nothing.</summary>
         public bool OnRulesThatTaxNothing { get; private set; }
 
+        /// <summary>The bands <c>--bands</c> asked for, from the narrowest to the widest; <see langword="null"/> without it.</summary>
+        public IReadOnlyList<Band>? Bands { get; private set; }
+
         public CompoundInterestSettings Savings(CompoundInterestSettings settings)
         {
             Value("--starting-amount", text => settings.StartingAmount = ValueReader.Amount(Where("--starting-amount"), text));
@@ -495,7 +499,7 @@ internal static class SettingsBuilder
                     scenarios.Runs = runs;
                 }
             });
-            Flag("--bands", _ => throw new NotImplementedException());
+            Flag("--bands", text => Bands = ValueReader.Bands("--bands", text));
             Flag("--seed", text => scenarios.Seed = ValueReader.WholeNumber("--seed", text));
             Flag("--movement", text => scenarios.Movement = ValueReader.Choice("--movement", text, [MovementKind.Default, MovementKind.Independent]));
             Flag("--correlation", text =>
@@ -520,6 +524,14 @@ internal static class SettingsBuilder
             foreach (var flag in new[] { "--seed", "--movement", "--correlation", "--persistence" })
             {
                 Counts(flag, futures, $"{flag} only counts with random futures: add --runs, like --runs 1000, or leave {flag} out.");
+            }
+
+            Counts("--bands", futures,
+                $"--bands only counts with random futures: add --runs, like --runs {Math.Max(1000, Band.FewestRuns(Bands))}, or " +
+                "leave --bands out.");
+            if (futures)
+            {
+                EnoughFutures(scenarios.Runs);
             }
 
             if (command.Has("--movement") && (command.Has("--correlation") || command.Has("--persistence")))
@@ -592,6 +604,7 @@ internal static class SettingsBuilder
                 NegativeDebt = command.Has("--negative-debt"),
                 SaveSettings = command.Has("--save-settings"),
                 SaveSummary = command.Has("--save-summary"),
+                Bands = Bands ?? Band.Standard,
             };
 
             if (options.Verbose && options.Quiet)
@@ -641,6 +654,53 @@ internal static class SettingsBuilder
 
             return options;
         }
+
+        /// <summary>
+        /// Refuses too few random futures for the bands: ten must lie beyond each edge of every band. Too few for the
+        /// standard bands is refused when <c>--runs</c> gave them; a settings file's are left to the Runner, which names
+        /// their place in the file.
+        /// </summary>
+        private void EnoughFutures(int runs)
+        {
+            var standard = Band.FewestRuns();
+            if (runs < standard)
+            {
+                if (command.ValueOf("--runs") is { } text)
+                {
+                    throw new UsageException(
+                        $"--runs {text} is too few: the bands need at least {Words.Count(standard)} random futures, so that ten lie " +
+                        $"beyond each edge of the wide range ({Percentile(Band.Wide.Lower)} to {Percentile(Band.Wide.Upper)}). " +
+                        $"Write --runs {standard} or more, or 0 for none.");
+                }
+
+                return;
+            }
+
+            if (Bands is null || Band.FewestRuns(Bands) is var needed && runs >= needed)
+            {
+                return;
+            }
+
+            var widest = Bands[^1];
+            if (command.ValueOf("--bands") is { } given && given.Equals("fan", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new UsageException(
+                    $"--bands fan needs at least {Words.Count(needed)} random futures, for its widest band, {widest} " +
+                    $"({Percentile(widest.Lower)} to {Percentile(widest.Upper)}): write --runs {needed} or more.");
+            }
+
+            // The widest band these futures allow leaves the fewest tenths of a percent outside that still put ten beyond
+            // each edge: 2,000 futures per percent outside.
+            var outside = ((Band.RunsBeyondEachEdge * 2000) + runs - 1) / runs;
+            var allowed = Band.Of((1000 - outside) / 10m);
+            throw new UsageException(
+                $"--bands {widest} needs at least {Words.Count(needed)} random futures, so that ten lie beyond each edge " +
+                $"({Percentile(widest.Lower)} and {Percentile(widest.Upper)}): write --runs {needed} or more, or a narrower band, " +
+                $"like {allowed}, which {Words.Count(runs)} allow.");
+        }
+
+        /// <summary>A percentile as the texts name it: P10, P2.5, P0.05.</summary>
+        private static string Percentile(decimal percentile) => $"P{percentile.ToString("0.##", CultureInfo.InvariantCulture)}";
 
         /// <summary>Sets taxes from <c>--tax</c>: a country's rules, or none; whether it's taxed.</summary>
         private bool Taxes(ITaxedSettings settings, string text)
