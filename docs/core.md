@@ -169,6 +169,9 @@ Each period gives a `ScenarioResult<TResult>`:
 - `Values` (sorted), `Count`, `Lowest`, `Highest`, `Mean`, `Median`;
 - `Percentile(p)`, interpolated linearly as Excel's `PERCENTILE.INC` does.
 
+The Runner shows these as bands, the middle share of the runs, each with enough runs beyond its edges (see
+[runner.md](runner.md#bands)).
+
 ## Building an engine on `InterestEngineBase<TResult>`
 
 ```csharp

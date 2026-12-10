@@ -161,6 +161,7 @@ builder asks for the taxes to be switched on.
 | Income | `65000`, or `amount=65000,growth=2%,from=2030,until=2055` | |
 | Loan part | `principal=50000,rate=3.5%,repayment=interest-only,term=30y`, and `fixed-period=` and `deduction-period=` | |
 | Name | `house`, `plan-a`, `Plan_2` | see [Names](#names) |
+| Bands | `50%,95%`, `99.9%`, `fan` | `95` or `0.95`; `0%` and `100%`; `95.25%`; a band twice; see [Bands](#bands) |
 
 - **Why the %.** Without it, `4` and `0.04` would both look like a rate, and one of them would be read wrong. With it
   every rate is plain to read. The CSV writes rates as fractions (`0.04`), which a spreadsheet formats as a percentage.
@@ -205,7 +206,7 @@ Then comes the run's name, the engine's or what `--name` says, and what the file
 |---|---|---|
 | `<name>.csv` | always | the expected path: every range at its midpoint |
 | `<name>-minimum.csv`, `<name>-maximum.csv` | a rate is a range | the minimum scenario (the lowest rates with the highest inflation) and the maximum (the other way round) |
-| `<name>-percentiles.csv` | `--runs` | P10, P25, the median, P75 and P90 of the main figures over the random futures |
+| `<name>-percentiles.csv` | `--runs` | the median and the bands of the main figures over the random futures: P10, P25, P75 and P90 unless `--bands` picks others |
 | `<name>-parts.csv` | `--part` | the mortgage's loan parts (*leningdelen*), a row per part per month |
 | `<name>-accounts.csv` | the plan | the plan's accounts, a row per account per month |
 | `<name>-taxes.csv` | a taxed plan | the plan's taxes, a row per year |
@@ -318,7 +319,7 @@ The columns come in this order:
 - **Debts are positive** in the loan's and the mortgage's files, where the balance is what's owed, and **negative in the
   plan's**, where a debt counts against net worth. `--negative-debt` turns the loan's and the mortgage's balance columns
   over, as the plan shows them. Payments, repayments and the tax columns stay as they are, and in the percentiles file
-  the order turns over too: P10 becomes the largest debt.
+  the order turns over too: the lowest percentile becomes the largest debt.
 
 | File | Its own columns |
 |---|---|
@@ -330,10 +331,11 @@ The columns come in this order:
 | plan | the money every result has, where the balance is net worth; `income`, `expenses`, taxed `taxes`, with a home `home_value`, and the cash from `cash_opening_balance` to `cash_closing_balance`. Its `interest_rate` is the month's return on net worth, and `milestones` come last |
 | plan `-accounts` | `account` (its name, unique in a plan), `kind` (`pot`, `loan`, `debt`, `pension` or `mortgage`), `currency`, `opening_balance`, `deposits`, `withdrawals`, `interest` and `closing_balance` |
 | plan `-taxes` | `period`, `year` and `currency`, then the income tax (box 1): `own_income`, `deducted_contributions`, `taxable_payouts`, `imputed_rent`, `deductible_interest`, `excess_imputed_rent_deduction`, `taxable_income`, `income_tax`, `income_tax_on_own_income` and `settlement`; and box 3: `capital`, `debts`, `debt_interest`, `capital_return`, `taxable_capital`, `capital_tax` and `losses_carried_forward`. With a fiscal partner, the income tax columns again with `partner_` |
-| plan `-milestones` | `milestone` (its id) and `name`; the `period`, `year` and `month` it's reached in the expected path, `minimum_period` and `maximum_period`; with random futures, `share` (of the futures that reach it) and `period_p10` to `period_p90` |
+| plan `-milestones` | `milestone` (its id) and `name`; the `period`, `year` and `month` it's reached in the expected path, `minimum_period` and `maximum_period`; with random futures, `share` (of the futures that reach it) and `period_p10_0` to `period_p90_0`, the month's median and bands over the futures that reach it |
 
-The percentiles file has `<column>_p10`, `_p25`, `_median`, `_p75` and `_p90` for each figure the Runner measures over
-the futures, named after its column, and the same again in today's money (`closing_balance_real_p10`). Its rows are
+The percentiles file has, for each figure the Runner measures over the futures, its percentiles from the lowest to the
+highest, named after its column: `<column>_p10_0`, `_p25_0`, `_median`, `_p75_0` and `_p90_0` for the standard bands,
+or those of `--bands` (see [Bands](#bands)), and the same again in today's money (`closing_balance_real_p10_0`). Its rows are
 the periods the Runner records them (see [runner.md](runner.md#running)): every period of a yearly engine or of a
 monthly calculation of ten years or less, and otherwise the year ends.
 
@@ -347,6 +349,30 @@ monthly calculation of ten years or less, and otherwise the year ends.
 
 The website's example random run isn't written: it's one future picked to look typical, and the percentiles describe
 them all.
+
+## Bands
+
+`--bands` picks the bands of the random futures that the percentiles file and the summary have: shares with a %, like
+`--bands 50%,95%`, or `fan` for six at once, 50, 80, 90, 95, 98 and 99 %. A band is the middle share of the futures,
+so 95 % runs from P2.5 to P97.5, with as many futures below it as above (see [runner.md](runner.md#bands)). The median
+is always there. Without the flag the bands are the website's: 50 %, the likely range, and 80 %, the wide range.
+
+- **Enough futures for each.** A band needs ten futures beyond each of its edges, 2,000 for every percent it leaves
+  outside, and every run needs at least 100, for the standard bands. So `--runs 50` is refused, and so is
+  `--runs 1000 --bands 99%`, with the futures it needs and the widest band that 1,000 allow: *--bands 99% needs at
+  least 2,000 random futures, so that ten lie beyond each edge (P0.5 and P99.5): write --runs 2000 or more, or a
+  narrower band, like 98%, which 1,000 allow.* Fewer than 100 futures in a settings file is the Runner's issue
+  instead, with its place in the file and exit code 1.
+- **Any share above 0 % and below 100 %**, in steps of 0.1 %, in any order, each once. 100 % would be just the lowest
+  and the highest future, which the minimum and maximum scenarios already bound, and 0 % just the median.
+- **Every name keeps its decimals.** A percentile's column says it with at least one decimal, `_p2_5` and `_p25_0`, so
+  the 2.5th and the 25th percentile can't be mixed up, and with two where it has them, `_p0_05`. The standard bands
+  are named that way too: `closing_balance_p10_0`, where earlier versions wrote `closing_balance_p10`.
+- **Not a setting.** `--save-settings` doesn't keep the bands: they change what the files show, not what is
+  calculated, so the same command with other bands runs the same futures.
+- **Wider than a spreadsheet.** Every band adds two columns per figure, twice with inflation, so a taxed mortgage with
+  a home value and inflation has 23,992 with all 999 bands. A file of more than 16,384 columns, the most that Excel and
+  LibreOffice open, is written in full, and the program says so before it calculates.
 
 ## The summary
 
@@ -375,6 +401,23 @@ differ. With them it's the most likely value (the median), the likely range (P25
 P90, 8 in 10 futures). With inflation, a line under an amount says it in today's money. A plan adds when each milestone
 comes, with random futures in how many of them, and the taxes over the years.
 
+With `--bands`, the summary has the bands asked for, two at most, so it stays readable in a terminal: with three or
+more, the narrowest and the widest, and a line after the table that the percentiles file has all of them. The standard
+bands keep the website's names, and another is named by its share:
+
+```
+$ interestengine savings 10000 2%..8% 30 --contribution 200 --runs 1000 --bands 50%,95%
+Compound interest in EUR: 10,000.00 at 2% to 8% for 30 years, 200.00 a month. No inflation, no taxes.
+1,000 random futures, seed 42.
+
+                   most likely   likely range               middle 95%
+  Final balance     207,526.84   189,602.09 to 226,336.47   164,544.62 to 262,151.65
+  Interest earned   125,526.84   107,602.09 to 144,336.47    82,544.62 to 180,151.65
+  Contributions      72,000.00
+```
+
+A milestone's months take the same bands, over the futures that reach it.
+
 ## While it runs
 
 - **Before a long run, a warning.** When the Runner's estimate (`RunEstimate`, measured on this computer) comes to more
@@ -398,6 +441,8 @@ comes, with random futures in how many of them, and the taxes over the years.
 - **Standard error** gets all of it but the summary, so it never mixes with the table of `-o -`, which sends the summary
   there too.
 - **Ctrl+C** stops a run before its next future, and nothing is written.
+- **A percentiles file wider than a spreadsheet** is said before the run: *The percentiles file has 23,992 columns, more
+  than a spreadsheet opens (16,384). It's written in full; Excel and LibreOffice show the first 16,384.*
 
 A run can take as long and as many futures as one likes, so three things can still stop it, and each says so:
 
@@ -414,7 +459,7 @@ A run can take as long and as many futures as one likes, so three things can sti
 |---|---|
 | 0 | Done: the run was written, or help or the version shown. |
 | 1 | The settings break a rule of the engine, or the calculation outgrew decimals or memory. |
-| 2 | The command can't be used: an unknown engine or flag, a value that can't be read or is missing, a name that can't be used, or a flag that wouldn't count. |
+| 2 | The command can't be used: an unknown engine or flag, a value that can't be read or is missing, a name that can't be used, a flag that wouldn't count, or too few futures for the bands. |
 | 3 | A file can't be read or written. |
 | 130 | Stopped with Ctrl+C: nothing is written. |
 
@@ -493,8 +538,11 @@ tag the fix.
 - Other currencies. There's only the euro, so there's no `--currency` yet; the column is ready for it.
 - `k` and `M` in numbers, for the reasons in [Writing values](#writing-values): their hint writes the number out with
   an `_` instead.
-- More bands (P5 to P95). The Runner records five percentiles, and the website draws them; with 1,000 futures, P1 would
-  rest on ten of them.
+- Bands in a settings file: `--bands` is a run option, as `RunnerOptions.Bands` is, so `--save-settings` leaves it out
+  and a command says it again.
+- Splitting a percentiles file wider than a spreadsheet: it's written whole, with the warning.
+- A check of a milestone's months against the bands: they're over the futures that reach it, which may leave fewer
+  than ten beyond an edge. The `share` column says how many reach it.
 - Futures on all cores, which needs a change to the Runner. Without limits, long runs are where it would show.
 - Duplicate running totals (`accumulated_interest` next to `total_interest`), and a count of years next to `year`, which
   is `year` minus the start year plus one.
@@ -516,11 +564,11 @@ tag the fix.
 | `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warning, the run, the files and the summary. |
 | `ConsoleEnvironment.cs`, `ExitCodes.cs`, `UsageException.cs` | What the program gets from the system, what it returns to the shell, and the refusal of a command that can't be used. |
 | `CommandLine/` | `Parser` (words into a command), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
-| `Values/ValueReader.cs` | Every kind of value, read or refused with its hint, after the `_` between digits are dropped; and the hint that writes out a number with `k` or `M`. |
-| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
+| `Values/ValueReader.cs` | Every kind of value, read or refused with its hint, after the `_` between digits are dropped, the bands of `--bands` included; and the hint that writes out a number with `k` or `M`. |
+| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals, too few futures for the bands among them), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
 | `Running/` | `Calculations` (each engine through its runner, the tables of its report, and the progress of the futures), `PlanCalculation` (the plan's tables), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
-| `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns of every file), `CsvFormat` and `RunFiles` (each file written whole, then put in place). |
-| `Texts/` | `Help`, `Summary`, `Texts` (the settings and the plan in words), `IssueTexts` (a message per kind of settings issue), `Words` (amounts, rates, durations, sizes and times in words, wrapping, and the disclaimer) and `Names` (kebab-case names, and lists joined with "and" or "or"). |
+| `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns of every file, the percentiles' names, and how many columns a percentiles file has), `CsvFormat` and `RunFiles` (each file written whole, then put in place). |
+| `Texts/` | `Help`, `Summary` (with the bands it shows), `Texts` (the settings and the plan in words), `IssueTexts` (a message per kind of settings issue), `Words` (amounts, rates, durations, sizes and times in words, wrapping, and the disclaimer) and `Names` (kebab-case names, and lists joined with "and" or "or"). |
 
 The release is `.github/workflows/release.yml`, and `ci.yml` publishes the program for linux-x64 on every push.
 
@@ -540,6 +588,9 @@ that become settings, and the report that becomes files.
 - Names and files (`NameTests`, `NamesAndFilesTests`) and the CSV (`CsvTests`).
 - The summary (`SummaryTests`, `PlanSummaryTests`) and what happens while it runs (`RunningTests`): the warning, the
   progress, `--verbose`, and runs that outgrow decimals or memory or are stopped, each writing nothing.
+- The bands (`BandsTests`): every refusal, the columns and their names for every engine and the plan's milestones, a
+  debt turned over, the same run as without the flag for the standard bands, the summary with one, two, three and six
+  bands, the warning of a file wider than a spreadsheet, the settings file without them, and their help.
 
 `TestSupport/Expected.cs` works out what the tests expect without the program, and `CsvTable` and `Cells` read a file
 back and compare it with the report. The Runner's optional limits are tested in `tests/InterestEngine.Runner.Tests`

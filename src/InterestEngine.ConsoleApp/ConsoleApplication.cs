@@ -93,6 +93,14 @@ internal static class ConsoleApplication
                     $"{path} has a path of {Words.Count(length)} characters: some Windows programs can't open a path of more than " +
                     $"{RunFiles.LongestPath} characters. It's written anyway; a shorter --name or -o folder avoids it.");
             }
+
+            if (!output.NoTables && calculation.PercentileColumns is var columns && columns > Tables.SpreadsheetColumns)
+            {
+                var most = Words.Count(Tables.SpreadsheetColumns);
+                status.Warn(
+                    $"The percentiles file has {Words.Count(columns)} columns, more than a spreadsheet opens ({most}). It's written in " +
+                    $"full; Excel and LibreOffice show the first {most}.");
+            }
         }
 
         var futures = Estimate.Futures(settings);
@@ -180,7 +188,9 @@ internal static class ConsoleApplication
 
         status.Clear();
         var style = CsvStyle.Of(output);
-        string SummaryOf(IReadOnlyList<string> written) => Summary.Text(calculated.Summary, calculated.Futures, calculated.Scenarios, written);
+        var percentilesFile = files is not null && !output.NoTables && calculation.Files.Contains(FileKind.Percentiles);
+        string SummaryOf(IReadOnlyList<string> written) =>
+            Summary.Text(calculated.Summary, calculated.Futures, calculated.Scenarios, written, output.Bands, percentilesFile);
         string summary;
         if (output.ToStandardOutput)
         {

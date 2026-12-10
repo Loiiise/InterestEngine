@@ -3,7 +3,21 @@ namespace InterestEngine.Runner.Tests;
 // The random runs of a calculation with a range: how many, the seed and the movement.
 public class ScenarioSettingsTests
 {
-    public static TheoryData<int> RunsBelowOne => [0, -5];
+    public static TheoryData<int> TooFewRunsForTheStandardBands => [99, 1, 0, -5];
+
+    /// <summary>A band, and the fewest runs that put ten beyond each of its edges, never fewer than the standard bands' 100.</summary>
+    public static TheoryData<decimal, int> BandsAndTheirRuns => new()
+    {
+        { 50m, 100 },
+        { 68m, 100 },
+        { 80m, 100 },
+        { 90m, 200 },
+        { 95m, 400 },
+        { 98m, 1_000 },
+        { 99m, 2_000 },
+        { 99.7m, 6_667 },
+        { 99.9m, 20_000 },
+    };
 
     public static TheoryData<decimal, IssueKind, decimal> CorrelationsOutOfRange => new()
     {
@@ -71,10 +85,58 @@ public class ScenarioSettingsTests
     }
 
     [Theory]
-    [MemberData(nameof(RunsBelowOne))]
-    public void Check_reports_fewer_than_one_run(int runs) =>
+    [MemberData(nameof(TooFewRunsForTheStandardBands))]
+    public void Check_reports_fewer_runs_than_the_standard_bands_need(int runs) =>
         new ScenarioSettings { IncludeRandomRuns = true, Runs = runs }.Check("Scenarios")
-            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)]);
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, 100m)]);
+
+    [Fact]
+    public void A_hundred_runs_are_enough_for_the_standard_bands() =>
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = 100 }.Check("Scenarios").ShouldBeEmpty();
+
+    [Theory]
+    [MemberData(nameof(BandsAndTheirRuns))]
+    public void A_band_asked_for_needs_ten_runs_beyond_each_edge(decimal coverage, int runs)
+    {
+        IReadOnlyList<Band> bands = [Band.Of(coverage)];
+
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = runs }.Check("Scenarios", bands: bands).ShouldBeEmpty();
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = runs - 1 }.Check("Scenarios", bands: bands)
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, runs)]);
+    }
+
+    [Theory]
+    [MemberData(nameof(BandsAndTheirRuns))]
+    public void The_runs_the_bands_need_are_a_rule_checked_without_the_limits_too(decimal coverage, int runs) =>
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = runs - 1 }.Check("Scenarios", limits: false, bands: [Band.Of(coverage)])
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, runs)]);
+
+    [Fact]
+    public void The_widest_band_asked_for_sets_the_runs_needed() =>
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = 1_999 }.Check("Scenarios", bands: [Band.Of(99m), Band.Of(68m), Band.Of(95m)])
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, 2_000m)]);
+
+    [Fact]
+    public void The_bands_of_a_fan_chart_need_two_thousand_runs()
+    {
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = 2_000 }.Check("Scenarios", bands: Band.Fan).ShouldBeEmpty();
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = 1_999 }.Check("Scenarios", bands: Band.Fan)
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, 2_000m)]);
+    }
+
+    [Fact]
+    public void More_runs_than_a_page_accepts_are_too_many_whatever_the_bands() =>
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = ScenarioSettings.MaximumRuns + 1 }.Check("Scenarios", bands: [Band.Of(99.9m)])
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)]);
+
+    [Fact]
+    public void Without_random_runs_the_bands_need_no_runs() =>
+        new ScenarioSettings { Runs = 5 }.Check("Scenarios", bands: [Band.Of(99.9m)]).ShouldBeEmpty();
+
+    [Fact]
+    public void A_band_that_wasnt_made_with_its_coverage_is_refused() =>
+        Test.Throws<ArgumentException>(() =>
+            new ScenarioSettings { IncludeRandomRuns = true, Runs = 1_000 }.Check("Scenarios", bands: [default]));
 
     [Fact]
     public void Check_reports_more_runs_than_a_page_accepts() =>

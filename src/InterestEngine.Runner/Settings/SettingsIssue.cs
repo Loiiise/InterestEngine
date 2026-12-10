@@ -24,6 +24,13 @@ public enum IssueKind
     /// <summary>The value must be above <see cref="SettingsIssue.Limit"/>, for example a rate above −100 %.</summary>
     MustBeAbove,
 
+    /// <summary>
+    /// There are fewer random runs than the bands need to put ten runs beyond each edge (<see cref="Band.RunsNeeded"/>):
+    /// at least 100 for the standard bands, more for a wider band asked for. <see cref="SettingsIssue.Limit"/> is the
+    /// fewest runs that do.
+    /// </summary>
+    TooFewRunsForBands,
+
     /// <summary>The highest rate of a range is below the lowest.</summary>
     MaximumBelowMinimum,
 

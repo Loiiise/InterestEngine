@@ -100,7 +100,9 @@ Each engine has two calculators:
     calculations too big to keep whole.
 
 A percentile of one figure in one period comes from `RandomRuns.Distribution(r => …)`. A line through the 10th
-percentile of every period is a band, not a path: the runs at the 10th percentile differ from period to period.
+percentile of every period is a band, not a path: the runs at the 10th percentile differ from period to period. Which
+percentiles a front end shows is the Runner's: bands, the middle share of the runs with the same share left out on
+either side, each with at least ten runs beyond its edges (see [runner.md](runner.md#bands)).
 
 ## Rate selection
 

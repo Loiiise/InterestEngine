@@ -32,8 +32,10 @@ internal static class Help
         "  <name>-taxes.csv         a taxed plan's taxes, a row per year, with the same twins\n" +
         "  <name>-milestones.csv    the plan's milestones, a row each: the month it's reached in each\n" +
         "                           scenario, and with --runs how often and when in the futures\n" +
-        "  <name>-percentiles.csv   with --runs, P10 to P90 of the main figures over the random\n" +
-        "                           futures, at every year end (every period of a short calculation)\n" +
+        "  <name>-percentiles.csv   with --runs, the median and the bands of the main figures over\n" +
+        "                           the random futures, at every year end (every period of a short\n" +
+        "                           calculation): closing_balance_p10_0 to closing_balance_p90_0, or\n" +
+        "                           the bands --bands picks\n" +
         "  <name>-settings.json     with --save-settings, the settings that ran, as a website\n" +
         "                           settings file\n" +
         "  <name>-summary.txt       with --save-summary, the summary, with the command and when it ran\n" +

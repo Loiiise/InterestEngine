@@ -21,7 +21,8 @@ public sealed partial class PlanSettings
     /// what only the taxes use: the tax rules, the taxpayers and the asset classes.
     /// </para>
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true) => new Checker(this, limits).Check();
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null) =>
+        new Checker(this, limits, bands).Check();
 
     /// <summary>
     /// Walks the settings in their order and reports every value the engine or the mapping would reject, with the limits a
@@ -31,6 +32,7 @@ public sealed partial class PlanSettings
     {
         private readonly PlanSettings _plan;
         private readonly bool _limits;
+        private readonly IReadOnlyList<Band>? _bands;
         private readonly List<SettingsIssue> _issues = [];
         private readonly HashSet<string> _pots;
         private readonly HashSet<string> _pensions;
@@ -44,10 +46,11 @@ public sealed partial class PlanSettings
         private readonly HashSet<string> _milestoneNames = new(StringComparer.Ordinal);
         private int _ownHomes;
 
-        public Checker(PlanSettings plan, bool limits)
+        public Checker(PlanSettings plan, bool limits, IReadOnlyList<Band>? bands)
         {
             _plan = plan;
             _limits = limits;
+            _bands = bands;
             _pots = [.. plan.Accounts.OfType<PotSetting>().Select(pot => pot.Id)];
             _pensions = [.. plan.Accounts.OfType<PensionAccountSetting>().Select(pension => pension.Id)];
             for (var index = 0; index < plan.Milestones.Count; index++)
@@ -79,7 +82,7 @@ public sealed partial class PlanSettings
             Checks.Limited(_issues, nameof(Years), _plan.Years, 1, SettingsLimits.MaximumYears, _limits);
             _issues.AddRange(_plan.Inflation.Check(nameof(Inflation), _limits));
             Checks.Defined(_issues, nameof(Currency), _plan.Currency);
-            _issues.AddRange(_plan.Scenarios.Check(nameof(Scenarios), _limits));
+            _issues.AddRange(_plan.Scenarios.Check(nameof(Scenarios), _limits, _bands));
         }
 
         private void CheckCash()

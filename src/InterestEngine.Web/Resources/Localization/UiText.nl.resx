@@ -244,6 +244,9 @@
   <data name="At least {0}." xml:space="preserve">
     <value>Minstens {0}.</value>
   </data>
+  <data name="At least {0}, so that at least ten futures fall outside the wide range on each side." xml:space="preserve">
+    <value>Minstens {0}, zodat er aan elke kant minstens tien toekomsten buiten de brede bandbreedte vallen.</value>
+  </data>
   <data name="At most {0}." xml:space="preserve">
     <value>Hoogstens {0}.</value>
   </data>

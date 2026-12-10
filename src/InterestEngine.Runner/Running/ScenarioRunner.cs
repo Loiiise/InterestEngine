@@ -39,7 +39,8 @@ internal static class ScenarioRunner
     {
         ArgumentNullException.ThrowIfNull(settings);
         options ??= new RunnerOptions();
-        var issues = settings.Check(options.CheckLimits);
+        var bands = Band.Measured(options.Bands);
+        var issues = settings.Check(options.CheckLimits, options.Bands);
         if (issues.Count > 0)
         {
             throw new InvalidSettingsException(issues);
@@ -65,7 +66,8 @@ internal static class ScenarioRunner
                 Seed = copy.Scenarios.Seed,
                 Average = path,
                 RecordedPeriods = recorded,
-                BandsByFigure = BandsOf(figures, recorded, path),
+                MeasuredBands = bands,
+                BandsByFigure = BandsOf(figures, recorded, path, bands),
             });
         }
 
@@ -84,12 +86,13 @@ internal static class ScenarioRunner
                 Minimum = minimum,
                 Maximum = maximum,
                 RecordedPeriods = recorded,
-                BandsByFigure = BandsOf(figures, recorded, average),
+                MeasuredBands = bands,
+                BandsByFigure = BandsOf(figures, recorded, average, bands),
             });
         }
 
         var runs = copy.Scenarios.Runs;
-        var recorder = new FigureRecorder<TResult>(figures, recorded, runs);
+        var recorder = new FigureRecorder<TResult>(figures, recorded, runs, bands);
         IReadOnlyList<TResult>? example = null;
 
         ScenarioReport<TResult> ReportOf(int runsDone) => new()
@@ -102,6 +105,7 @@ internal static class ScenarioRunner
             Maximum = maximum,
             ExampleRun = example,
             RecordedPeriods = recorded,
+            MeasuredBands = bands,
             BandsByFigure = recorder.Bands(runsDone),
         };
 
@@ -147,14 +151,14 @@ internal static class ScenarioRunner
         return createReport(copy, snapshot, ReportOf(done));
     }
 
-    /// <summary>The bands of one path: all five percentiles are its value at every recorded period.</summary>
+    /// <summary>The bands of one path: the median and every band's edges are its value at every recorded period.</summary>
     private static IReadOnlyDictionary<string, IReadOnlyList<AmountPercentiles>> BandsOf<TResult>(
-        IReadOnlyList<Figure<TResult>> figures, IReadOnlyList<int> recorded, IReadOnlyList<TResult> path)
+        IReadOnlyList<Figure<TResult>> figures, IReadOnlyList<int> recorded, IReadOnlyList<TResult> path, IReadOnlyList<Band> bands)
         where TResult : PeriodResult =>
         figures.ToDictionary(
             figure => figure.Name,
             figure => (IReadOnlyList<AmountPercentiles>)
-                [.. recorded.Select(period => AmountPercentiles.Single(figure.Value(path[period - 1])))]);
+                [.. recorded.Select(period => AmountPercentiles.Single(figure.Value(path[period - 1]), bands))]);
 
     /// <summary>
     /// The periods at which the bands are recorded: every period of a yearly engine or of a monthly calculation of ten
@@ -192,13 +196,19 @@ internal sealed class FigureRecorder<TResult>
 {
     private readonly IReadOnlyList<Figure<TResult>> _figures;
     private readonly IReadOnlyList<int> _periods;
+    private readonly IReadOnlyList<Band> _bands;
     private readonly decimal[][][] _nominal;
     private readonly decimal[][][] _real;
 
-    public FigureRecorder(IReadOnlyList<Figure<TResult>> figures, IReadOnlyList<int> periods, int runs)
+    /// <param name="figures">The figures to record.</param>
+    /// <param name="periods">The periods to record them at.</param>
+    /// <param name="runs">The number of random runs.</param>
+    /// <param name="bands">The bands to measure (<see cref="Band.Measured"/>).</param>
+    public FigureRecorder(IReadOnlyList<Figure<TResult>> figures, IReadOnlyList<int> periods, int runs, IReadOnlyList<Band> bands)
     {
         _figures = figures;
         _periods = periods;
+        _bands = bands;
         _nominal = Allocate(figures.Count, periods.Count, runs);
         _real = Allocate(figures.Count, periods.Count, runs);
     }
@@ -227,8 +237,8 @@ internal sealed class FigureRecorder<TResult>
             for (var point = 0; point < points.Length; point++)
             {
                 points[point] = new AmountPercentiles(
-                    Percentiles.Of(new Distribution(_nominal[figure][point].Take(runs))),
-                    Percentiles.Of(new Distribution(_real[figure][point].Take(runs))));
+                    Percentiles.Of(new Distribution(_nominal[figure][point].Take(runs)), _bands),
+                    Percentiles.Of(new Distribution(_real[figure][point].Take(runs)), _bands));
             }
 
             bands[_figures[figure].Name] = points;

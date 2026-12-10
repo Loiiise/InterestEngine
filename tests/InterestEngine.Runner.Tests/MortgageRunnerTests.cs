@@ -31,7 +31,7 @@ public class MortgageRunnerTests
     [Fact]
     public async Task With_a_range_the_scenarios_and_runs_are_the_librarys()
     {
-        var settings = Samples.Mortgage(years: 12, runs: 5);
+        var settings = Samples.Mortgage(years: 12, runs: 100);
 
         var report = await MortgageRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
@@ -56,7 +56,7 @@ public class MortgageRunnerTests
     [Fact]
     public async Task The_first_payment_and_the_first_years_net_cost_come_from_the_average_scenario()
     {
-        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 3), cancellationToken: Test.Ct);
+        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 100), cancellationToken: Test.Ct);
 
         var firstYear = report.Scenarios.Average.Take(12).ToArray();
         report.FirstPayment.ShouldBe(firstYear[0].Payment.Nominal);
@@ -67,7 +67,7 @@ public class MortgageRunnerTests
     [Fact]
     public async Task The_payment_after_the_fixed_period_is_the_band_at_the_first_recorded_month_after_it()
     {
-        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 5), cancellationToken: Test.Ct);
+        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 100), cancellationToken: Test.Ct);
 
         // Fixed for 60 months; recorded at every year end, so month 72 is the first after it.
         var index = report.Scenarios.RecordedPeriods.ToList().IndexOf(72);
@@ -77,7 +77,7 @@ public class MortgageRunnerTests
     [Fact]
     public async Task A_rate_fixed_for_the_whole_term_has_no_payment_after_the_fixed_period()
     {
-        var settings = Samples.Mortgage(years: 12, runs: 3);
+        var settings = Samples.Mortgage(years: 12, runs: 100);
         settings.FixedRateMonths = null;
 
         var report = await MortgageRunner.RunAsync(settings, cancellationToken: Test.Ct);
@@ -88,7 +88,7 @@ public class MortgageRunnerTests
     [Fact]
     public async Task The_totals_and_the_equity_are_the_bands_at_the_end()
     {
-        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 5), cancellationToken: Test.Ct);
+        var report = await MortgageRunner.RunAsync(Samples.Mortgage(years: 12, runs: 100), cancellationToken: Test.Ct);
 
         report.TotalInterest.ShouldBe(report.Scenarios.AtEnd(MortgageReport.InterestPaid));
         report.TotalTaxBenefit.ShouldBe(report.Scenarios.AtEnd(MortgageReport.TaxBenefits));

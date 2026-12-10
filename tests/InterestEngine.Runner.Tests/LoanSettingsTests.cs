@@ -138,7 +138,7 @@ public class LoanSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_without_the_limits_too(RuleCase<LoanSettings> rule)
     {
-        var settings = new LoanSettings { Scenarios = Samples.Runs(1) };
+        var settings = new LoanSettings { Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check(limits: false).ShouldNotBeEmpty();
@@ -148,7 +148,7 @@ public class LoanSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_by_a_check_first(RuleCase<LoanSettings> rule)
     {
-        var settings = new LoanSettings { Scenarios = Samples.Runs(1) };
+        var settings = new LoanSettings { Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check().ShouldNotBeEmpty();

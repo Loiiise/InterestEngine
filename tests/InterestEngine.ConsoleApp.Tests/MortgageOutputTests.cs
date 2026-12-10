@@ -162,7 +162,7 @@ public class MortgageOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_have_each_figure_whose_column_is_written()
     {
-        string[] args = ["mortgage", "350000", "4%", "--fixed-period", "10y", "--follow-up-rate", "3%..6%", "--runs", "20"];
+        string[] args = ["mortgage", "350000", "4%", "--fixed-period", "10y", "--follow-up-rate", "3%..6%", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -175,7 +175,7 @@ public class MortgageOutputTests : IDisposable
     [Fact]
     public async Task A_taxed_mortgage_with_a_home_has_every_figure_in_its_percentiles()
     {
-        string[] args = ["mortgage", "--example", "--runs", "20"];
+        string[] args = ["mortgage", "--example", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);

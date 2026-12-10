@@ -55,12 +55,16 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
         }
     }
 
+    public override int PercentileColumns => Files.Contains(FileKind.Percentiles)
+        ? Tables.PercentileColumns(Tables.PlanPercentiles().Count, plan.Output.Bands, monthly: true, Inflation)
+        : 0;
+
     /// <summary>Nothing: what verbose says was read already holds the plan's years and taxes.</summary>
     public override IReadOnlyList<string> Describe() => [];
 
     public override async Task<Calculated> RunAsync(IProgress<FuturesProgress> progress, CancellationToken cancellationToken)
     {
-        var options = new RunnerOptions { CheckLimits = false, ProvisionalInterval = Timeout.InfiniteTimeSpan };
+        var options = new RunnerOptions { CheckLimits = false, ProvisionalInterval = Timeout.InfiniteTimeSpan, Bands = plan.Output.Bands };
         var report = await PlanRunner.RunAsync(settings, new ProgressRelay<PlanReport>(progress), options, cancellationToken)
             .ConfigureAwait(false);
         var scenarios = report.Scenarios;
@@ -79,9 +83,10 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
                 FileKind.Taxes => (writer, style) => WriteTaxes(writer, scenarios.Average, style),
                 FileKind.TaxesMinimum => (writer, style) => WriteTaxes(writer, scenarios.Minimum!, style),
                 FileKind.TaxesMaximum => (writer, style) => WriteTaxes(writer, scenarios.Maximum!, style),
-                FileKind.Milestones => (writer, style) => Tables.WriteMilestones(writer, report, settings.StartYear, style),
+                FileKind.Milestones => (writer, style) => Tables.WriteMilestones(writer, report, settings.StartYear, plan.Output.Bands, style),
                 _ => (writer, style) => Tables.WritePercentiles(
-                    writer, scenarios, Tables.PlanPercentiles(), monthly: true, Inflation, settings.StartYear, settings.Currency.ToString(), style),
+                    writer, scenarios, Tables.PlanPercentiles(), monthly: true, Inflation, settings.StartYear, settings.Currency.ToString(),
+                    plan.Output.Bands, style),
             }));
         }
 

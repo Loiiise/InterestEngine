@@ -334,9 +334,31 @@ internal static class Tables
         return count;
     }
 
+    /// <summary>The most columns a spreadsheet opens: Excel and LibreOffice stop at column XFD.</summary>
+    public const int SpreadsheetColumns = 16_384;
+
     /// <summary>
-    /// Writes the percentiles of the random futures: a row per recorded period, with P10 to P90 of each figure, and with
-    /// inflation the same again in today's money. A debt below zero turns the order over too: P10 is the largest debt.
+    /// The names of a figure's percentiles, from the lowest to the highest: the low edges from the widest band in, the
+    /// median, then the high edges outwards. Each has its decimals, one at least, so p2_5 and p25_0 can't be mixed up: the
+    /// standard bands give p10_0, p25_0, median, p75_0 and p90_0.
+    /// </summary>
+    public static IReadOnlyList<string> PercentileNames(IReadOnlyList<Band> bands) =>
+        [.. bands.OrderDescending().Select(band => Name(band.Lower)), "median", .. bands.Order().Select(band => Name(band.Upper))];
+
+    /// <summary>The columns of a percentiles file: the period's, then each figure's percentiles, twice with inflation.</summary>
+    public static int PercentileColumns(int figures, IReadOnlyList<Band> bands, bool monthly, bool inflation) =>
+        (monthly ? 4 : 3) + (figures * (1 + (2 * bands.Count)) * (inflation ? 2 : 1));
+
+    /// <summary>A percentile's values, from the lowest to the highest, in the order of <see cref="PercentileNames"/>.</summary>
+    private static IEnumerable<decimal> Lowest(Percentiles percentiles, IReadOnlyList<Band> bands) =>
+        [.. bands.OrderDescending().Select(band => percentiles[band].Low), percentiles.Median, .. bands.Order().Select(band => percentiles[band].High)];
+
+    private static string Name(decimal percentile) => "p" + percentile.ToString("0.0#", CultureInfo.InvariantCulture).Replace('.', '_');
+
+    /// <summary>
+    /// Writes the percentiles of the random futures: a row per recorded period, with the median and the edges of every
+    /// band of each figure, and with inflation the same again in today's money. A debt below zero turns the order over
+    /// too: the lowest percentile is the largest debt.
     /// </summary>
     /// <returns>The number of rows written.</returns>
     public static int WritePercentiles<TResult>(
@@ -347,10 +369,11 @@ internal static class Tables
         bool inflation,
         int startYear,
         string currency,
+        IReadOnlyList<Band> bands,
         CsvStyle style)
         where TResult : PeriodResult
     {
-        string[] percentiles = ["p10", "p25", "median", "p75", "p90"];
+        var percentiles = PercentileNames(bands);
         var labels = new List<string> { "period", "year" };
         if (monthly)
         {
@@ -365,7 +388,7 @@ internal static class Tables
         }
 
         Line(writer, labels, style);
-        var bands = figures.Select(figure => scenarios.Bands(figure.Figure)).ToArray();
+        var values = figures.Select(figure => scenarios.Bands(figure.Figure)).ToArray();
         var fields = new List<string>(labels.Count);
         for (var row = 0; row < scenarios.RecordedPeriods.Count; row++)
         {
@@ -381,14 +404,14 @@ internal static class Tables
             fields.Add(currency);
             for (var figure = 0; figure < figures.Count; figure++)
             {
-                Add(fields, bands[figure][row].Nominal, figures[figure].Debt && style.NegativeDebt, style);
+                Add(fields, values[figure][row].Nominal, bands, figures[figure].Debt && style.NegativeDebt, style);
             }
 
             if (inflation)
             {
                 for (var figure = 0; figure < figures.Count; figure++)
                 {
-                    Add(fields, bands[figure][row].Real, figures[figure].Debt && style.NegativeDebt, style);
+                    Add(fields, values[figure][row].Real, bands, figures[figure].Debt && style.NegativeDebt, style);
                 }
             }
 
@@ -503,11 +526,11 @@ internal static class Tables
 
     /// <summary>
     /// Writes the plan's milestones: a row each, with the month the expected path reaches it, the months of the minimum
-    /// and maximum scenarios, and with random futures the share of them that reach it and when. A month a path doesn't
-    /// reach it in is left empty.
+    /// and maximum scenarios, and with random futures the share of them that reach it and when: the median and every
+    /// band's edges, over the futures that reach it. A month a path doesn't reach it in is left empty.
     /// </summary>
     /// <returns>The number of rows written, without the labels.</returns>
-    public static int WriteMilestones(TextWriter writer, PlanReport report, int startYear, CsvStyle style)
+    public static int WriteMilestones(TextWriter writer, PlanReport report, int startYear, IReadOnlyList<Band> bands, CsvStyle style)
     {
         var scenarios = report.Scenarios;
         var ranges = scenarios is { Minimum: not null, Maximum: not null };
@@ -520,7 +543,8 @@ internal static class Tables
 
         if (futures)
         {
-            labels.AddRange(["share", "period_p10", "period_p25", "period_median", "period_p75", "period_p90"]);
+            labels.Add("share");
+            labels.AddRange(PercentileNames(bands).Select(name => $"period_{name}"));
         }
 
         Line(writer, labels, style);
@@ -548,10 +572,13 @@ internal static class Tables
             if (futures)
             {
                 fields.Add(style.Rate(outcome.Share));
-                var months = outcome.Month;
-                foreach (var percentile in new Func<Percentiles, decimal>[] { bands => bands.P10, bands => bands.P25, bands => bands.Median, bands => bands.P75, bands => bands.P90 })
+                if (outcome.Month is { } months)
                 {
-                    fields.Add(months is { } bands ? Whole((long)Math.Round(percentile(bands), MidpointRounding.AwayFromZero)) : "");
+                    fields.AddRange(Lowest(months, bands).Select(month => Whole((long)Math.Round(month, MidpointRounding.AwayFromZero))));
+                }
+                else
+                {
+                    fields.AddRange(Enumerable.Repeat("", 1 + (2 * bands.Count)));
                 }
             }
 
@@ -618,25 +645,8 @@ internal static class Tables
         }
     }
 
-    private static void Add(List<string> fields, Percentiles bands, bool turnOver, CsvStyle style)
-    {
-        if (turnOver)
-        {
-            fields.Add(style.Amount(-bands.P90));
-            fields.Add(style.Amount(-bands.P75));
-            fields.Add(style.Amount(-bands.Median));
-            fields.Add(style.Amount(-bands.P25));
-            fields.Add(style.Amount(-bands.P10));
-        }
-        else
-        {
-            fields.Add(style.Amount(bands.P10));
-            fields.Add(style.Amount(bands.P25));
-            fields.Add(style.Amount(bands.Median));
-            fields.Add(style.Amount(bands.P75));
-            fields.Add(style.Amount(bands.P90));
-        }
-    }
+    private static void Add(List<string> fields, Percentiles percentiles, IReadOnlyList<Band> bands, bool turnOver, CsvStyle style) =>
+        fields.AddRange(Lowest(turnOver ? percentiles.Negated() : percentiles, bands).Select(style.Amount));
 
     private static decimal Signed(decimal value, bool debt, CsvStyle style) => debt && style.NegativeDebt ? -value : value;
 

@@ -25,7 +25,10 @@ public sealed class ScenarioSettings
     /// </summary>
     public bool IncludeRandomRuns { get; set; }
 
-    /// <summary>The number of random runs, from 1 to <see cref="MaximumRuns"/>; 1,000 unless set.</summary>
+    /// <summary>
+    /// The number of random runs, from 100 to <see cref="MaximumRuns"/>; 1,000 unless set. A hundred put ten runs beyond
+    /// each edge of the standard bands; a wider band asked for takes more (<see cref="Band.RunsNeeded"/>).
+    /// </summary>
     public int Runs { get; set; } = RandomScenarioOptions.DefaultRuns;
 
     /// <summary>
@@ -64,20 +67,24 @@ public sealed class ScenarioSettings
     public IRandomSource ToRandomSource() => new SystemRandomSource(Seed);
 
     /// <summary>
-    /// Checks the runs (1 to <see cref="MaximumRuns"/>) and, for a custom movement, the correlation (−1 to 1) and the
-    /// persistence (0 to 1). Without random runs nothing here is used, so nothing is checked.
+    /// Checks the runs and, for a custom movement, the correlation (−1 to 1) and the persistence (0 to 1). There must be
+    /// enough runs for the bands (<see cref="Band.FewestRuns"/>: at least 100, more for a band wider than 80 %), and at most
+    /// <see cref="MaximumRuns"/> with the limits. Without random runs nothing here is used, so nothing is checked.
     /// </summary>
     /// <param name="field">The path of the scenario settings, such as <c>Scenarios</c>.</param>
     /// <param name="limits">Whether to check <see cref="MaximumRuns"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
+    /// <param name="bands">The bands to measure besides the standard ones; see <see cref="RunnerOptions.Bands"/>.</param>
+    /// <exception cref="ArgumentException">A band wasn't made with <see cref="Band.Of"/>.</exception>
+    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
+        var fewest = Band.FewestRuns(bands);
         if (!IncludeRandomRuns)
         {
             return issues;
         }
 
-        Checks.Limited(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns, limits);
+        CheckRuns(issues, $"{field}.{nameof(Runs)}", Runs, fewest, limits);
         Checks.Defined(issues, $"{field}.{nameof(Movement)}", Movement);
         if (Movement == MovementKind.Custom)
         {
@@ -86,6 +93,27 @@ public sealed class ScenarioSettings
         }
 
         return issues;
+    }
+
+    /// <summary>
+    /// Checks a number of random runs: at least <paramref name="fewest"/> for the bands (a rule, so always checked), and at
+    /// most <see cref="MaximumRuns"/> with the limits.
+    /// </summary>
+    /// <param name="issues">The list to add a problem to.</param>
+    /// <param name="field">The path of the runs, such as <c>Scenarios.Runs</c>.</param>
+    /// <param name="runs">The number of runs.</param>
+    /// <param name="fewest">The fewest runs the bands need (<see cref="Band.FewestRuns"/>).</param>
+    /// <param name="limits">Whether to check <see cref="MaximumRuns"/>.</param>
+    internal static void CheckRuns(List<SettingsIssue> issues, string field, int runs, int fewest, bool limits)
+    {
+        if (runs < fewest)
+        {
+            issues.Add(new SettingsIssue(field, IssueKind.TooFewRunsForBands, fewest));
+        }
+        else if (limits)
+        {
+            Checks.AtMost(issues, field, runs, MaximumRuns);
+        }
     }
 }
 

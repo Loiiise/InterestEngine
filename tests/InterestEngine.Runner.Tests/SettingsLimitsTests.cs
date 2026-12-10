@@ -68,11 +68,11 @@ public class SettingsLimitsTests
     }
 
     [Fact]
-    public void Random_runs_without_the_limits_have_no_maximum_but_need_one_run()
+    public void Random_runs_without_the_limits_have_no_maximum_but_need_enough_for_the_bands()
     {
         new ScenarioSettings { IncludeRandomRuns = true, Runs = 1_000_000 }.Check("Scenarios", limits: false).ShouldBeEmpty();
-        new ScenarioSettings { IncludeRandomRuns = true, Runs = 0 }.Check("Scenarios", limits: false)
-            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)]);
+        new ScenarioSettings { IncludeRandomRuns = true, Runs = 99 }.Check("Scenarios", limits: false)
+            .ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, 100m)]);
     }
 
     [Fact]

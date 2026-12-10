@@ -52,6 +52,12 @@ public sealed class ScenarioReport<TResult>
     /// </summary>
     public IReadOnlyList<int> RecordedPeriods { get; internal init; } = [];
 
+    /// <summary>
+    /// The bands the percentiles hold, from the narrowest to the widest: the standard ones (<see cref="Band.Standard"/>) and
+    /// those asked for in <see cref="RunnerOptions.Bands"/>.
+    /// </summary>
+    public IReadOnlyList<Band> MeasuredBands { get; internal init; } = Band.Standard;
+
     /// <summary>The bands of every recorded figure, by name, one per recorded period. The runner fills it.</summary>
     internal IReadOnlyDictionary<string, IReadOnlyList<AmountPercentiles>> BandsByFigure { get; init; } =
         new Dictionary<string, IReadOnlyList<AmountPercentiles>>();

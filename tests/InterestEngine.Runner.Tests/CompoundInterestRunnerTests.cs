@@ -50,7 +50,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task With_a_range_the_three_scenarios_are_those_of_the_scenario_rate_selector()
     {
-        var settings = Samples.Compound(years: 3, runs: 5);
+        var settings = Samples.Compound(years: 3, runs: 100);
 
         var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
@@ -111,7 +111,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task The_random_runs_are_the_librarys_runs_with_the_same_seed()
     {
-        var settings = Samples.Compound(years: 3, runs: 5);
+        var settings = Samples.Compound(years: 3, runs: 100);
 
         var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
@@ -120,7 +120,7 @@ public class CompoundInterestRunnerTests
                 new SystemRandomSource(settings.Scenarios.Seed),
                 settings.Scenarios.ToRandomOptions())
             .CalculatePeriods(10_000m, 36);
-        report.Scenarios.Runs.ShouldBe(5);
+        report.Scenarios.Runs.ShouldBe(100);
         report.Scenarios.HasRandomRuns.ShouldBeTrue();
         report.Scenarios.Seed.ShouldBe(settings.Scenarios.Seed);
         report.Scenarios.ExampleRun.ShouldBe(library.Select(result => result.RandomRuns[0]));
@@ -138,7 +138,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task A_monthly_calculation_of_ten_years_or_less_records_every_month()
     {
-        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 3), cancellationToken: Test.Ct);
+        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 100), cancellationToken: Test.Ct);
 
         report.Scenarios.RecordedPeriods.ShouldBe(Enumerable.Range(1, 36));
     }
@@ -146,7 +146,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task A_longer_monthly_calculation_records_every_year_end()
     {
-        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 11, runs: 3), cancellationToken: Test.Ct);
+        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 11, runs: 100), cancellationToken: Test.Ct);
 
         report.Scenarios.RecordedPeriods.ShouldBe(Enumerable.Range(1, 11).Select(year => year * 12));
     }
@@ -154,7 +154,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task A_yearly_calculation_records_every_year()
     {
-        var settings = Samples.Compound(years: 12, runs: 3);
+        var settings = Samples.Compound(years: 12, runs: 100);
         settings.Period = Period.Year;
 
         var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);
@@ -165,7 +165,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task Every_recorded_figure_has_a_band_per_recorded_period()
     {
-        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 3), cancellationToken: Test.Ct);
+        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 100), cancellationToken: Test.Ct);
 
         foreach (var figure in CompoundInterestReport.Figures)
         {
@@ -176,7 +176,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task A_figure_the_report_doesnt_record_has_no_bands()
     {
-        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 2), cancellationToken: Test.Ct);
+        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), cancellationToken: Test.Ct);
         var unknown = new Figure<CompoundInterestPeriodResult>("unknown", result => result.Tax);
 
         Test.Throws<KeyNotFoundException>(() => report.Scenarios.Bands(unknown));
@@ -185,7 +185,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task The_headline_figures_are_the_bands_at_the_end()
     {
-        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 5), cancellationToken: Test.Ct);
+        var report = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 3, runs: 100), cancellationToken: Test.Ct);
 
         report.Scenarios.AtEnd(CompoundInterestReport.Balance).ShouldBe(report.Scenarios.Bands(CompoundInterestReport.Balance)[^1]);
         report.FinalBalance.ShouldBe(report.Scenarios.AtEnd(CompoundInterestReport.Balance));
@@ -219,7 +219,7 @@ public class CompoundInterestRunnerTests
     [Fact]
     public async Task The_report_keeps_a_copy_and_a_snapshot_of_the_settings()
     {
-        var settings = Samples.Compound(years: 2, runs: 2);
+        var settings = Samples.Compound(years: 2, runs: 100);
         var json = RunnerJson.Serialize(settings);
 
         var report = await CompoundInterestRunner.RunAsync(settings, cancellationToken: Test.Ct);

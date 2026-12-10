@@ -127,7 +127,7 @@ internal static class SettingsFiles
     };
 
     /// <summary>A plan of one's own, unlike the example.</summary>
-    public static PlanSettings ChangedPlan() => PlanSamples.Saver(years: 15, runs: 50);
+    public static PlanSettings ChangedPlan() => PlanSamples.Saver(years: 15, runs: 150);
 
     /// <summary>The file as JSON to look into.</summary>
     public static JsonObject Json(this SettingsFile file) => JsonNode.Parse(file.ToJson())!.AsObject();

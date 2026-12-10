@@ -223,7 +223,7 @@ public class MortgageSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_without_the_limits_too(RuleCase<MortgageSettings> rule)
     {
-        var settings = new MortgageSettings { TermYears = 1, Scenarios = Samples.Runs(1) };
+        var settings = new MortgageSettings { TermYears = 1, Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check(limits: false).ShouldNotBeEmpty();
@@ -233,7 +233,7 @@ public class MortgageSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_by_a_check_first(RuleCase<MortgageSettings> rule)
     {
-        var settings = new MortgageSettings { TermYears = 1, Scenarios = Samples.Runs(1) };
+        var settings = new MortgageSettings { TermYears = 1, Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check().ShouldNotBeEmpty();

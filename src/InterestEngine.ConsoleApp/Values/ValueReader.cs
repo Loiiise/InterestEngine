@@ -302,6 +302,52 @@ internal static partial class ValueReader
         return part;
     }
 
+    /// <summary>
+    /// The bands of the random futures, from the narrowest to the widest: shares with a %, split by commas, like
+    /// <c>50%,95%</c>, or <c>fan</c> for <see cref="Band.Fan"/>. A share is above 0% and below 100%, in steps of 0.1%,
+    /// and named once.
+    /// </summary>
+    public static IReadOnlyList<Band> Bands(string what, string text)
+    {
+        var items = text.Split(',');
+        if (text.Length == 0)
+        {
+            throw new UsageException($"{what} needs the bands: write shares with %, like 50%,95%, or fan.");
+        }
+
+        if (items.Any(item => item.Length == 0))
+        {
+            throw new UsageException($"{Quoted(what, text)} has nothing between two commas: write the shares like 50%,95%.");
+        }
+
+        var fan = items.Any(IsFan);
+        var bands = new SortedSet<Band>();
+        foreach (var item in items.Where(item => !IsFan(item)))
+        {
+            var band = Share(what, item);
+            if (!bands.Add(band))
+            {
+                throw new UsageException($"{what} names {band} twice: name each band once.");
+            }
+        }
+
+        if (!fan)
+        {
+            return [.. bands];
+        }
+
+        if (bands.Count > 0)
+        {
+            throw new UsageException(
+                $"{what} takes fan or shares, not both: write {what} fan, or the shares, like " +
+                $"{string.Join(',', Band.Fan.Union(bands).Order())}.");
+        }
+
+        return Band.Fan;
+
+        static bool IsFan(string item) => item.Equals("fan", StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>A rate as a fraction: the text with a % and its number divided by 100.</summary>
     public static bool TryRate(string text, out decimal rate)
     {
@@ -340,6 +386,37 @@ internal static partial class ValueReader
         }
 
         return pairs;
+    }
+
+    /// <summary>One band of <c>--bands</c>: a share with a %, like <c>95%</c>.</summary>
+    private static Band Share(string what, string item)
+    {
+        if (item.EndsWith('%') && TryNumber(item[..^1], out var percent))
+        {
+            if (percent <= 0m || percent >= 100m)
+            {
+                var why = percent == 100m
+                    ? " All the futures would be just the lowest and the highest; the scenarios give the worst and best case."
+                    : percent == 0m ? " The median is always written." : "";
+                throw new UsageException($"{what} {item} isn't a band: write a share above 0% and below 100%, like 95%.{why}");
+            }
+
+            if (decimal.Round(percent, 1) != percent)
+            {
+                throw new UsageException($"{what} {item} has too many decimals: a band goes in steps of 0.1%, like 95% or 99.9%.");
+            }
+
+            return Band.Of(percent);
+        }
+
+        if (TryNumber(item, out var number))
+        {
+            throw new UsageException($"{Quoted(what, item)} isn't a share: write it with %, like {PercentHint(number)}.");
+        }
+
+        throw new UsageException(Suggestions.Closest(item, ["fan"]) is null
+            ? $"{Quoted(what, item)} isn't a band: write fan, or shares with %, like 50%,95%."
+            : $"{Quoted(what, item)} isn't a band: did you mean fan? Or write shares with %, like 50%,95%.");
     }
 
     /// <summary>A share of inflation: <c>inflation</c> for all of it, or <c>50%inflation</c>.</summary>

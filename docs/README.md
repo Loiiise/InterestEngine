@@ -36,9 +36,9 @@ the code is under.
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; the 21 euro countries and the EU's own staff, from their first euro year or as far back as their figures go, each compared with OECD or published examples. |
 | [rates.md](rates.md) | `InterestEngine.Data.Rates`: the history of inflation and interest rates per country, year by year, from Eurostat and the ECB; statistics over a span of years with a range an engine can take, and an estimate of how interest rates move with inflation. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
-| [runner.md](runner.md) | `InterestEngine.Runner`: what a front end, the website or the console app, needs between its settings and the engines, for the four engines and the plan: settings, the settings they share and the tax presets, checks (with limits against typing errors that a front end may leave out), options, calculations that run the random runs one at a time, reports and a time estimate; and every setting as one file or link, to take to another device. |
+| [runner.md](runner.md) | `InterestEngine.Runner`: what a front end, the website or the console app, needs between its settings and the engines, for the four engines and the plan: settings, the settings they share and the tax presets, checks (with limits against typing errors that a front end may leave out), options, calculations that run the random runs one at a time, reports with the bands of the runs, and a time estimate; and every setting as one file or link, to take to another device. |
 | [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, the Settings page with the tax rules and the history the rates are suggested from, the Export page that takes everything to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts, and the home page's download of the console app; and how it is released, from CI to the server. |
-| [console.md](console.md) | `InterestEngine.ConsoleApp`: the command-line program `interestengine`: its commands and where their settings start, the website's settings files, a plan without taxes, writing values, the files with every column, the summary, what happens while it runs, and how it is released as a native program per platform. |
+| [console.md](console.md) | `InterestEngine.ConsoleApp`: the command-line program `interestengine`: its commands and where their settings start, the website's settings files, a plan without taxes, writing values, the files with every column, the bands of the random futures, the summary, what happens while it runs, and how it is released as a native program per platform. |
 
 ## The solution
 
@@ -79,7 +79,10 @@ These words mean the same thing in every project.
   engine is the usual way to calculate ranges.
 - **Scenarios.** For ranges there are four scenarios: `Minimum` (lowest interest, highest inflation), `Maximum` (the
   reverse), `Average` (midpoints) and `Random` (random values within the ranges, calculated once per **random run**,
-  1,000 by default). Percentiles come from the random runs, not from `Minimum` and `Maximum`.
+  1,000 by default). Percentiles come from the random runs, not from `Minimum` and `Maximum`. A front end shows them as
+  **bands**, the middle share of the runs: the likely range (50 %, P25 to P75) and the wide range (80 %, P10 to P90),
+  or others it asks for, each with at least ten runs beyond its edges, so at least 100 runs (see
+  [runner.md](runner.md#bands)).
 - **Nominal and real.** Every money figure is an `Amount(Nominal, Real)`. The real value is the nominal one divided by
   the **price index** at the moment the money moves: money at the start of a period uses the index at its start,
   everything else the index at its end. Real values therefore don't add up exactly; the gap is purchasing power lost to

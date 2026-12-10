@@ -66,18 +66,18 @@ public class PlanSummaryTests : IDisposable
     [Fact]
     public async Task Random_futures_say_how_many_reach_each_milestone_and_when_most_likely()
     {
-        var report = await Report(Example(runs: 20));
+        var report = await Report(Example(runs: 100));
 
-        var result = await _console.RunAsync("plan", "--example", "--runs", "20", "--no-tables");
+        var result = await _console.RunAsync("plan", "--example", "--runs", "100", "--no-tables");
 
-        result.OutLines[1].ShouldBe("20 random futures, seed 42.");
+        result.OutLines[1].ShouldBe("100 random futures, seed 42.");
         result.Line("Net worth at the end").ShouldContain(Expected.Money(report.FinalNetWorth.Nominal.Median));
         foreach (var outcome in report.Milestones)
         {
             var line = result.Line(outcome.Name);
             var share = Math.Round(outcome.Share * 100m, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture);
             line.ShouldContain($"in {share}% of the futures");
-            line.ShouldContain(Month((int)Math.Round(outcome.Month!.Value.Median, MidpointRounding.AwayFromZero)));
+            line.ShouldContain(Month((int)Math.Round(outcome.Month!.Median, MidpointRounding.AwayFromZero)));
         }
     }
 

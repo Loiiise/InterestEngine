@@ -16,7 +16,7 @@ public class CompoundInterestSettingsTests
         new CheckCase<CompoundInterestSettings>("a custom linkage above one", s => s.ContributionGrowth = new() { Kind = GrowthKind.Custom, InflationLinkage = 1.5m }, new("ContributionGrowth.InflationLinkage", IssueKind.MustBeAtMost, 1m)),
         new CheckCase<CompoundInterestSettings>("a start year too early", s => s.StartYear = SettingsLimits.FirstYear - 1, new("StartYear", IssueKind.MustBeAtLeast, SettingsLimits.FirstYear)),
         new CheckCase<CompoundInterestSettings>("a start year too late", s => s.StartYear = SettingsLimits.LastYear + 1, new("StartYear", IssueKind.MustBeAtMost, SettingsLimits.LastYear)),
-        new CheckCase<CompoundInterestSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
+        new CheckCase<CompoundInterestSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.TooFewRunsForBands, 100m)),
         new CheckCase<CompoundInterestSettings>("a timing that isn't defined", s => s.ContributionTiming = (ContributionTiming)9, new("ContributionTiming", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("a convention that isn't defined", s => s.RateConvention = (AnnualRateConvention)9, new("RateConvention", IssueKind.NotDefined)),
         new CheckCase<CompoundInterestSettings>("a currency that isn't defined", s => s.Currency = (Currency)9, new("Currency", IssueKind.NotDefined)),
@@ -189,7 +189,7 @@ public class CompoundInterestSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_without_the_limits_too(RuleCase<CompoundInterestSettings> rule)
     {
-        var settings = new CompoundInterestSettings { Years = 1, Scenarios = Samples.Runs(1) };
+        var settings = new CompoundInterestSettings { Years = 1, Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check(limits: false).ShouldNotBeEmpty();
@@ -199,7 +199,7 @@ public class CompoundInterestSettingsTests
     [MemberData(nameof(EngineRules))]
     public void Every_rule_of_the_engine_is_caught_by_a_check_first(RuleCase<CompoundInterestSettings> rule)
     {
-        var settings = new CompoundInterestSettings { Years = 1, Scenarios = Samples.Runs(1) };
+        var settings = new CompoundInterestSettings { Years = 1, Scenarios = Samples.Runs(100) };
         rule.Change(settings);
 
         settings.Check().ShouldNotBeEmpty();

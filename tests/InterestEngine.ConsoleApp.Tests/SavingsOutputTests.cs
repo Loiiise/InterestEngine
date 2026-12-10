@@ -143,17 +143,17 @@ public class SavingsOutputTests : IDisposable
         percentiles.Rows.Count.ShouldBe(30);
         percentiles[29, "period"].ShouldBe("360");
         percentiles[29, "closing_balance_median"].ShouldBe("207526.84");
-        percentiles[29, "closing_balance_p25"].ShouldBe("189602.09");
-        percentiles[29, "closing_balance_p75"].ShouldBe("226336.47");
-        percentiles[29, "closing_balance_p10"].ShouldBe("176321.16");
-        percentiles[29, "closing_balance_p90"].ShouldBe("242262.80");
+        percentiles[29, "closing_balance_p25_0"].ShouldBe("189602.09");
+        percentiles[29, "closing_balance_p75_0"].ShouldBe("226336.47");
+        percentiles[29, "closing_balance_p10_0"].ShouldBe("176321.16");
+        percentiles[29, "closing_balance_p90_0"].ShouldBe("242262.80");
         _console.Table($"{File}.csv").ShouldHoldAmounts(report.Scenarios.Average, Amounts());
     }
 
     [Fact]
     public async Task The_percentiles_have_todays_money_with_inflation()
     {
-        string[] args = ["savings", "10000", "2%..8%", "30", "--inflation", "1%..3%", "--runs", "20"];
+        string[] args = ["savings", "10000", "2%..8%", "30", "--inflation", "1%..3%", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -167,7 +167,7 @@ public class SavingsOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_do_not_change_with_yearly_rows()
     {
-        string[] args = ["savings", "10000", "2%..8%", "5", "--runs", "20"];
+        string[] args = ["savings", "10000", "2%..8%", "5", "--runs", "100"];
 
         (await _console.RunAsync([.. args, "--no-prefix"])).ExitCode.ShouldBe(ExitCodes.Done);
         var monthly = _console.Read("compound-interest-percentiles.csv");

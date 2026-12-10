@@ -966,13 +966,34 @@ internal static class Flags
                     Placeholder = "<number>",
                     Default = "off",
                     Summary = "random futures; 0 turns them off",
-                    About = "Runs this many random futures next to the scenarios. In each future, every rate you gave as a range takes its own value each year, somewhere in that range. The spread of the outcomes then shows what's most likely: the summary gives the median, the likely range (P25 to P75) and the wide range (P10 to P90, 8 in 10 futures), and the percentiles file has them for every year.",
-                    Value = "a whole number. 1000 is a good start; more futures make the percentiles steadier and take longer. 0 turns them off.",
+                    About = "Runs this many random futures next to the scenarios. In each future, every rate you gave as a range takes its own value each year, somewhere in that range. The spread of the outcomes then shows what's most likely: the summary gives the median, the likely range (P25 to P75) and the wide range (P10 to P90, 8 in 10 futures), and the percentiles file has them for every year. --bands picks other bands.",
+                    Value = "a whole number, at least 100, so that ten futures lie beyond each edge of the wide range; wider --bands need more. 1000 is a good start; more futures make the percentiles steadier and take longer. 0 turns them off.",
                     Needs = "a rate written as a range: --return 2%..8%, --rate 5%..9%, --inflation 1%..3% or --follow-up-rate 3%..6%",
-                    WorksWith = "--seed, where the futures start (the same seed gives the same futures); --movement, how the rates move together from year to year; --correlation and --persistence, a movement of your own",
+                    WorksWith = "--bands, which bands of the futures the summary and the percentiles file give; --seed, where the futures start (the same seed gives the same futures); --movement, how the rates move together from year to year; --correlation and --persistence, a movement of your own",
                     Writes = "<name>-percentiles.csv",
                     After = "A long run says beforehand how long it will take and how much memory it needs, and shows its progress.",
                     Examples = ["interestengine savings 10000 2%..8% 30 --contribution 200 --runs 1000", "interestengine mortgage 350000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000 --seed 7"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--bands",
+            Group = FlagGroup.EveryEngine,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<shares>|fan",
+                    Default = "50%,80%",
+                    Summary = "the bands of the random futures: shares, or fan",
+                    About = "Which bands of the random futures the summary and the percentiles file give. A band is the middle share of the futures: 95% leaves 2.5% of them below it and 2.5% above, so it runs from P2.5 to P97.5. The median is always there. fan gives six bands at once, 50%,80%,90%,95%,98%,99%, for a fan chart. A band shows how far the futures spread, given the ranges you wrote; it isn't a confidence interval, and says nothing of how likely those ranges are.",
+                    Value = "shares with a %, split by commas, above 0% and below 100% in steps of 0.1%, in any order: 50%,95% or 99.9%; or fan",
+                    Needs = "--runs, with ten futures beyond each edge of every band (see below)",
+                    Writes = "two columns per band around the median in <name>-percentiles.csv, with every percentile's decimals in its name, like closing_balance_p2_5 and closing_balance_p97_5; and in a plan's <name>-milestones.csv, like period_p2_5",
+                    After = "A band needs ten futures beyond each of its edges, or the edge is a guess: 2,000 futures for every percent left outside it, and at least 100, which the standard bands need. The summary shows two bands at most, the narrowest and the widest; the percentiles file has every band.\n\n  band     edges              futures\n  50%      P25 to P75             100\n  80%      P10 to P90             100\n  90%      P5 to P95              200\n  95%      P2.5 to P97.5          400\n  98%      P1 to P99            1,000\n  99%      P0.5 to P99.5        2,000\n  99.9%    P0.05 to P99.95     20,000\n\nA percentiles file of more than 16,384 columns is written in full, and said beforehand: a spreadsheet only opens the first 16,384.",
+                    Examples = ["interestengine savings 10000 2%..8% 30 --runs 1000 --bands 50%,95%", "interestengine savings 10000 2%..8% 30 --runs 2000 --bands fan"],
                 },
             ],
         },

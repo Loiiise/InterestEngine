@@ -142,7 +142,11 @@ every page and the plan, with a few lines on what they add; so does "Turn on ran
 without them, which says how rarely the edges are reached, and which turns them on on the Settings page too. With
 random futures the results speak of what's *most likely*, and of the likely and the wide range across the futures. The
 pages word and draw the three kinds alike (`Spread`, `SpreadText`): one outcome with fixed rates, the cases, or the
-futures.
+futures. The site keeps those two bands; other bands are the console app's (`--bands`, see
+[console.md](console.md#bands)). With random futures on, a page needs at least 100 of them, so that ten lie outside the
+wide range on each side, and the Settings page says so under the number, and under the plan's own (*At least 100, so
+that at least ten futures fall outside the wide range on each side.*; *Minstens 100, zodat er aan elke kant minstens
+tien toekomsten buiten de brede bandbreedte vallen.*).
 
 **The plan builder** edits a `PlanSettings` in sections: the basics, the household and its taxes, income and spending,
 accounts, homes, milestones (in order), and where the money goes (the rules, in order, and the withdrawals). The basics
@@ -345,6 +349,8 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 - An account's own engine table in the plan's results: the table shows each account's balance, not its engine's
   figures.
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
+- Other bands than the likely and the wide range. The Runner measures any band a front end asks for, and the console
+  app writes them; a chart would need a color and a name for each, and a page a way to pick them.
 - A QR code of a settings link, to move from a laptop to a phone: everything without presets of one's own would just fit
   one, and it needs a library.
 - Other open tabs of the site keep the settings they had in memory after an import until they're reloaded, and could

@@ -87,6 +87,9 @@ internal static partial class IssueTexts
             IssueKind.MustBeAtLeast => $"{name} must be at least {limit}.",
             IssueKind.MustBeAtMost => $"{name} must be at most {limit}.",
             IssueKind.MustBeAbove => $"{name} must be above {limit}.",
+            IssueKind.TooFewRunsForBands when issue.Limit is { } runs =>
+                $"{name} must be at least {Words.Count((long)runs)}, so that ten futures lie beyond each edge of every band: " +
+                $"write --runs {((long)runs).ToString(CultureInfo.InvariantCulture)} or more, or 0 for none.",
             IssueKind.MaximumBelowMinimum => $"{name} is a range from high to low: write it lowest first.",
             IssueKind.MustBeWholeYears => $"{name} must be whole years when it's paid yearly (--period year).",
             IssueKind.Required => $"{name} is needed.",

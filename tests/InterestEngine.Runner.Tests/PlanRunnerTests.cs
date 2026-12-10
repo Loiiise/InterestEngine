@@ -30,7 +30,7 @@ public class PlanRunnerTests
     [Fact]
     public async Task With_a_range_the_scenarios_and_runs_are_the_librarys()
     {
-        var settings = PlanSamples.Saver(runs: 5);
+        var settings = PlanSamples.Saver(runs: 100);
 
         var report = await PlanRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
@@ -53,18 +53,18 @@ public class PlanRunnerTests
     [Fact]
     public async Task A_milestones_chance_and_timing_come_from_the_runs()
     {
-        var report = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 5), cancellationToken: Test.Ct);
+        var report = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 100), cancellationToken: Test.Ct);
 
         var library = Library(report);
         var goal = report.Mapping.Milestones["goal"];
-        var reached = Enumerable.Range(0, 5)
+        var reached = Enumerable.Range(0, 100)
             .Select(run => library.FirstOrDefault(month => month.RandomRuns[run].Milestones.Contains(goal))?.RandomRuns[run].PeriodNumber)
             .Where(month => month is not null)
             .Select(month => (decimal)month!.Value)
             .ToArray();
         var outcome = report.Milestones.ShouldHaveSingleItem();
         (outcome.Id, outcome.Name).ShouldBe(("goal", "Spaardoel"));
-        outcome.Share.ShouldBe(reached.Length / 5m);
+        outcome.Share.ShouldBe(reached.Length / 100m);
         outcome.Month.ShouldBe(Expect.PercentilesOf(new Distribution(reached)));
         outcome.Share.ShouldBe(1m);
     }
@@ -114,7 +114,7 @@ public class PlanRunnerTests
     [Fact]
     public async Task A_path_that_never_reaches_a_milestone_has_no_month_for_it()
     {
-        var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 1), cancellationToken: Test.Ct);
+        var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 100), cancellationToken: Test.Ct);
 
         report.MonthReached(report.Scenarios.Average, "house").ShouldBeNull();
     }
@@ -122,7 +122,7 @@ public class PlanRunnerTests
     [Fact]
     public async Task The_month_of_a_milestone_the_plan_doesnt_have_is_refused()
     {
-        var report = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 1), cancellationToken: Test.Ct);
+        var report = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 100), cancellationToken: Test.Ct);
 
         Test.Throws<KeyNotFoundException>(() => report.MonthReached(report.Scenarios.Average, "nope"));
     }
@@ -130,7 +130,7 @@ public class PlanRunnerTests
     [Fact]
     public async Task A_milestone_that_is_never_reached_has_no_month()
     {
-        var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 3), cancellationToken: Test.Ct);
+        var report = await PlanRunner.RunAsync(PlanSamples.Example(years: 1, runs: 100), cancellationToken: Test.Ct);
 
         report.Milestones.ShouldBe([
             new MilestoneOutcome("goal", "Spaardoel", 0m, null),
@@ -142,14 +142,14 @@ public class PlanRunnerTests
     public async Task The_total_taxes_are_every_runs_taxes_added_up()
     {
         // Enough cash for box 3 and to buy the house at once, so there are taxes and refunds to add up.
-        var settings = PlanSamples.Example(years: 2, runs: 3);
+        var settings = PlanSamples.Example(years: 2, runs: 100);
         settings.StartingCash = 200_000m;
 
         var report = await PlanRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
         var library = Library(report);
-        var nominal = Enumerable.Range(0, 3).Select(run => library.Sum(month => month.RandomRuns[run].Taxes.Nominal));
-        var real = Enumerable.Range(0, 3).Select(run => library.Sum(month => month.RandomRuns[run].Taxes.Real));
+        var nominal = Enumerable.Range(0, 100).Select(run => library.Sum(month => month.RandomRuns[run].Taxes.Nominal));
+        var real = Enumerable.Range(0, 100).Select(run => library.Sum(month => month.RandomRuns[run].Taxes.Real));
         report.TotalTaxes.ShouldBe(new AmountPercentiles(
             Expect.PercentilesOf(new Distribution(nominal)),
             Expect.PercentilesOf(new Distribution(real))));
@@ -176,7 +176,7 @@ public class PlanRunnerTests
     [Fact]
     public async Task A_plan_of_more_than_ten_years_records_every_year_end()
     {
-        var report = await PlanRunner.RunAsync(PlanSamples.Saver(years: 12, runs: 2), cancellationToken: Test.Ct);
+        var report = await PlanRunner.RunAsync(PlanSamples.Saver(years: 12, runs: 100), cancellationToken: Test.Ct);
 
         report.Scenarios.RecordedPeriods.ShouldBe(Enumerable.Range(1, 12).Select(year => year * 12));
     }
@@ -185,21 +185,21 @@ public class PlanRunnerTests
     public async Task A_provisional_report_is_the_report_of_the_runs_done_so_far()
     {
         var progress = new RecordingProgress<RunProgress<PlanReport>>();
-        await PlanRunner.RunAsync(PlanSamples.Saver(runs: 3), progress, new RunnerOptions { ProvisionalInterval = TimeSpan.Zero }, Test.Ct);
+        await PlanRunner.RunAsync(PlanSamples.Saver(runs: 101), progress, new RunnerOptions { ProvisionalInterval = TimeSpan.Zero }, Test.Ct);
 
-        var ofTwoRuns = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 2), cancellationToken: Test.Ct);
+        var ofHundredRuns = await PlanRunner.RunAsync(PlanSamples.Saver(runs: 100), cancellationToken: Test.Ct);
 
-        progress.Reports.Select(report => report.RunsDone).ShouldBe([1, 2, 3]);
-        var provisional = progress.Reports[1].Provisional.ShouldNotBeNull();
-        provisional.Scenarios.Bands(PlanReport.NetWorth).ShouldBe(ofTwoRuns.Scenarios.Bands(PlanReport.NetWorth));
-        provisional.Milestones.ShouldBe(ofTwoRuns.Milestones);
-        provisional.TotalTaxes.ShouldBe(ofTwoRuns.TotalTaxes);
+        progress.Reports.Select(report => report.RunsDone).ShouldBe(Enumerable.Range(1, 101));
+        var provisional = progress.Reports[99].Provisional.ShouldNotBeNull();
+        provisional.Scenarios.Bands(PlanReport.NetWorth).ShouldBe(ofHundredRuns.Scenarios.Bands(PlanReport.NetWorth));
+        provisional.Milestones.ShouldBe(ofHundredRuns.Milestones);
+        provisional.TotalTaxes.ShouldBe(ofHundredRuns.TotalTaxes);
     }
 
     [Fact]
     public async Task The_report_keeps_a_copy_and_a_snapshot_of_the_settings()
     {
-        var settings = PlanSamples.Saver(runs: 2);
+        var settings = PlanSamples.Saver(runs: 100);
         var json = RunnerJson.Serialize(settings);
 
         var report = await PlanRunner.RunAsync(settings, cancellationToken: Test.Ct);

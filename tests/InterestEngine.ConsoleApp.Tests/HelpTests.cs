@@ -6,7 +6,7 @@ namespace InterestEngine.ConsoleApp.Tests;
 public class HelpTests : IDisposable
 {
     private static readonly string[] EveryEngine =
-        ["--inflation", "--start-year", "--runs", "--seed", "--movement", "--correlation", "--persistence", "--example", "--settings"];
+        ["--inflation", "--start-year", "--runs", "--bands", "--seed", "--movement", "--correlation", "--persistence", "--example", "--settings"];
 
     private static readonly string[] Output =
         [
