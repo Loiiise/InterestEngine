@@ -275,16 +275,16 @@ public class PlanOutputTests : IDisposable
         milestones.Header.ShouldBe(
         [
             "milestone", "name", "period", "year", "month", "minimum_period", "maximum_period",
-            "share", "period_p10", "period_p25", "period_median", "period_p75", "period_p90",
+            "share", "period_p10_0", "period_p25_0", "period_median", "period_p75_0", "period_p90_0",
         ]);
         for (var row = 0; row < report.Milestones.Count; row++)
         {
             var outcome = report.Milestones[row];
             milestones[row, "share"].ShouldBe(Expected.Rate(outcome.Share));
             var months = outcome.Month!;
-            milestones[row, "period_p10"].ShouldBe(Number((int)Math.Round(months.P10, MidpointRounding.AwayFromZero)));
+            milestones[row, "period_p10_0"].ShouldBe(Number((int)Math.Round(months.P10, MidpointRounding.AwayFromZero)));
             milestones[row, "period_median"].ShouldBe(Number((int)Math.Round(months.Median, MidpointRounding.AwayFromZero)));
-            milestones[row, "period_p90"].ShouldBe(Number((int)Math.Round(months.P90, MidpointRounding.AwayFromZero)));
+            milestones[row, "period_p90_0"].ShouldBe(Number((int)Math.Round(months.P90, MidpointRounding.AwayFromZero)));
         }
     }
 

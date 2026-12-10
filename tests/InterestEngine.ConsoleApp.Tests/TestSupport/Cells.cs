@@ -5,7 +5,15 @@ namespace InterestEngine.ConsoleApp.Tests.TestSupport;
 /// <summary>Checks that a CSV table holds a path of the report, every value rounded once as the CSV writes it.</summary>
 internal static class Cells
 {
-    private static readonly string[] Percentiles = ["p10", "p25", "median", "p75", "p90"];
+    /// <summary>
+    /// The names of a figure's percentile columns, from the lowest percentile to the highest: the low edges from the widest
+    /// band in, the median, then the high edges outwards. The standard bands give p10_0, p25_0, median, p75_0, p90_0.
+    /// </summary>
+    public static IReadOnlyList<string> PercentileNames(IReadOnlyList<Band> bands) =>
+        [.. bands.OrderDescending().Select(band => Name(band.Lower)), "median", .. bands.Order().Select(band => Name(band.Upper))];
+
+    /// <summary>A percentile's name: p, its whole part, an _ and its decimals, one at least: p10_0, p2_5, p0_05.</summary>
+    public static string Name(decimal percentile) => "p" + percentile.ToString("0.0#", CultureInfo.InvariantCulture).Replace('.', '_');
 
     /// <summary>The money every result has, by its label.</summary>
     public static Dictionary<string, Func<TResult, Amount>> Common<TResult>()
@@ -90,13 +98,28 @@ internal static class Cells
     /// </summary>
     public static void ShouldHoldPercentiles<TResult>(
         this CsvTable table, ScenarioReport<TResult> scenarios, bool monthly, bool real, params (string Label, Figure<TResult> Figure)[] figures)
+        where TResult : PeriodResult =>
+        table.ShouldHoldPercentiles(scenarios, monthly, real, Band.Standard, figures);
+
+    /// <summary>
+    /// Checks a percentiles file with the bands asked for: the median and each band's edges of every figure, from the
+    /// lowest percentile to the highest, and with inflation the same again in today's money.
+    /// </summary>
+    public static void ShouldHoldPercentiles<TResult>(
+        this CsvTable table,
+        ScenarioReport<TResult> scenarios,
+        bool monthly,
+        bool real,
+        IReadOnlyList<Band> bands,
+        params (string Label, Figure<TResult> Figure)[] figures)
         where TResult : PeriodResult
     {
+        var names = PercentileNames(bands);
         List<string> header = ["period", "year", .. monthly ? new[] { "month" } : [], "currency"];
-        header.AddRange(figures.SelectMany(figure => Percentiles.Select(percentile => $"{figure.Label}_{percentile}")));
+        header.AddRange(figures.SelectMany(figure => names.Select(name => $"{figure.Label}_{name}")));
         if (real)
         {
-            header.AddRange(figures.SelectMany(figure => Percentiles.Select(percentile => $"{figure.Label}_real_{percentile}")));
+            header.AddRange(figures.SelectMany(figure => names.Select(name => $"{figure.Label}_real_{name}")));
         }
 
         table.Header.ShouldBe(header);
@@ -114,11 +137,11 @@ internal static class Cells
 
             foreach (var (label, figure) in figures)
             {
-                var bands = scenarios.Bands(figure)[row];
-                ShouldHold(table, row, label, bands.Nominal);
+                var percentiles = scenarios.Bands(figure)[row];
+                ShouldHold(table, row, label, percentiles.Nominal, bands);
                 if (real)
                 {
-                    ShouldHold(table, row, label + "_real", bands.Real);
+                    ShouldHold(table, row, label + "_real", percentiles.Real, bands);
                 }
             }
         }
@@ -127,11 +150,24 @@ internal static class Cells
     /// <summary>Checks P10 to P90 of one figure in a row.</summary>
     public static void ShouldHold(CsvTable table, int row, string label, Percentiles percentiles)
     {
-        table[row, label + "_p10"].ShouldBe(Expected.Cents(percentiles.P10), $"{label}_p10 in row {row + 1}");
-        table[row, label + "_p25"].ShouldBe(Expected.Cents(percentiles.P25), $"{label}_p25 in row {row + 1}");
+        table[row, label + "_p10_0"].ShouldBe(Expected.Cents(percentiles.P10), $"{label}_p10_0 in row {row + 1}");
+        table[row, label + "_p25_0"].ShouldBe(Expected.Cents(percentiles.P25), $"{label}_p25_0 in row {row + 1}");
         table[row, label + "_median"].ShouldBe(Expected.Cents(percentiles.Median), $"{label}_median in row {row + 1}");
-        table[row, label + "_p75"].ShouldBe(Expected.Cents(percentiles.P75), $"{label}_p75 in row {row + 1}");
-        table[row, label + "_p90"].ShouldBe(Expected.Cents(percentiles.P90), $"{label}_p90 in row {row + 1}");
+        table[row, label + "_p75_0"].ShouldBe(Expected.Cents(percentiles.P75), $"{label}_p75_0 in row {row + 1}");
+        table[row, label + "_p90_0"].ShouldBe(Expected.Cents(percentiles.P90), $"{label}_p90_0 in row {row + 1}");
+    }
+
+    /// <summary>Checks the median and every band's edges of one figure in a row.</summary>
+    public static void ShouldHold(CsvTable table, int row, string label, Percentiles percentiles, IReadOnlyList<Band> bands)
+    {
+        table[row, label + "_median"].ShouldBe(Expected.Cents(percentiles.Median), $"{label}_median in row {row + 1}");
+        foreach (var band in bands)
+        {
+            var low = $"{label}_{Name(band.Lower)}";
+            var high = $"{label}_{Name(band.Upper)}";
+            table[row, low].ShouldBe(Expected.Cents(percentiles[band].Low), $"{low} in row {row + 1}");
+            table[row, high].ShouldBe(Expected.Cents(percentiles[band].High), $"{high} in row {row + 1}");
+        }
     }
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);

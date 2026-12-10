@@ -143,10 +143,10 @@ public class SavingsOutputTests : IDisposable
         percentiles.Rows.Count.ShouldBe(30);
         percentiles[29, "period"].ShouldBe("360");
         percentiles[29, "closing_balance_median"].ShouldBe("207526.84");
-        percentiles[29, "closing_balance_p25"].ShouldBe("189602.09");
-        percentiles[29, "closing_balance_p75"].ShouldBe("226336.47");
-        percentiles[29, "closing_balance_p10"].ShouldBe("176321.16");
-        percentiles[29, "closing_balance_p90"].ShouldBe("242262.80");
+        percentiles[29, "closing_balance_p25_0"].ShouldBe("189602.09");
+        percentiles[29, "closing_balance_p75_0"].ShouldBe("226336.47");
+        percentiles[29, "closing_balance_p10_0"].ShouldBe("176321.16");
+        percentiles[29, "closing_balance_p90_0"].ShouldBe("242262.80");
         _console.Table($"{File}.csv").ShouldHoldAmounts(report.Scenarios.Average, Amounts());
     }
 

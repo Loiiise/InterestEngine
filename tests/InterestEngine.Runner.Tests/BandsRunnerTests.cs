@@ -245,6 +245,18 @@ public class BandsRunnerTests
         exception.Issues.ShouldBe([new SettingsIssue("Scenarios.Runs", IssueKind.TooFewRunsForBands, 400m)]);
     }
 
+    [Fact]
+    public async Task A_pension_without_years_of_saving_has_every_band_asked_for_at_retirement()
+    {
+        var settings = Samples.Pension();
+        settings.AccumulationYears = 0;
+        settings.StartingCapital = 50_000m;
+
+        var report = await PensionRunner.RunAsync(settings, options: WithOneSigma, cancellationToken: Test.Ct);
+
+        report.PotAtRetirement.ShouldBe(Expect.Single(new Amount(50_000m, 50_000m), [OneSigma]));
+    }
+
     /// <summary>The library's scenario calculation of the plan the report was made from, with the same seed and runs.</summary>
     private static IReadOnlyList<ScenarioResult<PlanPeriodResult>> PlanLibrary(PlanReport report) =>
         new ScenarioPlanCalculator(

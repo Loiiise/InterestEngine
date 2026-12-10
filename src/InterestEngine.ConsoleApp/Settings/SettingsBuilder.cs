@@ -57,6 +57,12 @@ internal sealed record OutputOptions
 
     /// <summary>Whether the debt is written below zero (<c>--negative-debt</c>).</summary>
     public bool NegativeDebt { get; init; }
+
+    /// <summary>
+    /// The bands of the random futures the files and the summary have (<c>--bands</c>), from the narrowest to the widest:
+    /// the standard ones, 50% and 80%, unless asked otherwise.
+    /// </summary>
+    public IReadOnlyList<Band> Bands { get; init; } = Band.Standard;
 }
 
 /// <summary>What a run calculates and how it writes it.</summary>
@@ -489,6 +495,7 @@ internal static class SettingsBuilder
                     scenarios.Runs = runs;
                 }
             });
+            Flag("--bands", _ => throw new NotImplementedException());
             Flag("--seed", text => scenarios.Seed = ValueReader.WholeNumber("--seed", text));
             Flag("--movement", text => scenarios.Movement = ValueReader.Choice("--movement", text, [MovementKind.Default, MovementKind.Independent]));
             Flag("--correlation", text =>

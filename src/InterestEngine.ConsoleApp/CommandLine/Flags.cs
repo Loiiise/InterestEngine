@@ -978,6 +978,22 @@ internal static class Flags
         },
         new()
         {
+            Name = "--bands",
+            Group = FlagGroup.EveryEngine,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<shares>|fan",
+                    Default = "50%,80%",
+                    Summary = "",
+                    About = "",
+                },
+            ],
+        },
+        new()
+        {
             Name = "--seed",
             Group = FlagGroup.EveryEngine,
             Uses =
