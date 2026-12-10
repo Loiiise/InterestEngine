@@ -8,7 +8,7 @@ released as one native program per platform that needs no .NET (see [Releasing](
 
 ```bash
 interestengine savings 10000 5% 30 --contribution 200
-interestengine mortgage 350000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000
+interestengine mortgage 350_000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000
 interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000
 interestengine plan my-plan.json -o results
 ```
@@ -151,7 +151,7 @@ builder asks for the taxes to be switched on.
 
 | Kind | Written as | Refused, with a hint |
 |---|---|---|
-| Amount | `350000`, `1234.56`; `-200` where a withdrawal makes sense | `350.000`, `350,000`, `350k`, a third decimal |
+| Amount | `350000` or `350_000`, `1234.56`; `-200` where a withdrawal makes sense | `350.000`, `350,000`, a third decimal; `350k`, with the hint `350_000` |
 | Rate | `4%`, `4.25%`, `-1%` | `4` or `0.04` |
 | Range | `2%..8%`, lowest first | `8%..2%` |
 | Duration | `30` or `30y` for years, `18m` for months | `1.5y`; months where the engine counts whole years |
@@ -167,6 +167,20 @@ builder asks for the taxes to be switched on.
 - **Why no thousands separators.** `350.000` is 350 in English and 350,000 in Dutch. Refusing both separators means
   neither reader is surprised. Values are always written with a `.`, whatever `--decimal` says, as that flag is about the
   output.
+- **An `_` between digits is dropped**, in every number: amounts, rates, durations, years, the random futures, and the
+  numbers inside an income or a loan part. Unlike a `.` or a `,`, an `_` can't change what a number means, so it's there
+  for reading a long one: `350_000`, `--runs 100_000`, `amount=65_000`. Any number of them may stand anywhere between two
+  digits, the decimals included, so `1_000`, `1_0_0_0` and `1__000` are all 1000, as in C#, where the same rule holds.
+  Checking that they split groups of three would refuse groupings that are right somewhere, such as `1_00_000` in India,
+  to catch a missing digit that the summary shows anyway, as it writes every amount back with its separators. An `_`
+  needs a digit on both sides, though: `1000_`, `-_200`, `1_.5` and `5_%` are refused, as a digit is more likely missing
+  than meant. The two decimals of an amount count digits, so `1234.5_6` has two.
+- **Why no `k` or `M`.** `m` already means months in a duration (`--term 360m`), so a million would differ from it only
+  by a capital letter. Past a million the words differ by language: an English billion is a Dutch *miljard*, and a Dutch
+  *biljoen* is a thousand times more, the trap of `350.000` again. And `1.255k` would be 1255, typed with three
+  decimals where an amount takes two. So `350k` is refused, with the number written out in the hint (*write it out,
+  like 350_000*), for amounts and whole numbers. Accepting them later would break nothing; taking them away from
+  scripts that use them would.
 - **Durations are years unless they say `m`**, everywhere, the loan's term included (`5` or `60m`). The summary repeats
   the term in words, so 60 years for a car loan won't go unnoticed.
 - **No upper limits.** The Runner's limits against typing errors (at most 100 years, 100,000 random runs, and so on) are
@@ -477,6 +491,8 @@ tag the fix.
 ## Left out
 
 - Other currencies. There's only the euro, so there's no `--currency` yet; the column is ready for it.
+- `k` and `M` in numbers, for the reasons in [Writing values](#writing-values): their hint writes the number out with
+  an `_` instead.
 - More bands (P5 to P95). The Runner records five percentiles, and the website draws them; with 1,000 futures, P1 would
   rest on ten of them.
 - Futures on all cores, which needs a change to the Runner. Without limits, long runs are where it would show.
@@ -500,7 +516,7 @@ tag the fix.
 | `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warning, the run, the files and the summary. |
 | `ConsoleEnvironment.cs`, `ExitCodes.cs`, `UsageException.cs` | What the program gets from the system, what it returns to the shell, and the refusal of a command that can't be used. |
 | `CommandLine/` | `Parser` (words into a command), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
-| `Values/ValueReader.cs` | Every kind of value, read or refused with its hint. |
+| `Values/ValueReader.cs` | Every kind of value, read or refused with its hint, after the `_` between digits are dropped; and the hint that writes out a number with `k` or `M`. |
 | `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
 | `Running/` | `Calculations` (each engine through its runner, the tables of its report, and the progress of the futures), `PlanCalculation` (the plan's tables), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
 | `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns of every file), `CsvFormat` and `RunFiles` (each file written whole, then put in place). |
@@ -513,7 +529,8 @@ gives it string writers, a temporary folder of its own and a clock fixed at 7 De
 report is their oracle. The engines are tested where they live, so these tests check what the program adds: the words
 that become settings, and the report that becomes files.
 
-- The command line (`CommandLineTests`), every value read or refused (`ValueTests`) and help (`HelpTests`).
+- The command line (`CommandLineTests`), every value read or refused (`ValueTests`, with an `_` between digits in every
+  kind of number, one without a digit on both sides, and `k` and `M` written out) and help (`HelpTests`).
 - Per engine, the settings (`…CommandTests`: the plain base, each flag and the example, compared as their `RunnerJson`)
   and the files (`…OutputTests`: each cell the report's value rounded once, `--yearly` as `ScenarioReport.Yearly`, the
   columns left out, the scenarios and the percentiles).
