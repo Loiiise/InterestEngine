@@ -264,9 +264,9 @@ public class PlanOutputTests : IDisposable
     [Fact]
     public async Task Random_futures_add_the_percentiles_of_net_worth_and_of_the_milestones()
     {
-        var report = await Report(Example(runs: 20));
+        var report = await Report(Example(runs: 100));
 
-        await _console.RunAsync("plan", "--example", "--runs", "20");
+        await _console.RunAsync("plan", "--example", "--runs", "100");
 
         _console.Table($"{File}-percentiles.csv")
             .ShouldHoldPercentiles(report.Scenarios, monthly: true, real: true, ("closing_balance", PlanReport.NetWorth));
@@ -281,7 +281,7 @@ public class PlanOutputTests : IDisposable
         {
             var outcome = report.Milestones[row];
             milestones[row, "share"].ShouldBe(Expected.Rate(outcome.Share));
-            var months = outcome.Month!.Value;
+            var months = outcome.Month!;
             milestones[row, "period_p10"].ShouldBe(Number((int)Math.Round(months.P10, MidpointRounding.AwayFromZero)));
             milestones[row, "period_median"].ShouldBe(Number((int)Math.Round(months.Median, MidpointRounding.AwayFromZero)));
             milestones[row, "period_p90"].ShouldBe(Number((int)Math.Round(months.P90, MidpointRounding.AwayFromZero)));

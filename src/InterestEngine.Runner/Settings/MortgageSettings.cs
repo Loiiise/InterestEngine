@@ -140,7 +140,7 @@ public sealed class MortgageSettings : ITaxedSettings
     /// incomes, the state pension year, the start year, the scenarios, and that every choice is a defined value. When taxed,
     /// it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, nameof(Amount), Amount, 0m);
@@ -190,7 +190,7 @@ public sealed class MortgageSettings : ITaxedSettings
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
         Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits, bands));
         return issues;
     }
 }

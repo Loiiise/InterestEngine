@@ -92,7 +92,7 @@ public sealed class LoanSettings : IEngineSettings
     /// when paid yearly), the payment of a fixed-payment loan, both rates, the start year, the scenarios, and that every
     /// choice is a defined value.
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
         Checks.Above(issues, nameof(Amount), Amount, 0m);
@@ -121,7 +121,7 @@ public sealed class LoanSettings : IEngineSettings
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
         Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits, bands));
         return issues;
     }
 }

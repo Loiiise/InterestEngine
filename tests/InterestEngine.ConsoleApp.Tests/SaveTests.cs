@@ -12,7 +12,7 @@ public class SaveTests : IDisposable
 
     public static TheoryData<string[]> Commands => new()
     {
-        new[] { "savings", "10000", "2%..8%", "30", "--contribution", "200", "--inflation", "1%..3%", "--runs", "50", "--seed", "7", "--start-year", "2030" },
+        new[] { "savings", "10000", "2%..8%", "30", "--contribution", "200", "--inflation", "1%..3%", "--runs", "100", "--seed", "7", "--start-year", "2030" },
         new[] { "loan", "15000", "7.9%", "5", "--inflation", "2%", "--repayment", "linear" },
         new[] { "mortgage", "--example", "--income", "70000", "--part", "principal=50000,rate=3%,repayment=interest-only" },
         new[] { "pension", "5000", "2%..8%", "25", "20", "--tax", "nl:2025", "--salary", "60000", "--state-pension", "19500" },
@@ -58,7 +58,7 @@ public class SaveTests : IDisposable
     [Fact]
     public async Task The_settings_file_runs_to_the_same_result()
     {
-        string[] command = ["savings", "10000", "2%..8%", "30", "--contribution", "200", "--runs", "50", "--no-tables"];
+        string[] command = ["savings", "10000", "2%..8%", "30", "--contribution", "200", "--runs", "100", "--no-tables"];
         var first = await _console.RunAsync([.. command, "--save-settings"]);
 
         var again = await _console.RunAsync("savings", "--settings", $"{TestConsole.Prefix}compound-interest-settings.json", "--no-tables");

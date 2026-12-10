@@ -127,7 +127,7 @@ public class LoanOutputTests : IDisposable
     [Fact]
     public async Task Random_futures_write_the_percentiles()
     {
-        string[] args = ["loan", "15000", "5%..9%", "5", "--runs", "50"];
+        string[] args = ["loan", "15000", "5%..9%", "5", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -152,7 +152,7 @@ public class LoanOutputTests : IDisposable
     [Fact]
     public async Task Negative_debt_turns_the_percentiles_over_too()
     {
-        string[] args = ["loan", "15000", "5%..9%", "5", "--runs", "50"];
+        string[] args = ["loan", "15000", "5%..9%", "5", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync([.. args, "--negative-debt"])).ExitCode.ShouldBe(ExitCodes.Done);

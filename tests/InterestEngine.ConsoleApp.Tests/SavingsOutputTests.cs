@@ -153,7 +153,7 @@ public class SavingsOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_have_todays_money_with_inflation()
     {
-        string[] args = ["savings", "10000", "2%..8%", "30", "--inflation", "1%..3%", "--runs", "20"];
+        string[] args = ["savings", "10000", "2%..8%", "30", "--inflation", "1%..3%", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -167,7 +167,7 @@ public class SavingsOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_do_not_change_with_yearly_rows()
     {
-        string[] args = ["savings", "10000", "2%..8%", "5", "--runs", "20"];
+        string[] args = ["savings", "10000", "2%..8%", "5", "--runs", "100"];
 
         (await _console.RunAsync([.. args, "--no-prefix"])).ExitCode.ShouldBe(ExitCodes.Done);
         var monthly = _console.Read("compound-interest-percentiles.csv");

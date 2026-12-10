@@ -21,4 +21,13 @@ public sealed record RunnerOptions
     /// calculation instead, such as the console app, turns it off. The engines' own rules are checked either way.
     /// </summary>
     public bool CheckLimits { get; init; } = true;
+
+    /// <summary>
+    /// The bands to measure besides the standard ones (<see cref="Band.Standard"/>), such as <c>Band.Of(95m)</c>: every
+    /// report's percentiles then hold them too (<see cref="ScenarioReport{TResult}.MeasuredBands"/>). None unless set; a band
+    /// named twice counts once. They change what's measured, not what's calculated, so they aren't settings. The settings'
+    /// random runs must be enough for them (<see cref="Band.RunsNeeded"/>), or the calculation is refused as settings with
+    /// problems are.
+    /// </summary>
+    public IReadOnlyList<Band> Bands { get; init; } = [];
 }

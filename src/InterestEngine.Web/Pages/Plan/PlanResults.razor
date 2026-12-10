@@ -179,7 +179,7 @@
                 .Where(outcome => outcome.Month is not null)
                 .Select(outcome =>
                 {
-                    var month = (int)Math.Round(outcome.Month!.Value.Median);
+                    var month = (int)Math.Round(outcome.Month!.Median);
                     var index = Points.ToList().FindIndex(period => period >= month);
                     return new ChartMarker(index + 1, outcome.Name);
                 })

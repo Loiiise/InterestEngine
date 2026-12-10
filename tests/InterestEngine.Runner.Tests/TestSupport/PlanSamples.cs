@@ -1,10 +1,10 @@
 namespace InterestEngine.Runner.Tests.TestSupport;
 
-/// <summary>Plans the tests calculate and check: short and with few runs.</summary>
+/// <summary>Plans the tests calculate and check: short, and with 100 runs, the fewest the standard bands allow.</summary>
 internal static class PlanSamples
 {
-    /// <summary>The docs' example, shortened and with few runs.</summary>
-    public static PlanSettings Example(int years = 2, int runs = 3)
+    /// <summary>The docs' example, shortened, with 100 runs.</summary>
+    public static PlanSettings Example(int years = 2, int runs = 100)
     {
         var plan = PlanSettings.Example();
         plan.Years = years;
@@ -16,7 +16,7 @@ internal static class PlanSamples
     /// An untaxed household that saves €2,000 a month into one pot and reaches a goal of €20,000 within a year. With
     /// <paramref name="ranged"/> the pot's return and inflation are ranges; otherwise everything is fixed.
     /// </summary>
-    public static PlanSettings Saver(int years = 2, int runs = 5, bool ranged = true) => new()
+    public static PlanSettings Saver(int years = 2, int runs = 100, bool ranged = true) => new()
     {
         Years = years,
         StartingCash = 1_000m,

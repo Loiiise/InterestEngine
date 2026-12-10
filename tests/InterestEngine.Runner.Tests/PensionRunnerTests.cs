@@ -19,7 +19,7 @@ public class PensionRunnerTests
     [Fact]
     public async Task With_a_range_the_scenarios_and_runs_are_the_librarys()
     {
-        var settings = Samples.Pension(runs: 5);
+        var settings = Samples.Pension(runs: 100);
 
         var report = await PensionRunner.RunAsync(settings, cancellationToken: Test.Ct);
 
@@ -44,7 +44,7 @@ public class PensionRunnerTests
     [Fact]
     public async Task The_pot_at_retirement_is_the_band_at_the_end_of_the_last_year_of_saving()
     {
-        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 5), cancellationToken: Test.Ct);
+        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 100), cancellationToken: Test.Ct);
 
         report.PotAtRetirement.ShouldBe(report.Scenarios.Bands(PensionReport.Pot)[4]);
     }
@@ -52,7 +52,7 @@ public class PensionRunnerTests
     [Fact]
     public async Task Without_years_of_saving_the_pot_at_retirement_is_what_was_saved_already()
     {
-        var settings = Samples.Pension(runs: 3);
+        var settings = Samples.Pension(runs: 100);
         settings.AccumulationYears = 0;
         settings.StartingCapital = 80_000m;
 
@@ -64,7 +64,7 @@ public class PensionRunnerTests
     [Fact]
     public async Task The_first_payout_comes_from_the_average_scenario()
     {
-        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 3), cancellationToken: Test.Ct);
+        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 100), cancellationToken: Test.Ct);
 
         var firstPayoutYear = report.Scenarios.Average[5];
         report.FirstPayout.ShouldBe(firstPayoutYear.Payout.Nominal);
@@ -75,7 +75,7 @@ public class PensionRunnerTests
     [Fact]
     public async Task The_advantage_is_the_band_at_the_end_and_the_refunds_the_average_scenarios()
     {
-        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 5), cancellationToken: Test.Ct);
+        var report = await PensionRunner.RunAsync(Samples.Pension(runs: 100), cancellationToken: Test.Ct);
 
         report.FinalAdvantage.ShouldBe(report.Scenarios.AtEnd(PensionReport.Advantage));
         report.TotalTaxRefunds.ShouldBe(report.Scenarios.Average[^1].TotalTaxRefunds.Nominal);

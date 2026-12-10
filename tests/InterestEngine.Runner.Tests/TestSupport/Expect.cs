@@ -34,11 +34,36 @@ internal static class Expect
             PercentilesOf(runs.Distribution(run => figure(run).Nominal)),
             PercentilesOf(runs.Distribution(run => figure(run).Real)));
 
+    /// <summary>
+    /// The percentiles with the standard bands and those asked for, worked out straight from the library's distribution at
+    /// each band's edges.
+    /// </summary>
+    public static Percentiles PercentilesOf(Distribution distribution, IEnumerable<Band> bands) =>
+        new(
+            distribution.Percentile(50m),
+            Band.Standard.Concat(bands).Distinct().Select(band =>
+                new BandEdges(band, distribution.Percentile(band.Lower), distribution.Percentile(band.Upper))));
+
+    /// <summary>The percentiles of an amount across the random runs of one period with the bands asked for, from the library.</summary>
+    public static AmountPercentiles PercentilesOf<TResult>(RandomRuns<TResult> runs, Func<TResult, Amount> figure, IEnumerable<Band> bands)
+        where TResult : PeriodResult =>
+        new(
+            PercentilesOf(runs.Distribution(run => figure(run).Nominal), bands),
+            PercentilesOf(runs.Distribution(run => figure(run).Real), bands));
+
     /// <summary>The percentiles of a single value.</summary>
     public static Percentiles Single(decimal value) => new(value, value, value, value, value);
 
     /// <summary>The percentiles of a single amount.</summary>
     public static AmountPercentiles Single(Amount amount) => new(Single(amount.Nominal), Single(amount.Real));
+
+    /// <summary>The percentiles of a single value with the bands asked for: every edge is that value.</summary>
+    public static Percentiles Single(decimal value, IEnumerable<Band> bands) =>
+        new(value, Band.Standard.Concat(bands).Distinct().Select(band => new BandEdges(band, value, value)));
+
+    /// <summary>The percentiles of a single amount with the bands asked for.</summary>
+    public static AmountPercentiles Single(Amount amount, IEnumerable<Band> bands) =>
+        new(Single(amount.Nominal, bands), Single(amount.Real, bands));
 }
 
 /// <summary>One case of a theory about checks: a change to valid settings, and the issue it must give.</summary>

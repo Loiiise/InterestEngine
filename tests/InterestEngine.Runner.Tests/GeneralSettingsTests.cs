@@ -11,8 +11,10 @@ public class GeneralSettingsTests
         new CheckCase<GeneralSettings>("a start year too late", s => s.StartYear = SettingsLimits.LastYear + 1, new("StartYear", IssueKind.MustBeAtMost, SettingsLimits.LastYear)),
         new CheckCase<GeneralSettings>("a currency that isn't defined", s => s.Currency = (Currency)9, new("Currency", IssueKind.NotDefined)),
         new CheckCase<GeneralSettings>("an inflation range upside down", s => s.Inflation = Samples.Between(0.03m, 0.01m), new("Inflation", IssueKind.MaximumBelowMinimum)),
-        new CheckCase<GeneralSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.MustBeAtLeast, 1m)),
-        new CheckCase<GeneralSettings>("no runs for a plan", s => { s.Scenarios.IncludeRandomRuns = true; s.PlanRuns = 0; }, new("PlanRuns", IssueKind.MustBeAtLeast, 1m)),
+        new CheckCase<GeneralSettings>("no runs", s => s.Scenarios = Samples.Runs(0), new("Scenarios.Runs", IssueKind.TooFewRunsForBands, 100m)),
+        new CheckCase<GeneralSettings>("no runs for a plan", s => { s.Scenarios.IncludeRandomRuns = true; s.PlanRuns = 0; }, new("PlanRuns", IssueKind.TooFewRunsForBands, 100m)),
+        new CheckCase<GeneralSettings>("too few runs for the bands", s => s.Scenarios = Samples.Runs(99), new("Scenarios.Runs", IssueKind.TooFewRunsForBands, 100m)),
+        new CheckCase<GeneralSettings>("too few runs for a plan's bands", s => { s.Scenarios.IncludeRandomRuns = true; s.PlanRuns = 99; }, new("PlanRuns", IssueKind.TooFewRunsForBands, 100m)),
         new CheckCase<GeneralSettings>("too many runs for a plan", s => { s.Scenarios.IncludeRandomRuns = true; s.PlanRuns = ScenarioSettings.MaximumRuns + 1; }, new("PlanRuns", IssueKind.MustBeAtMost, ScenarioSettings.MaximumRuns)),
         new CheckCase<GeneralSettings>("a kind of choice that isn't defined", s => s.TaxChoice = new TaxChoice { Kind = (TaxChoiceKind)9 }, new("TaxChoice.Kind", IssueKind.NotDefined)),
         new CheckCase<GeneralSettings>("a country that isn't defined", s => s.TaxChoice = TaxChoice.Newest((Country)99), new("TaxChoice.Country", IssueKind.NotDefined)),
@@ -170,7 +172,7 @@ public class GeneralSettingsTests
     {
         Changed().ApplyTo(page);
 
-        page.Scenarios.Runs.ShouldBe(page is PlanSettings ? 50 : 300);
+        page.Scenarios.Runs.ShouldBe(page is PlanSettings ? 150 : 300);
     }
 
     [Theory]
@@ -254,7 +256,7 @@ public class GeneralSettingsTests
                 Correlation = 0.3m,
                 Persistence = 0.6m,
             },
-            PlanRuns = 50,
+            PlanRuns = 150,
         };
         settings.TaxRules.IncomeTax[0].Brackets[0].Rate = 0.5m;
         return settings;

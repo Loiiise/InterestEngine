@@ -64,17 +64,25 @@ public sealed class ScenarioSettings
     public IRandomSource ToRandomSource() => new SystemRandomSource(Seed);
 
     /// <summary>
-    /// Checks the runs (1 to <see cref="MaximumRuns"/>) and, for a custom movement, the correlation (−1 to 1) and the
-    /// persistence (0 to 1). Without random runs nothing here is used, so nothing is checked.
+    /// Checks the runs and, for a custom movement, the correlation (−1 to 1) and the persistence (0 to 1). There must be
+    /// enough runs for the bands (<see cref="Band.FewestRuns"/>: at least 100, more for a band wider than 80 %), and at most
+    /// <see cref="MaximumRuns"/> with the limits. Without random runs nothing here is used, so nothing is checked.
     /// </summary>
     /// <param name="field">The path of the scenario settings, such as <c>Scenarios</c>.</param>
     /// <param name="limits">Whether to check <see cref="MaximumRuns"/>, a limit against typing errors; see <see cref="IEngineSettings.Check"/>.</param>
-    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true)
+    /// <param name="bands">The bands to measure besides the standard ones; see <see cref="RunnerOptions.Bands"/>.</param>
+    /// <exception cref="ArgumentException">A band wasn't made with <see cref="Band.Of"/>.</exception>
+    public IReadOnlyList<SettingsIssue> Check(string field, bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
         if (!IncludeRandomRuns)
         {
             return issues;
+        }
+
+        if (bands is { Count: > 0 })
+        {
+            throw new NotImplementedException();
         }
 
         Checks.Limited(issues, $"{field}.{nameof(Runs)}", Runs, 1, MaximumRuns, limits);

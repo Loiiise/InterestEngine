@@ -108,7 +108,7 @@ public class PensionOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_of_a_taxed_pension_compare_both_routes()
     {
-        string[] args = ["pension", "5000", "2%..8%", "25", "20", "--tax", "nl", "--salary", "60000", "--runs", "20"];
+        string[] args = ["pension", "5000", "2%..8%", "25", "20", "--tax", "nl", "--salary", "60000", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -122,7 +122,7 @@ public class PensionOutputTests : IDisposable
     [Fact]
     public async Task The_percentiles_of_an_untaxed_pension_have_the_pot()
     {
-        string[] args = ["pension", "5000", "2%..8%", "25", "20", "--runs", "20"];
+        string[] args = ["pension", "5000", "2%..8%", "25", "20", "--runs", "100"];
         var report = await ReportOf(args);
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);

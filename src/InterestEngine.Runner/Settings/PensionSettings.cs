@@ -145,7 +145,7 @@ public sealed class PensionSettings : ITaxedSettings
     /// year, the pension accrual, the other incomes, what is saved already, the start year, the scenarios, and that every
     /// choice is a defined value. When taxed, it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
         Checks.AtLeast(issues, nameof(Contribution), Contribution, 0m);
@@ -171,7 +171,7 @@ public sealed class PensionSettings : ITaxedSettings
         Checks.Defined(issues, nameof(AlternativeAssetClass), AlternativeAssetClass);
         Checks.Year(issues, nameof(StartYear), StartYear, limits);
         Checks.Defined(issues, nameof(Currency), Currency);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits, bands));
         return issues;
     }
 }

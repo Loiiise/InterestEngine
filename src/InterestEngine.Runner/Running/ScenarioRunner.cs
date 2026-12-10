@@ -39,6 +39,11 @@ internal static class ScenarioRunner
     {
         ArgumentNullException.ThrowIfNull(settings);
         options ??= new RunnerOptions();
+        if (options.Bands.Count > 0)
+        {
+            throw new NotImplementedException();
+        }
+
         var issues = settings.Check(options.CheckLimits);
         if (issues.Count > 0)
         {

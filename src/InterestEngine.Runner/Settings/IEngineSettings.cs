@@ -46,5 +46,10 @@ public interface IEngineSettings : ISettings
     /// calculation instead, such as the console app, leaves them out: then a calendar year only has to be at least 1, and
     /// the engines' own rules are all still checked.
     /// </param>
-    IReadOnlyList<SettingsIssue> Check(bool limits = true);
+    /// <param name="bands">
+    /// The bands the calculation will measure besides the standard ones (<see cref="RunnerOptions.Bands"/>). With random runs,
+    /// there must be enough of them for the widest band and for the standard ones (<see cref="Band.FewestRuns"/>): a rule,
+    /// checked with or without <paramref name="limits"/>.
+    /// </param>
+    IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null);
 }

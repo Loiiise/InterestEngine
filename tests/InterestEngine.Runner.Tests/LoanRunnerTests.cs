@@ -53,7 +53,7 @@ public class LoanRunnerTests
     [Fact]
     public async Task With_a_range_the_scenarios_and_runs_are_the_librarys()
     {
-        var settings = Samples.RangedLoan(runs: 5);
+        var settings = Samples.RangedLoan(runs: 100);
 
         var report = await LoanRunner.RunAsync(settings, cancellationToken: Test.Ct);
 

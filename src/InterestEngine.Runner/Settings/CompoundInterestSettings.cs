@@ -109,7 +109,7 @@ public sealed class CompoundInterestSettings : ITaxedSettings
     /// Checks the years, the period, both rates, the contribution's growth, the start year, the scenarios, and that every
     /// choice is a defined value. When taxed, it checks the tax rules too (<see cref="TaxRulesChecks"/>).
     /// </remarks>
-    public IReadOnlyList<SettingsIssue> Check(bool limits = true)
+    public IReadOnlyList<SettingsIssue> Check(bool limits = true, IReadOnlyList<Band>? bands = null)
     {
         var issues = new List<SettingsIssue>();
         Checks.Limited(issues, nameof(Years), Years, 1, SettingsLimits.MaximumYears, limits);
@@ -127,7 +127,7 @@ public sealed class CompoundInterestSettings : ITaxedSettings
         Checks.Defined(issues, nameof(Currency), Currency);
         Checks.Defined(issues, nameof(RateConvention), RateConvention);
         Checks.Defined(issues, nameof(ContributionTiming), ContributionTiming);
-        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits));
+        issues.AddRange(Scenarios.Check(nameof(Scenarios), limits, bands));
         return issues;
     }
 }

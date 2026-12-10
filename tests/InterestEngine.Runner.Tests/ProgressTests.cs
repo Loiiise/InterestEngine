@@ -13,10 +13,10 @@ public class ProgressTests
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
 
-        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 6), progress, NoProvisionalReports, Test.Ct);
+        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, NoProvisionalReports, Test.Ct);
 
-        progress.Reports.Select(report => report.RunsDone).ShouldBe([1, 2, 3, 4, 5, 6]);
-        progress.Reports.ShouldAllBe(report => report.TotalRuns == 6);
+        progress.Reports.Select(report => report.RunsDone).ShouldBe(Enumerable.Range(1, 100));
+        progress.Reports.ShouldAllBe(report => report.TotalRuns == 100);
         progress.Reports.ShouldAllBe(report => report.Provisional == null);
     }
 
@@ -25,7 +25,7 @@ public class ProgressTests
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
 
-        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 4), progress, NoProvisionalReports, Test.Ct);
+        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, NoProvisionalReports, Test.Ct);
 
         progress.Reports.Select(report => report.Elapsed).ShouldBeInOrder(SortDirection.Ascending);
     }
@@ -55,27 +55,27 @@ public class ProgressTests
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
 
-        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 3), progress, ProvisionalAfterEveryRun, Test.Ct);
+        await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, ProvisionalAfterEveryRun, Test.Ct);
 
         progress.Reports.ShouldAllBe(report => report.Provisional != null);
-        progress.Reports.Select(report => report.Provisional!.Scenarios.Runs).ShouldBe([1, 2, 3]);
+        progress.Reports.Select(report => report.Provisional!.Scenarios.Runs).ShouldBe(Enumerable.Range(1, 100));
     }
 
     [Fact]
     public async Task A_provisional_report_of_some_runs_is_the_report_of_that_many_runs()
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
-        var final = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 2, runs: 4), progress, ProvisionalAfterEveryRun, Test.Ct);
+        var final = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 2, runs: 101), progress, ProvisionalAfterEveryRun, Test.Ct);
 
-        var ofThreeRuns = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 2, runs: 3), cancellationToken: Test.Ct);
+        var ofHundredRuns = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 2, runs: 100), cancellationToken: Test.Ct);
 
-        var provisional = progress.Reports[2].Provisional.ShouldNotBeNull();
-        provisional.Scenarios.Runs.ShouldBe(3);
+        var provisional = progress.Reports[99].Provisional.ShouldNotBeNull();
+        provisional.Scenarios.Runs.ShouldBe(100);
         provisional.Scenarios.ExampleRun.ShouldBe(final.Scenarios.ExampleRun);
         provisional.Scenarios.Average.ShouldBe(final.Scenarios.Average);
         foreach (var figure in CompoundInterestReport.Figures)
         {
-            provisional.Scenarios.Bands(figure).ShouldBe(ofThreeRuns.Scenarios.Bands(figure));
+            provisional.Scenarios.Bands(figure).ShouldBe(ofHundredRuns.Scenarios.Bands(figure));
         }
     }
 
@@ -84,7 +84,7 @@ public class ProgressTests
     {
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
 
-        var final = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 3), progress, ProvisionalAfterEveryRun, Test.Ct);
+        var final = await CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, ProvisionalAfterEveryRun, Test.Ct);
 
         var last = progress.Reports[^1].Provisional.ShouldNotBeNull();
         last.Scenarios.Bands(CompoundInterestReport.Balance).ShouldBe(final.Scenarios.Bands(CompoundInterestReport.Balance));
@@ -110,7 +110,7 @@ public class ProgressTests
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>(_ => cancellation.Cancel());
 
         await Test.ThrowsAsync<OperationCanceledException>(() =>
-            CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 50), progress, NoProvisionalReports, cancellation.Token));
+            CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, NoProvisionalReports, cancellation.Token));
 
         progress.Reports.Count.ShouldBe(1);
     }
@@ -121,7 +121,7 @@ public class ProgressTests
         var progress = new RecordingProgress<RunProgress<CompoundInterestReport>>();
 
         await Test.ThrowsAsync<OperationCanceledException>(() =>
-            CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 5), progress, NoProvisionalReports, new CancellationToken(canceled: true)));
+            CompoundInterestRunner.RunAsync(Samples.Compound(years: 1, runs: 100), progress, NoProvisionalReports, new CancellationToken(canceled: true)));
 
         progress.Reports.ShouldBeEmpty();
     }
