@@ -546,6 +546,11 @@ internal static class SettingsBuilder
         /// <summary>The flags about files and the screen, and the ones that don't go together.</summary>
         public OutputOptions Output(IEngineSettings settings)
         {
+            if (command.Has("--columns") || command.Has("--drop-columns") || command.Has("--save-raw-output"))
+            {
+                throw new NotImplementedException("Choosing columns.");
+            }
+
             var folder = command.ValueOf("--output");
             var toStandardOutput = folder == "-";
             if (folder is { Length: 0 })

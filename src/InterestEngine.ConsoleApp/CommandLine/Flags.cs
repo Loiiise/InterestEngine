@@ -140,6 +140,10 @@ internal static class Flags
         "to take taxes off. The countries: at, be, bg, hr, cy, ee, fi, fr, de, gr (or el), ie, it, lv, lt, lu, mt, nl, pt, " +
         "sk, si, es, and eu for the European Union; by name netherlands, germany, european-union and so on.";
 
+    private const string ColumnNames =
+        "The names are those on the first line of each table. 'interestengine help output' lists them, and the first line " +
+        "of a run's own table shows them:\n\n  interestengine loan 15000 7.9% 5 -o - | head -n 1";
+
     private static readonly EngineKind[] Every =
         [EngineKind.CompoundInterest, EngineKind.Loan, EngineKind.Mortgage, EngineKind.Pension, EngineKind.Plan];
     private static readonly EngineKind[] Savings = [EngineKind.CompoundInterest];
@@ -1302,6 +1306,64 @@ internal static class Flags
                     Summary = "every digit instead of cents",
                     About = "Writes every digit the engine has, instead of amounts to cents and rates and the price index to eight decimals. Everything is calculated with every digit either way: a number is rounded only when it's written.",
                     Examples = ["interestengine loan 15000 7.9% 5 --exact"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--columns",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<column>...",
+                    Summary = "only these columns, in the order named",
+                    About = "Writes only the columns it names, in the order named, in every table the run writes, the table -o - writes included. A table keeps the named columns it has; one left with none of them is written empty. A name that no table of the run has, or one named twice, is said before the run starts, and the run goes on.",
+                    Value = "the names of the columns, split by spaces, in any case, like period closing_balance; the list ends at the next flag",
+                    WorksWith = "--save-raw-output, which writes every table whole as well; not with --drop-columns, as one of the two picks the columns",
+                    After = ColumnNames,
+                    Examples = ["interestengine loan 15000 7.9% 5 --columns period closing_balance", "interestengine plan --example --columns period account closing_balance"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--drop-columns",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<column>...",
+                    Summary = "every column but these",
+                    About = "Writes every column but the ones it names, in the table's own order, in every table the run writes, the table -o - writes included. A table left with no column is written empty. A name that no table of the run has, or one named twice, is said before the run starts, and the run goes on.",
+                    Value = "the names of the columns, split by spaces, in any case, like currency interest_rate; the list ends at the next flag",
+                    WorksWith = "--save-raw-output, which writes every table whole as well; not with --columns, as one of the two picks the columns",
+                    After = ColumnNames,
+                    Examples = ["interestengine loan 15000 7.9% 5 --drop-columns currency interest_rate"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--save-raw-output",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.Switch,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Summary = "every table whole as well, in a _raw file",
+                    About = "Writes every table twice: with the columns --columns or --drop-columns picked, and whole, as a run without them writes it, in a file with _raw before .csv. Without either of them the two are the same, which is said before the run starts; both are written.",
+                    WorksWith = "--columns and --drop-columns",
+                    Writes = "<name>_raw.csv next to <name>.csv, and so on for every table, like <name>-accounts_raw.csv and <name>-percentiles_raw.csv",
+                    Examples = ["interestengine loan 15000 7.9% 5 --columns period closing_balance --save-raw-output"],
                 },
             ],
         },

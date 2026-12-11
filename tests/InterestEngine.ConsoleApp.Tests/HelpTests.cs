@@ -11,7 +11,7 @@ public class HelpTests : IDisposable
     private static readonly string[] Output =
         [
             "--output", "--name", "--run-folder", "--no-prefix", "--no-tables", "--save-settings", "--save-summary", "--separator", "--decimal",
-            "--yearly", "--exact", "--verbose", "--quiet",
+            "--yearly", "--exact", "--columns", "--drop-columns", "--save-raw-output", "--verbose", "--quiet",
         ];
 
     private static readonly Dictionary<string, string[]> Own = new()
@@ -159,7 +159,7 @@ public class HelpTests : IDisposable
         var help = (await _console.RunAsync("help", "--name")).Out;
 
         help.ShouldContain("'-' and '_'");
-        help.ShouldContain("199");
+        help.ShouldContain("195");
     }
 
     [Fact]
