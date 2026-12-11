@@ -1202,7 +1202,7 @@ internal static class Flags
                 {
                     Engines = Every,
                     Summary = "no CSV files: only the summary",
-                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly and --exact) don't count then; --save-settings and --save-summary still write their files.",
+                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly, --exact, --columns, --drop-columns and --save-raw-output) don't count then; --save-settings and --save-summary still write their files.",
                     Examples = ["interestengine mortgage --example --no-tables"],
                 },
             ],

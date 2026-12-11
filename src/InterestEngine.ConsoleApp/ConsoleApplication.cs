@@ -86,7 +86,26 @@ internal static class ConsoleApplication
                 status.Error($"The folder '{files.FolderShown}' can't be made: a file has that name. Choose another folder with -o.");
                 return ExitCodes.Files;
             }
+        }
 
+        if (output.Columns is { } choice)
+        {
+            // -o - writes the expected path's table and no other.
+            IReadOnlyList<FileKind> tables = output.ToStandardOutput ? [FileKind.Expected] : calculation.Files;
+            foreach (var warning in choice.Warnings([.. tables.SelectMany(calculation.LabelsOf).Distinct()]))
+            {
+                status.Warn(warning);
+            }
+
+            var empty = tables.Where(kind => choice.Kept(calculation.LabelsOf(kind)).Count == 0).ToList();
+            if (empty.Count > 0)
+            {
+                status.Warn(files is null ? choice.NothingToStandardOutput : choice.Empty([.. empty.Select(files.Shown)]));
+            }
+        }
+
+        if (files is not null)
+        {
             foreach (var (path, length) in files.LongPaths)
             {
                 status.Warn(
@@ -94,12 +113,26 @@ internal static class ConsoleApplication
                     $"{RunFiles.LongestPath} characters. It's written anyway; a shorter --name or -o folder avoids it.");
             }
 
-            if (!output.NoTables && calculation.PercentileColumns is var columns && columns > Tables.SpreadsheetColumns)
+            if (!output.NoTables && calculation.Files.Contains(FileKind.Percentiles))
+            {
+                // The file has the columns the column flags keep; its raw twin has every one.
+                var labels = calculation.LabelsOf(FileKind.Percentiles);
+                Wide("The percentiles file", output.Columns?.Kept(labels).Count ?? labels.Count);
+                if (output.SaveRawOutput)
+                {
+                    Wide("The raw percentiles file", labels.Count);
+                }
+            }
+        }
+
+        void Wide(string file, int columns)
+        {
+            if (columns > Tables.SpreadsheetColumns)
             {
                 var most = Words.Count(Tables.SpreadsheetColumns);
                 status.Warn(
-                    $"The percentiles file has {Words.Count(columns)} columns, more than a spreadsheet opens ({most}). It's written in " +
-                    $"full; Excel and LibreOffice show the first {most}.");
+                    $"{file} has {Words.Count(columns)} columns, more than a spreadsheet opens ({most}). It's written in full; Excel " +
+                    $"and LibreOffice show the first {most}.");
             }
         }
 

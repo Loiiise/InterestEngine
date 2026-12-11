@@ -16,11 +16,15 @@ internal sealed record MoneyColumn<TResult>(string Label, Func<TResult, Amount> 
 internal sealed record PercentileColumn<TResult>(string Label, Figure<TResult> Figure, bool Debt = false)
     where TResult : PeriodResult;
 
-/// <summary>How the CSV writes: the separator, the decimal mark, every digit or not, and the debt below zero or not.</summary>
-internal sealed record CsvStyle(char Separator, char DecimalMark, bool Exact, bool NegativeDebt)
+/// <summary>
+/// How the CSV writes: the separator, the decimal mark, every digit or not, the debt below zero or not, and the columns the
+/// tables keep (<see langword="null"/> for every column).
+/// </summary>
+internal sealed record CsvStyle(char Separator, char DecimalMark, bool Exact, bool NegativeDebt, ColumnChoice? Columns = null)
 {
     /// <summary>The style of the options.</summary>
-    public static CsvStyle Of(OutputOptions options) => new(options.Separator, options.DecimalMark, options.Exact, options.NegativeDebt);
+    public static CsvStyle Of(OutputOptions options) =>
+        new(options.Separator, options.DecimalMark, options.Exact, options.NegativeDebt, options.Columns);
 
     /// <summary>An amount: to cents unless exact.</summary>
     public string Amount(decimal value) => CsvFormat.Number(value, 2, DecimalMark, Exact);
@@ -261,33 +265,8 @@ internal static class Tables
         TextColumn<TResult>? text = null)
         where TResult : PeriodResult
     {
-        var labels = new List<string> { "period", "year" };
-        if (monthly)
-        {
-            labels.Add("month");
-        }
-
-        if (parts)
-        {
-            labels.Add("part");
-        }
-
-        labels.Add("currency");
-        labels.AddRange(money.Select(column => column.Label));
-        labels.Add("interest_rate");
-        if (inflation)
-        {
-            labels.AddRange(["inflation_rate", "real_interest_rate", "price_index"]);
-            labels.AddRange(money.Select(column => column.Label + "_real"));
-        }
-
-        if (text is not null)
-        {
-            labels.Add(text.Label);
-        }
-
-        Line(writer, labels, style);
-        var count = 0;
+        var labels = Labels(money, monthly, parts, inflation, text);
+        var lines = new TableLines(writer, labels, style);
         var fields = new List<string>(labels.Count);
         foreach (var row in rows)
         {
@@ -327,11 +306,43 @@ internal static class Tables
                 fields.Add(text.Value(row.Result));
             }
 
-            Line(writer, fields, style);
-            count++;
+            lines.Row(fields);
         }
 
-        return count;
+        return lines.Rows;
+    }
+
+    /// <summary>The labels of a table of results, in the order <see cref="Write{TResult}"/> writes its columns.</summary>
+    public static List<string> Labels<TResult>(
+        IReadOnlyList<MoneyColumn<TResult>> money, bool monthly, bool parts, bool inflation, TextColumn<TResult>? text = null)
+        where TResult : PeriodResult
+    {
+        var labels = new List<string> { "period", "year" };
+        if (monthly)
+        {
+            labels.Add("month");
+        }
+
+        if (parts)
+        {
+            labels.Add("part");
+        }
+
+        labels.Add("currency");
+        labels.AddRange(money.Select(column => column.Label));
+        labels.Add("interest_rate");
+        if (inflation)
+        {
+            labels.AddRange(["inflation_rate", "real_interest_rate", "price_index"]);
+            labels.AddRange(money.Select(column => column.Label + "_real"));
+        }
+
+        if (text is not null)
+        {
+            labels.Add(text.Label);
+        }
+
+        return labels;
     }
 
     /// <summary>The most columns a spreadsheet opens: Excel and LibreOffice stop at column XFD.</summary>
@@ -345,9 +356,29 @@ internal static class Tables
     public static IReadOnlyList<string> PercentileNames(IReadOnlyList<Band> bands) =>
         [.. bands.OrderDescending().Select(band => Name(band.Lower)), "median", .. bands.Order().Select(band => Name(band.Upper))];
 
-    /// <summary>The columns of a percentiles file: the period's, then each figure's percentiles, twice with inflation.</summary>
-    public static int PercentileColumns(int figures, IReadOnlyList<Band> bands, bool monthly, bool inflation) =>
-        (monthly ? 4 : 3) + (figures * (1 + (2 * bands.Count)) * (inflation ? 2 : 1));
+    /// <summary>
+    /// The labels of a percentiles file: the period's, then each figure's percentiles, and with inflation each figure's again
+    /// in today's money.
+    /// </summary>
+    public static List<string> PercentileLabels(IEnumerable<string> figures, bool monthly, bool inflation, IReadOnlyList<Band> bands)
+    {
+        var percentiles = PercentileNames(bands);
+        var names = figures.ToList();
+        var labels = new List<string> { "period", "year" };
+        if (monthly)
+        {
+            labels.Add("month");
+        }
+
+        labels.Add("currency");
+        labels.AddRange(names.SelectMany(figure => percentiles.Select(percentile => $"{figure}_{percentile}")));
+        if (inflation)
+        {
+            labels.AddRange(names.SelectMany(figure => percentiles.Select(percentile => $"{figure}_real_{percentile}")));
+        }
+
+        return labels;
+    }
 
     /// <summary>A percentile's values, from the lowest to the highest, in the order of <see cref="PercentileNames"/>.</summary>
     private static IEnumerable<decimal> Lowest(Percentiles percentiles, IReadOnlyList<Band> bands) =>
@@ -373,21 +404,8 @@ internal static class Tables
         CsvStyle style)
         where TResult : PeriodResult
     {
-        var percentiles = PercentileNames(bands);
-        var labels = new List<string> { "period", "year" };
-        if (monthly)
-        {
-            labels.Add("month");
-        }
-
-        labels.Add("currency");
-        labels.AddRange(figures.SelectMany(figure => percentiles.Select(percentile => $"{figure.Label}_{percentile}")));
-        if (inflation)
-        {
-            labels.AddRange(figures.SelectMany(figure => percentiles.Select(percentile => $"{figure.Label}_real_{percentile}")));
-        }
-
-        Line(writer, labels, style);
+        var labels = PercentileLabels(figures.Select(figure => figure.Label), monthly, inflation, bands);
+        var lines = new TableLines(writer, labels, style);
         var values = figures.Select(figure => scenarios.Bands(figure.Figure)).ToArray();
         var fields = new List<string>(labels.Count);
         for (var row = 0; row < scenarios.RecordedPeriods.Count; row++)
@@ -415,13 +433,12 @@ internal static class Tables
                 }
             }
 
-            Line(writer, fields, style);
+            lines.Row(fields);
         }
 
-        return scenarios.RecordedPeriods.Count;
+        return lines.Rows;
     }
 
-    /// <summary>The rows of a path: monthly or yearly as calculated, or added up per year with <c>--yearly</c>.</summary>
     /// <summary>
     /// Writes the plan's accounts: a row per account per period, in the plan's order, with its name and kind, and with
     /// inflation the same amounts in today's money.
@@ -430,21 +447,8 @@ internal static class Tables
     public static int WriteAccounts(
         TextWriter writer, IReadOnlyList<PlanPeriodResult> path, Func<PlanAccount, string> kindOf, bool monthly, bool inflation, int startYear, CsvStyle style)
     {
-        string[] money = ["opening_balance", "deposits", "withdrawals", "interest", "closing_balance"];
-        var labels = new List<string> { "period", "year" };
-        if (monthly)
-        {
-            labels.Add("month");
-        }
-
-        labels.AddRange(["account", "kind", "currency", .. money]);
-        if (inflation)
-        {
-            labels.AddRange(money.Select(label => label + "_real"));
-        }
-
-        Line(writer, labels, style);
-        var count = 0;
+        var labels = AccountLabels(monthly, inflation);
+        var lines = new TableLines(writer, labels, style);
         var fields = new List<string>(labels.Count);
         for (var index = 0; index < path.Count; index++)
         {
@@ -463,12 +467,30 @@ internal static class Tables
                     fields.AddRange(amounts.Select(amount => style.Amount(amount.Real)));
                 }
 
-                Line(writer, fields, style);
-                count++;
+                lines.Row(fields);
             }
         }
 
-        return count;
+        return lines.Rows;
+    }
+
+    /// <summary>The labels of the plan's accounts, in the order <see cref="WriteAccounts"/> writes its columns.</summary>
+    public static List<string> AccountLabels(bool monthly, bool inflation)
+    {
+        string[] money = ["opening_balance", "deposits", "withdrawals", "interest", "closing_balance"];
+        var labels = new List<string> { "period", "year" };
+        if (monthly)
+        {
+            labels.Add("month");
+        }
+
+        labels.AddRange(["account", "kind", "currency", .. money]);
+        if (inflation)
+        {
+            labels.AddRange(money.Select(label => label + "_real"));
+        }
+
+        return labels;
     }
 
     /// <summary>
@@ -485,23 +507,9 @@ internal static class Tables
     public static int WriteTaxes(
         TextWriter writer, IReadOnlyList<PlanPeriodResult> years, bool partner, bool inflation, int startYear, CsvStyle style)
     {
-        var columns = new List<(string Label, Func<PlanPeriodResult, Amount> Value)>();
-        columns.AddRange(IncomeTax.Select(column => (column.Label, Of(result => result.IncomeTax, column.Value))));
-        columns.AddRange(CapitalTax.Select(column =>
-            (column.Label, (Func<PlanPeriodResult, Amount>)(result => result.CapitalTax is { } tax ? column.Value(tax) : default))));
-        if (partner)
-        {
-            columns.AddRange(IncomeTax.Select(column => ("partner_" + column.Label, Of(result => result.PartnerIncomeTax, column.Value))));
-        }
-
-        var labels = new List<string> { "period", "year", "currency" };
-        labels.AddRange(columns.Select(column => column.Label));
-        if (inflation)
-        {
-            labels.AddRange(columns.Select(column => column.Label + "_real"));
-        }
-
-        Line(writer, labels, style);
+        var columns = TaxColumns(partner);
+        var labels = TaxLabels(partner, inflation);
+        var lines = new TableLines(writer, labels, style);
         var fields = new List<string>(labels.Count);
         for (var index = 0; index < years.Count; index++)
         {
@@ -515,10 +523,39 @@ internal static class Tables
                 fields.AddRange(columns.Select(column => style.Amount(column.Value(year).Real)));
             }
 
-            Line(writer, fields, style);
+            lines.Row(fields);
         }
 
-        return years.Count;
+        return lines.Rows;
+    }
+
+    /// <summary>The labels of the plan's taxes, in the order <see cref="WriteTaxes"/> writes its columns.</summary>
+    public static List<string> TaxLabels(bool partner, bool inflation)
+    {
+        var columns = TaxColumns(partner);
+        var labels = new List<string> { "period", "year", "currency" };
+        labels.AddRange(columns.Select(column => column.Label));
+        if (inflation)
+        {
+            labels.AddRange(columns.Select(column => column.Label + "_real"));
+        }
+
+        return labels;
+    }
+
+    /// <summary>The money columns of the plan's taxes: the income tax, box 3, and with a fiscal partner the partner's income tax.</summary>
+    private static List<(string Label, Func<PlanPeriodResult, Amount> Value)> TaxColumns(bool partner)
+    {
+        var columns = new List<(string Label, Func<PlanPeriodResult, Amount> Value)>();
+        columns.AddRange(IncomeTax.Select(column => (column.Label, Of(result => result.IncomeTax, column.Value))));
+        columns.AddRange(CapitalTax.Select(column =>
+            (column.Label, (Func<PlanPeriodResult, Amount>)(result => result.CapitalTax is { } tax ? column.Value(tax) : default))));
+        if (partner)
+        {
+            columns.AddRange(IncomeTax.Select(column => ("partner_" + column.Label, Of(result => result.PartnerIncomeTax, column.Value))));
+        }
+
+        return columns;
 
         static Func<PlanPeriodResult, Amount> Of(Func<PlanPeriodResult, PlanIncomeTax?> taxOf, Func<PlanIncomeTax, Amount> value) =>
             result => taxOf(result) is { } tax ? value(tax) : default;
@@ -535,19 +572,8 @@ internal static class Tables
         var scenarios = report.Scenarios;
         var ranges = scenarios is { Minimum: not null, Maximum: not null };
         var futures = scenarios.HasRandomRuns;
-        var labels = new List<string> { "milestone", "name", "period", "year", "month" };
-        if (ranges)
-        {
-            labels.AddRange(["minimum_period", "maximum_period"]);
-        }
-
-        if (futures)
-        {
-            labels.Add("share");
-            labels.AddRange(PercentileNames(bands).Select(name => $"period_{name}"));
-        }
-
-        Line(writer, labels, style);
+        var labels = MilestoneLabels(ranges, futures, bands);
+        var lines = new TableLines(writer, labels, style);
         var fields = new List<string>(labels.Count);
         foreach (var outcome in report.Milestones)
         {
@@ -582,12 +608,33 @@ internal static class Tables
                 }
             }
 
-            Line(writer, fields, style);
+            lines.Row(fields);
         }
 
-        return report.Milestones.Count;
+        return lines.Rows;
 
         static string Optional(int? month) => month is { } reached ? Whole(reached) : "";
+    }
+
+    /// <summary>
+    /// The labels of the plan's milestones, in the order <see cref="WriteMilestones"/> writes its columns: with ranges the
+    /// months of the minimum and maximum scenario, and with random futures the share that reaches each and when.
+    /// </summary>
+    public static List<string> MilestoneLabels(bool ranges, bool futures, IReadOnlyList<Band> bands)
+    {
+        var labels = new List<string> { "milestone", "name", "period", "year", "month" };
+        if (ranges)
+        {
+            labels.AddRange(["minimum_period", "maximum_period"]);
+        }
+
+        if (futures)
+        {
+            labels.Add("share");
+            labels.AddRange(PercentileNames(bands).Select(name => $"period_{name}"));
+        }
+
+        return labels;
     }
 
     /// <summary>The income tax's columns, in their order.</summary>
@@ -628,6 +675,7 @@ internal static class Tables
         }
     }
 
+    /// <summary>The rows of a path, numbered from 1: a row per result, monthly or yearly as the path is.</summary>
     public static IEnumerable<TableRow<TResult>> Rows<TResult>(IReadOnlyList<TResult> path)
         where TResult : PeriodResult =>
         path.Select((result, index) => new TableRow<TResult>(index + 1, null, result));
@@ -651,19 +699,62 @@ internal static class Tables
     private static decimal Signed(decimal value, bool debt, CsvStyle style) => debt && style.NegativeDebt ? -value : value;
 
     private static string Whole(long value) => value.ToString(CultureInfo.InvariantCulture);
+}
 
-    private static void Line(TextWriter writer, IReadOnlyList<string> fields, CsvStyle style)
+/// <summary>
+/// The lines of one table as they're written: its labels, then its rows, each with the columns the run's choice keeps
+/// (<see cref="CsvStyle.Columns"/>), so every table keeps or drops its columns the same way. A line left without columns
+/// writes nothing, not even its line end, so a table without columns is an empty file. Lines end in '\n' wherever they're
+/// written, so a file reads the same on every system.
+/// </summary>
+internal sealed class TableLines
+{
+    private readonly TextWriter _writer;
+    private readonly CsvStyle _style;
+
+    /// <summary>The positions of the columns written, in their order; <see langword="null"/> for every column.</summary>
+    private readonly IReadOnlyList<int>? _kept;
+
+    /// <summary>Starts a table: writes its labels.</summary>
+    public TableLines(TextWriter writer, IReadOnlyList<string> labels, CsvStyle style)
     {
-        for (var index = 0; index < fields.Count; index++)
+        _writer = writer;
+        _style = style;
+        _kept = style.Columns?.Kept(labels);
+        Write(labels);
+    }
+
+    /// <summary>The rows written so far, without the labels: none when no column is kept.</summary>
+    public int Rows { get; private set; }
+
+    /// <summary>Writes a row, its fields in the order of the labels.</summary>
+    public void Row(IReadOnlyList<string> fields)
+    {
+        if (Write(fields))
+        {
+            Rows++;
+        }
+    }
+
+    private bool Write(IReadOnlyList<string> fields)
+    {
+        if (_kept is { Count: 0 })
+        {
+            return false;
+        }
+
+        var count = _kept?.Count ?? fields.Count;
+        for (var index = 0; index < count; index++)
         {
             if (index > 0)
             {
-                writer.Write(style.Separator);
+                _writer.Write(_style.Separator);
             }
 
-            writer.Write(CsvFormat.Field(fields[index], style.Separator));
+            _writer.Write(CsvFormat.Field(fields[_kept?[index] ?? index], _style.Separator));
         }
 
-        writer.Write('\n');
+        _writer.Write('\n');
+        return true;
     }
 }

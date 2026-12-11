@@ -78,8 +78,12 @@ internal abstract class Calculation
     /// <summary>The files the run will write, known before it calculates.</summary>
     public abstract IReadOnlyList<FileKind> Files { get; }
 
-    /// <summary>The columns of its percentiles file, known before it calculates; 0 when it writes none.</summary>
-    public abstract int PercentileColumns { get; }
+    /// <summary>
+    /// The labels on the first line of a table the run writes, known before it calculates: what the column flags are
+    /// checked against, and what a table's width is counted from.
+    /// </summary>
+    /// <param name="kind">One of <see cref="Files"/>.</param>
+    public abstract IReadOnlyList<string> LabelsOf(FileKind kind);
 
     /// <summary>The settings in words, as the summary starts.</summary>
     public abstract IReadOnlyList<string> Describe();
@@ -107,6 +111,9 @@ internal abstract class Calculation
         FileKind.Summary => "-summary",
         _ => "-percentiles",
     };
+
+    /// <summary>Whether a file is a table, written as CSV: every file but the settings and the summary.</summary>
+    public static bool IsTable(FileKind kind) => kind is not (FileKind.Settings or FileKind.Summary);
 
     /// <summary>The extension of a file: .json for the settings, .txt for the summary, .csv for every table.</summary>
     public static string Extension(FileKind kind) => kind switch
@@ -251,9 +258,14 @@ internal sealed class EngineCalculation<TSettings, TResult, TReport>(
         }
     }
 
-    public override int PercentileColumns => Files.Contains(FileKind.Percentiles)
-        ? Tables.PercentileColumns(Percentiles.Count, plan.Output.Bands, Period == Period.Month, Inflation)
-        : 0;
+    public override IReadOnlyList<string> LabelsOf(FileKind kind) => kind switch
+    {
+        FileKind.Expected or FileKind.Minimum or FileKind.Maximum =>
+            Tables.Labels(Columns, monthly: Period == Period.Month && !plan.Output.Yearly, parts: false, Inflation),
+        FileKind.Parts or FileKind.PartsMinimum or FileKind.PartsMaximum =>
+            Tables.Labels(Tables.Loan(), monthly: !plan.Output.Yearly, parts: true, Inflation),
+        _ => Tables.PercentileLabels(Percentiles.Select(figure => figure.Label), Period == Period.Month, Inflation, plan.Output.Bands),
+    };
 
     public override IReadOnlyList<string> Describe() => Words();
 
