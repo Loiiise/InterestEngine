@@ -13,6 +13,12 @@ internal enum FlagArity
 
     /// <summary>A flag with a value that can be given again, each time adding one, such as <c>--part</c>.</summary>
     Repeating,
+
+    /// <summary>
+    /// A flag with a list of values, given once: every word after it up to the next flag, a <c>--</c> or the end of the
+    /// command, such as <c>--bands 50% 95%</c>.
+    /// </summary>
+    List,
 }
 
 /// <summary>Where help lists a flag.</summary>
@@ -80,7 +86,7 @@ internal sealed class Flag
     /// <summary>Its short name, such as <c>-o</c>, if it has one.</summary>
     public string? Short { get; init; }
 
-    /// <summary>Whether it takes a value, and whether it can repeat.</summary>
+    /// <summary>Whether it takes a value or a list, and whether it can repeat.</summary>
     public FlagArity Arity { get; init; } = FlagArity.Value;
 
     /// <summary>Where help lists it.</summary>
@@ -133,6 +139,10 @@ internal static class Flags
         "a country by its two-letter code or its name, with its newest rules unless a year follows, like nl:2025; or none, " +
         "to take taxes off. The countries: at, be, bg, hr, cy, ee, fi, fr, de, gr (or el), ie, it, lv, lt, lu, mt, nl, pt, " +
         "sk, si, es, and eu for the European Union; by name netherlands, germany, european-union and so on.";
+
+    private const string ColumnNames =
+        "The names are those on the first line of each table. 'interestengine help output' lists them, and the first line " +
+        "of a run's own table shows them:\n\n  interestengine loan 15000 7.9% 5 -o - | head -n 1";
 
     private static readonly EngineKind[] Every =
         [EngineKind.CompoundInterest, EngineKind.Loan, EngineKind.Mortgage, EngineKind.Pension, EngineKind.Plan];
@@ -980,20 +990,21 @@ internal static class Flags
         {
             Name = "--bands",
             Group = FlagGroup.EveryEngine,
+            Arity = FlagArity.List,
             Uses =
             [
                 new()
                 {
                     Engines = Every,
-                    Placeholder = "<shares>|fan",
-                    Default = "50%,80%",
+                    Placeholder = "<share>...|fan",
+                    Default = "50% 80%",
                     Summary = "the bands of the random futures: shares, or fan",
-                    About = "Which bands of the random futures the summary and the percentiles file give. A band is the middle share of the futures: 95% leaves 2.5% of them below it and 2.5% above, so it runs from P2.5 to P97.5. The median is always there. fan gives six bands at once, 50%,80%,90%,95%,98%,99%, for a fan chart. A band shows how far the futures spread, given the ranges you wrote; it isn't a confidence interval, and says nothing of how likely those ranges are.",
-                    Value = "shares with a %, split by commas, above 0% and below 100% in steps of 0.1%, in any order: 50%,95% or 99.9%; or fan",
+                    About = "Which bands of the random futures the summary and the percentiles file give. A band is the middle share of the futures: 95% leaves 2.5% of them below it and 2.5% above, so it runs from P2.5 to P97.5. The median is always there. A band shows how far the futures spread, given the ranges you wrote; it isn't a confidence interval, and says nothing of how likely those ranges are.\n\nfan gives six bands at once, for a fan chart: 50% 80% 90% 95% 98% 99%.",
+                    Value = "shares with a %, split by spaces, above 0% and below 100% in steps of 0.1%, in any order: 50% 95% or 99.9%; or fan",
                     Needs = "--runs, with ten futures beyond each edge of every band (see below)",
                     Writes = "two columns per band around the median in <name>-percentiles.csv, with every percentile's decimals in its name, like closing_balance_p2_5 and closing_balance_p97_5; and in a plan's <name>-milestones.csv, like period_p2_5",
                     After = "A band needs ten futures beyond each of its edges, or the edge is a guess: 2,000 futures for every percent left outside it, and at least 100, which the standard bands need. The summary shows two bands at most, the narrowest and the widest; the percentiles file has every band.\n\n  band     edges              futures\n  50%      P25 to P75             100\n  80%      P10 to P90             100\n  90%      P5 to P95              200\n  95%      P2.5 to P97.5          400\n  98%      P1 to P99            1,000\n  99%      P0.5 to P99.5        2,000\n  99.9%    P0.05 to P99.95     20,000\n\nA percentiles file of more than 16,384 columns is written in full, and said beforehand: a spreadsheet only opens the first 16,384.",
-                    Examples = ["interestengine savings 10000 2%..8% 30 --runs 1000 --bands 50%,95%", "interestengine savings 10000 2%..8% 30 --runs 2000 --bands fan"],
+                    Examples = ["interestengine savings 10000 2%..8% 30 --runs 1000 --bands 50% 95%", "interestengine savings 10000 2%..8% 30 --runs 2000 --bands fan"],
                 },
             ],
         },
@@ -1191,7 +1202,7 @@ internal static class Flags
                 {
                     Engines = Every,
                     Summary = "no CSV files: only the summary",
-                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly and --exact) don't count then; --save-settings and --save-summary still write their files.",
+                    About = "Writes no CSV files, only the summary on the screen. The flags about tables (--separator, --decimal, --yearly, --exact, --columns, --drop-columns and --save-raw-output) don't count then; --save-settings and --save-summary still write their files.",
                     Examples = ["interestengine mortgage --example --no-tables"],
                 },
             ],
@@ -1295,6 +1306,64 @@ internal static class Flags
                     Summary = "every digit instead of cents",
                     About = "Writes every digit the engine has, instead of amounts to cents and rates and the price index to eight decimals. Everything is calculated with every digit either way: a number is rounded only when it's written.",
                     Examples = ["interestengine loan 15000 7.9% 5 --exact"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--columns",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<column>...",
+                    Summary = "only these columns, in the order named",
+                    About = "Writes only the columns it names, in the order named, in every table the run writes, the table -o - writes included. A table keeps the named columns it has; one left with none of them is written empty. A name that no table of the run has, or one named twice, is said before the run starts, and the run goes on.",
+                    Value = "the names of the columns, split by spaces, in any case, like period closing_balance; the list ends at the next flag",
+                    WorksWith = "--save-raw-output, which writes every table whole as well; not with --drop-columns, as one of the two picks the columns",
+                    After = ColumnNames,
+                    Examples = ["interestengine loan 15000 7.9% 5 --columns period closing_balance", "interestengine plan --example --columns period account closing_balance"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--drop-columns",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<column>...",
+                    Summary = "every column but these",
+                    About = "Writes every column but the ones it names, in the table's own order, in every table the run writes, the table -o - writes included. A table left with no column is written empty. A name that no table of the run has, or one named twice, is said before the run starts, and the run goes on.",
+                    Value = "the names of the columns, split by spaces, in any case, like currency interest_rate; the list ends at the next flag",
+                    WorksWith = "--save-raw-output, which writes every table whole as well; not with --columns, as one of the two picks the columns",
+                    After = ColumnNames,
+                    Examples = ["interestengine loan 15000 7.9% 5 --drop-columns currency interest_rate"],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--save-raw-output",
+            Group = FlagGroup.Output,
+            Arity = FlagArity.Switch,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Summary = "every table whole as well, in a _raw file",
+                    About = "Writes every table twice: with the columns --columns or --drop-columns picked, and whole, as a run without them writes it, in a file with _raw before .csv. Without either of them the two are the same, which is said before the run starts; both are written.",
+                    WorksWith = "--columns and --drop-columns",
+                    Writes = "<name>_raw.csv next to <name>.csv, and so on for every table, like <name>-accounts_raw.csv and <name>-percentiles_raw.csv",
+                    Examples = ["interestengine loan 15000 7.9% 5 --columns period closing_balance --save-raw-output"],
                 },
             ],
         },

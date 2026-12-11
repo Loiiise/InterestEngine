@@ -49,7 +49,8 @@ is a flag.
   website's example plan.
 - **Flags** take `--flag value` or `--flag=value`. The short ones are `-o`, `-s`, `-v`, `-q` and `-h`. A word that starts
   with `-` and a digit is a value (`--contribution -200`), and `--` ends the flags. A flag given twice is refused, unless
-  it can repeat (`--part`, `--other-income`).
+  it can repeat (`--part`, `--other-income`). A flag with a list, `--bands` and the column flags, takes every word up to
+  the next flag (see [Writing values](#writing-values)).
 - **A mistake is named, with the way out.** An unknown engine or flag gets a suggestion (*Unknown engine 'mortage'. Did
   you mean 'mortgage'?*), and every refusal names the flag, the value or the place in the file, and says how to put it
   right: *'7.9' isn't a rate: write it with a %, like 7.9%.*
@@ -161,10 +162,18 @@ builder asks for the taxes to be switched on.
 | Income | `65000`, or `amount=65000,growth=2%,from=2030,until=2055` | |
 | Loan part | `principal=50000,rate=3.5%,repayment=interest-only,term=30y`, and `fixed-period=` and `deduction-period=` | |
 | Name | `house`, `plan-a`, `Plan_2` | see [Names](#names) |
-| Bands | `50%,95%`, `99.9%`, `fan` | `95` or `0.95`; `0%` and `100%`; `95.25%`; a band twice; see [Bands](#bands) |
+| Bands | `50% 95%`, `99.9%`, `fan` | `95` or `0.95`; `0%` and `100%`; `95.25%`; a band twice; `50%,95%`; see [Bands](#bands) |
+| Columns | `period closing_balance`, in any case | a list without a name; a name no table has is said, not refused: see [Choosing columns](#choosing-columns) |
 
 - **Why the %.** Without it, `4` and `0.04` would both look like a rate, and one of them would be read wrong. With it
   every rate is plain to read. The CSV writes rates as fractions (`0.04`), which a spreadsheet formats as a percentage.
+- **A list is words split by spaces**: `--bands 50% 95%`, `--columns period closing_balance`. A shell splits a
+  command into words at its spaces already, so a list needs no quotes. Brackets would: zsh reads `[50%,95%]` as a
+  pattern of file names and stops when no file matches. And with commas a list looks like one word. A list takes every
+  word up to the next flag, a `--` or the end of the command. An engine's values may stand anywhere, so values typed
+  after a list end up in it, and the message about the missing values says why, and how to put it right: *--bands takes
+  every word up to the next flag: give the values before it, or end it with --.* An income or a loan part keeps its
+  commas: it's one value with named parts, not a list.
 - **Why no thousands separators.** `350.000` is 350 in English and 350,000 in Dutch. Refusing both separators means
   neither reader is surprised. Values are always written with a `.`, whatever `--decimal` says, as that flag is about the
   output.
@@ -213,6 +222,7 @@ Then comes the run's name, the engine's or what `--name` says, and what the file
 | `<name>-milestones.csv` | a plan with milestones | the plan's milestones, a row each |
 | `<name>-settings.json` | `--save-settings` | the settings that ran, as a website settings file |
 | `<name>-summary.txt` | `--save-summary` | the summary, with the command that made it and when |
+| `<name>_raw.csv`, `<name>-accounts_raw.csv`, … | `--save-raw-output` | every table again, whole, right after the one with the columns `--columns` or `--drop-columns` picked (see [Choosing columns](#choosing-columns)) |
 
 With a range, the parts, accounts and taxes files get a minimum and a maximum twin too (`<name>-accounts-minimum.csv`):
 every table of a path has one per scenario. So the plan's example writes ten files.
@@ -221,10 +231,11 @@ every table of a path has one per scenario. So the plan's example writes ten fil
   and all. `--run-folder` puts a run's files in a folder of their own, named with the prefix
   (`2026-12-07-1432-interestengine-mortgage/mortgage.csv`). `--no-prefix` gives short names, which the next run
   replaces. `--no-tables` writes no CSV files, only what `--save-settings` and `--save-summary` ask for. `-o -` writes
-  the expected table to standard output and no files, so it can go straight into another command:
+  the expected table to standard output and no files, so it can go straight into another command, with only the columns
+  it needs:
 
   ```bash
-  interestengine loan 15000 7.9% 5 -o - | cut -d ';' -f 1,8
+  interestengine loan 15000 7.9% 5 -o - --columns period closing_balance | column -t -s ';'
   ```
 
 - **The stamp is the local time to the minute**, `2026-12-07-1432`, without a colon, which can't be in a file name on
@@ -255,8 +266,9 @@ device names (`CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9`, `LPT0` to `LPT9`) ar
 system, so a name that works once works everywhere. A refusal writes out the whole set and names each character that
 can't be used; one that can't be seen, such as a non-breaking space copied from a document, by its code (`U+00A0`).
 
-A name has at most 199 characters: a file name can have 255 on Windows, macOS and Linux, and the longest prefix (35
-characters, with a run number) and ending (21, `-accounts-minimum.csv`) take the rest. When a file's whole path comes
+A name has at most 195 characters: a file name can have 255 on Windows, macOS and Linux, and the longest prefix (35
+characters, with a run number) and ending (25, `-accounts-minimum_raw.csv` with `--save-raw-output`) take the rest. The
+limit is the same without that flag, so a name that works once works with every flag. When a file's whole path comes
 to more than 218 characters, the most Excel on Windows opens, the program says so before it starts, and then writes the
 files anyway.
 
@@ -350,10 +362,54 @@ monthly calculation of ten years or less, and otherwise the year ends.
 The website's example random run isn't written: it's one future picked to look typical, and the percentiles describe
 them all.
 
+## Choosing columns
+
+`--columns` writes only the columns it names, in the order named, and `--drop-columns` every column but those, in the
+table's own order:
+
+```
+$ interestengine loan 15000 7.9% 5 -o - --columns period closing_balance
+period;closing_balance
+1;14793.87
+2;14586.42
+```
+
+- **One rule for every table.** The flags only pick columns, by the labels on the first line, in every table a run
+  writes: the expected path, the minimum and maximum scenarios, the parts, accounts, taxes and milestones, the
+  percentiles and the table of `-o -`. Each keeps the named columns it has, so `--columns period account
+  closing_balance` gives the plan's accounts all three and the plan's own file two. No table is treated apart, so a
+  script can count on one rule, and what a table holds is the same as without the flags, with fewer columns. The
+  settings and summary files have no columns and stay as they are.
+- **Each name is one column**, as the first line spells it: `closing_balance` doesn't bring `closing_balance_real` or
+  the percentiles' `closing_balance_median` along, so what a command writes can be read off the command. A name matches
+  in any case, and the table writes its own spelling.
+- **`--columns` keeps the order named**, so a file comes out the way it's read: `--columns closing_balance period` puts
+  the balance first. `--drop-columns` keeps the table's order, as it only names what to leave out. Both together are
+  refused, as each picks the columns, and so is either with `--no-tables`, which writes no table.
+- **What changes nothing is said, and the run goes on.** Before it calculates, the program names what no table of the
+  run has, with the column most likely meant (*--columns closing_balanse: no table of this run has that column. Did
+  you mean 'closing_balance'?*), and a name given twice. A yearly table has no `month`, a run without inflation no
+  `_real` columns, and with `-o -` only its one table counts.
+- **A table left without columns is written empty**: a file with nothing in it, not even a line, so a run writes the
+  same files whatever it keeps, and a script that reads them finds each one. The program says so before it starts
+  (*--drop-columns keeps no column of loan.csv, so it's written empty.*), and the summary gives it 0 rows. With `-o -`
+  nothing is written to standard output.
+- **Not a setting.** `--save-settings` doesn't keep them, as it doesn't keep the bands: they change what is written,
+  not what is calculated. The summary's values are the same, and the summary file starts with the command, flags and
+  all.
+
+`--save-raw-output` writes every table a second time, whole, as a run without the column flags writes it, right after
+the one with the columns picked: `<name>_raw.csv` after `<name>.csv`, `<name>-accounts_raw.csv` after
+`<name>-accounts.csv`, and so on. So a run can keep a short file to read and the whole one to check it against. A raw
+file is written in the run's style: its separator, decimal mark, `--exact`, `--yearly` and `--negative-debt`. The `_raw`
+goes before the extension, so it's still a `.csv` that a spreadsheet opens. Without `--columns` or `--drop-columns`
+each raw file is the same as its table, which the program says before it starts; it writes both. With `-o -` the flag
+is refused, as no file is written.
+
 ## Bands
 
 `--bands` picks the bands of the random futures that the percentiles file and the summary have: shares with a %, like
-`--bands 50%,95%`, or `fan` for six at once, 50, 80, 90, 95, 98 and 99 %. A band is the middle share of the futures,
+`--bands 50% 95%`, or `fan` for six at once, 50, 80, 90, 95, 98 and 99 %. A band is the middle share of the futures,
 so 95 % runs from P2.5 to P97.5, with as many futures below it as above (see [runner.md](runner.md#bands)). The median
 is always there. Without the flag the bands are the website's: 50 %, the likely range, and 80 %, the wide range.
 
@@ -372,7 +428,8 @@ is always there. Without the flag the bands are the website's: 50 %, the likely 
   calculated, so the same command with other bands runs the same futures.
 - **Wider than a spreadsheet.** Every band adds two columns per figure, twice with inflation, so a taxed mortgage with
   a home value and inflation has 23,992 with all 999 bands. A file of more than 16,384 columns, the most that Excel and
-  LibreOffice open, is written in full, and the program says so before it calculates.
+  LibreOffice open, is written in full, and the program says so before it calculates. It counts the columns
+  `--columns` or `--drop-columns` keep, and says a raw file that wide on its own.
 
 ## The summary
 
@@ -406,7 +463,7 @@ more, the narrowest and the widest, and a line after the table that the percenti
 bands keep the website's names, and another is named by its share:
 
 ```
-$ interestengine savings 10000 2%..8% 30 --contribution 200 --runs 1000 --bands 50%,95%
+$ interestengine savings 10000 2%..8% 30 --contribution 200 --runs 1000 --bands 50% 95%
 Compound interest in EUR: 10,000.00 at 2% to 8% for 30 years, 200.00 a month. No inflation, no taxes.
 1,000 random futures, seed 42.
 
@@ -442,7 +499,8 @@ A milestone's months take the same bands, over the futures that reach it.
   there too.
 - **Ctrl+C** stops a run before its next future, and nothing is written.
 - **A percentiles file wider than a spreadsheet** is said before the run: *The percentiles file has 23,992 columns, more
-  than a spreadsheet opens (16,384). It's written in full; Excel and LibreOffice show the first 16,384.*
+  than a spreadsheet opens (16,384). It's written in full; Excel and LibreOffice show the first 16,384.* So are the
+  column flags' names that change nothing, and the tables they leave empty (see [Choosing columns](#choosing-columns)).
 
 A run can take as long and as many futures as one likes, so three things can still stop it, and each says so:
 
@@ -479,9 +537,9 @@ A command goes through four parts:
    the flags that wouldn't count.
 3. **Running** (`Running/`) calculates through the engine's runner, with the limits against typing errors off
    (`RunnerOptions.CheckLimits = false`), and shows the warning and the progress.
-4. **Output and Texts** (`Output/`, `Texts/`) turn the report into files and words: the names, the columns and the CSV
-   writer; the help, the summary, and a message per kind of settings issue, in English, as the website writes them in
-   English and Dutch.
+4. **Output and Texts** (`Output/`, `Texts/`) turn the report into files and words: the names, the columns, the ones a
+   run keeps, and the CSV writer that every table's lines go through; the help, the summary, and a message per kind of
+   settings issue, in English, as the website writes them in English and Dutch.
 
 The program uses invariant globalization, so numbers are read and written the same way on every computer, whatever its
 language. It stays free of reflection, so that it compiles ahead of time: the build already reports what wouldn't.
@@ -540,7 +598,8 @@ tag the fix.
   an `_` instead.
 - Bands in a settings file: `--bands` is a run option, as `RunnerOptions.Bands` is, so `--save-settings` leaves it out
   and a command says it again.
-- Splitting a percentiles file wider than a spreadsheet: it's written whole, with the warning.
+- Splitting a percentiles file wider than a spreadsheet: it's written whole, with the warning, unless the column flags
+  keep fewer.
 - A check of a milestone's months against the bands: they're over the futures that reach it, which may leave fewer
   than ten beyond an edge. The `share` column says how many reach it.
 - Futures on all cores, which needs a change to the Runner. Without limits, long runs are where it would show.
@@ -548,7 +607,10 @@ tag the fix.
   is `year` minus the start year plus one.
 - The example random run and the headline values as files: the summary file has the headline values.
 - Every page of a settings file in one command. One command runs one engine; a script can run five.
-- Choosing columns (`--columns`): a spreadsheet hides what isn't needed.
+- A pattern of columns, such as `*_real`, or a name that brings its `_real` twin and its percentiles along: each name is
+  one column, so what a command writes can be read off the command.
+- Other columns per file: one choice holds for every table of a run. A second run, with its own `--name`, writes others.
+- Renaming columns: a label is the same thing in every file, which scripts and these docs rely on.
 - Excel's `sep=` line and a byte order mark, which break other readers.
 - Dutch texts in the program. The terms are in parentheses, as in these docs.
 - A file with a single page's settings as JSON: `--settings` reads the website's settings file.
@@ -561,13 +623,13 @@ tag the fix.
 
 | Location | What's there |
 |---|---|
-| `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warning, the run, the files and the summary. |
+| `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warnings, the run, the files and the summary. |
 | `ConsoleEnvironment.cs`, `ExitCodes.cs`, `UsageException.cs` | What the program gets from the system, what it returns to the shell, and the refusal of a command that can't be used. |
-| `CommandLine/` | `Parser` (words into a command), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
+| `CommandLine/` | `Parser` (words into a command, a list taking every word up to the next flag), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
 | `Values/ValueReader.cs` | Every kind of value, read or refused with its hint, after the `_` between digits are dropped, the bands of `--bands` included; and the hint that writes out a number with `k` or `M`. |
-| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals, too few futures for the bands among them), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
-| `Running/` | `Calculations` (each engine through its runner, the tables of its report, and the progress of the futures), `PlanCalculation` (the plan's tables), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
-| `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns of every file, the percentiles' names, and how many columns a percentiles file has), `CsvFormat` and `RunFiles` (each file written whole, then put in place). |
+| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals, too few futures for the bands and both column flags among them), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
+| `Running/` | `Calculations` (each engine through its runner, the tables of its report and their labels before the run, and the progress of the futures), `PlanCalculation` (the plan's tables and their labels), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
+| `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns and labels of every file, the percentiles' names, and `TableLines`, which writes every table's lines with the columns kept), `ColumnChoice` (the columns `--columns` keeps or `--drop-columns` drops, and what's said about names that change nothing and tables left empty), `CsvFormat` and `RunFiles` (each file written whole, then put in place, and the raw twins). |
 | `Texts/` | `Help`, `Summary` (with the bands it shows), `Texts` (the settings and the plan in words), `IssueTexts` (a message per kind of settings issue), `Words` (amounts, rates, durations, sizes and times in words, wrapping, and the disclaimer) and `Names` (kebab-case names, and lists joined with "and" or "or"). |
 
 The release is `.github/workflows/release.yml`, and `ci.yml` publishes the program for linux-x64 on every push.
@@ -577,8 +639,9 @@ gives it string writers, a temporary folder of its own and a clock fixed at 7 De
 report is their oracle. The engines are tested where they live, so these tests check what the program adds: the words
 that become settings, and the report that becomes files.
 
-- The command line (`CommandLineTests`), every value read or refused (`ValueTests`, with an `_` between digits in every
-  kind of number, one without a digit on both sides, and `k` and `M` written out) and help (`HelpTests`).
+- The command line (`CommandLineTests`, lists among them), every value read or refused (`ValueTests`, with an `_`
+  between digits in every kind of number, one without a digit on both sides, and `k` and `M` written out) and help
+  (`HelpTests`).
 - Per engine, the settings (`…CommandTests`: the plain base, each flag and the example, compared as their `RunnerJson`)
   and the files (`…OutputTests`: each cell the report's value rounded once, `--yearly` as `ScenarioReport.Yearly`, the
   columns left out, the scenarios and the percentiles).
@@ -591,6 +654,10 @@ that become settings, and the report that becomes files.
 - The bands (`BandsTests`): every refusal, the columns and their names for every engine and the plan's milestones, a
   debt turned over, the same run as without the flag for the standard bands, the summary with one, two, three and six
   bands, the warning of a file wider than a spreadsheet, the settings file without them, and their help.
+- Choosing columns (`ColumnsTests`): the columns kept and dropped in every kind of table, cell for cell against the run
+  without the flags, in any case and in the order named, standard output, every column of six runs named without a
+  word, what's said before the run, tables left empty, the raw files in the run's style with their names and paths, the
+  refusals, the width of a percentiles file, and the help.
 
 `TestSupport/Expected.cs` works out what the tests expect without the program, and `CsvTable` and `Cells` read a file
 back and compare it with the report. The Runner's optional limits are tested in `tests/InterestEngine.Runner.Tests`

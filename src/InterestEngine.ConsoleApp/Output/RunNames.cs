@@ -11,9 +11,10 @@ internal static class RunNames
 {
     /// <summary>
     /// The longest name: a file name can have 255 characters, and the longest a run makes adds 35 for the prefix with a
-    /// number (<c>2026-12-07-1432-999-interestengine-</c>) and 21 for the longest ending (<c>-accounts-minimum.csv</c>).
+    /// number (<c>2026-12-07-1432-999-interestengine-</c>) and 25 for the longest ending, the raw accounts of the minimum
+    /// scenario with <c>--save-raw-output</c> (<c>-accounts-minimum_raw.csv</c>).
     /// </summary>
-    public const int LongestName = 199;
+    public const int LongestName = 195;
 
     /// <summary>The longest path, folder included, that Excel on Windows opens; a longer one gets a warning.</summary>
     public const int LongestPath = 218;

@@ -171,16 +171,17 @@ public class NamesAndFilesTests : IDisposable
     }
 
     [Fact]
-    public async Task A_name_of_199_characters_is_written_and_one_of_200_refused()
+    public async Task A_name_of_195_characters_is_written_with_the_longest_ending_and_one_of_196_refused()
     {
-        var longest = new string('a', 199);
+        var longest = new string('a', 195);
 
-        (await _console.RunAsync([.. Example, "--name", longest])).ExitCode.ShouldBe(ExitCodes.Done);
-        _console.Files().ShouldContain($"{Prefix}{longest}-minimum.csv");
+        // The plan's raw accounts of the minimum scenario have the longest ending: -accounts-minimum_raw.csv.
+        (await _console.RunAsync("plan", "--example", "--name", longest, "--columns", "period", "--save-raw-output")).ExitCode.ShouldBe(ExitCodes.Done);
+        _console.Files().ShouldContain($"{Prefix}{longest}-accounts-minimum_raw.csv");
 
         var refused = await _console.RunAsync([.. Loan, "--name", longest + "a"]);
         refused.ExitCode.ShouldBe(ExitCodes.Usage);
-        refused.Error.ShouldContain("199");
+        refused.Error.ShouldContain("195");
     }
 
     [Fact]
@@ -209,7 +210,7 @@ public class NamesAndFilesTests : IDisposable
     {
         var rest = Path.Combine(_console.Folder, $"{Prefix}.csv").Length;
         var characters = length - rest;
-        if (characters is < 1 or > 199)
+        if (characters is < 1 or > 195)
         {
             Assert.Skip($"The temporary folder's path ({_console.Folder}) leaves no room for a name that makes a path of {length} characters.");
         }

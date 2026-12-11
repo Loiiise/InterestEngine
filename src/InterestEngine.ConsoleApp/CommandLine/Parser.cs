@@ -15,7 +15,9 @@ internal sealed record GivenValue(string Text, string Where);
 /// <summary>A run of an engine: its values, as typed, and its flags with what each was given.</summary>
 /// <param name="Engine">The engine.</param>
 /// <param name="Values">The values given, by their slot; with <c>--example</c> some may be missing.</param>
-/// <param name="Flags">Every flag given, with its values: none for a switch, one each time for a flag that repeats.</param>
+/// <param name="Flags">
+/// Every flag given, with its values: none for a switch, one each time for a flag that repeats, and every word of a list.
+/// </param>
 internal sealed record RunCommand(EngineInfo Engine, IReadOnlyDictionary<ValueSlot, GivenValue> Values, IReadOnlyDictionary<Flag, IReadOnlyList<string>> Flags) : Command
 {
     /// <summary>Whether a flag was given.</summary>
@@ -27,15 +29,15 @@ internal sealed record RunCommand(EngineInfo Engine, IReadOnlyDictionary<ValueSl
     /// <summary>The value a flag was given, by its name; <see langword="null"/> when it wasn't.</summary>
     public string? ValueOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value is { Count: > 0 } values ? values[0] : null;
 
-    /// <summary>Every value a flag that repeats was given, by its name, in order.</summary>
+    /// <summary>Every value a flag that repeats or a list was given, by its name, in order.</summary>
     public IReadOnlyList<string> ValuesOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value ?? [];
 }
 
 /// <summary>
 /// Turns the words of a command into a <see cref="Command"/>: the engine first, then values and flags in any order. A
-/// flag takes its value after a space or an '='; a word that starts with a dash and a digit, such as <c>-500</c>, is a
-/// value, and so is a lone <c>-</c>; after <c>--</c> every word is a value. Values by position fill the engine's values
-/// that no flag gave, in their order.
+/// flag takes its value after a space or an '=', and a list every word after it up to the next flag; a word that starts
+/// with a dash and a digit, such as <c>-500</c>, is a value, and so is a lone <c>-</c>; after <c>--</c> every word is a
+/// value. Values by position fill the engine's values that no flag gave, in their order.
 /// </summary>
 internal static class Parser
 {
@@ -101,6 +103,28 @@ internal static class Parser
                 throw NotAFlagOf(flag, engine);
             }
 
+            if (flag.Arity == FlagArity.List)
+            {
+                // A list has no end mark of its own: it takes every word up to the next flag, a '--' or the end.
+                List<string> words = equals >= 0 ? [word[(equals + 1)..]] : [];
+                while (index + 1 < args.Count && !LooksLikeFlag(args[index + 1]))
+                {
+                    words.Add(args[++index]);
+                }
+
+                if (words.Count == 0)
+                {
+                    throw NeedsAValue(flag, engine);
+                }
+
+                if (!flags.TryAdd(flag, words))
+                {
+                    throw GivenTwice(flag);
+                }
+
+                continue;
+            }
+
             string? value = null;
             if (flag.IsSwitch)
             {
@@ -119,15 +143,14 @@ internal static class Parser
             }
             else
             {
-                var how = flag.UseFor(engine.Kind)!.Value;
-                throw new UsageException(how.Length == 0 ? $"{flag.Name} needs a value." : $"{flag.Name} needs a value: {how}.");
+                throw NeedsAValue(flag, engine);
             }
 
             if (flags.TryGetValue(flag, out var earlier))
             {
                 if (flag.Arity != FlagArity.Repeating)
                 {
-                    throw new UsageException($"{flag.Name} is given twice: give it once.");
+                    throw GivenTwice(flag);
                 }
 
                 flags[flag] = [.. earlier, value!];
@@ -195,11 +218,34 @@ internal static class Parser
         {
             throw new UsageException(
                 $"{engine.Name} needs {Names.And(missing.Select(slot => slot.Placeholder))}: {engine.Usage}. " +
-                $"Or start from the website's example with --example.");
+                $"Or start from the website's example with --example.{ListsEnd(flags.Keys)}");
         }
 
         return values;
     }
+
+    /// <summary>
+    /// Where the lists of a command end, for a message about missing values, as a list may have taken them; empty
+    /// without a list.
+    /// </summary>
+    private static string ListsEnd(IEnumerable<Flag> flags)
+    {
+        var lists = flags.Where(flag => flag.Arity == FlagArity.List).Select(flag => flag.Name).ToList();
+        return lists.Count switch
+        {
+            0 => "",
+            1 => $" {lists[0]} takes every word up to the next flag: give the values before it, or end it with --.",
+            _ => $" {Names.And(lists)} take every word up to the next flag: give the values before them, or end them with --.",
+        };
+    }
+
+    private static UsageException NeedsAValue(Flag flag, EngineInfo engine)
+    {
+        var how = flag.UseFor(engine.Kind)!.Value;
+        return new UsageException(how.Length == 0 ? $"{flag.Name} needs a value." : $"{flag.Name} needs a value: {how}.");
+    }
+
+    private static UsageException GivenTwice(Flag flag) => new($"{flag.Name} is given twice: give it once.");
 
     private static UsageException UnknownEngine(string word) =>
         word.StartsWith('-')

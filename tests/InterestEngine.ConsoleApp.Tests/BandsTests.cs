@@ -8,8 +8,8 @@ using InterestEngine.Plan;
 
 namespace InterestEngine.ConsoleApp.Tests;
 
-// --bands: the bands of the random futures that the files and the summary have. Read and refused, with enough futures for
-// each; written with a decimal in every percentile's name, turned over for debts; the narrowest and the widest in the
+// --bands: the bands of the random futures that the files and the summary have. Read as a list split by spaces and
+// refused, with enough futures for each; written with a decimal in every percentile's name, turned over for debts; the narrowest and the widest in the
 // summary; the same run as leaving the flag out when it names the standard bands; and never saved as a setting.
 public class BandsTests : IDisposable
 {
@@ -52,7 +52,7 @@ public class BandsTests : IDisposable
             "--bands 99% needs at least 2,000 random futures, so that ten lie beyond each edge (P0.5 and P99.5): write --runs 2000 or more, or a narrower band, like 98%, which 1,000 allow."
         },
         {
-            ["--runs", "1500", "--bands", "50%,99%"],
+            ["--runs", "1500", "--bands", "50%", "99%"],
             "--bands 99% needs at least 2,000 random futures, so that ten lie beyond each edge (P0.5 and P99.5): write --runs 2000 or more, or a narrower band, like 98.6%, which 1,500 allow."
         },
         {
@@ -69,7 +69,7 @@ public class BandsTests : IDisposable
         },
         { ["--runs", "1000", "--bands", "95"], "'95' for --bands isn't a share: write it with %, like 95%." },
         { ["--runs", "1000", "--bands", "0.95"], "'0.95' for --bands isn't a share: write it with %, like 95%." },
-        { ["--runs", "1000", "--bands", "50%,95"], "'95' for --bands isn't a share: write it with %, like 95%." },
+        { ["--runs", "1000", "--bands", "50%", "95"], "'95' for --bands isn't a share: write it with %, like 95%." },
         {
             ["--runs", "1000", "--bands", "100%"],
             "--bands 100% isn't a band: write a share above 0% and below 100%, like 95%. All the futures would be just the lowest and the highest; the scenarios give the worst and best case."
@@ -78,8 +78,8 @@ public class BandsTests : IDisposable
         { ["--runs", "1000", "--bands", "0%"], "--bands 0% isn't a band: write a share above 0% and below 100%, like 95%. The median is always written." },
         { ["--runs", "1000", "--bands", "-5%"], "--bands -5% isn't a band: write a share above 0% and below 100%, like 95%." },
         { ["--runs", "1000", "--bands", "95.25%"], "--bands 95.25% has too many decimals: a band goes in steps of 0.1%, like 95% or 99.9%." },
-        { ["--runs", "1000", "--bands", "50%,95%,50%"], "--bands names 50% twice: name each band once." },
-        { ["--runs", "1000", "--bands", "50%,50.0%"], "--bands names 50% twice: name each band once." },
+        { ["--runs", "1000", "--bands", "50%", "95%", "50%"], "--bands names 50% twice: name each band once." },
+        { ["--runs", "1000", "--bands", "50%", "50.0%"], "--bands names 50% twice: name each band once." },
         { ["--bands", "95%"], "--bands only counts with random futures: add --runs, like --runs 1000, or leave --bands out." },
         { ["--bands", "99%"], "--bands only counts with random futures: add --runs, like --runs 2000, or leave --bands out." },
         { ["--runs", "0", "--bands", "95%"], "--bands only counts with random futures: add --runs, like --runs 1000, or leave --bands out." },
@@ -88,12 +88,14 @@ public class BandsTests : IDisposable
             "--bands fan needs at least 2,000 random futures, for its widest band, 99% (P0.5 to P99.5): write --runs 2000 or more."
         },
         {
-            ["--runs", "2000", "--bands", "fan,99.9%"],
-            "--bands takes fan or shares, not both: write --bands fan, or the shares, like 50%,80%,90%,95%,98%,99%,99.9%."
+            ["--runs", "2000", "--bands", "fan", "99.9%"],
+            "--bands takes fan or shares, not both: write --bands fan, or the shares, like 50% 80% 90% 95% 98% 99% 99.9%."
         },
-        { ["--runs", "2000", "--bands", "fna"], "'fna' for --bands isn't a band: did you mean fan? Or write shares with %, like 50%,95%." },
-        { ["--runs", "2000", "--bands", "wide"], "'wide' for --bands isn't a band: write fan, or shares with %, like 50%,95%." },
-        { ["--runs", "1000", "--bands", "50%,,95%"], "'50%,,95%' for --bands has nothing between two commas: write the shares like 50%,95%." },
+        { ["--runs", "2000", "--bands", "fna"], "'fna' for --bands isn't a band: did you mean fan? Or write shares with %, like 50% 95%." },
+        { ["--runs", "2000", "--bands", "wide"], "'wide' for --bands isn't a band: write fan, or shares with %, like 50% 95%." },
+        { ["--runs", "1000", "--bands", "50%,95%"], "'50%,95%' for --bands isn't a band: write fan, or shares with %, like 50% 95%." },
+        { ["--runs", "1000", "--bands", "50%,", "95%"], "'50%,' for --bands isn't a band: write fan, or shares with %, like 50% 95%." },
+        { ["--runs", "1000", "--bands="], "--bands needs the bands: write shares with %, like 50% 95%, or fan." },
     };
 
     public static TheoryData<string[]> Accepted => new()
@@ -104,8 +106,8 @@ public class BandsTests : IDisposable
         { ["--runs", "2000", "--bands", "99%"] },
         { ["--runs", "1500", "--bands", "98.6%"] },
         { ["--runs", "20000", "--bands", "99.9%"] },
-        { ["--runs", "400", "--bands", "95%,50%"] },
-        { ["--runs", "1000", "--bands", "50%,80%,90%,95%"] },
+        { ["--runs", "400", "--bands", "95%", "50%"] },
+        { ["--runs", "1000", "--bands", "50%", "80%", "90%", "95%"] },
         { ["--runs", "2000", "--bands", "fan"] },
         { ["--runs", "2000", "--bands", "FAN"] },
         { ["--runs", "1000", "--bands", "0.1%"] },
@@ -181,16 +183,16 @@ public class BandsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("50%,80%")]
-    [InlineData("80%,50%")]
-    [InlineData("50.0%,80%")]
+    [InlineData("50% 80%")]
+    [InlineData("80% 50%")]
+    [InlineData("50.0% 80%")]
     public async Task The_standard_bands_written_out_are_the_same_run_as_leaving_them_out(string bands)
     {
         string[] args = [.. ShortSavings, "--inflation", "1%..3%", "--runs", "100", "--no-prefix"];
         var plain = await _console.RunAsync(args);
         var percentiles = _console.Read("compound-interest-percentiles.csv");
 
-        var written = await _console.RunAsync([.. args, "--bands", bands]);
+        var written = await _console.RunAsync([.. args, "--bands", .. bands.Split(' ')]);
 
         written.ExitCode.ShouldBe(ExitCodes.Done);
         written.Out.ShouldBe(plain.Out);
@@ -200,7 +202,7 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task The_bands_asked_for_replace_the_standard_ones_from_the_lowest_percentile_to_the_highest()
     {
-        string[] args = [.. ShortSavings, "--runs", "400", "--bands", "50%,95%"];
+        string[] args = [.. ShortSavings, "--bands", "50%", "95%", "--runs", "400"];
         var report = await SavingsReport(args, Band.Of(95m));
 
         (await _console.RunAsync(args)).ExitCode.ShouldBe(ExitCodes.Done);
@@ -369,8 +371,8 @@ public class BandsTests : IDisposable
     // A file wider than a spreadsheet.
 
     /// <summary>Every band there is: 0.1% to 99.9%, in steps of 0.1%.</summary>
-    private static string EveryBand => string.Join(
-        ",", Enumerable.Range(1, 999).Select(tenths => (tenths / 10m).ToString("0.#", CultureInfo.InvariantCulture) + "%"));
+    private static string[] EveryBand =>
+        [.. Enumerable.Range(1, 999).Select(tenths => (tenths / 10m).ToString("0.#", CultureInfo.InvariantCulture) + "%")];
 
     /// <summary>A taxed mortgage with a home value and inflation: twelve figures in the percentiles file, six of them real.</summary>
     private static readonly string[] WideMortgage =
@@ -384,7 +386,7 @@ public class BandsTests : IDisposable
     {
         _console.Cancellation = new CancellationToken(canceled: true);
 
-        var result = await _console.RunAsync([.. WideMortgage, "--bands", EveryBand]);
+        var result = await _console.RunAsync([.. WideMortgage, "--bands", .. EveryBand]);
 
         result.ExitCode.ShouldBe(ExitCodes.Stopped);
         result.Error.ShouldContain(
@@ -407,7 +409,7 @@ public class BandsTests : IDisposable
     {
         _console.Cancellation = new CancellationToken(canceled: true);
 
-        var result = await _console.RunAsync([.. WideMortgage, "--bands", EveryBand, "--no-tables"]);
+        var result = await _console.RunAsync([.. WideMortgage, "--bands", .. EveryBand, "--no-tables"]);
 
         result.Error.ShouldNotContain("more than a spreadsheet opens");
     }
@@ -417,7 +419,7 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task The_summary_names_each_band_by_the_website_words_or_its_share()
     {
-        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%,95%"]);
+        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%", "95%"]);
 
         result.ExitCode.ShouldBe(ExitCodes.Done);
         result.OutLines.ShouldContain("                   most likely   likely range               middle 95%");
@@ -440,7 +442,7 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task The_wide_range_keeps_its_name_without_the_likely_one()
     {
-        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "80%,95%"]);
+        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "80%", "95%"]);
 
         var header = result.OutLines.First(line => line.Contains("most likely", StringComparison.Ordinal));
         header.ShouldContain("wide range (8 in 10)");
@@ -453,7 +455,7 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task Three_bands_show_the_narrowest_and_the_widest_and_point_to_the_file()
     {
-        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%,80%,95%"]);
+        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%", "80%", "95%"]);
 
         result.OutLines.ShouldContain("                   most likely   likely range               middle 95%");
         result.OutLines.ShouldContain("  Final balance     207,526.84   189,602.09 to 226,336.47   164,544.62 to 262,151.65");
@@ -475,7 +477,7 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task Without_a_percentiles_file_the_summary_says_which_bands_it_shows()
     {
-        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%,80%,95%", "--no-tables"]);
+        var result = await _console.RunAsync([.. Savings, "--runs", "1000", "--bands", "50%", "80%", "95%", "--no-tables"]);
 
         result.OutLines.ShouldContain("The summary shows the narrowest and the widest of the three bands.");
         result.Out.ShouldNotContain("The percentiles file");
@@ -526,11 +528,12 @@ public class BandsTests : IDisposable
         var result = await _console.RunAsync("help", "--bands");
 
         result.ExitCode.ShouldBe(ExitCodes.Done);
-        result.OutLines[0].ShouldStartWith("--bands <shares>|fan");
-        result.Out.ShouldContain("50%,80%,90%,95%,98%,99%");
+        result.OutLines[0].ShouldStartWith("--bands <share>...|fan");
+        result.Out.ShouldContain("50% 80% 90% 95% 98% 99%");
+        result.Out.ShouldContain("--bands 50% 95%");
         result.Out.ShouldContain("isn't a confidence interval");
         result.Out.ShouldContain("closing_balance_p2_5");
-        result.OutLines.ShouldContain(line => line.StartsWith("Default", StringComparison.Ordinal) && line.EndsWith("50%,80%", StringComparison.Ordinal));
+        result.OutLines.ShouldContain(line => line.StartsWith("Default", StringComparison.Ordinal) && line.EndsWith("50% 80%", StringComparison.Ordinal));
         result.OutLines.ShouldContain(line => line.StartsWith("Needs", StringComparison.Ordinal) && line.Contains("--runs", StringComparison.Ordinal));
         foreach (var (band, edges, futures) in new[]
                  {

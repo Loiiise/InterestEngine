@@ -55,9 +55,21 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
         }
     }
 
-    public override int PercentileColumns => Files.Contains(FileKind.Percentiles)
-        ? Tables.PercentileColumns(Tables.PlanPercentiles().Count, plan.Output.Bands, monthly: true, Inflation)
-        : 0;
+    public override IReadOnlyList<string> LabelsOf(FileKind kind)
+    {
+        // The Runner calculates the minimum and maximum scenarios with ranges, and random futures only with ranges too.
+        var ranges = settings.HasRanges();
+        var monthly = !plan.Output.Yearly;
+        return kind switch
+        {
+            FileKind.Expected or FileKind.Minimum or FileKind.Maximum =>
+                Tables.Labels(Tables.Plan(settings, plan.ShowsTaxes), monthly, parts: false, Inflation, MilestoneColumn),
+            FileKind.Accounts or FileKind.AccountsMinimum or FileKind.AccountsMaximum => Tables.AccountLabels(monthly, Inflation),
+            FileKind.Taxes or FileKind.TaxesMinimum or FileKind.TaxesMaximum => Tables.TaxLabels(Partner, Inflation),
+            FileKind.Milestones => Tables.MilestoneLabels(ranges, futures: ranges && settings.Scenarios.IncludeRandomRuns, plan.Output.Bands),
+            _ => Tables.PercentileLabels(Tables.PlanPercentiles().Select(figure => figure.Label), monthly: true, Inflation, plan.Output.Bands),
+        };
+    }
 
     /// <summary>Nothing: what verbose says was read already holds the plan's years and taxes.</summary>
     public override IReadOnlyList<string> Describe() => [];
@@ -96,6 +108,12 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
     }
 
     private bool Inflation => !Words.IsNone(settings.Inflation);
+
+    /// <summary>Whether the taxes have the partner's columns: with a fiscal partner.</summary>
+    private bool Partner => settings.Partner is not null;
+
+    /// <summary>The plan's column of the milestones reached, when it has milestones.</summary>
+    private TextColumn<PlanPeriodResult>? MilestoneColumn => settings.Milestones.Count > 0 ? Tables.Milestones() : null;
 
     /// <summary>
     /// The kind of each account, as the settings file names it: pot, loan, debt or pension for the plan's accounts, and
@@ -141,7 +159,7 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
             Inflation,
             settings.StartYear,
             style,
-            settings.Milestones.Count > 0 ? Tables.Milestones() : null);
+            MilestoneColumn);
     }
 
     /// <summary>The accounts of a path: a row per account per month, or per year with <c>--yearly</c>.</summary>
@@ -157,7 +175,7 @@ internal sealed class PlanCalculation(RunPlan plan, PlanSettings settings) : Cal
         Tables.WriteTaxes(
             writer,
             ScenarioReport<PlanPeriodResult>.Yearly(path, Period.Month),
-            partner: settings.Partner is not null,
+            Partner,
             Inflation,
             settings.StartYear,
             style);

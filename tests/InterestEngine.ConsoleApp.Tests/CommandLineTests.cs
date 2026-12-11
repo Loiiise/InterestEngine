@@ -1,8 +1,8 @@
 namespace InterestEngine.ConsoleApp.Tests;
 
 // How words become a command: a flag's value after a space or '=', short flags, '--', negative numbers, values by position
-// or by their flags, flags given twice and flags that can repeat; unknown engines and flags with a suggestion; help and the
-// version wherever they're asked.
+// or by their flags, flags given twice, flags that can repeat and lists up to the next flag; unknown engines and flags with
+// a suggestion; help and the version wherever they're asked.
 public class CommandLineTests : IDisposable
 {
     private readonly TestConsole _console = new();
@@ -125,6 +125,69 @@ public class CommandLineTests : IDisposable
 
     [Fact]
     public void A_switch_takes_no_value() => _console.Refusal("loan", "15000", "7.9%", "5", "--yearly=true").ShouldContain("--yearly");
+
+    // A list, such as --bands: every word after its flag up to the next flag, a '--' or the end.
+
+    private static RunCommand Run(params string[] args) => Parser.Parse(args).ShouldBeOfType<RunCommand>();
+
+    /// <summary>The engine's values of a command, as typed, in the engine's order.</summary>
+    private static string[] EngineValues(RunCommand command) =>
+        [.. command.Engine.Values.Select(slot => command.Values.TryGetValue(slot, out var value) ? value.Text : "")];
+
+    [Fact]
+    public void A_list_takes_every_word_up_to_the_next_flag()
+    {
+        var command = Run("savings", "10000", "2%..8%", "30", "--bands", "50%", "95%", "--runs", "1000");
+
+        command.ValuesOf("--bands").ShouldBe(["50%", "95%"]);
+        command.ValueOf("--runs").ShouldBe("1000");
+        EngineValues(command).ShouldBe(["10000", "2%..8%", "30"]);
+    }
+
+    [Fact]
+    public void A_list_ends_at_a_double_dash_or_at_the_end_of_the_command()
+    {
+        var dashed = Run("savings", "--runs", "1000", "--bands", "50%", "95%", "--", "10000", "2%..8%", "30");
+        var last = Run("savings", "10000", "2%..8%", "30", "--runs", "1000", "--bands", "50%", "95%");
+
+        dashed.ValuesOf("--bands").ShouldBe(["50%", "95%"]);
+        EngineValues(dashed).ShouldBe(["10000", "2%..8%", "30"]);
+        last.ValuesOf("--bands").ShouldBe(["50%", "95%"]);
+        EngineValues(last).ShouldBe(["10000", "2%..8%", "30"]);
+    }
+
+    [Fact]
+    public void A_word_starting_with_a_dash_and_a_digit_is_in_a_list_as_it_is_a_value() =>
+        Run("savings", "10000", "2%..8%", "30", "--runs", "1000", "--bands", "50%", "-5%").ValuesOf("--bands").ShouldBe(["50%", "-5%"]);
+
+    [Fact]
+    public void An_equals_sign_gives_a_list_its_first_word() =>
+        Run("savings", "10000", "2%..8%", "30", "--runs", "1000", "--bands=50%", "95%").ValuesOf("--bands").ShouldBe(["50%", "95%"]);
+
+    [Fact]
+    public void A_list_without_a_word_is_refused()
+    {
+        const string message =
+            "--bands needs a value: shares with a %, split by spaces, above 0% and below 100% in steps of 0.1%, in any order: " +
+            "50% 95% or 99.9%; or fan.";
+        _console.Refusal("savings", "10000", "2%..8%", "30", "--runs", "1000", "--bands").ShouldBe(message);
+        _console.Refusal("savings", "10000", "2%..8%", "30", "--bands", "--runs", "1000").ShouldBe(message);
+    }
+
+    [Fact]
+    public void A_list_given_twice_is_refused() =>
+        _console.Refusal("savings", "10000", "2%..8%", "30", "--runs", "1000", "--bands", "50%", "--bands", "95%")
+            .ShouldBe("--bands is given twice: give it once.");
+
+    [Fact]
+    public void When_values_are_missing_after_a_list_the_message_says_where_the_list_ends()
+    {
+        _console.Refusal("savings", "--runs", "1000", "--bands", "50%", "95%", "10000", "2%..8%", "30").ShouldBe(
+            "compound-interest needs <starting amount>, <return> and <years>: interestengine compound-interest <starting amount> " +
+            "<return> <years>. Or start from the website's example with --example. --bands takes every word up to the next flag: " +
+            "give the values before it, or end it with --.");
+        _console.Refusal("savings", "10000", "2%..8%").ShouldNotContain("every word");
+    }
 
     [Fact]
     public async Task An_unknown_engine_gets_a_suggestion()

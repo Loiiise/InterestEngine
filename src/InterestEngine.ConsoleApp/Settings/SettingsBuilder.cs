@@ -41,6 +41,14 @@ internal sealed record OutputOptions
     /// <summary>Whether every digit is written (<c>--exact</c>).</summary>
     public bool Exact { get; init; }
 
+    /// <summary>
+    /// The columns the tables keep (<c>--columns</c> or <c>--drop-columns</c>); <see langword="null"/> for every column.
+    /// </summary>
+    public ColumnChoice? Columns { get; init; }
+
+    /// <summary>Whether every table is written whole as well, in a file with <c>_raw</c> before its extension (<c>--save-raw-output</c>).</summary>
+    public bool SaveRawOutput { get; init; }
+
     /// <summary>Whether every step gets its own line with the time (<c>--verbose</c>).</summary>
     public bool Verbose { get; init; }
 
@@ -164,6 +172,17 @@ internal static class SettingsBuilder
         given.UnionWith(command.Values.Keys.Select(slot => slot.Flag));
         var rulesName = source is not null || example ? TaxNameOf(general) : null;
         var nothingTaxed = builder.OnRulesThatTaxNothing;
+        var warnings = new List<string>();
+        if (nothingTaxed && UntaxedPlans.Warning((PlanSettings)settings, rulesName) is { } untaxed)
+        {
+            warnings.Add(untaxed);
+        }
+
+        if (output.SaveRawOutput && output.Columns is null)
+        {
+            warnings.Add("--save-raw-output without --columns or --drop-columns: each _raw file is the same as its table. Both are written.");
+        }
+
         return new RunPlan(engine, settings, output, builder.Tax, example)
         {
             Source = source,
@@ -173,7 +192,7 @@ internal static class SettingsBuilder
                 : rulesName,
             Given = given,
             OnRulesThatTaxNothing = nothingTaxed,
-            Warnings = nothingTaxed && UntaxedPlans.Warning((PlanSettings)settings, rulesName) is { } warning ? [warning] : [],
+            Warnings = warnings,
         };
     }
 
@@ -499,7 +518,7 @@ internal static class SettingsBuilder
                     scenarios.Runs = runs;
                 }
             });
-            Flag("--bands", text => Bands = ValueReader.Bands("--bands", text));
+            List("--bands", words => Bands = ValueReader.Bands("--bands", words));
             Flag("--seed", text => scenarios.Seed = ValueReader.WholeNumber("--seed", text));
             Flag("--movement", text => scenarios.Movement = ValueReader.Choice("--movement", text, [MovementKind.Default, MovementKind.Independent]));
             Flag("--correlation", text =>
@@ -605,6 +624,8 @@ internal static class SettingsBuilder
                 SaveSettings = command.Has("--save-settings"),
                 SaveSummary = command.Has("--save-summary"),
                 Bands = Bands ?? Band.Standard,
+                Columns = Columns(),
+                SaveRawOutput = command.Has("--save-raw-output"),
             };
 
             if (options.Verbose && options.Quiet)
@@ -614,7 +635,7 @@ internal static class SettingsBuilder
 
             if (toStandardOutput)
             {
-                foreach (var flag in new[] { "--name", "--run-folder", "--no-prefix", "--no-tables", "--save-settings", "--save-summary" })
+                foreach (var flag in new[] { "--name", "--run-folder", "--no-prefix", "--no-tables", "--save-settings", "--save-summary", "--save-raw-output" })
                 {
                     Counts(flag, false,
                         $"{flag} only counts when files are written, and -o - writes the table to standard output instead. Leave " +
@@ -624,7 +645,7 @@ internal static class SettingsBuilder
 
             if (options.NoTables)
             {
-                foreach (var flag in new[] { "--yearly", "--separator", "--decimal", "--exact" })
+                foreach (var flag in new[] { "--yearly", "--separator", "--decimal", "--exact", "--columns", "--drop-columns", "--save-raw-output" })
                 {
                     Counts(flag, false, $"{flag} only counts when tables are written. Leave {flag} out, or --no-tables.");
                 }
@@ -653,6 +674,36 @@ internal static class SettingsBuilder
             }
 
             return options;
+        }
+
+        /// <summary>
+        /// The columns <c>--columns</c> keeps or <c>--drop-columns</c> drops; <see langword="null"/> when neither is given. An
+        /// empty word names no column and is passed over; a list of nothing else is refused.
+        /// </summary>
+        private ColumnChoice? Columns()
+        {
+            var keep = command.Has("--columns");
+            var drop = command.Has("--drop-columns");
+            if (keep && drop)
+            {
+                throw new UsageException(
+                    "--columns and --drop-columns don't go together: --columns writes only the columns it names, --drop-columns " +
+                    "every column but those. Leave one out.");
+            }
+
+            if (!keep && !drop)
+            {
+                return null;
+            }
+
+            var flag = keep ? "--columns" : "--drop-columns";
+            var names = command.ValuesOf(flag).Where(word => word.Length > 0).ToList();
+            if (names.Count == 0)
+            {
+                throw new UsageException($"{flag} needs the names of columns: write them split by spaces, like period closing_balance.");
+            }
+
+            return keep ? ColumnChoice.Only(names) : ColumnChoice.AllBut(names);
         }
 
         /// <summary>
@@ -743,6 +794,15 @@ internal static class SettingsBuilder
             if (command.ValuesOf(flag) is { Count: > 0 } texts)
             {
                 apply(texts);
+            }
+        }
+
+        /// <summary>Applies the words of a list, when it was given.</summary>
+        private void List(string flag, Action<IReadOnlyList<string>> apply)
+        {
+            if (command.ValuesOf(flag) is { Count: > 0 } words)
+            {
+                apply(words);
             }
         }
 

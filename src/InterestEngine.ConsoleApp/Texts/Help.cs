@@ -36,6 +36,8 @@ internal static class Help
         "                           the random futures, at every year end (every period of a short\n" +
         "                           calculation): closing_balance_p10_0 to closing_balance_p90_0, or\n" +
         "                           the bands --bands picks\n" +
+        "  <name>_raw.csv           with --save-raw-output, each table again with every column, next\n" +
+        "                           to it: <name>-accounts_raw.csv and so on (see Choosing columns)\n" +
         "  <name>-settings.json     with --save-settings, the settings that ran, as a website\n" +
         "                           settings file\n" +
         "  <name>-summary.txt       with --save-summary, the summary, with the command and when it ran\n" +
@@ -71,7 +73,16 @@ internal static class Help
         "\n" +
         "Amounts are written to cents and rates to eight decimals, rounded once, with a '.' and no thousands separator " +
         "(--decimal , for a comma, --exact for every digit), and fields split by ; (--separator). --yearly adds up a " +
-        "monthly table per year. --negative-debt writes a loan's or mortgage's debt below zero, as the plan does.";
+        "monthly table per year. --negative-debt writes a loan's or mortgage's debt below zero, as the plan does.\n" +
+        "\n" +
+        "Choosing columns\n" +
+        "\n" +
+        "--columns writes only the columns it names, in the order named, and --drop-columns every column but those, in the " +
+        "table's own order: --columns period closing_balance. The names are the labels above, in any case, split by " +
+        "spaces, and the list ends at the next flag. Every table a run writes keeps the named columns it has, the table " +
+        "-o - writes included; a table left without any is written empty. A name no table of the run has, or one named " +
+        "twice, is said before the run starts. --save-raw-output writes every table whole as well, next to the one with " +
+        "the columns picked: <name>_raw.csv next to <name>.csv, and so on for every table.";
 
     /// <summary>The program's version: its release and the start of its commit, like 1.0.0+3f2a9c1.</summary>
     /// <summary>What <c>help settings</c> and <c>help --settings</c> add to the flag's help: settings files and tax rules.</summary>

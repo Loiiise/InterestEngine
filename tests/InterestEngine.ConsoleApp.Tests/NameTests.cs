@@ -1,7 +1,7 @@
 namespace InterestEngine.ConsoleApp.Tests;
 
 // The names of a run: the 64 characters a name may use and everything around them, a letter or digit first, the device
-// names Windows keeps, at most 199 characters; and the stamp every file name starts with.
+// names Windows keeps, at most 195 characters; and the stamp every file name starts with.
 public class NameTests
 {
     /// <summary>The characters a name may use: the letters A to Z and a to z, the digits, the dash and the underscore.</summary>
@@ -124,11 +124,11 @@ public class NameTests
     }
 
     [Fact]
-    public void A_name_has_at_most_199_characters()
+    public void A_name_has_at_most_195_characters()
     {
-        RunNames.LongestName.ShouldBe(199);
-        RunNames.Problem(new string('a', 199)).ShouldBeNull();
-        RunNames.Problem(new string('a', 200)).ShouldNotBeNull().ShouldContain("199");
+        RunNames.LongestName.ShouldBe(195);
+        RunNames.Problem(new string('a', 195)).ShouldBeNull();
+        RunNames.Problem(new string('a', 196)).ShouldNotBeNull().ShouldContain("195");
     }
 
     [Fact]
