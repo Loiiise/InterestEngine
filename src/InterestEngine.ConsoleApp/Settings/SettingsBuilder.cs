@@ -499,7 +499,7 @@ internal static class SettingsBuilder
                     scenarios.Runs = runs;
                 }
             });
-            Flag("--bands", text => Bands = ValueReader.Bands("--bands", text));
+            List("--bands", words => Bands = ValueReader.Bands("--bands", words));
             Flag("--seed", text => scenarios.Seed = ValueReader.WholeNumber("--seed", text));
             Flag("--movement", text => scenarios.Movement = ValueReader.Choice("--movement", text, [MovementKind.Default, MovementKind.Independent]));
             Flag("--correlation", text =>
@@ -743,6 +743,15 @@ internal static class SettingsBuilder
             if (command.ValuesOf(flag) is { Count: > 0 } texts)
             {
                 apply(texts);
+            }
+        }
+
+        /// <summary>Applies the words of a list, when it was given.</summary>
+        private void List(string flag, Action<IReadOnlyList<string>> apply)
+        {
+            if (command.ValuesOf(flag) is { Count: > 0 } words)
+            {
+                apply(words);
             }
         }
 

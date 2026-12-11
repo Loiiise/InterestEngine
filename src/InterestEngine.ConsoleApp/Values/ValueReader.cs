@@ -303,28 +303,22 @@ internal static partial class ValueReader
     }
 
     /// <summary>
-    /// The bands of the random futures, from the narrowest to the widest: shares with a %, split by commas, like
-    /// <c>50%,95%</c>, or <c>fan</c> for <see cref="Band.Fan"/>. A share is above 0% and below 100%, in steps of 0.1%,
-    /// and named once.
+    /// The bands of the random futures, from the narrowest to the widest: the words of a list, each a share with a %,
+    /// like <c>50% 95%</c>, or <c>fan</c> for <see cref="Band.Fan"/>. A share is above 0% and below 100%, in steps of
+    /// 0.1%, and named once.
     /// </summary>
-    public static IReadOnlyList<Band> Bands(string what, string text)
+    public static IReadOnlyList<Band> Bands(string what, IReadOnlyList<string> words)
     {
-        var items = text.Split(',');
-        if (text.Length == 0)
+        if (words.All(word => word.Length == 0))
         {
-            throw new UsageException($"{what} needs the bands: write shares with %, like 50%,95%, or fan.");
+            throw new UsageException($"{what} needs the bands: write shares with %, like 50% 95%, or fan.");
         }
 
-        if (items.Any(item => item.Length == 0))
-        {
-            throw new UsageException($"{Quoted(what, text)} has nothing between two commas: write the shares like 50%,95%.");
-        }
-
-        var fan = items.Any(IsFan);
+        var fan = words.Any(IsFan);
         var bands = new SortedSet<Band>();
-        foreach (var item in items.Where(item => !IsFan(item)))
+        foreach (var word in words.Where(word => !IsFan(word)))
         {
-            var band = Share(what, item);
+            var band = Share(what, word);
             if (!bands.Add(band))
             {
                 throw new UsageException($"{what} names {band} twice: name each band once.");
@@ -340,12 +334,12 @@ internal static partial class ValueReader
         {
             throw new UsageException(
                 $"{what} takes fan or shares, not both: write {what} fan, or the shares, like " +
-                $"{string.Join(',', Band.Fan.Union(bands).Order())}.");
+                $"{string.Join(' ', Band.Fan.Union(bands).Order())}.");
         }
 
         return Band.Fan;
 
-        static bool IsFan(string item) => item.Equals("fan", StringComparison.OrdinalIgnoreCase);
+        static bool IsFan(string word) => word.Equals("fan", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A rate as a fraction: the text with a % and its number divided by 100.</summary>
@@ -415,8 +409,8 @@ internal static partial class ValueReader
         }
 
         throw new UsageException(Suggestions.Closest(item, ["fan"]) is null
-            ? $"{Quoted(what, item)} isn't a band: write fan, or shares with %, like 50%,95%."
-            : $"{Quoted(what, item)} isn't a band: did you mean fan? Or write shares with %, like 50%,95%.");
+            ? $"{Quoted(what, item)} isn't a band: write fan, or shares with %, like 50% 95%."
+            : $"{Quoted(what, item)} isn't a band: did you mean fan? Or write shares with %, like 50% 95%.");
     }
 
     /// <summary>A share of inflation: <c>inflation</c> for all of it, or <c>50%inflation</c>.</summary>
