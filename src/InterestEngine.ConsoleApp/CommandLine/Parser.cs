@@ -101,6 +101,11 @@ internal static class Parser
                 throw NotAFlagOf(flag, engine);
             }
 
+            if (flag.Arity == FlagArity.List)
+            {
+                throw new NotImplementedException("A flag with a list of values.");
+            }
+
             string? value = null;
             if (flag.IsSwitch)
             {

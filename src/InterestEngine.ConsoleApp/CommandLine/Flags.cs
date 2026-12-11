@@ -13,6 +13,12 @@ internal enum FlagArity
 
     /// <summary>A flag with a value that can be given again, each time adding one, such as <c>--part</c>.</summary>
     Repeating,
+
+    /// <summary>
+    /// A flag with a list of values, given once: every word after it up to the next flag, a <c>--</c> or the end of the
+    /// command, such as <c>--bands 50% 95%</c>.
+    /// </summary>
+    List,
 }
 
 /// <summary>Where help lists a flag.</summary>
@@ -980,6 +986,7 @@ internal static class Flags
         {
             Name = "--bands",
             Group = FlagGroup.EveryEngine,
+            Arity = FlagArity.List,
             Uses =
             [
                 new()
