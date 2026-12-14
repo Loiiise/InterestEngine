@@ -9,6 +9,49 @@ internal static class Suggestions
     public static string DidYouMean(string typed, IEnumerable<string> names) =>
         Closest(typed, names) is { } name ? $" Did you mean '{name}'?" : "";
 
+    /// <summary>
+    /// " Did you mean 'Germany 2025'?" for a name of a settings file, or nothing when none is close enough: the whole name a
+    /// typo away, or its start, so Germny finds Germany 2025.
+    /// </summary>
+    /// <param name="typed">What was typed.</param>
+    /// <param name="names">The names it may have meant.</param>
+    public static string DidYouMeanName(string typed, IReadOnlyList<string> names)
+    {
+        var trimmed = typed.Trim();
+        if (Closest(trimmed, names) is { } whole)
+        {
+            return $" Did you mean '{whole}'?";
+        }
+
+        if (trimmed.Length < 3)
+        {
+            return "";
+        }
+
+        var allowed = Math.Clamp(trimmed.Length / 3, 1, 3);
+        string? closest = null;
+        var best = int.MaxValue;
+        foreach (var name in names)
+        {
+            for (var length = trimmed.Length - 1; length <= trimmed.Length + 1; length++)
+            {
+                if (length > name.Length)
+                {
+                    break;
+                }
+
+                var distance = Distance(trimmed.ToLowerInvariant(), name[..length].ToLowerInvariant());
+                if (distance < best)
+                {
+                    best = distance;
+                    closest = name;
+                }
+            }
+        }
+
+        return best <= allowed ? $" Did you mean '{closest}'?" : "";
+    }
+
     /// <summary>The closest name, when it is a typo away: at most a third of the letters, and at most three, differ.</summary>
     public static string? Closest(string typed, IEnumerable<string> names)
     {

@@ -67,8 +67,8 @@ public class MultipleRunsTests : IDisposable
         var second = lines.ToList().IndexOf("Run 2 of 2 · Mortgage 2 · Germany 2025 · Sticky high prices");
         first.ShouldBe(0);
         second.ShouldBeGreaterThan(first);
-        lines.Take(second).ShouldContain(line => line.TrimStart().StartsWith("Total paid", StringComparison.Ordinal));
-        lines.Skip(second).ShouldContain(line => line.TrimStart().StartsWith("Total paid", StringComparison.Ordinal));
+        lines.Take(second).ShouldContain(line => line.TrimStart().StartsWith("Total interest", StringComparison.Ordinal));
+        lines.Skip(second).ShouldContain(line => line.TrimStart().StartsWith("Total interest", StringComparison.Ordinal));
         result.Out.Split("financial advice").Length.ShouldBe(2);
         Text.Words(result.Out).ShouldEndWith(Text.Disclaimer);
         result.Out.ShouldContain("No files written (--no-tables).");

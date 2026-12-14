@@ -118,7 +118,7 @@ internal static class Texts
     }
 
     /// <summary>
-    /// What verbose says was read: a settings file and whose shared settings, or the website's example; for the plan with
+    /// What verbose says was read: an engine of a settings file and whose shared settings, or the website's example; for the plan with
     /// its years and taxes, as its words don't come in verbose. <see langword="null"/> for the plain base.
     /// </summary>
     public static string? Read(RunPlan plan)
@@ -133,7 +133,7 @@ internal static class Texts
         {
             { } source when plan.Engine.Kind == EngineKind.Plan =>
                 $"The plan from {source.Shown} with {(source.HasShared ? "its" : "the website's")} shared settings",
-            { } source => $"The {plain} page from {source.Shown} with {(source.HasShared ? "its" : "the website's")} shared settings",
+            { } source => $"The {plain} '{plan.EngineName}' from {source.Shown} with {(source.HasShared ? "its" : "the website's")} shared settings",
             null when plan.Example && plan.Engine.Kind == EngineKind.CompoundInterest =>
                 "The website's compound interest example with its shared settings",
             null when plan.Example => $"The website's example {plain} with its shared settings",

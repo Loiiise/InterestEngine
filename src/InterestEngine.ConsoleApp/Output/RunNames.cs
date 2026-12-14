@@ -85,6 +85,39 @@ internal static class RunNames
         return null;
     }
 
+    /// <summary>
+    /// A name of a settings file written the way a file name has it, for the files of a command with more than one run:
+    /// lowercase, accents dropped, and every run of other characters one '-', so Mortgage 2 becomes mortgage-2 and
+    /// Lening Één (auto) becomes lening-een-auto. Empty when nothing of it is left.
+    /// </summary>
+    public static string Slug(string name)
+    {
+        var text = new StringBuilder(name.Length);
+        var dash = false;
+        foreach (var character in name.Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
+            {
+                continue;
+            }
+
+            var lower = char.ToLowerInvariant(character);
+            if (lower is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_')
+            {
+                text.Append(lower);
+                dash = false;
+            }
+            else if (!dash && text.Length > 0)
+            {
+                text.Append('-');
+                dash = true;
+            }
+        }
+
+        var slug = text.ToString().TrimEnd('-');
+        return IsDeviceName(slug) ? slug + "-run" : slug;
+    }
+
     /// <summary>The stamp of a run that starts at a local time: <c>2026-12-07-1432</c>, to the minute and without a colon.</summary>
     public static string Stamp(DateTime localTime) => localTime.ToString("yyyy-MM-dd-HHmm", CultureInfo.InvariantCulture);
 
