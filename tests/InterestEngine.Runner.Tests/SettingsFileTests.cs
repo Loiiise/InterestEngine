@@ -64,8 +64,8 @@ public class SettingsFileTests
     public void A_new_file_names_in_english() => new SettingsFile().Names.ShouldBeSameAs(SettingsNames.English);
 
     [Fact]
-    public void The_examples_hold_every_part_but_the_version_1_settings_page() =>
-        SettingsFile.Examples().Parts.ShouldBe(Enum.GetValues<SettingsPart>().Where(part => part != SettingsPart.SettingsPage));
+    public void The_examples_hold_every_part() =>
+        SettingsFile.Examples().Parts.ShouldBe(Enum.GetValues<SettingsPart>());
 
     [Fact]
     public void The_items_are_listed_in_the_order_of_the_parts_and_the_lists()

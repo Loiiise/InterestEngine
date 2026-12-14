@@ -37,5 +37,57 @@ public sealed class TaxSetting : ISettings
     /// is checked by the file, which knows the others (<see cref="SettingsFile.Check"/>).
     /// </summary>
     /// <returns>The problems; none when every taxed engine can use the setting.</returns>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        CheckBasedOn(issues);
+        if (Rules is null)
+        {
+            issues.Add(new SettingsIssue(nameof(Rules), IssueKind.Required));
+        }
+        else
+        {
+            issues.AddRange(TaxRulesChecks.Check(Rules, nameof(Rules)));
+        }
+
+        return issues;
+    }
+
+    /// <summary>
+    /// The figures the rules are based on: a defined kind; for a country, one with figures, and a year from its first
+    /// figures up to <see cref="SettingsLimits.LastYear"/>. What a kind doesn't use isn't checked.
+    /// </summary>
+    private void CheckBasedOn(List<SettingsIssue> issues)
+    {
+        const string country = $"{nameof(BasedOn)}.{nameof(TaxChoice.Country)}";
+        if (BasedOn is not { } choice)
+        {
+            issues.Add(new SettingsIssue(nameof(BasedOn), IssueKind.Required));
+            return;
+        }
+
+        switch (choice.Kind)
+        {
+            case TaxChoiceKind.Country when !Enum.IsDefined(choice.Country):
+                issues.Add(new SettingsIssue(country, IssueKind.NotDefined));
+                break;
+            case TaxChoiceKind.Country:
+                var years = TaxSystemPresets.Years(choice.Country);
+                if (years.Count == 0)
+                {
+                    issues.Add(new SettingsIssue(country, IssueKind.UnknownReference));
+                }
+                else if (choice.Year is { } year)
+                {
+                    Checks.Between(issues, $"{nameof(BasedOn)}.{nameof(TaxChoice.Year)}", year, years[0], SettingsLimits.LastYear);
+                }
+
+                break;
+            case TaxChoiceKind.Blank:
+                break;
+            default:
+                issues.Add(new SettingsIssue($"{nameof(BasedOn)}.{nameof(TaxChoice.Kind)}", IssueKind.NotDefined));
+                break;
+        }
+    }
 }

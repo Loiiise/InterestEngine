@@ -7,12 +7,6 @@ namespace InterestEngine.Runner;
 /// </summary>
 public enum SettingsPart
 {
-    /// <summary>
-    /// The Settings page of version 1: the shared settings (<see cref="GeneralSettings"/>) and the presets of one's own
-    /// (<see cref="OwnTaxPresets"/>).
-    /// </summary>
-    SettingsPage,
-
     /// <summary>The settings every engine shares (<see cref="GeneralSettings"/>).</summary>
     General,
 
@@ -43,9 +37,26 @@ public static class SettingsParts
 {
     /// <summary>The part of the engines of a kind.</summary>
     /// <param name="kind">The kind of engine.</param>
-    public static SettingsPart Of(EngineKind kind) => throw new NotImplementedException();
+    /// <exception cref="ArgumentOutOfRangeException">The kind isn't a defined value.</exception>
+    public static SettingsPart Of(EngineKind kind) => kind switch
+    {
+        EngineKind.CompoundInterest => SettingsPart.CompoundInterest,
+        EngineKind.Mortgage => SettingsPart.Mortgage,
+        EngineKind.Pension => SettingsPart.Pension,
+        EngineKind.Loan => SettingsPart.Loan,
+        EngineKind.Plan => SettingsPart.Plan,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind of engine is not a defined value."),
+    };
 
     /// <summary>The kind of engine a part holds; <see langword="null"/> for a part that holds no engines.</summary>
     /// <param name="part">The part.</param>
-    public static EngineKind? EngineOf(SettingsPart part) => throw new NotImplementedException();
+    public static EngineKind? EngineOf(SettingsPart part) => part switch
+    {
+        SettingsPart.CompoundInterest => EngineKind.CompoundInterest,
+        SettingsPart.Mortgage => EngineKind.Mortgage,
+        SettingsPart.Pension => EngineKind.Pension,
+        SettingsPart.Loan => EngineKind.Loan,
+        SettingsPart.Plan => EngineKind.Plan,
+        _ => null,
+    };
 }

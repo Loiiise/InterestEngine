@@ -97,5 +97,6 @@ public sealed class SettingsNames
     /// <param name="first">A name.</param>
     /// <param name="second">Another name.</param>
     /// <returns><see langword="false"/> when either is <see langword="null"/>.</returns>
-    public static bool Same(string? first, string? second) => throw new NotImplementedException();
+    public static bool Same(string? first, string? second) =>
+        first is not null && second is not null && string.Equals(first.Trim(), second.Trim(), StringComparison.OrdinalIgnoreCase);
 }

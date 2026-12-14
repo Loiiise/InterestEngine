@@ -48,5 +48,25 @@ public sealed class InflationSetting : ISettings
     /// (<see cref="SettingsFile.Check"/>).
     /// </summary>
     /// <returns>The problems; none when every engine can use the setting.</returns>
-    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+    public IReadOnlyList<SettingsIssue> Check()
+    {
+        var issues = new List<SettingsIssue>();
+        if (Inflation is null)
+        {
+            issues.Add(new SettingsIssue(nameof(Inflation), IssueKind.Required));
+        }
+        else
+        {
+            issues.AddRange(Inflation.Check(nameof(Inflation)));
+        }
+
+        Checks.Defined(issues, nameof(Movement), Movement);
+        if (Movement == MovementKind.Custom)
+        {
+            Checks.Between(issues, nameof(Correlation), Correlation, -1m, 1m);
+            Checks.Between(issues, nameof(Persistence), Persistence, 0m, 1m);
+        }
+
+        return issues;
+    }
 }

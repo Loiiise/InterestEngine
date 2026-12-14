@@ -57,7 +57,9 @@ public class SettingsFileComparisonTests
     {
         var comparisons = SettingsFile.Examples().CompareWith(SettingsFiles.Changed());
 
-        foreach (var comparison in comparisons)
+        // The changed file has no tax setting called Netherlands (newest), so that one is new there.
+        comparisons.Where(comparison => comparison.IsNew).Select(comparison => comparison.Item).ShouldBe([SettingsItem.Tax("Netherlands (newest)")]);
+        foreach (var comparison in comparisons.Where(comparison => !comparison.IsNew))
         {
             comparison.ShouldBe(new ItemComparison(comparison.Item, HoldsExample: true, SameAsHere: false, ReplacesOwn: true, IsNew: false));
         }
