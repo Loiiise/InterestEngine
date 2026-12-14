@@ -148,12 +148,12 @@ to the rate and offers to use it; nothing changes by itself.
 
 | Member | For | Kind of rate |
 |---|---|---|
-| `Inflation(history)` | the shared inflation | `Inflation` |
+| `Inflation(history)` | an inflation setting's inflation | `Inflation` |
 | `Savings(history)` | a savings pot's return | `Savings` |
 | `ConsumerCredit(history)` | a loan's rate | `ConsumerCredit` |
 | `MortgageFollowUp(history, fixedRatePeriodInMonths, convention)` | a mortgage's follow-up rate | by the fixed-rate period (`MortgageKind`): up to 12 months variable, up to 60 the 1–5 years, up to 120 the 5–10 years, above that over 10 years; none without a fixed-rate period |
 | `For(history, kind, convention)` | any kind | the kind given |
-| `Movement(history)` | a custom movement of the random futures | every interest rate of the country together, rounded to 0.05 |
+| `Movement(history)` | an inflation setting's custom movement of the random futures | every interest rate of the country together, rounded to 0.05 |
 
 - **A `RateSuggestion`** holds the range of the summary's `SuggestedRange` rounded to a tenth of a point (`Minimum`,
   `Maximum`, and `ToSetting()` for a new `RateSetting`), the average, the years it covers, and the country whose figures
