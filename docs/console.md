@@ -659,9 +659,13 @@ compiler, 1.6 s against 1.3 s for the savings example's 1,000.
 | macOS, Apple silicon | `macos-latest` | `interestengine-osx-arm64.tar.gz` |
 | macOS, Intel | `macos-latest`, cross-compiled | `interestengine-osx-x64.tar.gz` |
 
+Both Macs are built by the same job, one after the other. With a job each, the release asked for two macOS runners at
+once, and the second often waited for a runner that never came online until it timed out; with one, a release needs
+only one Mac.
+
 - **Release** (`.github/workflows/release.yml`) runs when a version tag such as `v1.0.0` is pushed:
   1. the tests, as CI runs them: it calls `ci.yml`;
-  2. per platform, `dotnet publish src/InterestEngine.ConsoleApp --configuration Release --runtime <platform>
+  2. per platform (the two Macs in one job), `dotnet publish src/InterestEngine.ConsoleApp --configuration Release --runtime <platform>
      -p:Version=<version> -warnaserror`, then an archive holding one folder with the program, `LICENSE`, `README.md` and
      `DATA-SOURCES.md`, but not the debug symbols the publish puts next to it. The switch has a dash here, where CI has
      a slash, because on Windows the step runs in Git Bash, which takes an argument starting with `/` for a path and
