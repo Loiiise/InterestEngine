@@ -1,0 +1,142 @@
+@* The picker over a list of named settings: an engine page's engines, or the Settings page's inflation or tax settings.
+   It shows which one the page edits and switches to another; New adds one, Copy copies the one shown, the name field
+   renames it when the name is fine, and Delete asks first and is off for the last one, as a list is never empty. *@
+@inject IStringLocalizer<UiText> L
+
+<div class="picker">
+    <label class="picker-label" for="@($"{Id}-pick")">@Label</label>
+    <select id="@($"{Id}-pick")" class="sel" @key="_version" @onchange="Pick">
+        @foreach (var name in Names)
+        {
+            <option value="@name" selected="@SettingsNames.Same(name, Current)">@name</option>
+        }
+    </select>
+    <div class="ig name-ig">
+        <input id="@($"{Id}-name")" value="@(_typed ?? Current)" maxlength="@SettingsNames.MaximumLength" aria-label="@L["Name"]"
+               aria-invalid="@(_issues.Count > 0 ? "true" : null)" @onchange="RenameTo" />
+    </div>
+    <div class="picker-actions">
+        <button type="button" class="btn secondary small" @onclick="AddNew">@L["New"]</button>
+        <button type="button" class="btn secondary small" @onclick="CopyShown">@L["Copy"]</button>
+        <button type="button" class="btn secondary small" disabled="@(Names.Count <= 1)" title="@(Names.Count <= 1 ? L["The last one stays."].Value : null)"
+                @onclick="() => _deleting = true">@L["Delete"]</button>
+    </div>
+    @if (Note is not null)
+    {
+        <div class="picker-note">@Note</div>
+    }
+</div>
+@foreach (var issue in _issues)
+{
+    <div class="field-error picker-error" role="alert">@NameProblem(issue)</div>
+}
+@if (_deleting)
+{
+    <div class="confirm picker-confirm" role="alert">
+        <span>@DeleteQuestion</span>
+        <div class="row">
+            <button type="button" class="btn secondary" @onclick="ConfirmDelete">@L["Delete"]</button>
+            <button type="button" class="btn ghost" @onclick="() => _deleting = false">@L["Cancel"]</button>
+        </div>
+    </div>
+}
+
+@code {
+    private string? _typed;
+    private string? _shown;
+    private IReadOnlyList<SettingsIssue> _issues = [];
+    private bool _deleting;
+    private int _version;
+
+    /// <summary>What the ids of its fields start with, unique on the page.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>What the list holds, such as Mortgage or Prices.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>The names in the list, in its order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<string> Names { get; set; } = [];
+
+    /// <summary>The name of the one the page shows.</summary>
+    [Parameter, EditorRequired] public string Current { get; set; } = "";
+
+    [Parameter] public EventCallback<string> OnPick { get; set; }
+
+    [Parameter] public EventCallback OnNew { get; set; }
+
+    [Parameter] public EventCallback OnCopy { get; set; }
+
+    /// <summary>Renames the one shown when the name is fine; gives the problems of the name otherwise.</summary>
+    [Parameter, EditorRequired] public Func<string, IReadOnlyList<SettingsIssue>> Rename { get; set; } = null!;
+
+    /// <summary>Called after a rename, so the page draws the new name everywhere.</summary>
+    [Parameter] public EventCallback Renamed { get; set; }
+
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    /// <summary>What Delete asks first, such as what moves where.</summary>
+    [Parameter] public string DeleteQuestion { get; set; } = "";
+
+    /// <summary>A line under the picker, such as which engines use the setting.</summary>
+    [Parameter] public RenderFragment? Note { get; set; }
+
+    // Another one shown starts clean: no half-typed name, no question.
+    protected override void OnParametersSet()
+    {
+        if (_shown != Current)
+        {
+            _shown = Current;
+            _typed = null;
+            _issues = [];
+            _deleting = false;
+            _version++;
+        }
+    }
+
+    private Task Pick(ChangeEventArgs e) => OnPick.InvokeAsync(e.Value as string ?? "");
+
+    private Task AddNew()
+    {
+        _deleting = false;
+        return OnNew.InvokeAsync();
+    }
+
+    private Task CopyShown()
+    {
+        _deleting = false;
+        return OnCopy.InvokeAsync();
+    }
+
+    private async Task RenameTo(ChangeEventArgs e)
+    {
+        var name = (e.Value as string ?? "").Trim();
+        if (name == Current)
+        {
+            _typed = null;
+            _issues = [];
+            return;
+        }
+
+        _issues = Rename(name);
+        _typed = _issues.Count == 0 ? null : name;
+        if (_issues.Count == 0)
+        {
+            await Renamed.InvokeAsync();
+        }
+    }
+
+    private async Task ConfirmDelete()
+    {
+        _deleting = false;
+        await OnDelete.InvokeAsync();
+    }
+
+    private string NameProblem(SettingsIssue issue) => issue.Kind switch
+    {
+        IssueKind.Required => L["A name is needed."],
+        IssueKind.MustBeAtMost => L["At most {0} characters.", SettingsNames.MaximumLength],
+        IssueKind.Reserved => L["“all” stands for every one at once in the console app: pick another name."],
+        IssueKind.Duplicate => L["Another one already has this name."],
+        _ => L["Check this name."],
+    };
+}

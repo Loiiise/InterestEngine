@@ -1113,10 +1113,90 @@ internal static class Flags
                     Placeholder = "<file, link or ->",
                     Default = "none",
                     Summary = "start from a website settings file",
-                    About = "Starts from the engine's page in a settings file of the website, the one its Export page writes, or in a share link, with the shared settings that come with it. - reads the file from standard input. Values and flags then change it, so the values are optional. The plan takes its file as its value too.",
+                    About = "Starts from an engine of the command's kind in a settings file of the website, the one its Export page writes, or in a share link, with the shared settings and the inflation and tax setting it names. The first of its kind runs, unless --engine-settings picks others. - reads the file from standard input. Values and flags then change it, so the values are optional. The plan and from-settings take the file as their value too.",
                     Value = "a file, like my-settings.json, a share link with #settings= in it, or -",
-                    WorksWith = "--save-settings, which writes such a file",
-                    Examples = ["interestengine mortgage --settings my-settings.json --income 70000", "interestengine plan my-plan.json"],
+                    WorksWith = "--engine-settings, --tax-settings and --inflation-settings, which pick from it; --save-settings, which writes such a file",
+                    Examples = ["interestengine mortgage --settings my-settings.json --income 70000", "interestengine plan my-plan.json", "interestengine from-settings my-settings.json"],
+                },
+            ],
+        },
+
+        new()
+        {
+            Name = "--engine-settings",
+            Group = FlagGroup.EveryEngine,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<name>... | all",
+                    Default = "the first of its kind; every engine for from-settings",
+                    Summary = "the engines of the settings file to run, by name, or all",
+                    About = "Picks the engines of the settings file to run, by their names in the file, in the order named; all runs every one. An engine command takes engines of its own kind, and without the flag it runs the first of its kind, saying so when the file has more; from-settings runs every engine without it. Each engine runs with the tax and inflation setting it names, unless --tax-settings or --inflation-settings picks others, and every engine runs under every setting picked.",
+                    Value = "names as the file has them, case and the spaces around them aside, split by spaces: a name with a space goes in quotes, like 'Mortgage 2'; or all, alone",
+                    Needs = "--settings <file>, or --example",
+                    WorksWith = "--tax-settings and --inflation-settings",
+                    After = "A command with more than one run lists them first, checks every one before the first calculates, and names each run's files after its engine: 2026-12-07-1432-interestengine-mortgage-2.csv. The list ends at the next flag.",
+                    Examples =
+                    [
+                        "interestengine mortgage -s my-settings.json --engine-settings 'Mortgage 2'",
+                        "interestengine mortgage -s my-settings.json --engine-settings all",
+                        "interestengine from-settings my-settings.json --engine-settings Mortgage Pension",
+                    ],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--tax-settings",
+            Group = FlagGroup.EveryEngine,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<name>... | all",
+                    Default = "the tax setting each engine names",
+                    Summary = "the tax settings of the settings file to run under, by name, or all",
+                    About = "Runs every engine under each tax setting of the settings file it names, in the order named, in place of the tax setting each engine names; all runs under every one. A loan isn't taxed, so its runs under different tax settings come out the same, and an engine whose taxes are off runs untaxed. --tax still wins: it gives every run the same rules.",
+                    Value = "names as the file has them, split by spaces, a name with a space in quotes, like 'Germany 2025'; or all, alone",
+                    Needs = "--settings <file>, or --example",
+                    WorksWith = "--engine-settings and --inflation-settings",
+                    After = "With more than one tax setting, each run's files have its tax setting's name after the engine's: mortgage-germany-2025.csv.",
+                    Examples =
+                    [
+                        "interestengine mortgage -s my-settings.json --tax-settings all",
+                        "interestengine from-settings my-settings.json --tax-settings 'Netherlands (newest)' 'Germany 2025'",
+                    ],
+                },
+            ],
+        },
+        new()
+        {
+            Name = "--inflation-settings",
+            Group = FlagGroup.EveryEngine,
+            Arity = FlagArity.List,
+            Uses =
+            [
+                new()
+                {
+                    Engines = Every,
+                    Placeholder = "<name>... | all",
+                    Default = "the inflation setting each engine names",
+                    Summary = "the inflation settings of the settings file to run under, by name, or all",
+                    About = "Runs every engine under each inflation setting of the settings file it names, in the order named, in place of the inflation setting each engine names; all runs under every one. An inflation setting brings its inflation and how the rates move in the random futures. --inflation, --movement, --correlation and --persistence still win.",
+                    Value = "names as the file has them, split by spaces, a name with a space in quotes, like 'Dutch history'; or all, alone",
+                    Needs = "--settings <file>, or --example",
+                    WorksWith = "--engine-settings and --tax-settings",
+                    After = "With more than one inflation setting, each run's files end in its inflation setting's name: loan-dutch-history.csv.",
+                    Examples =
+                    [
+                        "interestengine savings -s my-settings.json --inflation-settings all",
+                        "interestengine from-settings my-settings.json --inflation-settings 'Dutch history' 'Sticky high prices' --runs 2000",
+                    ],
                 },
             ],
         },

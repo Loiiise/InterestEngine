@@ -34,6 +34,37 @@ internal sealed record RunCommand(EngineInfo Engine, IReadOnlyDictionary<ValueSl
 }
 
 /// <summary>
+/// A run of what a settings file holds (<c>from-settings</c>): every engine, or those <c>--engine-settings</c> names, each
+/// with the tax and inflation settings it names or those the settings flags pick.
+/// </summary>
+/// <param name="Settings">The settings file, link or <c>-</c> as given, by its position or by <c>--settings</c>; <see langword="null"/> with <c>--example</c>.</param>
+/// <param name="Flags">Every flag given, with its values, as for <see cref="RunCommand"/>.</param>
+internal sealed record SettingsCommand(GivenValue? Settings, IReadOnlyDictionary<Flag, IReadOnlyList<string>> Flags) : Command
+{
+    /// <summary>The word that starts the command.</summary>
+    public const string Word = "from-settings";
+
+    /// <summary>Whether a flag was given, by its name.</summary>
+    public bool Has(string name) => Flags.Keys.Any(flag => flag.Name == name);
+
+    /// <summary>The value a flag was given, by its name; <see langword="null"/> when it wasn't.</summary>
+    public string? ValueOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value is { Count: > 0 } values ? values[0] : null;
+
+    /// <summary>Every value a flag that repeats or a list was given, by its name, in order.</summary>
+    public IReadOnlyList<string> ValuesOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value ?? [];
+
+    /// <summary>How the command is written, for messages and help.</summary>
+    public const string Usage = "interestengine from-settings <settings file or link>";
+
+    /// <summary>
+    /// Whether from-settings takes a flag: those every engine takes, those about the files and the screen, and
+    /// <c>--tax</c>. An engine's own flag would count for some kinds only.
+    /// </summary>
+    public static bool Takes(Flag flag) =>
+        flag.Group is FlagGroup.EveryEngine or FlagGroup.Output or FlagGroup.Program || flag.Name == "--tax";
+}
+
+/// <summary>
 /// Turns the words of a command into a <see cref="Command"/>: the engine first, then values and flags in any order. A
 /// flag takes its value after a space or an '=', and a list every word after it up to the next flag; a word that starts
 /// with a dash and a digit, such as <c>-500</c>, is a value, and so is a lone <c>-</c>; after <c>--</c> every word is a
@@ -61,6 +92,11 @@ internal static class Parser
             return new VersionCommand();
         }
 
+        if (first == SettingsCommand.Word)
+        {
+            return ParseSettingsCommand(args);
+        }
+
         var engine = Engines.Find(first) ?? throw UnknownEngine(first);
 
         // Help after an engine shows its help, whatever else the command says, so a mistake elsewhere doesn't hide it.
@@ -77,6 +113,79 @@ internal static class Parser
             }
         }
 
+        var (flags, positional) = ReadWords(
+            args,
+            name =>
+            {
+                var flag = Flags.Find(name) ?? throw UnknownFlag(name, engine);
+                return flag.IsFor(engine.Kind) ? flag : throw NotAFlagOf(flag, engine);
+            },
+            flag => NeedsAValue(flag, flag.UseFor(engine.Kind)!));
+        return new RunCommand(engine, Assign(engine, positional, flags), flags);
+    }
+
+    /// <summary>
+    /// Reads <c>from-settings</c>: the settings file by its position or by <c>--settings</c>, or <c>--example</c>, and the
+    /// flags. Every flag of the program reads here; which ones it takes is said with the file's engines in view.
+    /// </summary>
+    private static Command ParseSettingsCommand(IReadOnlyList<string> args)
+    {
+        foreach (var word in args.Skip(1).TakeWhile(word => word != "--"))
+        {
+            if (word is "--help" or "-h")
+            {
+                return new HelpCommand([SettingsCommand.Word]);
+            }
+
+            if (word == "--version")
+            {
+                return new VersionCommand();
+            }
+        }
+
+        var (flags, positional) = ReadWords(
+            args,
+            name => Flags.Find(name) ?? throw UnknownSettingsFlag(name),
+            flag => NeedsAValue(flag, flag.Uses[0]));
+        var byFlag = flags.FirstOrDefault(pair => pair.Key.Name == "--settings").Value is [var text] ? new GivenValue(text, "--settings") : null;
+        if (positional.Count > 0 && byFlag is not null)
+        {
+            var quoted = Names.And(positional.Select(value => $"'{value}'"));
+            throw new UsageException(
+                $"{quoted} {(positional.Count == 1 ? "is a value" : "are values")} too many: --settings already gives <settings file or link>, " +
+                "so no value is left to give by position. Give each value once, by its position or by its flag.");
+        }
+
+        if (positional.Count > 1)
+        {
+            var quoted = Names.And(positional.Skip(1).Select(value => $"'{value}'"));
+            throw new UsageException(
+                $"{quoted} {(positional.Count == 2 ? "is a value" : "are values")} too many: {SettingsCommand.Usage}. One settings file " +
+                "holds every engine it runs.");
+        }
+
+        var settings = byFlag ?? (positional.Count == 1 ? new GivenValue(positional[0], "") : null);
+        if (settings is null && !flags.Keys.Any(flag => flag.Name == "--example"))
+        {
+            throw new UsageException(
+                $"{SettingsCommand.Word} needs <settings file or link>: {SettingsCommand.Usage}. Or start from the website's " +
+                $"examples with --example.{ListsEnd(flags.Keys)}");
+        }
+
+        return new SettingsCommand(settings, flags);
+    }
+
+    /// <summary>
+    /// The flags of a command after its first word, each with what it was given, and the values by position: a flag
+    /// takes its value after a space or an '=', a list every word up to the next flag, a repeating flag a value each
+    /// time; after <c>--</c> every word is a value.
+    /// </summary>
+    /// <param name="args">The words of the command.</param>
+    /// <param name="find">The flag a name names, or the refusal of a name the command doesn't take.</param>
+    /// <param name="needsAValue">The refusal of a flag without its value.</param>
+    private static (Dictionary<Flag, IReadOnlyList<string>> Flags, List<string> Positional) ReadWords(
+        IReadOnlyList<string> args, Func<string, Flag> find, Func<Flag, UsageException> needsAValue)
+    {
         var flags = new Dictionary<Flag, IReadOnlyList<string>>();
         var positional = new List<string>();
         var endOfFlags = false;
@@ -97,11 +206,7 @@ internal static class Parser
 
             var equals = word.StartsWith("--", StringComparison.Ordinal) ? word.IndexOf('=', StringComparison.Ordinal) : -1;
             var name = equals < 0 ? word : word[..equals];
-            var flag = Flags.Find(name) ?? throw UnknownFlag(name, engine);
-            if (!flag.IsFor(engine.Kind))
-            {
-                throw NotAFlagOf(flag, engine);
-            }
+            var flag = find(name);
 
             if (flag.Arity == FlagArity.List)
             {
@@ -114,7 +219,7 @@ internal static class Parser
 
                 if (words.Count == 0)
                 {
-                    throw NeedsAValue(flag, engine);
+                    throw needsAValue(flag);
                 }
 
                 if (!flags.TryAdd(flag, words))
@@ -143,7 +248,7 @@ internal static class Parser
             }
             else
             {
-                throw NeedsAValue(flag, engine);
+                throw needsAValue(flag);
             }
 
             if (flags.TryGetValue(flag, out var earlier))
@@ -161,7 +266,7 @@ internal static class Parser
             }
         }
 
-        return new RunCommand(engine, Assign(engine, positional, flags), flags);
+        return (flags, positional);
     }
 
     /// <summary>Whether a word is a flag rather than a value: a dash and a letter, or <c>--</c>.</summary>
@@ -239,11 +344,8 @@ internal static class Parser
         };
     }
 
-    private static UsageException NeedsAValue(Flag flag, EngineInfo engine)
-    {
-        var how = flag.UseFor(engine.Kind)!.Value;
-        return new UsageException(how.Length == 0 ? $"{flag.Name} needs a value." : $"{flag.Name} needs a value: {how}.");
-    }
+    private static UsageException NeedsAValue(Flag flag, FlagUse use) =>
+        new(use.Value.Length == 0 ? $"{flag.Name} needs a value." : $"{flag.Name} needs a value: {use.Value}.");
 
     private static UsageException GivenTwice(Flag flag) => new($"{flag.Name} is given twice: give it once.");
 
@@ -261,6 +363,14 @@ internal static class Parser
         var suggestion = Suggestions.Closest(name, own) ?? Suggestions.Closest(name, Flags.All.SelectMany(Spellings));
         var meant = suggestion is null ? "" : $" Did you mean '{suggestion}'?";
         return new UsageException($"Unknown flag '{name}'.{meant} 'interestengine help {engine.Name}' lists its flags.");
+    }
+
+    private static UsageException UnknownSettingsFlag(string name)
+    {
+        var own = Flags.All.Where(SettingsCommand.Takes).SelectMany(Spellings);
+        var suggestion = Suggestions.Closest(name, own) ?? Suggestions.Closest(name, Flags.All.SelectMany(Spellings));
+        var meant = suggestion is null ? "" : $" Did you mean '{suggestion}'?";
+        return new UsageException($"Unknown flag '{name}'.{meant} 'interestengine help {SettingsCommand.Word}' lists its flags.");
     }
 
     private static UsageException NotAFlagOf(Flag flag, EngineInfo engine) =>

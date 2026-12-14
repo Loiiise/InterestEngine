@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InterestEngine.Core;
 using InterestEngine.Data.TaxSystems;
 using InterestEngine.Pension;
@@ -17,6 +18,17 @@ public sealed class PensionSettings : ITaxedSettings
 
     /// <inheritdoc />
     public int Version { get; set; } = RunnerJson.CurrentVersion;
+
+    /// <inheritdoc />
+    public string Name { get; set; } = "Pension";
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? InflationSetting { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TaxSetting { get; set; }
 
     /// <summary>What is put in in the first year ("what you put in each year"); never negative.</summary>
     public decimal Contribution { get; set; } = 5_000m;
@@ -56,7 +68,7 @@ public sealed class PensionSettings : ITaxedSettings
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> puts a copy of the rules of the Settings page here. They count only when
     /// <see cref="Taxed"/>.
     /// </remarks>
     public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();

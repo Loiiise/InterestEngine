@@ -1,0 +1,1394 @@
+{
+  "format": "interestengine.settings",
+  "version": 1,
+  "exportedOn": "2026-12-04",
+  "general": {
+    "version": 1,
+    "startYear": 2027,
+    "currency": "EUR",
+    "inflation": {
+      "minimum": 0.015,
+      "maximum": 0.045
+    },
+    "scenarios": {
+      "includeRandomRuns": true,
+      "runs": 300,
+      "seed": 9,
+      "movement": "Custom",
+      "correlation": 0.3,
+      "persistence": 0.5
+    },
+    "planRuns": 150,
+    "taxChoice": {
+      "kind": "Own",
+      "country": "Netherlands",
+      "year": null,
+      "name": "My rules"
+    },
+    "history": {
+      "country": "Belgium",
+      "fromYear": 2005,
+      "toYear": 2020
+    },
+    "taxRulesChanged": false
+  },
+  "taxPresets": {
+    "version": 1,
+    "presets": [
+      {
+        "name": "My rules",
+        "basedOn": {
+          "kind": "Country",
+          "country": "Netherlands",
+          "year": 2026,
+          "name": null
+        },
+        "saved": "2026-11-30",
+        "rules": {
+          "incomeTax": [
+            {
+              "fromYear": null,
+              "untilYear": null,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.3575
+                },
+                {
+                  "from": 38883,
+                  "rate": 0.3756
+                },
+                {
+                  "from": 78426,
+                  "rate": 0.495
+                }
+              ],
+              "credits": [
+                {
+                  "name": "Algemene heffingskorting",
+                  "basis": "TaxableIncome",
+                  "amount": 3115,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 29736,
+                      "rate": -0.06398
+                    }
+                  ]
+                },
+                {
+                  "name": "Arbeidskorting",
+                  "basis": "OwnIncome",
+                  "amount": 0,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0.08324
+                    },
+                    {
+                      "from": 11965,
+                      "rate": 0.31009
+                    },
+                    {
+                      "from": 25845,
+                      "rate": 0.0195
+                    },
+                    {
+                      "from": 45592,
+                      "rate": -0.0651
+                    }
+                  ]
+                }
+              ],
+              "contributions": [],
+              "incomeDeductions": []
+            }
+          ],
+          "incomeTaxFromStatePensionAge": [
+            {
+              "fromYear": null,
+              "untilYear": null,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.1785
+                },
+                {
+                  "from": 38883,
+                  "rate": 0.3756
+                },
+                {
+                  "from": 78426,
+                  "rate": 0.495
+                }
+              ],
+              "credits": [
+                {
+                  "name": "Algemene heffingskorting",
+                  "basis": "TaxableIncome",
+                  "amount": 1556,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 29736,
+                      "rate": -0.03195
+                    }
+                  ]
+                },
+                {
+                  "name": "Ouderenkorting",
+                  "basis": "TaxableIncome",
+                  "amount": 2067,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 46002,
+                      "rate": -0.15
+                    }
+                  ]
+                }
+              ],
+              "contributions": [],
+              "incomeDeductions": []
+            }
+          ],
+          "ownHome": [
+            {
+              "fromYear": null,
+              "untilYear": 2026,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.71867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2027,
+              "untilYear": 2027,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.67067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2028,
+              "untilYear": 2028,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.62267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": 2029,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.57467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2030,
+              "untilYear": 2030,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.52667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2031,
+              "untilYear": 2031,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.47867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2032,
+              "untilYear": 2032,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.43067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2033,
+              "untilYear": 2033,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.38267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2034,
+              "untilYear": 2034,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.33467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2035,
+              "untilYear": 2035,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.28667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2036,
+              "untilYear": 2036,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.23867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2037,
+              "untilYear": 2037,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.19067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2038,
+              "untilYear": 2038,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.14267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2039,
+              "untilYear": 2039,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.09467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2040,
+              "untilYear": 2040,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.04667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2041,
+              "untilYear": null,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0,
+              "maximumDeductionRate": 0.3756
+            }
+          ],
+          "savings": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.0128
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "ActualReturn",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "investments": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.06
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "ActualReturn",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "realEstate": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.06
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "RealizedGain",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "debts": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "threshold": 3800,
+              "deemedReturn": 0.027
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "threshold": 0,
+              "deemedReturn": 0
+            }
+          ],
+          "pensionDeductionLimit": {
+            "basis": "PreviousYearIncome",
+            "amount": 0,
+            "rate": 0.3,
+            "incomeCap": 137800,
+            "franchise": 19172,
+            "accrualFactor": 6.27,
+            "minimum": 0,
+            "maximum": null
+          },
+          "amountsIndexation": {
+            "annualIncrease": 0.01,
+            "inflationLinkage": 1
+          }
+        }
+      },
+      {
+        "name": "Holiday home",
+        "basedOn": {
+          "kind": "Country",
+          "country": "Netherlands",
+          "year": 2026,
+          "name": null
+        },
+        "saved": "2026-11-30",
+        "rules": {
+          "incomeTax": [
+            {
+              "fromYear": null,
+              "untilYear": null,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.3575
+                },
+                {
+                  "from": 38883,
+                  "rate": 0.3756
+                },
+                {
+                  "from": 78426,
+                  "rate": 0.495
+                }
+              ],
+              "credits": [
+                {
+                  "name": "Algemene heffingskorting",
+                  "basis": "TaxableIncome",
+                  "amount": 3115,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 29736,
+                      "rate": -0.06398
+                    }
+                  ]
+                },
+                {
+                  "name": "Arbeidskorting",
+                  "basis": "OwnIncome",
+                  "amount": 0,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0.08324
+                    },
+                    {
+                      "from": 11965,
+                      "rate": 0.31009
+                    },
+                    {
+                      "from": 25845,
+                      "rate": 0.0195
+                    },
+                    {
+                      "from": 45592,
+                      "rate": -0.0651
+                    }
+                  ]
+                }
+              ],
+              "contributions": [],
+              "incomeDeductions": []
+            }
+          ],
+          "incomeTaxFromStatePensionAge": [
+            {
+              "fromYear": null,
+              "untilYear": null,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.1785
+                },
+                {
+                  "from": 38883,
+                  "rate": 0.3756
+                },
+                {
+                  "from": 78426,
+                  "rate": 0.495
+                }
+              ],
+              "credits": [
+                {
+                  "name": "Algemene heffingskorting",
+                  "basis": "TaxableIncome",
+                  "amount": 1556,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 29736,
+                      "rate": -0.03195
+                    }
+                  ]
+                },
+                {
+                  "name": "Ouderenkorting",
+                  "basis": "TaxableIncome",
+                  "amount": 2067,
+                  "brackets": [
+                    {
+                      "from": 0,
+                      "rate": 0
+                    },
+                    {
+                      "from": 46002,
+                      "rate": -0.15
+                    }
+                  ]
+                }
+              ],
+              "contributions": [],
+              "incomeDeductions": []
+            }
+          ],
+          "ownHome": [
+            {
+              "fromYear": null,
+              "untilYear": 2026,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.71867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2027,
+              "untilYear": 2027,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.67067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2028,
+              "untilYear": 2028,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.62267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": 2029,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.57467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2030,
+              "untilYear": 2030,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.52667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2031,
+              "untilYear": 2031,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.47867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2032,
+              "untilYear": 2032,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.43067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2033,
+              "untilYear": 2033,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.38267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2034,
+              "untilYear": 2034,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.33467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2035,
+              "untilYear": 2035,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.28667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2036,
+              "untilYear": 2036,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.23867,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2037,
+              "untilYear": 2037,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.19067,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2038,
+              "untilYear": 2038,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.14267,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2039,
+              "untilYear": 2039,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.09467,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2040,
+              "untilYear": 2040,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0.04667,
+              "maximumDeductionRate": 0.3756
+            },
+            {
+              "fromYear": 2041,
+              "untilYear": null,
+              "imputedRent": [
+                {
+                  "from": 0,
+                  "rate": 0.0035
+                },
+                {
+                  "from": 1350000,
+                  "rate": 0.0235
+                }
+              ],
+              "excessImputedRentDeduction": 0,
+              "maximumDeductionRate": 0.3756
+            }
+          ],
+          "savings": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.0128
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "ActualReturn",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "investments": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.06
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "ActualReturn",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "realEstate": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "base": "DeemedReturn",
+              "allowance": 59357,
+              "deemedReturn": [
+                {
+                  "from": 0,
+                  "rate": 0.06
+                }
+              ],
+              "counterEvidence": true,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.36
+                }
+              ],
+              "carryForwardLosses": false,
+              "lossThreshold": 0
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "base": "RealizedGain",
+              "allowance": 1800,
+              "deemedReturn": [],
+              "counterEvidence": false,
+              "brackets": [
+                {
+                  "from": 0,
+                  "rate": 0.355
+                },
+                {
+                  "from": 60000,
+                  "rate": 0.385
+                }
+              ],
+              "carryForwardLosses": true,
+              "lossThreshold": 500
+            }
+          ],
+          "debts": [
+            {
+              "fromYear": null,
+              "untilYear": 2028,
+              "threshold": 3800,
+              "deemedReturn": 0.027
+            },
+            {
+              "fromYear": 2029,
+              "untilYear": null,
+              "threshold": 0,
+              "deemedReturn": 0
+            }
+          ],
+          "pensionDeductionLimit": {
+            "basis": "PreviousYearIncome",
+            "amount": 0,
+            "rate": 0.3,
+            "incomeCap": 137800,
+            "franchise": 19172,
+            "accrualFactor": 6.27,
+            "minimum": 0,
+            "maximum": null
+          },
+          "amountsIndexation": {
+            "annualIncrease": 0.02,
+            "inflationLinkage": 1
+          }
+        }
+      }
+    ]
+  },
+  "pages": {
+    "compoundInterest": {
+      "engine": "CompoundInterest",
+      "version": 1,
+      "startingAmount": 2500,
+      "contribution": -100,
+      "period": "Year",
+      "years": 12,
+      "return": {
+        "minimum": -0.02,
+        "maximum": 0.10
+      },
+      "contributionGrowth": {
+        "kind": "Custom",
+        "annualIncrease": 0.01,
+        "inflationLinkage": 0.25
+      },
+      "taxed": true,
+      "assetClass": "Savings",
+      "rateConvention": "Nominal",
+      "contributionTiming": "End"
+    },
+    "mortgage": {
+      "engine": "Mortgage",
+      "version": 1,
+      "amount": 300000,
+      "repaymentType": "Linear",
+      "interestRate": 0.035,
+      "fixedRateMonths": 60,
+      "termYears": 25,
+      "interestDeductionMonths": 240,
+      "additionalParts": [
+        {
+          "principal": 40000,
+          "repaymentType": "Linear",
+          "interestRate": 0.05,
+          "termYears": 20,
+          "fixedRateMonths": 60,
+          "interestDeductionMonths": 120
+        }
+      ],
+      "followUpRate": {
+        "minimum": 0.02,
+        "maximum": 0.07
+      },
+      "homeValue": 380000,
+      "homeValueGrowth": {
+        "kind": "Custom",
+        "annualIncrease": 0.02,
+        "inflationLinkage": 0.5
+      },
+      "rateConvention": "Effective",
+      "taxed": false,
+      "income": {
+        "amount": 70000,
+        "growth": {
+          "kind": "Stays",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "fromYear": 2027,
+        "untilYear": 2050
+      },
+      "otherIncomes": [
+        {
+          "amount": 4000,
+          "growth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "fromYear": 2030,
+          "untilYear": 2035
+        }
+      ],
+      "statePensionYear": 2058
+    },
+    "pension": {
+      "engine": "Pension",
+      "version": 1,
+      "contribution": 4000,
+      "accumulationYears": 20,
+      "payoutYears": 15,
+      "salary": 55000,
+      "return": {
+        "minimum": 0.01,
+        "maximum": 0.07
+      },
+      "contributionGrowth": {
+        "kind": "Stays",
+        "annualIncrease": 0,
+        "inflationLinkage": 0
+      },
+      "statePension": 20000,
+      "statePensionYear": 2049,
+      "taxed": false,
+      "pensionAccrual": 800,
+      "otherIncomes": [
+        {
+          "amount": 1000,
+          "growth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "fromYear": null,
+          "untilYear": null
+        }
+      ],
+      "alternativeAssetClass": "Savings",
+      "startingCapital": 5000
+    },
+    "loan": {
+      "engine": "Loan",
+      "version": 1,
+      "amount": 9000,
+      "interestRate": {
+        "minimum": 0.06,
+        "maximum": 0.09
+      },
+      "termInMonths": 36,
+      "repaymentType": "FixedPayment",
+      "payment": 250,
+      "period": "Year",
+      "rateConvention": "Nominal"
+    },
+    "plan": {
+      "engine": "Plan",
+      "version": 1,
+      "years": 15,
+      "startingCash": 1000,
+      "cash": {
+        "interestRate": {
+          "minimum": 0,
+          "maximum": 0
+        },
+        "reserve": 0,
+        "reserveGrowth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "assetClass": null
+      },
+      "taxed": false,
+      "you": {
+        "incomes": [],
+        "statePensionYear": null,
+        "pensionAccrual": 0
+      },
+      "partner": null,
+      "netIncomeFromTaxation": false,
+      "incomes": [
+        {
+          "name": "Salaris",
+          "monthlyAmount": 3000,
+          "growth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "realTarget": null,
+          "from": {
+            "kind": "Start",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          },
+          "until": {
+            "kind": "Never",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        }
+      ],
+      "rent": null,
+      "livingCosts": {
+        "name": "Levensonderhoud",
+        "monthlyAmount": 1000,
+        "growth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "realTarget": null,
+        "from": {
+          "kind": "Start",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        },
+        "until": {
+          "kind": "Never",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        }
+      },
+      "otherExpenses": [],
+      "accounts": [
+        {
+          "kind": "pot",
+          "startingBalance": 0,
+          "return": {
+            "minimum": 0.01,
+            "maximum": 0.03
+          },
+          "assetClass": null,
+          "id": "savings",
+          "name": "Spaarrekening"
+        }
+      ],
+      "homes": [],
+      "milestones": [
+        {
+          "kind": "goal",
+          "accountIds": [
+            "savings"
+          ],
+          "amount": 20000,
+          "amountGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "id": "goal",
+          "name": "Spaardoel",
+          "notBefore": {
+            "kind": "Start",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        }
+      ],
+      "rules": [
+        {
+          "kind": "save",
+          "accountId": "savings",
+          "share": 1,
+          "monthlyAmount": null,
+          "target": null,
+          "amountsGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "paidFromIds": [],
+          "from": {
+            "kind": "Start",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          },
+          "until": {
+            "kind": "Never",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        }
+      ],
+      "withdrawals": [
+        "savings"
+      ]
+    }
+  }
+}

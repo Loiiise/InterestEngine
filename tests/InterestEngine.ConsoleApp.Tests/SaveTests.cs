@@ -2,8 +2,9 @@ using InterestEngine.Data;
 
 namespace InterestEngine.ConsoleApp.Tests;
 
-// --save-settings writes what a command ran as a website settings file, which reads without a problem and runs to the
-// same result, the plan's too; --save-summary writes the summary with the command and the time it started.
+// --save-settings writes what a command ran as a website settings file of version 2: the shared settings, the engine and
+// the inflation and tax setting it ran with. It reads without a problem and runs to the same result, the plan's too.
+// --save-summary writes the summary with the command and the time it started.
 public class SaveTests : IDisposable
 {
     private readonly TestConsole _console = new();
@@ -33,16 +34,21 @@ public class SaveTests : IDisposable
 
     [Theory]
     [MemberData(nameof(Commands))]
-    public async Task The_settings_file_holds_the_shared_settings_and_the_page_and_reads_without_a_problem(string[] command)
+    public async Task The_settings_file_holds_the_shared_settings_the_engine_and_its_settings_and_reads_without_a_problem(string[] command)
     {
         await _console.RunAsync([.. command, "--no-tables", "--save-settings"]);
 
-        var read = SettingsFile.Read(_console.Read($"{TestConsole.Prefix}{NameOf(command[0])}-settings.json"));
+        var json = _console.Read($"{TestConsole.Prefix}{NameOf(command[0])}-settings.json");
+        var read = SettingsFile.Read(json);
 
+        json.ShouldContain("\"version\": 2");
         read.Problem.ShouldBeNull();
         read.Problems.ShouldBeEmpty();
-        read.File.Parts.Count.ShouldBe(2);
-        read.File.Parts[0].ShouldBe(SettingsPart.SettingsPage);
+        read.File.General.ShouldNotBeNull();
+        read.File.InflationSettings.Count.ShouldBe(1);
+        read.File.TaxSettings.Count.ShouldBe(command[0] == "loan" ? 0 : 1);
+        read.File.Engines.All.Count.ShouldBe(1);
+        read.File.Check().ShouldBeEmpty();
     }
 
     [Theory]
@@ -52,7 +58,7 @@ public class SaveTests : IDisposable
         await _console.RunAsync([.. command, "--no-tables", "--save-settings"]);
         var file = $"{TestConsole.Prefix}{NameOf(command[0])}-settings.json";
 
-        _console.SettingsOf(command[0], "--settings", file).ShouldBeSettings(_console.SettingsOf(command));
+        _console.SettingsOf(command[0], "--settings", file).ShouldRunTheSameAs(_console.SettingsOf(command));
     }
 
     [Fact]
@@ -72,10 +78,23 @@ public class SaveTests : IDisposable
         await _console.RunAsync("savings", "10000", "5%", "30", "--tax", "nl", "--no-tables", "--save-settings");
         await _console.RunAsync("pension", "5000", "5%", "25", "20", "--tax", "nl:2025", "--salary", "60000", "--no-tables", "--save-settings");
 
-        SettingsFile.Read(_console.Read($"{TestConsole.Prefix}compound-interest-settings.json")).File.General!.TaxChoice
+        SettingsFile.Read(_console.Read($"{TestConsole.Prefix}compound-interest-settings.json")).File.TaxSettings.Single().BasedOn
             .ShouldBe(TaxChoice.Newest(Country.Netherlands));
-        SettingsFile.Read(_console.Read($"{TestConsole.Prefix}pension-settings.json")).File.General!.TaxChoice
+        SettingsFile.Read(_console.Read($"{TestConsole.Prefix}pension-settings.json")).File.TaxSettings.Single().BasedOn
             .ShouldBe(TaxChoice.Of(Country.Netherlands, 2025));
+    }
+
+    [Fact]
+    public async Task The_settings_file_keeps_the_names_of_the_file_that_ran()
+    {
+        _console.Write(SettingsFiles.Name, SettingsFiles.Six().ToJson());
+
+        await _console.RunAsync("mortgage", "-s", SettingsFiles.Name, "--engine-settings", "Mortgage 2", "--no-tables", "--save-settings");
+
+        var read = SettingsFile.Read(_console.Read($"{TestConsole.Prefix}mortgage-settings.json")).File;
+        read.Engines.All.Select(engine => engine.Name).ShouldBe(["Mortgage 2"]);
+        read.TaxSettings.Select(setting => setting.Name).ShouldBe(["Germany 2025"]);
+        read.InflationSettings.Select(setting => setting.Name).ShouldBe(["Sticky high prices"]);
     }
 
     [Fact]

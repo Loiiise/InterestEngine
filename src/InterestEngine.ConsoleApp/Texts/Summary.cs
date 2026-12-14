@@ -94,13 +94,18 @@ internal static class Summary
     /// The standard ones without it.
     /// </param>
     /// <param name="percentilesFile">Whether the percentiles file was written, which has every band.</param>
+    /// <param name="ending">
+    /// Whether the files and the disclaimer end it; a run among others leaves them to the end of the command
+    /// (<see cref="Ending"/>).
+    /// </param>
     public static string Text(
         SummaryContent content,
         string? futures,
         bool scenarios,
         IReadOnlyList<string> files,
         IReadOnlyList<Band>? bands = null,
-        bool percentilesFile = true)
+        bool percentilesFile = true,
+        bool ending = true)
     {
         bands ??= Band.Standard;
         IReadOnlyList<Band> shown = bands.Count <= 2 ? bands : [bands[0], bands[^1]];
@@ -129,6 +134,20 @@ internal static class Summary
                 : $"The summary shows the narrowest and the widest of the {Number(bands.Count)} bands.");
             text.Append("\n\n");
         }
+
+        if (ending)
+        {
+            text.Append(Ending(files));
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>The end of a summary: what was written, then the disclaimer.</summary>
+    /// <param name="files">What was written: the files, or a sentence when there are none.</param>
+    public static string Ending(IReadOnlyList<string> files)
+    {
+        var text = new StringBuilder();
         foreach (var line in files)
         {
             text.Append(line).Append('\n');

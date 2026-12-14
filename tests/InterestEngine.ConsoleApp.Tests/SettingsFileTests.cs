@@ -3,47 +3,44 @@ using InterestEngine.Data;
 
 namespace InterestEngine.ConsoleApp.Tests;
 
-// --settings: a website settings file, a share link or standard input as the base, imported over the website's examples
-// the way the Export page imports it, with the values and flags over it. A file without the command's page, or one that
-// can't be read, is refused with exit code 3, and a settings issue in a file names its place in the file.
+// --settings: a website settings file, a share link or standard input as the base, imported over the website's own
+// settings the way the Export page imports it, with the values and flags over it. A file without an engine of the
+// command's kind, or one that can't be read, is refused with exit code 3, and a settings issue in a file names its place
+// in the file. A file of version 1 still runs.
 public class SettingsFileTests : IDisposable
 {
     private readonly TestConsole _console = new();
 
     public void Dispose() => _console.Dispose();
 
-    /// <summary>A file with the Settings page and the compound interest page, both changed from the website's examples.</summary>
+    /// <summary>
+    /// A file with the shared settings and the compound interest engine with its inflation and tax setting, changed from the
+    /// website's examples.
+    /// </summary>
     private static SettingsFile SavingsFile()
     {
-        var file = SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.CompoundInterest]);
+        var file = SettingsFiles.WithEngine(EngineKind.CompoundInterest);
         file.General!.StartYear = 2030;
-        file.General.Inflation = Expected.Range(0.01m, 0.03m);
-        file.General.Scenarios = new ScenarioSettings { IncludeRandomRuns = true, Runs = 300, Seed = 7 };
-        file.CompoundInterest!.StartingAmount = 25_000m;
-        file.CompoundInterest.Contribution = 150m;
-        file.CompoundInterest.Years = 20;
+        file.General.IncludeRandomRuns = true;
+        file.General.Runs = 300;
+        file.General.Seed = 7;
+        file.InflationSettings[0].Inflation = Expected.Range(0.01m, 0.03m);
+        var pot = file.Engine<CompoundInterestSettings>();
+        pot.StartingAmount = 25_000m;
+        pot.Contribution = 150m;
+        pot.Years = 20;
         return file;
     }
 
-    /// <summary>What the website's page shows after importing a file: the page, with the shared settings it then has.</summary>
-    private static TSettings Imported<TSettings>(SettingsFile file, SettingsPart part, Func<SettingsFile, TSettings> page)
-        where TSettings : IEngineSettings
-    {
-        var here = file.ImportInto(SettingsFile.Examples(), [SettingsPart.SettingsPage, part]);
-        var settings = page(here);
-        here.General!.ApplyTo(settings);
-        return settings;
-    }
-
     [Fact]
-    public void A_settings_file_gives_its_page_with_its_shared_settings()
+    public void A_settings_file_gives_its_engine_with_its_settings()
     {
         var file = SavingsFile();
         _console.Write("savings.json", file.ToJson());
 
         var settings = _console.SettingsOf<CompoundInterestSettings>("savings", "--settings", "savings.json");
 
-        settings.ShouldBeSettings(Imported(file, SettingsPart.CompoundInterest, here => here.CompoundInterest!));
+        settings.ShouldBeSettings(SettingsFiles.Imported<CompoundInterestSettings>(file));
         settings.StartingAmount.ShouldBe(25_000m);
         settings.StartYear.ShouldBe(2030);
         settings.Scenarios.Runs.ShouldBe(300);
@@ -73,7 +70,7 @@ public class SettingsFileTests : IDisposable
 
         var settings = _console.SettingsOf("savings", "--settings", "https://example.org/compound-interest#settings=" + file.ToLinkData());
 
-        settings.ShouldBeSettings(Imported(file, SettingsPart.CompoundInterest, here => here.CompoundInterest!));
+        settings.ShouldBeSettings(SettingsFiles.Imported<CompoundInterestSettings>(file));
     }
 
     [Fact]
@@ -84,7 +81,7 @@ public class SettingsFileTests : IDisposable
 
         var settings = _console.SettingsOf("savings", "--settings", "-");
 
-        settings.ShouldBeSettings(Imported(file, SettingsPart.CompoundInterest, here => here.CompoundInterest!));
+        settings.ShouldBeSettings(SettingsFiles.Imported<CompoundInterestSettings>(file));
     }
 
     [Fact]
@@ -104,7 +101,7 @@ public class SettingsFileTests : IDisposable
     public void A_file_without_shared_settings_takes_the_websites()
     {
         var file = SettingsFile.Examples().Only([SettingsPart.CompoundInterest]);
-        file.CompoundInterest!.StartingAmount = 12_345m;
+        file.Engine<CompoundInterestSettings>().StartingAmount = 12_345m;
         _console.Write("page.json", file.ToJson());
 
         var settings = _console.SettingsOf("savings", "--settings", "page.json");
@@ -114,7 +111,7 @@ public class SettingsFileTests : IDisposable
     }
 
     [Fact]
-    public void Every_engine_reads_its_own_page_of_the_websites_examples()
+    public void Every_engine_reads_its_own_engine_of_the_websites_examples()
     {
         _console.Write("examples.json", SettingsFile.Examples().ToJson());
 
@@ -128,12 +125,12 @@ public class SettingsFileTests : IDisposable
     [Fact]
     public void The_files_tax_rules_come_with_it_and_tax_none_takes_them_off()
     {
-        var file = SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.Pension]);
-        file.General!.TaxChoice = TaxChoice.Of(Country.Netherlands, 2025);
-        file.General.TaxRules = Expected.Rules(Country.Netherlands, 2025);
+        var file = SettingsFiles.WithEngine(EngineKind.Pension);
+        file.PickFigures(file.TaxSettings[0].Name, TaxChoice.Of(Country.Netherlands, 2025));
         _console.Write("pension.json", file.ToJson());
 
         var expected = Expected.Example(new PensionSettings());
+        expected.TaxSetting = "Netherlands 2025";
         expected.TaxRules = Expected.Rules(Country.Netherlands, 2025);
         _console.SettingsOf("pension", "--settings", "pension.json").ShouldBeSettings(expected);
 
@@ -141,15 +138,15 @@ public class SettingsFileTests : IDisposable
     }
 
     [Fact]
-    public async Task A_file_without_the_commands_page_is_refused()
+    public async Task A_file_without_an_engine_of_the_commands_kind_is_refused()
     {
-        _console.Write("loan.json", SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.Loan]).ToJson());
+        _console.Write("loan.json", SettingsFiles.WithEngine(EngineKind.Loan).ToJson());
 
         var result = await _console.RunAsync("savings", "--settings", "loan.json");
 
         result.ExitCode.ShouldBe(ExitCodes.Files);
-        result.Error.ShouldContain("loan.json");
-        result.Error.ShouldContain("has no compound-interest page");
+        result.Error.ShouldContain("'loan.json' has no compound interest engine");
+        result.Error.ShouldContain("interestengine from-settings loan.json");
         result.Out.ShouldBeEmpty();
         _console.Files().ShouldBe(["loan.json"]);
     }
@@ -191,8 +188,8 @@ public class SettingsFileTests : IDisposable
     public async Task A_file_of_a_newer_version_is_refused()
     {
         var json = SavingsFile().ToJson();
-        var first = json.IndexOf("\"version\": 1", StringComparison.Ordinal);
-        _console.Write("later.json", json[..first] + "\"version\": 99" + json[(first + "\"version\": 1".Length)..]);
+        var first = json.IndexOf("\"version\": 2", StringComparison.Ordinal);
+        _console.Write("later.json", json[..first] + "\"version\": 99" + json[(first + "\"version\": 2".Length)..]);
 
         var result = await _console.RunAsync("savings", "--settings", "later.json");
 
@@ -212,7 +209,7 @@ public class SettingsFileTests : IDisposable
     }
 
     [Fact]
-    public async Task A_page_that_cant_be_read_is_refused()
+    public async Task An_engine_that_cant_be_read_is_refused()
     {
         var json = SavingsFile().ToJson().Replace("\"years\": 20", "\"years\": \"twenty\"", StringComparison.Ordinal);
         _console.Write("damaged.json", json);
@@ -228,13 +225,13 @@ public class SettingsFileTests : IDisposable
     public async Task A_settings_issue_in_the_file_names_its_place_in_the_file()
     {
         var file = SavingsFile();
-        file.CompoundInterest!.Years = 0;
+        file.Engine<CompoundInterestSettings>().Years = 0;
         _console.Write("savings.json", file.ToJson());
 
         var result = await _console.RunAsync("savings", "--settings", "savings.json");
 
         result.ExitCode.ShouldBe(ExitCodes.Settings);
-        result.Error.ShouldContain("pages.compoundInterest.years");
+        result.Error.ShouldContain("engines.compoundInterest[0].years");
         result.Error.ShouldContain("savings.json");
         _console.Files().ShouldBe(["savings.json"]);
     }
@@ -248,20 +245,45 @@ public class SettingsFileTests : IDisposable
 
         result.ExitCode.ShouldBe(ExitCodes.Settings);
         result.Error.ShouldContain("--years");
-        result.Error.ShouldNotContain("pages.compoundInterest.years");
+        result.Error.ShouldNotContain("engines.compoundInterest[0].years");
+    }
+
+    [Fact]
+    public async Task An_issue_in_an_inflation_setting_names_its_place_there()
+    {
+        var file = SavingsFile();
+        file.InflationSettings[0].Inflation = Expected.Range(0.03m, 0.01m);
+        _console.Write("savings.json", file.ToJson());
+
+        var result = await _console.RunAsync("savings", "--settings", "savings.json");
+
+        result.ExitCode.ShouldBe(ExitCodes.Settings);
+        result.Error.ShouldContain("inflationSettings[0].inflation");
     }
 
     [Fact]
     public async Task An_issue_in_the_shared_settings_names_its_place_there()
     {
         var file = SavingsFile();
-        file.General!.Inflation = Expected.Range(0.03m, 0.01m);
+        file.General!.Runs = 50;
         _console.Write("savings.json", file.ToJson());
 
         var result = await _console.RunAsync("savings", "--settings", "savings.json");
 
         result.ExitCode.ShouldBe(ExitCodes.Settings);
-        result.Error.ShouldContain("general.inflation");
+        result.Error.ShouldContain("general.runs");
+    }
+
+    [Fact]
+    public void A_file_of_version_1_still_runs()
+    {
+        _console.Write(
+            "old.json",
+            """{ "format": "interestengine.settings", "version": 1, "pages": { "loan": { "engine": "Loan", "version": 1, "amount": 12345 } } }""");
+
+        var settings = _console.SettingsOf<LoanSettings>("loan", "-s", "old.json");
+
+        settings.ShouldBeSettings(Expected.Example(new LoanSettings { Amount = 12_345m }));
     }
 
     [Fact]
@@ -271,6 +293,6 @@ public class SettingsFileTests : IDisposable
         File.WriteAllText(Path.Combine(_console.Folder, "bom.json"), file.ToJson(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
         _console.SettingsOf("savings", "--settings", "bom.json")
-            .ShouldBeSettings(Imported(file, SettingsPart.CompoundInterest, here => here.CompoundInterest!));
+            .ShouldBeSettings(SettingsFiles.Imported<CompoundInterestSettings>(file));
     }
 }

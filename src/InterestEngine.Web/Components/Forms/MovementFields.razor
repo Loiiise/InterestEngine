@@ -1,0 +1,39 @@
+@* How the rates move in random futures, as an inflation setting says: as in the history of the euro countries, every period
+   on its own, or with numbers of one's own. Prices and the rates move together, so the movement goes with the prices. *@
+@inject IStringLocalizer<UiText> L
+
+<Field Label="@L["How rates move"]" Path="Movement"
+       Hint="@(Setting.Movement == MovementKind.Default ? HistoryText.DefaultMovement(L) : null)">
+    <SelectBox T="MovementKind" Options="Movements" Value="Setting.Movement" ValueChanged="v => Set(() => Setting.Movement = v)" AriaLabel="@L["How rates move"]" />
+</Field>
+@if (Setting.Movement == MovementKind.Custom)
+{
+    <div class="row2">
+        <Field Label="@L["Moving together"]" Help="@L["From −1 to 1: how much the rates move together from period to period."]" Path="Correlation">
+            <NumberBox TValue="decimal" Value="Setting.Correlation" ValueChanged="v => Set(() => Setting.Correlation = v)" Decimals="2" />
+        </Field>
+        <Field Label="@L["Staying put"]" Help="@L["From 0 to 1: how much a rate stays where it was."]" Path="Persistence">
+            <NumberBox TValue="decimal" Value="Setting.Persistence" ValueChanged="v => Set(() => Setting.Persistence = v)" Decimals="2" />
+        </Field>
+    </div>
+}
+<div class="field-hint">@L["This counts only in random futures: the three cases come out the same whatever the movement."]</div>
+
+@code {
+    [Parameter, EditorRequired] public InflationSetting Setting { get; set; } = null!;
+
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(MovementKind, string)> Movements =>
+    [
+        (MovementKind.Default, L["As in the history of the euro countries (default)"]),
+        (MovementKind.Independent, L["Independently, every period"]),
+        (MovementKind.Custom, L["Custom…"]),
+    ];
+
+    private Task Set(Action change)
+    {
+        change();
+        return Changed.InvokeAsync();
+    }
+}

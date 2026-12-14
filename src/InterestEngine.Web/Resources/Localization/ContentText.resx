@@ -104,7 +104,7 @@
     <value>Big calculations, like a household plan with thousands of futures, take a while in a browser, and longer on a phone. On your own computer they run up to twice as fast, without the browser's limits.</value>
   </data>
   <data name="Home.Open.Program" xml:space="preserve">
-    <value>That's what &lt;code&gt;interestengine&lt;/code&gt; is for: the same calculations as a program for Windows, macOS and Linux, with nothing to install. It writes every month or year to CSV files, for a spreadsheet or a script of your own. Save your plan as a file on the Export page, then run:</value>
+    <value>That's what &lt;code&gt;interestengine&lt;/code&gt; is for: the same calculations as a program for Windows, macOS and Linux, with nothing to install. It writes every month or year to CSV files, for a spreadsheet or a script of your own. Export your settings as a file on the Export page, then run every engine in it, and every combination of its prices and tax rules, at once:</value>
   </data>
   <data name="Home.Open.Download" xml:space="preserve">
     <value>Download the program</value>
@@ -230,25 +230,25 @@
     <value>Build your plan on the &lt;b&gt;Build&lt;/b&gt; tab, then press &lt;b&gt;Calculate&lt;/b&gt;. You'll see when you reach your milestones, how your net worth develops, and where your money goes.</value>
   </data>
   <data name="Settings.Lead" xml:space="preserve">
-    <value>What every calculator assumes: the tax rules, how prices rise, the start year and the currency, and whether to try random futures. A change here applies to all of them and to your plan.</value>
+    <value>What every calculator assumes: the start year, whether to try random futures, the history rates are suggested from, and the lists of prices and tax rules they pick from. A change here applies to every engine that uses it.</value>
   </data>
   <data name="Settings.How1" xml:space="preserve">
-    <value>Every calculator and your plan take these settings when they open, so they all assume the same prices, start year and tax rules.</value>
+    <value>Every calculator and your plan start in the same year and try the same random futures. Each picks its prices and tax rules from the lists here, under its advanced settings, so two mortgages can compare German and Dutch rules.</value>
   </data>
   <data name="Settings.How2" xml:space="preserve">
-    <value>The tax rules start as the newest Dutch figures. Pick a year to calculate with older figures, change any value, and save the result as a preset of your own.</value>
+    <value>Tax rules start as the newest Dutch figures. Pick another country or year, change any value, or copy a setting first to keep the original. New adds one, the name field renames the one shown, and Delete asks first.</value>
   </data>
   <data name="Settings.How3" xml:space="preserve">
-    <value>Your presets and settings stay in this browser; nothing is sent anywhere. The countries' figures always come from the site, so they're never out of date.</value>
+    <value>Your settings stay in this browser; nothing is sent anywhere. The countries' figures always come from the site, so rules you didn't change are never out of date.</value>
   </data>
   <data name="Export.Lead" xml:space="preserve">
     <value>Take what you set here to another device, or keep a copy: export it as a file or a link, and import it there.</value>
   </data>
   <data name="Export.How1" xml:space="preserve">
-    <value>The file holds the Settings page, your presets included, and every calculator and your plan as you left them. Untick what you'd rather leave out, such as when you share a plan.</value>
+    <value>The file holds the Settings page, your prices and tax rules, and every calculator and plan as you left them. Open a list with its arrow to leave out one item; an engine always brings the prices and tax rules it uses.</value>
   </data>
   <data name="Export.How2" xml:space="preserve">
-    <value>A link holds the same, to send to yourself or someone else; opening it brings you here. Importing shows what the file or link holds and what it would replace here, asks before it replaces settings of your own, and can be undone right after.</value>
+    <value>A link holds the same, to send to yourself or someone else; opening it brings you here. Importing shows what each item would do here: it adds what's new, asks before it replaces settings of your own with the same name, and can be undone right after.</value>
   </data>
   <data name="Export.How3" xml:space="preserve">
     <value>Both are made and read in this browser: nothing is sent to the site, and the part of a link after # never reaches a server. They do hold every amount you filled in, so keep them as you would any financial document.</value>

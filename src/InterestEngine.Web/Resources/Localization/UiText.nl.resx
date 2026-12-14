@@ -163,9 +163,6 @@
   <data name="That's long for a browser. On your own computer it runs up to twice as fast:" xml:space="preserve">
     <value>Dat is lang voor een browser. Op je eigen computer gaat het tot twee keer zo snel:</value>
   </data>
-  <data name="run it yourself" xml:space="preserve">
-    <value>draai het zelf</value>
-  </data>
   <data name="About {0} minutes on this device" xml:space="preserve">
     <value>Ongeveer {0} minuten op dit apparaat</value>
   </data>
@@ -2002,9 +1999,6 @@
   <data name="Gross salary" xml:space="preserve">
     <value>Brutosalaris</value>
   </data>
-  <data name="With fixed rates there's one outcome, so there are no random futures to try." xml:space="preserve">
-    <value>Met vaste rentes is er één uitkomst, dus er zijn geen willekeurige toekomsten om te proberen.</value>
-  </data>
   <data name="Try random futures" xml:space="preserve">
     <value>Probeer willekeurige toekomsten</value>
   </data>
@@ -2095,9 +2089,6 @@
   <data name="Worst to best case: the worst or best rates every year" xml:space="preserve">
     <value>Slechtste tot beste geval: elk jaar de slechtste of beste rentes</value>
   </data>
-  <data name="The expected, worst and best case, {0} months each. Random futures are under Advanced settings in The basics." xml:space="preserve">
-    <value>Het verwachte, slechtste en beste geval, elk {0} maanden. Willekeurige toekomsten staan onder Geavanceerde instellingen bij De basis.</value>
-  </data>
   <data name="Expected net worth" xml:space="preserve">
     <value>Verwacht vermogen</value>
   </data>
@@ -2173,9 +2164,6 @@
   <data name="Austria" xml:space="preserve">
     <value>Oostenrijk</value>
   </data>
-  <data name="Back to the newest Dutch figures" xml:space="preserve">
-    <value>Terug naar de nieuwste Nederlandse cijfers</value>
-  </data>
   <data name="Based on" xml:space="preserve">
     <value>Op basis van</value>
   </data>
@@ -2184,9 +2172,6 @@
   </data>
   <data name="Blank" xml:space="preserve">
     <value>Leeg</value>
-  </data>
-  <data name="Blank rules: nothing is taxed until you add rules below. Save them as a preset of your own to keep them." xml:space="preserve">
-    <value>Lege regels: er wordt niets belast tot je hieronder regels toevoegt. Bewaar ze als eigen voorinstelling om ze te houden.</value>
   </data>
   <data name="Brackets on the taxable income" xml:space="preserve">
     <value>Schijven over het belastbaar inkomen</value>
@@ -2232,9 +2217,6 @@
   </data>
   <data name="Delete" xml:space="preserve">
     <value>Verwijderen</value>
-  </data>
-  <data name="Delete “{0}”? Its rules stay in use, as changes you can save again." xml:space="preserve">
-    <value>“{0}” verwijderen? De regels blijven in gebruik, als wijzigingen die je opnieuw kunt bewaren.</value>
   </data>
   <data name="Each bracket starts above the one before it." xml:space="preserve">
     <value>Elke schijf begint boven de vorige.</value>
@@ -2341,17 +2323,8 @@
   <data name="Malta" xml:space="preserve">
     <value>Malta</value>
   </data>
-  <data name="Name of the preset" xml:space="preserve">
-    <value>Naam van de voorinstelling</value>
-  </data>
-  <data name="Name, such as My rules" xml:space="preserve">
-    <value>Naam, zoals Mijn regels</value>
-  </data>
   <data name="Netherlands" xml:space="preserve">
     <value>Nederland</value>
-  </data>
-  <data name="New name" xml:space="preserve">
-    <value>Nieuwe naam</value>
   </data>
   <data name="Newest ({0})" xml:space="preserve">
     <value>Nieuwste ({0})</value>
@@ -2383,9 +2356,6 @@
   <data name="Pension deduction limit (jaarruimte)" xml:space="preserve">
     <value>Jaarruimte</value>
   </data>
-  <data name="Picking other rules replaces your changes." xml:space="preserve">
-    <value>Andere regels kiezen vervangt je wijzigingen.</value>
-  </data>
   <data name="Plus a fixed amount" xml:space="preserve">
     <value>Plus een vast bedrag</value>
   </data>
@@ -2416,23 +2386,11 @@
   <data name="Remove this deduction" xml:space="preserve">
     <value>Deze aftrekpost verwijderen</value>
   </data>
-  <data name="Rename" xml:space="preserve">
-    <value>Hernoemen</value>
-  </data>
   <data name="Replace them" xml:space="preserve">
     <value>Vervangen</value>
   </data>
   <data name="Reset to defaults" xml:space="preserve">
     <value>Terug naar de standaard</value>
-  </data>
-  <data name="Rules" xml:space="preserve">
-    <value>Regels</value>
-  </data>
-  <data name="Save" xml:space="preserve">
-    <value>Bewaren</value>
-  </data>
-  <data name="Save as preset" xml:space="preserve">
-    <value>Bewaar als voorinstelling</value>
   </data>
   <data name="Settings" xml:space="preserve">
     <value>Instellingen</value>
@@ -2487,9 +2445,6 @@
   </data>
   <data name="The actual return instead, when lower (tegenbewijs)" xml:space="preserve">
     <value>Het werkelijke rendement als dat lager is (tegenbewijs)</value>
-  </data>
-  <data name="The calculators use your changes. Keep them as a preset of your own, or undo them." xml:space="preserve">
-    <value>De rekenmodules gebruiken je wijzigingen. Bewaar ze als eigen voorinstelling, of maak ze ongedaan.</value>
   </data>
   <data name="The first bracket starts at 0." xml:space="preserve">
     <value>De eerste schijf begint bij 0.</value>
@@ -2575,23 +2530,14 @@
   <data name="Your own, from scratch" xml:space="preserve">
     <value>Je eigen, vanaf nul</value>
   </data>
-  <data name="Your preset, made from scratch · saved {0}" xml:space="preserve">
-    <value>Je eigen voorinstelling, vanaf nul gemaakt · bewaard op {0}</value>
-  </data>
-  <data name="Your preset, made from {0} · saved {1}" xml:space="preserve">
-    <value>Je eigen voorinstelling, gemaakt van {0} · bewaard op {1}</value>
-  </data>
-  <data name="Your presets" xml:space="preserve">
-    <value>Je voorinstellingen</value>
-  </data>
   <data name="all of it" xml:space="preserve">
     <value>alles</value>
   </data>
   <data name="at most {0}" xml:space="preserve">
     <value>hoogstens {0}</value>
   </data>
-  <data name="blank rules" xml:space="preserve">
-    <value>lege regels</value>
+  <data name="Blank rules" xml:space="preserve">
+    <value>Lege regels</value>
   </data>
   <data name="debts don&#x27;t count" xml:space="preserve">
     <value>schulden tellen niet mee</value>
@@ -2628,9 +2574,6 @@
   </data>
   <data name="taxed" xml:space="preserve">
     <value>belast</value>
-  </data>
-  <data name="taxes: {0}" xml:space="preserve">
-    <value>belastingen: {0}</value>
   </data>
   <data name="the same as before it" xml:space="preserve">
     <value>hetzelfde als daarvoor</value>
@@ -2679,9 +2622,6 @@
   </data>
   <data name="{0}: their interest lowers the return" xml:space="preserve">
     <value>{0}: hun rente verlaagt het rendement</value>
-  </data>
-  <data name="“{0}”" xml:space="preserve">
-    <value>“{0}”</value>
   </data>
   <data name="Fixed amount" xml:space="preserve">
     <value>Vast bedrag</value>
@@ -2788,12 +2728,6 @@
   <data name="Your own settings" xml:space="preserve">
     <value>Je eigen instellingen</value>
   </data>
-  <data name="1 preset of your own" xml:space="preserve">
-    <value>1 eigen voorinstelling</value>
-  </data>
-  <data name="{0} presets of your own" xml:space="preserve">
-    <value>{0} eigen voorinstellingen</value>
-  </data>
   <data name="Copied: a link of {0} characters." xml:space="preserve">
     <value>Gekopieerd: een link van {0} tekens.</value>
   </data>
@@ -2814,9 +2748,6 @@
   </data>
   <data name="Choose a file" xml:space="preserve">
     <value>Kies een bestand</value>
-  </data>
-  <data name="A file exported on this site, on this device or another. Opening a link does the same. Nothing changes until you press Import." xml:space="preserve">
-    <value>Een bestand dat op deze site is geëxporteerd, op dit apparaat of een ander. Een link openen werkt net zo. Er verandert niets tot je op Importeren drukt.</value>
   </data>
   <data name="From a file exported on {0}" xml:space="preserve">
     <value>Uit een bestand dat is geëxporteerd op {0}</value>
@@ -2839,29 +2770,14 @@
   <data name="replaces your own settings here" xml:space="preserve">
     <value>vervangt je eigen instellingen hier</value>
   </data>
-  <data name="adds {0}" xml:space="preserve">
-    <value>voegt {0} toe</value>
-  </data>
-  <data name="replaces your preset {0}" xml:space="preserve">
-    <value>vervangt je voorinstelling {0}</value>
-  </data>
-  <data name="replaces your presets {0}" xml:space="preserve">
-    <value>vervangt je voorinstellingen {0}</value>
-  </data>
   <data name="Can't be imported: made by a newer version of the site." xml:space="preserve">
     <value>Kan niet worden geïmporteerd: gemaakt door een nieuwere versie van de site.</value>
   </data>
   <data name="Can't be imported: this part is damaged." xml:space="preserve">
     <value>Kan niet worden geïmporteerd: dit deel is beschadigd.</value>
   </data>
-  <data name="Pages take their prices, tax rules, start year and random futures from the Settings page: from the file when you import it too, from this device otherwise." xml:space="preserve">
-    <value>Pagina's nemen hun prijzen, belastingregels, startjaar en willekeurige toekomsten over van de pagina Instellingen: uit het bestand als je die ook importeert, anders die van dit apparaat.</value>
-  </data>
   <data name="This replaces what is yours here: {0}. You can undo it right after." xml:space="preserve">
     <value>Dit vervangt wat hier van jou is: {0}. Je kunt het meteen daarna ongedaan maken.</value>
-  </data>
-  <data name="preset {0}" xml:space="preserve">
-    <value>voorinstelling {0}</value>
   </data>
   <data name="Imported: {0}. Press Calculate on a page to see its results." xml:space="preserve">
     <value>Geïmporteerd: {0}. Druk op een pagina op Bereken om de resultaten te zien.</value>
@@ -2895,5 +2811,137 @@
   </data>
   <data name="This link can't be imported. It may have been cut short: copy all of it and open it again." xml:space="preserve">
     <value>Deze link kan niet worden geïmporteerd. Misschien is hij afgeknipt: kopieer hem helemaal en open hem opnieuw.</value>
+  </data>
+  <data name="A file exported on this site, on this device or another, or by the console app. Opening a link does the same. Nothing changes until you press Import." xml:space="preserve">
+    <value>Een bestand dat op deze site is geëxporteerd, op dit apparaat of een ander, of door de console-app. Een link openen doet hetzelfde. Er verandert niets tot je op Importeren drukt.</value>
+  </data>
+  <data name="A name is needed." xml:space="preserve">
+    <value>Er is een naam nodig.</value>
+  </data>
+  <data name="An engine brings the prices and tax rules it uses. An item replaces the one here with the same name; the others are added." xml:space="preserve">
+    <value>Een rekenmodule neemt de prijzen en belastingregels mee die hij gebruikt. Een onderdeel vervangt dat met dezelfde naam hier; de andere worden toegevoegd.</value>
+  </data>
+  <data name="Another one already has this name." xml:space="preserve">
+    <value>Er is er al een met deze naam.</value>
+  </data>
+  <data name="At most {0} characters." xml:space="preserve">
+    <value>Hoogstens {0} tekens.</value>
+  </data>
+  <data name="Blank rules: nothing is taxed until you add rules below." xml:space="preserve">
+    <value>Lege regels: er wordt niets belast tot je hieronder regels toevoegt.</value>
+  </data>
+  <data name="Can't be imported: it's damaged." xml:space="preserve">
+    <value>Kan niet worden geïmporteerd: het is beschadigd.</value>
+  </data>
+  <data name="Check this name." xml:space="preserve">
+    <value>Controleer deze naam.</value>
+  </data>
+  <data name="Close the list" xml:space="preserve">
+    <value>Lijst sluiten</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopiëren</value>
+  </data>
+  <data name="Delete “{0}”? It can't be brought back, unless a file or link you exported holds it." xml:space="preserve">
+    <value>“{0}” verwijderen? Je krijgt het niet terug, tenzij een bestand of link die je exporteerde het bevat.</value>
+  </data>
+  <data name="Delete “{0}”? {1} then use “{2}”." xml:space="preserve">
+    <value>“{0}” verwijderen? {1} gebruiken dan “{2}”.</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Downloaden</value>
+  </data>
+  <data name="Dutch history" xml:space="preserve">
+    <value>Nederlands verleden</value>
+  </data>
+  <data name="Faster on your own computer: the console app runs this file, every engine in it and every combination of its settings at once." xml:space="preserve">
+    <value>Sneller op je eigen computer: de console-app draait dit bestand, elke rekenmodule erin en elke combinatie van de instellingen, in één keer.</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Nieuw</value>
+  </data>
+  <data name="No engine uses these yet." xml:space="preserve">
+    <value>Nog geen rekenmodule gebruikt deze.</value>
+  </data>
+  <data name="Of the year" xml:space="preserve">
+    <value>Van het jaar</value>
+  </data>
+  <data name="Open the list" xml:space="preserve">
+    <value>Lijst openen</value>
+  </data>
+  <data name="Picking other figures replaces your changes." xml:space="preserve">
+    <value>Andere cijfers kiezen vervangt je wijzigingen.</value>
+  </data>
+  <data name="Prices and how rates move" xml:space="preserve">
+    <value>Prijzen en hoe rentes bewegen</value>
+  </data>
+  <data name="Prices and tax rules come from the lists on the Settings page, where you add and change them." xml:space="preserve">
+    <value>Prijzen en belastingregels komen uit de lijsten op de pagina Instellingen, waar je ze toevoegt en aanpast.</value>
+  </data>
+  <data name="Prices, taxes and currency" xml:space="preserve">
+    <value>Prijzen, belastingen en valuta</value>
+  </data>
+  <data name="Settings page" xml:space="preserve">
+    <value>Pagina Instellingen</value>
+  </data>
+  <data name="The engines that use them calculate with your changes, made from {0}." xml:space="preserve">
+    <value>De rekenmodules die ze gebruiken rekenen met je wijzigingen, gemaakt vanuit {0}.</value>
+  </data>
+  <data name="The expected, worst and best case, {0} months each. Random futures are on the Settings page." xml:space="preserve">
+    <value>Het verwachte, slechtste en beste geval, elk {0} maanden. Willekeurige toekomsten staan op de pagina Instellingen.</value>
+  </data>
+  <data name="The last one stays." xml:space="preserve">
+    <value>De laatste blijft.</value>
+  </data>
+  <data name="This counts only in random futures: the three cases come out the same whatever the movement." xml:space="preserve">
+    <value>Dit telt alleen in willekeurige toekomsten: de drie gevallen komen hetzelfde uit, hoe de rentes ook bewegen.</value>
+  </data>
+  <data name="This link would be {0} characters, more than a browser's address bar holds ({1}). Export the file instead, or leave something out." xml:space="preserve">
+    <value>Deze link zou {0} tekens lang zijn, meer dan de adresbalk van een browser aankan ({1}). Exporteer liever het bestand, of laat iets weg.</value>
+  </data>
+  <data name="Used by {0}." xml:space="preserve">
+    <value>Gebruikt door {0}.</value>
+  </data>
+  <data name="What to import" xml:space="preserve">
+    <value>Wat je importeert</value>
+  </data>
+  <data name="and run them with" xml:space="preserve">
+    <value>en draai ze met</value>
+  </data>
+  <data name="export the settings" xml:space="preserve">
+    <value>exporteer de instellingen</value>
+  </data>
+  <data name="goes with {0}" xml:space="preserve">
+    <value>hoort bij {0}</value>
+  </data>
+  <data name="history of {0}" xml:space="preserve">
+    <value>verleden van {0}</value>
+  </data>
+  <data name="new here" xml:space="preserve">
+    <value>nieuw hier</value>
+  </data>
+  <data name="number {0}" xml:space="preserve">
+    <value>nummer {0}</value>
+  </data>
+  <data name="the Settings page" xml:space="preserve">
+    <value>de pagina Instellingen</value>
+  </data>
+  <data name="the console app" xml:space="preserve">
+    <value>de console-app</value>
+  </data>
+  <data name="used by none" xml:space="preserve">
+    <value>nergens gebruikt</value>
+  </data>
+  <data name="would replace your own settings here" xml:space="preserve">
+    <value>zou je eigen instellingen hier vervangen</value>
+  </data>
+  <data name="{0} (newest)" xml:space="preserve">
+    <value>{0} (nieuwste)</value>
+  </data>
+  <data name="{0} {1}" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="“all” stands for every one at once in the console app: pick another name." xml:space="preserve">
+    <value>“all” staat in de console-app voor allemaal tegelijk: kies een andere naam.</value>
   </data>
 </root>

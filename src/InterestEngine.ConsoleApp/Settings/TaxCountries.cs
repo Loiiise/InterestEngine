@@ -11,8 +11,8 @@ internal sealed record TaxPick(Country Country, int Year, bool Newest = false)
     /// <summary>How the summary names it: Netherlands 2026.</summary>
     public string Name => $"{TaxCountries.NameOf(Country)} {Year.ToString(CultureInfo.InvariantCulture)}";
 
-    /// <summary>The rules of this pick, a copy of the website's preset.</summary>
-    public TaxSystemData Rules() => new TaxPresetCatalog(new OwnTaxPresets()).RulesOf(TaxChoice.Of(Country, Year));
+    /// <summary>The rules of this pick, a copy of the country's figures.</summary>
+    public TaxSystemData Rules() => TaxFigures.RulesOf(TaxChoice.Of(Country, Year));
 
     /// <summary>
     /// The choice a settings file keeps: the newest rules when no year was given, so they follow the next year's, or the
@@ -78,7 +78,7 @@ internal static class TaxCountries
         return new TaxPick(country, years.Last(known => known <= year));
     }
 
-    /// <summary>The pick of the website's shared settings, as <c>--example</c> starts from.</summary>
+    /// <summary>The pick of a tax setting's figures, as the texts name them.</summary>
     public static TaxPick? Of(TaxChoice choice) =>
         choice is { Kind: TaxChoiceKind.Country } && TaxSystemPresets.Years(choice.Country) is { Count: > 0 } years
             ? new TaxPick(choice.Country, choice.Year is { } year ? years.LastOrDefault(known => known <= year, years[0]) : years[^1], choice.Year is null)

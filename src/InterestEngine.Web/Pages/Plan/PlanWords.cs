@@ -16,7 +16,7 @@ public static class PlanWords
     /// <summary>The plan in words, as markup.</summary>
     /// <param name="plan">The plan.</param>
     /// <param name="L">The texts.</param>
-    /// <param name="taxes">Where the tax rules come from, in a few words, such as "Netherlands, newest (2026)".</param>
+    /// <param name="taxes">The name of the tax setting the plan uses, such as "Netherlands (newest)".</param>
     public static string Of(PlanSettings plan, IStringLocalizer<UiText> L, string taxes)
     {
         var text = new PlanText(plan, L);

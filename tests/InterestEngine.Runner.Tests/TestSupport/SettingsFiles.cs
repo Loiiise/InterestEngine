@@ -14,49 +14,92 @@ internal static class SettingsFiles
     public static readonly DateOnly Today = new(2026, 12, 4);
 
     /// <summary>
-    /// Every part, each changed from its example in every value a file carries, with two presets of one's own of which the
-    /// shared settings picked one, unchanged.
+    /// Every part, with items changed from their examples in every value a file carries: two inflation settings, two tax
+    /// settings (one with rules of its own, one with a country's figures), and one engine of every kind but the mortgage,
+    /// which has two. The engines name different settings; none has taken them yet.
     /// </summary>
     public static SettingsFile Changed() => new()
     {
         ExportedOn = Today,
         General = ChangedGeneral(),
-        TaxPresets = Presets(Preset("My rules"), Preset("Holiday home", 0.02m)),
-        CompoundInterest = ChangedCompoundInterest(),
-        Mortgage = ChangedMortgage(),
-        Pension = ChangedPension(),
-        Loan = ChangedLoan(),
-        Plan = ChangedPlan(),
+        InflationSettings = [ChangedInflation(), StickyPrices()],
+        TaxSettings = [MyRules(), Germany()],
+        Engines = new EngineLists
+        {
+            CompoundInterest = [Named(ChangedCompoundInterest(), "Compound interest", "Dutch history", "My rules")],
+            Mortgage =
+            [
+                Named(ChangedMortgage(), "Mortgage", "Dutch history", "My rules"),
+                Named(new MortgageSettings { Amount = 250_000m }, "Mortgage 2", "Sticky high prices", "Germany 2025"),
+            ],
+            Pension = [Named(ChangedPension(), "Pension", "Sticky high prices", "Germany 2025")],
+            Loan = [Named(ChangedLoan(), "Loan", "Sticky high prices", null)],
+            Plan = [Named(ChangedPlan(), "Plan", "Dutch history", "My rules")],
+        },
     };
 
-    /// <summary>Shared settings changed in every value, with the unchanged rules of the preset "My rules".</summary>
+    /// <summary>Shared settings changed in every value.</summary>
     public static GeneralSettings ChangedGeneral() => new()
     {
         StartYear = 2027,
-        Inflation = Samples.Between(0.015m, 0.045m),
-        Scenarios = new()
-        {
-            IncludeRandomRuns = true, Runs = 300, Seed = 9, Movement = MovementKind.Custom, Correlation = 0.3m, Persistence = 0.5m,
-        },
+        IncludeRandomRuns = true,
+        Runs = 300,
+        Seed = 9,
         PlanRuns = 150,
-        TaxChoice = TaxChoice.Own("My rules"),
-        TaxRules = Preset("My rules").Rules,
         History = new HistoryChoice { Country = Country.Belgium, FromYear = 2005, ToYear = 2020 },
     };
 
+    /// <summary>The standard inflation setting, changed in every value but its name.</summary>
+    public static InflationSetting ChangedInflation() => new()
+    {
+        Inflation = Samples.Between(0.015m, 0.045m),
+        Movement = MovementKind.Custom,
+        Correlation = 0.3m,
+        Persistence = 0.5m,
+    };
+
+    /// <summary>A second inflation setting: high prices that stay high.</summary>
+    public static InflationSetting StickyPrices() => new()
+    {
+        Name = "Sticky high prices",
+        Inflation = Samples.Between(0.03m, 0.06m),
+        Movement = MovementKind.Custom,
+        Correlation = 0.5m,
+        Persistence = 0.85m,
+    };
+
     /// <summary>
-    /// A preset of one's own: the Dutch rules of 2026 with the amounts rising by <paramref name="increase"/> a year on top
-    /// of inflation, so its rules differ from the country's and from a preset with another increase.
+    /// A tax setting of one's own: the Dutch rules of 2026 with the amounts rising by <paramref name="increase"/> a year on
+    /// top of inflation, so its rules differ from the country's.
     /// </summary>
-    public static OwnTaxPreset Preset(string name, decimal increase = 0.01m)
+    public static TaxSetting MyRules(string name = "My rules", decimal increase = 0.01m)
     {
         var rules = TaxSystemPresets.Version(Country.Netherlands, 2026).Rules.Copy();
         rules.AmountsIndexation.AnnualIncrease = increase;
-        return new OwnTaxPreset { Name = name, BasedOn = TaxChoice.Of(Country.Netherlands, 2026), Saved = new DateOnly(2026, 11, 30), Rules = rules };
+        return new TaxSetting { Name = name, BasedOn = TaxChoice.Of(Country.Netherlands, 2026), Changed = true, Rules = rules };
     }
 
-    /// <summary>Presets of one's own, in this order.</summary>
-    public static OwnTaxPresets Presets(params OwnTaxPreset[] presets) => new() { Presets = [.. presets] };
+    /// <summary>A tax setting with the German figures of 2025, unchanged.</summary>
+    public static TaxSetting Germany() => new()
+    {
+        Name = "Germany 2025",
+        BasedOn = TaxChoice.Of(Country.Germany, 2025),
+        Rules = TaxSystemPresets.Version(Country.Germany, 2025).Rules,
+    };
+
+    /// <summary>An engine with a name, naming the settings given.</summary>
+    public static TSettings Named<TSettings>(TSettings engine, string name, string? inflation, string? tax)
+        where TSettings : class, IEngineSettings
+    {
+        engine.Name = name;
+        engine.InflationSetting = inflation;
+        if (engine is ITaxedSettings taxed)
+        {
+            taxed.TaxSetting = tax;
+        }
+
+        return engine;
+    }
 
     /// <summary>A compound interest pot changed in every value of its own.</summary>
     public static CompoundInterestSettings ChangedCompoundInterest() => new()
@@ -132,58 +175,64 @@ internal static class SettingsFiles
     /// <summary>The file as JSON to look into.</summary>
     public static JsonObject Json(this SettingsFile file) => JsonNode.Parse(file.ToJson())!.AsObject();
 
-    /// <summary>A page of the file as JSON.</summary>
-    public static JsonObject Page(this JsonObject file, string name) => file["pages"]![name]!.AsObject();
+    /// <summary>An engine of the file as JSON, by the name its kind is written under and its place in that list.</summary>
+    public static JsonObject Engine(this JsonObject file, string kind, int index = 0) => file["engines"]![kind]![index]!.AsObject();
 
     /// <summary>The shared settings of the file as JSON.</summary>
     public static JsonObject General(this JsonObject file) => file["general"]!.AsObject();
 
+    /// <summary>An inflation setting of the file as JSON.</summary>
+    public static JsonObject Inflation(this JsonObject file, int index = 0) => file["inflationSettings"]![index]!.AsObject();
+
+    /// <summary>A tax setting of the file as JSON.</summary>
+    public static JsonObject Tax(this JsonObject file, int index = 0) => file["taxSettings"]![index]!.AsObject();
+
     /// <summary>Reads a file from JSON that a test changed.</summary>
     public static SettingsImport Read(JsonNode file) => SettingsFile.Read(file.ToJsonString());
+
+    /// <summary>A file written by version 1 of the format, as the tests keep it (in <c>Version1</c>).</summary>
+    public static string Version1(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Version1", name));
+
+    /// <summary>A file written by version 1 of the format, as JSON to change.</summary>
+    public static JsonObject Version1Json(string name) => JsonNode.Parse(Version1(name))!.AsObject();
 
     /// <summary>Settings as their JSON, to compare.</summary>
     public static string Of<TSettings>(TSettings settings)
         where TSettings : class, ISettings => RunnerJson.Serialize(settings);
 
-    /// <summary>Tax rules as JSON, to compare.</summary>
-    public static string Of(TaxSystemData rules) => Of(Presets(new OwnTaxPreset { Name = "rules", Rules = rules }));
-
-    /// <summary>
-    /// A page as it calculates: a copy given the shared settings, so pages compare on what is their own and what they
-    /// take from the Settings page alike.
-    /// </summary>
-    public static string AsCalculated<TSettings>(TSettings? page, GeneralSettings general)
-        where TSettings : class, IEngineSettings
+    /// <summary>An engine's settings as their JSON, whatever their kind; <c>none</c> for none.</summary>
+    public static string Of(IEngineSettings? engine) => engine switch
     {
-        if (page is null)
-        {
-            return "none";
-        }
+        null => "none",
+        CompoundInterestSettings pot => Of(pot),
+        MortgageSettings mortgage => Of(mortgage),
+        PensionSettings pension => Of(pension),
+        LoanSettings loan => Of(loan),
+        PlanSettings plan => Of(plan),
+        _ => throw new ArgumentException("Not an engine's settings.", nameof(engine)),
+    };
 
-        var copy = RunnerJson.Deserialize<TSettings>(RunnerJson.Serialize(page));
-        general.ApplyTo(copy);
-        return RunnerJson.Serialize(copy);
-    }
+    /// <summary>Tax rules as JSON, to compare.</summary>
+    public static string Of(TaxSystemData rules) => Of(new TaxSetting { Name = "rules", Rules = rules });
+
+    /// <summary>An engine as it calculates in a file: a copy that has taken its settings there.</summary>
+    public static string AsCalculated(this SettingsFile file, IEngineSettings? engine) =>
+        engine is null ? "none" : Of(file.Resolve(engine));
 
     /// <summary>
-    /// Whether two files hold the same: the same parts, the same shared settings and presets, and pages that calculate the
-    /// same once given the same shared settings. The day of export isn't compared.
+    /// Whether two files hold the same: the same items, the same shared settings, inflation settings and tax settings, and
+    /// engines that calculate the same once they've taken their settings. The day of export isn't compared.
     /// </summary>
     public static void ShouldHoldTheSameAs(this SettingsFile actual, SettingsFile expected)
     {
-        actual.Parts.ShouldBe(expected.Parts);
-        var general = expected.General ?? new GeneralSettings();
+        actual.Items.ShouldBe(expected.Items);
         (actual.General is null ? "none" : Of(actual.General)).ShouldBe(expected.General is null ? "none" : Of(expected.General));
-        if (expected.General is not null)
+        actual.InflationSettings.Select(Of).ShouldBe(expected.InflationSettings.Select(Of));
+        actual.TaxSettings.Select(Of).ShouldBe(expected.TaxSettings.Select(Of));
+        foreach (var kind in Enum.GetValues<EngineKind>())
         {
-            Of(actual.TaxPresets ?? new OwnTaxPresets()).ShouldBe(Of(expected.TaxPresets ?? new OwnTaxPresets()));
+            actual.Engines.Of(kind).Select(actual.AsCalculated).ShouldBe(expected.Engines.Of(kind).Select(expected.AsCalculated), kind.ToString());
         }
-
-        AsCalculated(actual.CompoundInterest, general).ShouldBe(AsCalculated(expected.CompoundInterest, general));
-        AsCalculated(actual.Mortgage, general).ShouldBe(AsCalculated(expected.Mortgage, general));
-        AsCalculated(actual.Pension, general).ShouldBe(AsCalculated(expected.Pension, general));
-        AsCalculated(actual.Loan, general).ShouldBe(AsCalculated(expected.Loan, general));
-        AsCalculated(actual.Plan, general).ShouldBe(AsCalculated(expected.Plan, general));
     }
 
     /// <summary>JSON compressed as a link carries it, for links the site wouldn't make.</summary>

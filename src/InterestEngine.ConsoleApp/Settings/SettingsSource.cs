@@ -17,26 +17,49 @@ internal enum SourceKind
     StandardInput,
 }
 
+/// <summary>How the texts name the kinds of engine: a mortgage, 2 compound interest engines.</summary>
+internal static class KindWords
+{
+    /// <summary>One engine of a kind: <c>mortgage</c>, <c>compound interest engine</c>.</summary>
+    public static string One(EngineKind kind) => kind switch
+    {
+        EngineKind.CompoundInterest => "compound interest engine",
+        EngineKind.Loan => "loan",
+        EngineKind.Mortgage => "mortgage",
+        EngineKind.Pension => "pension",
+        _ => "plan",
+    };
+
+    /// <summary>A number of engines of a kind: <c>a mortgage</c>, <c>2 mortgages</c>.</summary>
+    public static string Count(EngineKind kind, int count) => count == 1 ? $"a {One(kind)}" : $"{Words.Count(count)} {One(kind)}s";
+
+    /// <summary>The kinds of some engines, for a sentence: <c>the loan and the mortgage</c>.</summary>
+    public static string The(IEnumerable<EngineKind> kinds) => Names.And(kinds.Select(kind => $"the {One(kind)}"));
+}
+
 /// <summary>
-/// A website settings file that a command starts from (<c>--settings</c>, or the plan's value): read with
-/// <see cref="SettingsFile.Read"/> and imported over the website's examples, the way the website's Export page imports it.
-/// A file that can't be used, or that lacks the command's page, is refused with a <see cref="FilesException"/>.
+/// A website settings file that a command runs from (<c>--settings</c>, or the value of the plan and from-settings): read
+/// with <see cref="SettingsFile.Read"/> and imported over the website's own settings, the way the website's Export page
+/// imports it: the file's engines, its shared settings or the website's, and its inflation and tax settings joined with
+/// the website's by name. A file that can't be used is refused with a <see cref="FilesException"/>; an item that can't be
+/// read is refused only when a run would use it.
 /// </summary>
 internal sealed class SettingsSource
 {
     /// <summary>What a share link puts before the file it carries.</summary>
     private const string LinkMarker = "#settings=";
 
-    /// <summary>What a page takes from the shared settings, by the names of its settings.</summary>
+    /// <summary>What an engine took from the shared settings in a file of version 1, by the names of its settings.</summary>
     private static readonly string[] Shared = ["StartYear", "Currency", "Inflation", "Scenarios", "TaxRules"];
 
-    private SettingsSource(string given, SourceKind kind, SettingsFile here, bool hasShared, SettingsPart part)
+    private SettingsSource(string given, SourceKind kind, SettingsImport import, SettingsFile here, bool version1)
     {
         Given = given;
         Kind = kind;
+        File = import.File;
+        Problems = import.Problems;
         Here = here;
-        HasShared = hasShared;
-        Part = part;
+        IsVersion1 = version1;
     }
 
     /// <summary>The file as the command gave it: a path, a link, or <c>-</c>.</summary>
@@ -53,131 +76,234 @@ internal sealed class SettingsSource
         _ => Given,
     };
 
+    /// <summary>How a sentence that starts with it names it: the path as given, The link, or Standard input.</summary>
+    public string Subject => Kind switch
+    {
+        SourceKind.Link => "The link",
+        SourceKind.StandardInput => "Standard input",
+        _ => Given,
+    };
+
+    /// <summary>What the file holds, as read: the items that could be read.</summary>
+    public SettingsFile File { get; }
+
+    /// <summary>The items of the file that can't be read, each with why.</summary>
+    public IReadOnlyList<ItemProblem> Problems { get; }
+
     /// <summary>
-    /// What the website would hold after importing the file's shared settings and the command's page: every part, the
-    /// website's examples where the file had nothing.
+    /// What the website would hold after importing the whole file: its engines, its shared settings or the website's,
+    /// and the website's inflation and tax settings with the file's joined in by name.
     /// </summary>
     public SettingsFile Here { get; }
 
-    /// <summary>Whether the file held the shared settings; without them the page takes the website's.</summary>
-    public bool HasShared { get; }
+    /// <summary>Whether the file held the shared settings; without them its engines take the website's.</summary>
+    public bool HasShared => File.General is not null;
 
-    /// <summary>The command's page.</summary>
-    public SettingsPart Part { get; }
+    /// <summary>Whether the file is of version 1, with a page per engine; its places are named the way it writes them.</summary>
+    public bool IsVersion1 { get; }
 
-    /// <summary>The shared settings the page runs with: the file's, or the website's when it had none.</summary>
+    /// <summary>The shared settings the engines run with: the file's, or the website's when it had none.</summary>
     public GeneralSettings General => Here.General!;
 
     /// <summary>Whether a value of the command is a share link rather than the name of a file.</summary>
     public static bool IsLink(string given) => given.Contains(LinkMarker, StringComparison.Ordinal);
 
     /// <summary>
-    /// Reads a settings file, a share link or standard input (<c>-</c>), and imports its shared settings and the engine's
-    /// page over the website's examples.
+    /// What the website holds before an import: its shared settings, inflation settings and tax settings as a new visitor
+    /// has them, and no engines, so only the file's engines run.
     /// </summary>
-    /// <exception cref="FilesException">It can't be read, isn't a settings file, or doesn't hold the engine's page.</exception>
-    public static SettingsSource Read(string given, EngineInfo engine, ConsoleEnvironment environment)
+    public static SettingsFile Website()
+    {
+        var website = SettingsFile.Examples();
+        website.Engines = new EngineLists();
+        return website;
+    }
+
+    /// <summary>
+    /// Reads a settings file, a share link or standard input (<c>-</c>), and imports it over the website's own settings.
+    /// </summary>
+    /// <exception cref="FilesException">It can't be read, isn't a settings file, or its shared settings can't be read.</exception>
+    public static SettingsSource Read(string given, ConsoleEnvironment environment)
     {
         SourceKind kind;
         SettingsImport import;
+        var version1 = false;
         var marker = given.IndexOf(LinkMarker, StringComparison.Ordinal);
-        if (given == "-")
-        {
-            kind = SourceKind.StandardInput;
-            import = SettingsFile.Read(Limited(environment.In).TrimStart('﻿'));
-        }
-        else if (marker >= 0)
+        if (marker >= 0)
         {
             kind = SourceKind.Link;
             import = SettingsFile.ReadLinkData(given[(marker + LinkMarker.Length)..]);
         }
         else
         {
-            kind = SourceKind.File;
-            import = SettingsFile.Read(TextOf(given, environment.CurrentDirectory));
+            kind = given == "-" ? SourceKind.StandardInput : SourceKind.File;
+            var text = kind == SourceKind.StandardInput ? Limited(environment.In).TrimStart('\uFEFF') : TextOf(given, environment.CurrentDirectory);
+            import = SettingsFile.Read(text);
+            version1 = import.Problem is null && VersionOf(text) == 1;
         }
 
-        var part = PartOf(engine.Kind);
         if (import.Problem is { } problem)
         {
             throw new FilesException(ProblemText(problem, kind, given));
         }
 
-        if (import.Problems.TryGetValue(part, out var pageProblem))
+        if (import.Problems.FirstOrDefault(item => item.Part == SettingsPart.General) is { } shared)
         {
-            throw new FilesException(PartProblemText($"The {engine.Name} page in {Named(kind, given)}", pageProblem));
+            throw new FilesException(PartProblemText($"The shared settings in {Named(kind, given)}", shared.Problem));
         }
 
-        if (import.Problems.TryGetValue(SettingsPart.SettingsPage, out var sharedProblem))
-        {
-            throw new FilesException(PartProblemText($"The shared settings in {Named(kind, given)}", sharedProblem));
-        }
-
-        if (!import.File.Parts.Contains(part))
-        {
-            throw new FilesException(MissingText(engine, kind, given, import.Parts));
-        }
-
-        var here = import.File.ImportInto(SettingsFile.Examples(), [SettingsPart.SettingsPage, part]);
-        return new SettingsSource(given, kind, here, import.File.General is not null, part);
-    }
-
-    /// <summary>The command's page, with the shared settings it runs with, as the website's page has it after the import.</summary>
-    public IEngineSettings Page()
-    {
-        IEngineSettings page = Part switch
-        {
-            SettingsPart.CompoundInterest => Here.CompoundInterest!,
-            SettingsPart.Mortgage => Here.Mortgage!,
-            SettingsPart.Pension => Here.Pension!,
-            SettingsPart.Loan => Here.Loan!,
-            _ => Here.Plan!,
-        };
-        General.ApplyTo(page);
-        return page;
+        var here = import.File.ImportInto(Website(), import.File.Items);
+        return new SettingsSource(given, kind, import, here, version1);
     }
 
     /// <summary>
-    /// The place of a setting in the file, by the names the file writes, like <c>pages.plan.accounts[1].interestRate</c>
-    /// or <c>general.inflation</c>; <see langword="null"/> for a shared setting the file didn't hold, which came from the
-    /// website.
+    /// The refusal of an item that a run would use but that can't be read: the shared settings, an inflation or tax
+    /// setting, an engine, or a whole list.
+    /// </summary>
+    public FilesException Unreadable(ItemProblem problem) =>
+        new(PartProblemText($"{Describe(problem)} in {Named(Kind, Given)}", problem.Problem));
+
+    /// <summary>
+    /// The problem of an item a run would use, by its part and name; <see langword="null"/> when it reads. A list that
+    /// can't be read at all is the problem of every item of it.
+    /// </summary>
+    public ItemProblem? ProblemOf(SettingsPart part, string? name) =>
+        Problems.FirstOrDefault(problem =>
+            problem.Part == part && ((problem.Name is null && problem.Index is null) || (name is not null && SettingsNames.Same(problem.Name, name))));
+
+    /// <summary>The refusal of a file without an engine of the command's kind: what it holds instead, and what to do.</summary>
+    public FilesException Missing(EngineInfo engine)
+    {
+        var kinds = Enum.GetValues<EngineKind>()
+            .Where(kind => File.Engines.Of(kind).Count > 0)
+            .Select(kind => KindWords.Count(kind, File.Engines.Of(kind).Count))
+            .ToList();
+        var held = kinds.Count == 0 ? "it holds no engine to run" : $"it holds {Names.And(kinds)}";
+        var run = kinds.Count == 0 ? ""
+            : Kind == SourceKind.File ? $", or run what it holds with interestengine {SettingsCommand.Word} {Words.Quoted(Given)}"
+            : $", or run what it holds with {SettingsCommand.Word}";
+        var subject = Kind == SourceKind.File ? $"'{Given}'" : Subject;
+        return new FilesException($"{subject} has no {KindWords.One(engine.Kind)}: {held}. Export one from the website{run}.");
+    }
+
+    /// <summary>
+    /// The place of a setting of a run in the file, by the names the file writes, like
+    /// <c>engines.plan[0].accounts[1].interestRate</c>, <c>inflationSettings[1].inflation</c> or <c>general.runs</c>;
+    /// <see langword="null"/> for a setting that came from the website rather than the file.
     /// </summary>
     /// <param name="field">The setting as an issue names it, like <c>Accounts[1].InterestRate</c>.</param>
-    public string? PlaceOf(string field)
+    /// <param name="engine">The engine of the run, as the file names it.</param>
+    /// <param name="taxSetting">The tax setting the run took its rules from.</param>
+    /// <param name="inflationSetting">The inflation setting the run took its prices from.</param>
+    public string? PlaceOf(string field, IEngineSettings engine, string? taxSetting, string? inflationSetting)
     {
         var end = field.IndexOfAny(['.', '[']);
         var root = end < 0 ? field : field[..end];
-        if (!Shared.Contains(root, StringComparer.Ordinal))
+        var isPlan = engine.Engine == EngineKind.Plan;
+        if (IsVersion1)
         {
-            return $"pages.{KeyOf(Part)}.{Json(field)}";
+            if (!Shared.Contains(root, StringComparer.Ordinal))
+            {
+                return $"pages.{KeyOf(engine.Engine)}.{Json(field)}";
+            }
+
+            return !HasShared ? null : isPlan && field == "Scenarios.Runs" ? "general.planRuns" : $"general.{Json(field)}";
         }
 
-        if (!HasShared)
+        string? General(string key) => HasShared ? $"general.{key}" : null;
+        string? Inflation(string key) => PathOf(SettingsItem.Inflation(inflationSetting ?? "")) is { } path ? $"{path}.{key}" : null;
+        switch (field)
+        {
+            case "StartYear":
+                return General("startYear");
+            case "Scenarios.Runs":
+                return General(isPlan ? "planRuns" : "runs");
+            case "Scenarios.IncludeRandomRuns":
+                return General("includeRandomRuns");
+            case "Scenarios.Seed":
+                return General("seed");
+            case "Scenarios.Movement":
+                return Inflation("movement");
+            case "Scenarios.Correlation":
+                return Inflation("correlation");
+            case "Scenarios.Persistence":
+                return Inflation("persistence");
+            case "Scenarios":
+                return General("runs");
+        }
+
+        if (root == "Inflation")
+        {
+            return Inflation(Json(field));
+        }
+
+        if (root == "TaxRules")
+        {
+            return PathOf(SettingsItem.Tax(taxSetting ?? "")) is { } path ? $"{path}.rules{Json(field)[root.Length..]}" : null;
+        }
+
+        return PathOf(SettingsItem.Engine(engine.Engine, engine.Name)) is { } enginePath ? $"{enginePath}.{Json(field)}" : null;
+    }
+
+    /// <summary>The place of an item in the file; <see langword="null"/> when the file doesn't hold it.</summary>
+    private string? PathOf(SettingsItem item)
+    {
+        try
+        {
+            return File.PathOf(item);
+        }
+        catch (ArgumentException)
         {
             return null;
         }
-
-        // The plan's number of random futures has a setting of its own on the Settings page.
-        return Part == SettingsPart.Plan && field == "Scenarios.Runs" ? "general.planRuns" : $"general.{Json(field)}";
     }
 
-    /// <summary>The page part of an engine.</summary>
-    public static SettingsPart PartOf(EngineKind engine) => engine switch
+    /// <summary>The version a file says it is of, as far as its text can be read; 0 when it can't.</summary>
+    private static int VersionOf(string text)
     {
-        EngineKind.CompoundInterest => SettingsPart.CompoundInterest,
-        EngineKind.Mortgage => SettingsPart.Mortgage,
-        EngineKind.Pension => SettingsPart.Pension,
-        EngineKind.Loan => SettingsPart.Loan,
-        _ => SettingsPart.Plan,
-    };
+        try
+        {
+            return System.Text.Json.Nodes.JsonNode.Parse(text)?["version"]?.GetValue<int>() ?? 0;
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or FormatException)
+        {
+            return 0;
+        }
+    }
 
-    /// <summary>The name a settings file writes a page under.</summary>
-    private static string KeyOf(SettingsPart part) => part switch
+    /// <summary>How a sentence names an item that can't be read.</summary>
+    private static string Describe(ItemProblem problem)
     {
-        SettingsPart.CompoundInterest => "compoundInterest",
-        SettingsPart.Mortgage => "mortgage",
-        SettingsPart.Pension => "pension",
-        SettingsPart.Loan => "loan",
+        var (one, many) = problem.Part switch
+        {
+            SettingsPart.General => ("shared settings", "shared settings"),
+            SettingsPart.InflationSettings => ("inflation setting", "inflation settings"),
+            SettingsPart.TaxSettings => ("tax setting", "tax settings"),
+            var part => (KindWords.One(SettingsParts.EngineOf(part)!.Value), KindWords.One(SettingsParts.EngineOf(part)!.Value) + "s"),
+        };
+        return problem switch
+        {
+            { Part: SettingsPart.General } => "The shared settings",
+            { Name: { } name } => $"The {one} '{name}'",
+            { Index: { } index } => $"The {Ordinal(index + 1)} {one}",
+            _ => $"The {many}",
+        };
+    }
+
+    /// <summary>A place in a list: 1st, 2nd, 3rd, 4th, 11th, 21st.</summary>
+    private static string Ordinal(int number)
+    {
+        var suffix = (number % 100) is 11 or 12 or 13 ? "th" : (number % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" };
+        return Words.Count(number) + suffix;
+    }
+
+    /// <summary>The name a file of version 1 writes an engine's page under.</summary>
+    private static string KeyOf(EngineKind engine) => engine switch
+    {
+        EngineKind.CompoundInterest => "compoundInterest",
+        EngineKind.Mortgage => "mortgage",
+        EngineKind.Pension => "pension",
+        EngineKind.Loan => "loan",
         _ => "plan",
     };
 
@@ -226,7 +352,7 @@ internal sealed class SettingsSource
                 throw new FilesException(ProblemText(ImportProblem.TooLarge, SourceKind.File, given));
             }
 
-            return File.ReadAllText(path, Encoding.UTF8);
+            return System.IO.File.ReadAllText(path, Encoding.UTF8);
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -277,43 +403,4 @@ internal sealed class SettingsSource
     private static string PartProblemText(string part, ImportProblem problem) => problem == ImportProblem.LaterVersion
         ? $"{part} was made by a newer version of the website than this program reads: the newest interestengine reads it."
         : $"{part} can't be read: a value is missing or of the wrong kind. Export it again from the website, or correct it by hand.";
-
-    /// <summary>A file without the command's page: what it holds instead, and what to do.</summary>
-    private static string MissingText(EngineInfo engine, SourceKind kind, string given, IReadOnlyList<SettingsPart> parts)
-    {
-        var pages = parts.Where(part => part != SettingsPart.SettingsPage).Select(EngineOf).ToList();
-        var holds = new List<string>();
-        if (parts.Contains(SettingsPart.SettingsPage))
-        {
-            holds.Add("the shared settings");
-        }
-
-        if (pages.Count > 0)
-        {
-            holds.Add($"the {Names.And(pages.Select(page => page.Name))} {(pages.Count == 1 ? "page" : "pages")}");
-        }
-
-        var held = holds.Count == 0 ? "it holds nothing to run" : $"it holds {Names.And(holds)}";
-        var run = pages.Count == 0 ? ""
-            : kind == SourceKind.File
-                ? $", or run a page it holds, like {(pages[0].Kind == EngineKind.Plan ? $"interestengine plan {Words.Quoted(given)}" : $"interestengine {pages[0].Name} --settings {Words.Quoted(given)}")}"
-                : ", or run a page it holds with its own engine";
-        var subject = kind switch
-        {
-            SourceKind.Link => "The link",
-            SourceKind.StandardInput => "Standard input",
-            _ => $"'{given}'",
-        };
-        return $"{subject} has no {engine.Name} page: {held}. Export it with that page from the website{run}.";
-    }
-
-    /// <summary>The engine of a page part.</summary>
-    private static EngineInfo EngineOf(SettingsPart part) => Engines.Of(part switch
-    {
-        SettingsPart.CompoundInterest => EngineKind.CompoundInterest,
-        SettingsPart.Mortgage => EngineKind.Mortgage,
-        SettingsPart.Pension => EngineKind.Pension,
-        SettingsPart.Loan => EngineKind.Loan,
-        _ => EngineKind.Plan,
-    });
 }

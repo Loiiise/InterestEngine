@@ -39,6 +39,8 @@
                 <div>
                     @* The basics *@
                     <div class="card psec">
+                        <ItemPicker Id="engine" Label="@KindName" Names="EngineNames" Current="@Settings.Name" OnPick="Pick" OnNew="AddEngine"
+                                    OnCopy="CopyEngine" Rename="RenameEngine" Renamed="Changed" OnDelete="DeleteEngine" DeleteQuestion="@DeleteQuestion" />
                         <div class="card-head"><h2><Icon Name="basics" />@L["The basics"]</h2></div>
                         <div class="card-body">
                             <div class="editor" style="margin:0;padding:0;border:0">
@@ -48,6 +50,7 @@
                                 <Field Label="@L["Cash at the start"]" Path="StartingCash" Unit="FieldUnit.Money">
                                     <NumberBox TValue="decimal" Value="Settings.StartingCash" ValueChanged="v => Settings.StartingCash = v" Prefix="€" />
                                 </Field>
+                                <EnginePicks Settings="Settings" Changed="Changed" />
                             </div>
                         </div>
                         <SharedLine Settings="Settings" Issues="Issues" />
@@ -337,7 +340,7 @@
     private string? _open;
     private string? _menu;
 
-    protected override string Key => SettingsStore.KeyOf(SettingsPart.Plan);
+    protected override EngineKind Kind => EngineKind.Plan;
 
     protected override PlanSettings Example() => PlanSettings.Example();
 

@@ -1,6 +1,6 @@
 namespace InterestEngine.Runner;
 
-/// <summary>Why a settings file, or a part of one, can't be imported (<see cref="SettingsImport"/>).</summary>
+/// <summary>Why a settings file, or an item of one, can't be imported (<see cref="SettingsImport"/>).</summary>
 public enum ImportProblem
 {
     /// <summary>
@@ -12,15 +12,15 @@ public enum ImportProblem
     NotSettings,
 
     /// <summary>
-    /// Written by a later version of the site than this one reads (<see cref="RunnerJson.CurrentVersion"/>): the whole file,
-    /// or one part.
+    /// Written by a later version of the program than this one reads (<see cref="RunnerJson.CurrentVersion"/>): the whole
+    /// file, or one item.
     /// </summary>
     LaterVersion,
 
     /// <summary>
-    /// A part that doesn't read as the settings it should hold: another page's settings, a value of the wrong kind, nothing
-    /// (<c>null</c>) where a value is needed, presets of one's own whose names can't be used, or tax rules named by where
-    /// they came from that this site doesn't have.
+    /// An item that doesn't read as the settings it should hold: another kind of engine, an item without a name, a value of
+    /// the wrong kind, nothing (<c>null</c>) where a value is needed, or tax rules left out that the program can't rebuild
+    /// from their figures. In a file of version 1 also presets of one's own whose names can't be used.
     /// </summary>
     Damaged,
 }

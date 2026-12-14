@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InterestEngine.CompoundInterest;
 using InterestEngine.Core;
 using InterestEngine.Data.TaxSystems;
@@ -16,6 +17,17 @@ public sealed class CompoundInterestSettings : ITaxedSettings
 
     /// <inheritdoc />
     public int Version { get; set; } = RunnerJson.CurrentVersion;
+
+    /// <inheritdoc />
+    public string Name { get; set; } = "Compound interest";
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? InflationSetting { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TaxSetting { get; set; }
 
     /// <summary>What the pot holds at the start ("what you have now"): the engine's starting amount.</summary>
     public decimal StartingAmount { get; set; } = 10_000m;
@@ -46,7 +58,7 @@ public sealed class CompoundInterestSettings : ITaxedSettings
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> puts a copy of the rules of the Settings page here. They count only when
     /// <see cref="Taxed"/>.
     /// </remarks>
     public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();

@@ -30,6 +30,11 @@
     <Compile Include="..\InterestEngine.Data.Tests\TestSupport\SameRules.cs" Link="TestSupport\Shared\SameRules.cs" />
   </ItemGroup>
 
+  <!-- Files written by version 1 of the settings format, which must still read. -->
+  <ItemGroup>
+    <None Include="Version1\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\InterestEngine.Runner\InterestEngine.Runner.csproj" />
   </ItemGroup>

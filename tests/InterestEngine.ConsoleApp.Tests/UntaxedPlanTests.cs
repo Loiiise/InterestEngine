@@ -12,7 +12,7 @@ public class UntaxedPlanTests : IDisposable
         "the contribution to Lijfrente still pays the room to deduct (jaarruimte) that Netherlands 2026 gives, without the tax benefit";
 
     private const string DeductionLimit =
-        "The setting pages.plan.rules[1].yearlyAmount in my-plan.json needs tax rules with a limit on pension deductions " +
+        "The setting engines.plan[0].rules[1].yearlyAmount in my-plan.json needs tax rules with a limit on pension deductions " +
         "(jaarruimte): a contribution without an amount pays the most that can be deducted. Give it an amount, or name " +
         "rules that have one, like --tax nl.";
 
@@ -20,13 +20,16 @@ public class UntaxedPlanTests : IDisposable
 
     public void Dispose() => _console.Dispose();
 
-    /// <summary>The website's example plan with the Settings page, changed.</summary>
+    /// <summary>The website's example plan with the shared settings and its own, changed.</summary>
     private static SettingsFile PlanFile(Action<SettingsFile> change)
     {
-        var file = SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.Plan]);
+        var file = SettingsFiles.WithEngine(EngineKind.Plan);
         change(file);
         return file;
     }
+
+    /// <summary>The file's plan with blank tax rules, which have no limit on pension deductions.</summary>
+    private static void BlankRules(SettingsFile file) => file.PickFigures(file.TaxSettings[0].Name, TaxChoice.Blank());
 
     /// <summary>The example's net salary as an income of its own, which needs no taxes.</summary>
     private static void OwnIncome(PlanSettings plan)
@@ -60,7 +63,7 @@ public class UntaxedPlanTests : IDisposable
     [Fact]
     public async Task A_plan_that_needs_taxes_only_for_its_net_salary_hears_only_of_that()
     {
-        _console.Write("my-plan.json", PlanFile(file => OwnAmount(file.Plan!)).ToJson());
+        _console.Write("my-plan.json", PlanFile(file => OwnAmount(file.Engine<PlanSettings>())).ToJson());
 
         var result = await _console.RunAsync("plan", "my-plan.json", "--tax", "none", "--no-tables");
 
@@ -71,7 +74,7 @@ public class UntaxedPlanTests : IDisposable
     [Fact]
     public async Task A_plan_that_needs_taxes_only_for_a_contribution_hears_only_of_that()
     {
-        _console.Write("my-plan.json", PlanFile(file => OwnIncome(file.Plan!)).ToJson());
+        _console.Write("my-plan.json", PlanFile(file => OwnIncome(file.Engine<PlanSettings>())).ToJson());
 
         var result = await _console.RunAsync("plan", "my-plan.json", "--tax", "none", "--no-tables");
 
@@ -84,13 +87,11 @@ public class UntaxedPlanTests : IDisposable
     {
         var file = PlanFile(file =>
         {
-            OwnIncome(file.Plan!);
-            OwnAmount(file.Plan!);
+            OwnIncome(file.Engine<PlanSettings>());
+            OwnAmount(file.Engine<PlanSettings>());
         });
         _console.Write("my-plan.json", file.ToJson());
-        var here = file.ImportInto(SettingsFile.Examples(), [SettingsPart.SettingsPage, SettingsPart.Plan]);
-        var expected = here.Plan!;
-        here.General!.ApplyTo(expected);
+        var expected = SettingsFiles.Imported<PlanSettings>(file);
         expected.Taxed = false;
 
         var plan = _console.SettingsOf("plan", "my-plan.json", "--tax", "none");
@@ -110,10 +111,10 @@ public class UntaxedPlanTests : IDisposable
 
         var read = SettingsFile.Read(_console.Read(saved));
         read.Problem.ShouldBeNull();
-        read.File.General!.TaxChoice.ShouldBe(TaxChoice.Blank());
-        read.File.General.TaxRulesChanged.ShouldBeTrue();
-        read.File.Plan!.Taxed.ShouldBeTrue();
-        _console.SettingsOf("plan", "--settings", saved).ShouldBeSettings(_console.SettingsOf("plan", "--example", "--tax", "none"));
+        read.File.TaxSettings.Single().BasedOn.ShouldBe(TaxChoice.Blank());
+        read.File.TaxSettings.Single().Changed.ShouldBeTrue();
+        read.File.Engine<PlanSettings>().Taxed.ShouldBeTrue();
+        _console.SettingsOf("plan", "--settings", saved).ShouldRunTheSameAs(_console.SettingsOf("plan", "--example", "--tax", "none"));
 
         var again = await _console.RunAsync("plan", "--settings", saved, "--no-tables");
         again.Line("Net worth at the end").ShouldBe(first.Line("Net worth at the end"));
@@ -130,7 +131,7 @@ public class UntaxedPlanTests : IDisposable
     [Fact]
     public async Task A_plan_whose_file_switched_its_taxes_off_hears_what_needs_them()
     {
-        _console.Write("my-plan.json", PlanFile(file => file.Plan!.Taxed = false).ToJson());
+        _console.Write("my-plan.json", PlanFile(file => file.Engine<PlanSettings>().Taxed = false).ToJson());
 
         var result = await _console.RunAsync("plan", "my-plan.json", "--no-tables");
 
@@ -140,15 +141,15 @@ public class UntaxedPlanTests : IDisposable
         result.ExitCode.ShouldBe(ExitCodes.Settings);
         result.ErrorLines.ShouldBe(
         [
-            "The setting pages.plan.netIncomeFromTaxation" + needs,
-            "The setting pages.plan.rules[1].yearlyAmount" + needs,
+            "The setting engines.plan[0].netIncomeFromTaxation" + needs,
+            "The setting engines.plan[0].rules[1].yearlyAmount" + needs,
         ]);
     }
 
     [Fact]
     public async Task A_contribution_without_an_amount_needs_rules_with_a_deduction_limit()
     {
-        _console.Write("my-plan.json", PlanFile(file => file.General!.TaxChoice = TaxChoice.Blank()).ToJson());
+        _console.Write("my-plan.json", PlanFile(BlankRules).ToJson());
 
         var result = await _console.RunAsync("plan", "my-plan.json", "--no-tables");
 
@@ -159,7 +160,7 @@ public class UntaxedPlanTests : IDisposable
     [Fact]
     public async Task Tax_none_on_rules_without_a_deduction_limit_leaves_the_contribution_to_the_refusal()
     {
-        _console.Write("my-plan.json", PlanFile(file => file.General!.TaxChoice = TaxChoice.Blank()).ToJson());
+        _console.Write("my-plan.json", PlanFile(BlankRules).ToJson());
 
         var result = await _console.RunAsync("plan", "my-plan.json", "--tax", "none", "--no-tables");
 

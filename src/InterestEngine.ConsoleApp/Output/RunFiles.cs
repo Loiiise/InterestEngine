@@ -21,12 +21,18 @@ internal sealed class RunFiles
     private readonly OutputOptions _options;
     private readonly IReadOnlyList<RunFile> _files;
     private readonly string _stamp;
+    private readonly int? _fixed;
 
     /// <param name="options">Where and how the run writes.</param>
     /// <param name="environment">The folder and the clock.</param>
     /// <param name="kinds">The tables, then the text files.</param>
-    public RunFiles(OutputOptions options, ConsoleEnvironment environment, IReadOnlyList<FileKind> kinds)
+    /// <param name="number">
+    /// The number every run of the command takes, when it has more than one, so their names stay together; <see langword="null"/>
+    /// for the first number whose names are all free.
+    /// </param>
+    public RunFiles(OutputOptions options, ConsoleEnvironment environment, IReadOnlyList<FileKind> kinds, int? number = null)
     {
+        _fixed = number;
         _options = options;
         _files = [.. kinds.SelectMany(kind => options.SaveRawOutput && Calculation.IsTable(kind)
             ? new[] { new RunFile(kind, Raw: false), new RunFile(kind, Raw: true) }
@@ -52,9 +58,15 @@ internal sealed class RunFiles
     public IEnumerable<(string Path, int Length)> LongPaths =>
         _files.Select(file => (Shown(file), Path.Combine(Folder, Relative(file, Number)).Length)).Where(path => path.Item2 > LongestPath);
 
-    /// <summary>Takes the first number whose names are all free, again just before writing.</summary>
+    /// <summary>Takes the first number whose names are all free, again just before writing; a number given stays.</summary>
     public void Renumber()
     {
+        if (_fixed is { } given)
+        {
+            Number = given;
+            return;
+        }
+
         var number = 1;
         while (Taken(number))
         {
@@ -87,7 +99,7 @@ internal sealed class RunFiles
         var targets = new List<string>();
         var written = new List<WrittenFile>();
         var madeRunFolder = false;
-        var runFolder = Path.Combine(Folder, Prefix(Number) + _options.Name);
+        var runFolder = Path.Combine(Folder, Prefix(Number) + FolderName);
         try
         {
             Directory.CreateDirectory(Folder);
@@ -172,12 +184,15 @@ internal sealed class RunFiles
     {
         var name = _options.Name + Calculation.Suffix(file.Kind) + (file.Raw ? "_raw" : "") + Calculation.Extension(file.Kind);
         return _options.NoPrefix ? name
-            : _options.RunFolder ? Path.Combine(Prefix(number) + _options.Name, name)
+            : _options.RunFolder ? Path.Combine(Prefix(number) + FolderName, name)
             : Prefix(number) + name;
     }
 
+    /// <summary>The name of the run's folder after the prefix (<c>--run-folder</c>).</summary>
+    private string FolderName => _options.FolderName ?? _options.Name;
+
     /// <summary>Whether any of the run's names with a number is taken, by a file or a folder.</summary>
-    private bool Taken(int number)
+    public bool Taken(int number)
     {
         if (_options.NoPrefix)
         {
@@ -186,7 +201,7 @@ internal sealed class RunFiles
 
         if (_options.RunFolder)
         {
-            var folder = Path.Combine(Folder, Prefix(number) + _options.Name);
+            var folder = Path.Combine(Folder, Prefix(number) + FolderName);
             return Directory.Exists(folder) || File.Exists(folder);
         }
 

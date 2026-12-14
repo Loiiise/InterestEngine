@@ -45,8 +45,8 @@ public static class TaxText
         Enum.IsDefined(country) && TaxSystemPresets.Years(country) is { Count: > 0 } years ? years[^1] : null;
 
     /// <summary>
-    /// Where the rules come from, in a few words: "Netherlands, 2026", "Netherlands, newest (2026)", "“Lower box 3”" or
-    /// "blank rules", with "changed" when they were.
+    /// The figures rules are based on, in a few words: "Netherlands, 2026", "Netherlands, newest (2026)" or "blank rules",
+    /// with "changed" when they were.
     /// </summary>
     public static string Choice(IStringLocalizer<UiText> L, TaxChoice choice, bool changed)
     {
@@ -55,8 +55,7 @@ public static class TaxText
             TaxChoiceKind.Country when choice.Year is { } year => L["{0}, {1}", Country(L, choice.Country), year.ToString(CultureInfo.InvariantCulture)],
             TaxChoiceKind.Country when NewestYear(choice.Country) is { } newest => L["{0}, newest ({1})", Country(L, choice.Country), newest.ToString(CultureInfo.InvariantCulture)],
             TaxChoiceKind.Country => Country(L, choice.Country),
-            TaxChoiceKind.Own => L["“{0}”", choice.Name ?? ""],
-            _ => L["blank rules"],
+            _ => L["Blank rules"].ToLowerFirst(),
         };
         return changed ? L["{0}, changed", text] : text;
     }

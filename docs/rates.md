@@ -118,10 +118,11 @@ it make the test say so. The website says what the default is based on.
 
 ## On the website
 
-The Runner turns the history into suggestions for a page's rates (see [runner.md](runner.md)): the shared inflation, a
-savings pot's return, a loan's rate and a mortgage's follow-up rate by its fixed-rate period, each rounded to a tenth of
-a point, from the country and span of years chosen on the Settings page. A country with fewer than ten years of a rate
-gets the euro area's figures. The shared inflation starts as what the Dutch history of every year suggests.
+The Runner turns the history into suggestions for a page's rates (see [runner.md](runner.md#rate-suggestions)): an
+inflation setting's inflation and custom movement, a savings pot's return, a loan's rate and a mortgage's follow-up rate
+by its fixed-rate period, each rounded to a tenth of a point (the movement to 0.05), from the country and span of years
+chosen on the Settings page. A country with fewer than ten years of a rate gets the euro area's figures. The first
+inflation setting, *Dutch history*, starts as what the Dutch history of every year suggests, with the default movement.
 
 ## The files
 

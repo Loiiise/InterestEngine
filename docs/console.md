@@ -11,16 +11,20 @@ interestengine savings 10000 5% 30 --contribution 200
 interestengine mortgage 350_000 4% --fixed-period 10y --follow-up-rate 3%..6% --runs 1000
 interestengine pension 5000 2%..8% 25 20 --tax nl --salary 60000
 interestengine plan my-plan.json -o results
+interestengine from-settings my-settings.json --tax-settings all
 ```
 
 The program's own help is the reference: `interestengine help` gives the overview, `help <engine>` every flag of an
-engine with its default, `help <flag>` one flag in full, `help output` the files and every column, and `help settings`
-the settings files and the tax rules. This page explains what it does, and why.
+engine with its default, `help from-settings` running a settings file, `help <flag>` one flag in full, `help output` the
+files and every column, and `help settings` the settings files and the tax rules. This page explains what it does, and
+why.
 
 ## Commands
 
 ```
 interestengine <engine> <values> [flags]
+interestengine from-settings <settings file or link> [flags]
+interestengine from-settings --example [flags]
 interestengine help [<engine>] [<flag>]
 interestengine help output | settings
 interestengine --version
@@ -47,6 +51,9 @@ is a flag.
 - **The plan is too big for flags**: a household with its accounts, homes, milestones and rules. It reads a settings file
   made on the website's Export page or by `--save-settings`, or a share link. `interestengine plan --example` runs the
   website's example plan.
+- **`from-settings` runs a whole settings file**: every engine in it, each with the tax and inflation setting it names,
+  or every combination the flags pick (see [Runs from a settings file](#runs-from-a-settings-file)).
+  `interestengine from-settings --example` runs the website's examples, one of every engine.
 - **Flags** take `--flag value` or `--flag=value`. The short ones are `-o`, `-s`, `-v`, `-q` and `-h`. A word that starts
   with `-` and a digit is a value (`--contribution -200`), and `--` ends the flags. A flag given twice is refused, unless
   it can repeat (`--part`, `--other-income`). A flag with a list, `--bands` and the column flags, takes every word up to
@@ -65,7 +72,7 @@ Every command starts from one base, then takes the values, then the flags. A fla
 |---|---|---|
 | Plain | nothing | The engine with plain defaults, plus the values. |
 | The example | `--example` | The website's example for the engine, with the website's shared settings, as a first visitor sees the page: the Dutch inflation history (0.2 % to 4.4 %), the newest Dutch tax rules and the website's start year. |
-| A file | `--settings`, `-s` | The engine's page in a website settings file or share link; `-` reads the file from standard input. |
+| A file | `--settings`, `-s` | An engine of the command's kind in a website settings file or share link, with the shared settings and the inflation and tax setting it names: the first of its kind, unless `--engine-settings` picks others. `-` reads the file from standard input. |
 
 **Why plain.** A page on the website starts from a worked example because it needs something to show. A command should
 do what it says: `interestengine savings 10000 5% 30` is 5 % on 10,000 for 30 years, not that plus the example's 200 a
@@ -91,31 +98,114 @@ mortgage; and the flags about files only when files are written. A value the bas
 (`--inflation 0%`): the rule is about flags, not values, so `interestengine mortgage --example --income 70000` is fine
 too, as the example is taxed.
 
-**Taxes are off until named.** `--tax <country>[:<year>]` picks a country's rules from the website's presets (see
+**Taxes are off until named.** `--tax <country>[:<year>]` picks a country's rules from the figures the website has (see
 [data.md](data.md)), by its two-letter code or its name (`nl`, `netherlands`, `de`, `european-union` or `eu`), and its
-newest year unless one follows (`nl:2025`). `--tax none` takes the taxes off a file or the example. Rules of one's own,
-made on the website's Settings page, come with a settings file. On the plain base a taxed mortgage needs `--income`
-and `--home-value`, as the imputed rent (*eigenwoningforfait*) comes from the home's value, and a taxed pension needs
-`--salary`, as the room to deduct (*jaarruimte*) comes from it. Without them the result would be wrong without saying
-so.
+newest year unless one follows (`nl:2025`). It wins over the tax setting of every run, as a flag always wins.
+`--tax none` takes the taxes off a file or the example. Rules of one's own, made on the website's Settings page, come
+with a settings file as a tax setting, and `--tax-settings` picks them by name. On the plain base a taxed mortgage needs
+`--income` and `--home-value`, as the imputed rent (*eigenwoningforfait*) comes from the home's value, and a taxed
+pension needs `--salary`, as the room to deduct (*jaarruimte*) comes from it. Without them the result would be wrong
+without saying so.
 
 ## Settings files
 
 - **One format: the website's settings file**, the one its Export page writes (see
-  [runner.md](runner.md#export-and-import)). `--settings` reads it with `SettingsFile.Read` and imports it over the
-  website's examples, the way the Export page imports it, so a file made on the website runs here unchanged, and a file
-  written by hand only needs what differs from the example. A share link (`…#settings=…`) works the same, and nothing
-  is fetched: the settings are in the link itself. A file's name doesn't matter, its contents do.
-- **The command's page must be in the file.** A file without it is refused, never run with the website's example in its
-  place, as a result from settings nobody gave is the worst kind of wrong. A file without the shared settings takes the
+  [runner.md](runner.md#settings-files)): the shared settings (the start year and the random futures), a list of
+  inflation settings, a list of tax settings, and a list of engines of each kind, every one with a name of its own, like
+  *Mortgage 2*. Each engine names the inflation setting and the tax setting it uses. `--settings` reads the file with
+  `SettingsFile.Read` and imports it over the website's examples, the way the Export page imports it, so a file made on
+  the website runs here unchanged, and a file written by hand only needs what differs from the example. A share link
+  (`…#settings=…`) works the same, and nothing is fetched: the settings are in the link itself. A file's name doesn't
+  matter, its contents do.
+- **The tax rules are in the file.** A tax setting is written with its rules, so a command runs the rules the file was
+  written with, also when the program has newer figures. A file of version 1, with a page per engine, still runs.
+- **An engine command runs the first engine of its kind** in the file, and says so when there are more:
+  *my-settings.json has 2 mortgages; this runs the first, 'Mortgage'.* `--engine-settings` picks others by name, or
+  `all`. A file without an engine of the command's kind is refused, never run with the website's example in its place,
+  as a result from settings nobody gave is the worst kind of wrong. A file without the shared settings takes the
   website's, as the Export page does.
-- **Its problems are the Export page's**: not a settings file, made by a newer version of the website, too large, or a
-  page that can't be read, each with exit code 3. A settings issue in a file names its place in it, such as
-  `pages.plan.accounts[1].interestRate.maximum`.
-- **`--save-settings`** adds `<name>-settings.json` to the run's files: what the command ran, as a website settings file
-  with the shared settings (the start year, inflation, the random futures and the tax rules) and the one page. The
-  Export page imports it, and `--settings` reads it again. `interestengine plan --example --no-tables --save-settings`
-  writes just the example plan, to edit and run.
+- **Its problems are the Export page's**: not a settings file, made by a newer version of the website, too large, or an
+  item a run needs that can't be read, each with exit code 3. A settings issue in a file names its place in it, such as
+  `engines.plan[0].accounts[1].interestRate.maximum`.
+- **`--save-settings`** adds `<name>-settings.json` to the files: what the command ran, as a website settings file with
+  the shared settings, every engine that ran, and the inflation and tax settings they ran with, each holding the values
+  that ran. A setting a flag changed is named after what it holds, like *Inflation 1% to 3%*, so it isn't mistaken for
+  the one it came from. The Export page imports it, and `--settings` and `from-settings` read it to the same runs.
+  `interestengine plan --example --no-tables --save-settings` writes just the example plan, to edit and run.
+
+## Runs from a settings file
+
+A settings file can hold several engines, tax settings and inflation settings, so one command can run all of them:
+
+```
+interestengine <engine> --settings <file> [--engine-settings <names>] [--tax-settings <names>] [--inflation-settings <names>] [flags]
+interestengine from-settings <file or link> [--engine-settings <names>] [--tax-settings <names>] [--inflation-settings <names>] [flags]
+```
+
+| Flag | Not given | `all` | Names |
+|---|---|---|---|
+| `--engine-settings` | An engine command: the first of its kind, with a warning when there are more. `from-settings`: every engine. | Every one (of the kind, for an engine command). | Those, in the order named. |
+| `--tax-settings` | Each engine its own. | Every one. | Those. |
+| `--inflation-settings` | Each engine its own. | Every one. | Those. |
+
+**Why "its own".** Each engine already says which tax and inflation setting it uses. Taking the first of the list would
+pass over that choice, and taking every one would multiply the runs of every plain command. So not giving a flag runs
+what the file says: the website's examples give 5 × 1 × 1 = 5 runs.
+
+**Every combination.** The runs go engine by engine, then tax setting by tax setting, then inflation setting by
+inflation setting (`SettingsFile.Runs`), so their count is always engines × tax settings × inflation settings. For a
+file with six engines, three tax settings and two inflation settings:
+
+| Command | Runs |
+|---|---|
+| `interestengine mortgage -s my-settings.json` | 1: the first mortgage, with its own settings |
+| `interestengine mortgage -s my-settings.json --engine-settings "Mortgage 2"` | 1 |
+| `interestengine from-settings my-settings.json` | 6: every engine, each with its own settings |
+| `interestengine from-settings my-settings.json --engine-settings "Mortgage 2" --tax-settings all --inflation-settings all` | 6: one engine through every tax and inflation setting, 1 × 3 × 2 |
+| `interestengine mortgage -s my-settings.json --engine-settings all --tax-settings all` | 6: both mortgages under every tax setting, each with its own inflation, 2 × 3 × 1 |
+| `interestengine from-settings my-settings.json --inflation-settings all --runs 2000 -o results --run-folder` | 12, with 2,000 random futures each, in one folder |
+
+- **Names match as on the website**: without regard to case or the spaces around them. A name with a space needs quotes,
+  `--engine-settings "Mortgage 2"`. An unknown name is refused with the nearest one and the names the file has:
+  *my-settings.json has no tax setting 'Germny'. Did you mean 'Germany 2025'? It has Netherlands (newest), Germany 2025
+  and Belgium 2026.* A name given twice runs once, with a warning, and `all` together with names is refused.
+- **An engine command takes its own kind**: `--engine-settings Pension` on `mortgage` is refused with the command that
+  runs it. The three flags need a file, or `--example`.
+- **A flag always wins**, also over a setting picked by name. A flag that changes a value (`--tax`, `--inflation`,
+  `--movement`, `--runs`, `--seed`…) changes it in every run it counts in. When that makes runs come out the same, it's
+  said: *--tax nl gives every run the same rules, so the runs of the 3 tax settings come out the same.* So is a tax
+  setting on an engine without taxes: *Loan isn't taxed, so its 2 runs with different tax settings come out the same.*
+  They still run, so the count stays easy to predict.
+- **`from-settings` takes the flags every engine shares** (`--inflation`, `--start-year`, `--runs`, `--bands`, `--seed`,
+  `--movement`, `--correlation`, `--persistence`), `--tax` and the output flags. An engine's own flag, like `--amount`,
+  is refused with the command that takes it. A shared flag that counts in some runs only is said before they start,
+  naming the runs it doesn't count in; one that counts in no run is refused, as for one engine.
+- **A tax or inflation setting a run needs must be there.** A taxed engine that names no tax setting the file has, or an
+  engine without an inflation setting, is refused before anything runs, with exit code 1, unless `--tax-settings` or
+  `--tax` (`--inflation-settings` or `--inflation`) gives it one. An untaxed engine without one runs, as nothing uses
+  it. A missing name reads as none, never as the standard name, which differs by language. Only a file edited by hand
+  can leave one out: the website never does.
+- **Every run is checked before the first one calculates.** An issue names the run and its place in the file
+  (`engines.mortgage[1].termYears`), with exit code 1, and nothing is calculated.
+
+**Before and during.** With more than one run, the runs are listed first, with the time each takes and all of them
+together; the warning about a long run follows, as for one run, and `--quiet` leaves it out:
+
+```
+$ interestengine from-settings --example
+5 runs, about 1 second in all: 5 engines × each engine's own tax setting × each engine's own inflation.
+  1  Compound interest   Netherlands (newest)   Dutch history   about 1 second
+  …
+  4  Loan                                       Dutch history   about 1 second
+  5  Plan                Netherlands (newest)   Dutch history   about 1 second
+Ctrl+C stops it; runs that are done stay written.
+Run 1 of 5 · Compound interest · Netherlands (newest) · Dutch history
+```
+
+The runs go one after another, each with its summary, and each run's files are written when it's done, so memory stays
+at one run's. Ctrl+C stops the run in progress and keeps the finished ones (exit code 130); an error stops at its run
+(exit code 1) and keeps the runs before it. Both say which runs were written: *Stopped during run 2 of 3: run 1 was
+written, runs 2 and 3 weren't.*
 
 ## A plan without taxes
 
@@ -247,6 +337,14 @@ every table of a path has one per scenario. So the plan's example writes ten fil
   file.
 - **The summary file** holds the command, the time, the summary and the disclaimer. Together with `--save-settings`
   it's everything needed to check up on a run, or run it again.
+- **Several runs** share the command's prefix, and each run's files are named after its engine, and after its tax and
+  inflation setting when more than one is picked, each in the characters of a file name (see [Names](#names)):
+  `[<--name>-]<engine>[-<tax setting>][-<inflation setting>]`. Runs whose names come out the same get a number. So
+  `interestengine from-settings my-settings.json --engine-settings "Mortgage 2" --tax-settings all` writes
+  `2026-12-07-1432-interestengine-mortgage-2-germany-2025.csv` and its twins for each tax setting. `--save-summary` and
+  `--save-settings` write one file for the whole command, named after `--name`, the engine command or `from-settings`
+  (`2026-12-07-1432-interestengine-from-settings-settings.json`), and `--run-folder` puts every run in that one folder.
+  `-o -` writes one table, so it's refused with more than one run.
 
 ### Names
 
@@ -497,7 +595,8 @@ A milestone's months take the same bands, over the futures that reach it.
 - **`--quiet`** (`-q`) shows nothing but errors: no warning, no progress and no summary.
 - **Standard error** gets all of it but the summary, so it never mixes with the table of `-o -`, which sends the summary
   there too.
-- **Ctrl+C** stops a run before its next future, and nothing is written.
+- **Ctrl+C** stops a run before its next future, and nothing of it is written. Runs of the same command that were done
+  stay written (see [Runs from a settings file](#runs-from-a-settings-file)).
 - **A percentiles file wider than a spreadsheet** is said before the run: *The percentiles file has 23,992 columns, more
   than a spreadsheet opens (16,384). It's written in full; Excel and LibreOffice show the first 16,384.* So are the
   column flags' names that change nothing, and the tables they leave empty (see [Choosing columns](#choosing-columns)).
@@ -516,10 +615,10 @@ A run can take as long and as many futures as one likes, so three things can sti
 | Exit code | Means |
 |---|---|
 | 0 | Done: the run was written, or help or the version shown. |
-| 1 | The settings break a rule of the engine, or the calculation outgrew decimals or memory. |
+| 1 | The settings break a rule of the engine, an engine names no tax or inflation setting a run needs, or the calculation outgrew decimals or memory. |
 | 2 | The command can't be used: an unknown engine or flag, a value that can't be read or is missing, a name that can't be used, a flag that wouldn't count, or too few futures for the bands. |
 | 3 | A file can't be read or written. |
-| 130 | Stopped with Ctrl+C: nothing is written. |
+| 130 | Stopped with Ctrl+C: nothing of the run in progress is written; runs that were done stay. |
 
 ## Inside
 
@@ -533,10 +632,10 @@ A command goes through four parts:
 
 1. **The command line** (`CommandLine/`) turns words into a command, with a table of flags per engine: each flag's
    parser, help, default, and when it counts.
-2. **Settings** (`Settings/`) builds the engine's Runner settings from the base, the values and the flags, and refuses
-   the flags that wouldn't count.
-3. **Running** (`Running/`) calculates through the engine's runner, with the limits against typing errors off
-   (`RunnerOptions.CheckLimits = false`), and shows the warning and the progress.
+2. **Settings** (`Settings/`) builds the runs: the engine's Runner settings from the base, the values and the flags, or
+   one per combination a settings file gives, and refuses the flags that wouldn't count.
+3. **Running** (`Running/`) calculates every run, one after another, through the engine's runner, with the limits
+   against typing errors off (`RunnerOptions.CheckLimits = false`), and shows the warning and the progress.
 4. **Output and Texts** (`Output/`, `Texts/`) turn the report into files and words: the names, the columns, the ones a
    run keeps, and the CSV writer that every table's lines go through; the help, the summary, and a message per kind of
    settings issue, in English, as the website writes them in English and Dutch.
@@ -606,14 +705,16 @@ tag the fix.
 - Duplicate running totals (`accumulated_interest` next to `total_interest`), and a count of years next to `year`, which
   is `year` minus the start year plus one.
 - The example random run and the headline values as files: the summary file has the headline values.
-- Every page of a settings file in one command. One command runs one engine; a script can run five.
 - A pattern of columns, such as `*_real`, or a name that brings its `_real` twin and its percentiles along: each name is
   one column, so what a command writes can be read off the command.
 - Other columns per file: one choice holds for every table of a run. A second run, with its own `--name`, writes others.
 - Renaming columns: a label is the same thing in every file, which scripts and these docs rely on.
 - Excel's `sep=` line and a byte order mark, which break other readers.
 - Dutch texts in the program. The terms are in parentheses, as in these docs.
-- A file with a single page's settings as JSON: `--settings` reads the website's settings file.
+- A file with a single engine's settings as JSON: `--settings` reads the website's settings file.
+- Runs side by side on several cores: they go one after another, so memory stays at one run's.
+- Picking engines or settings by position or by pattern (`Mortgage*`).
+- Choosing a release by a file's export date: a file runs on the program at hand, with the rules it holds.
 - An untaxed plan on rules that tax nothing on the website too: there, untaxed still means the taxes are off.
 - Signing for Windows and macOS, Homebrew, winget and Scoop, an Alpine (musl) build and a Docker image.
 
@@ -623,11 +724,11 @@ tag the fix.
 
 | Location | What's there |
 |---|---|
-| `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warnings, the run, the files and the summary. |
+| `Program.cs`, `ConsoleApplication.cs` | The entry point, and a command from start to end: help, the settings, the warnings, the runs with their list and where they stopped, the files and the summary. |
 | `ConsoleEnvironment.cs`, `ExitCodes.cs`, `UsageException.cs` | What the program gets from the system, what it returns to the shell, and the refusal of a command that can't be used. |
-| `CommandLine/` | `Parser` (words into a command, a list taking every word up to the next flag), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo). |
+| `CommandLine/` | `Parser` (words into a command, a list taking every word up to the next flag), `Flags` (every flag: its parser, help, default and when it counts), `Engines` (the engines, their values and examples) and `Suggestions` (the nearest name to a typo, also among the names of a settings file). |
 | `Values/ValueReader.cs` | Every kind of value, read or refused with its hint, after the `_` between digits are dropped, the bands of `--bands` included; and the hint that writes out a number with `k` or `M`. |
-| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals, too few futures for the bands and both column flags among them), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
+| `Settings/` | `SettingsBuilder` (the base, the values and the flags into Runner settings, and the refusals, too few futures for the bands and both column flags among them), `SettingsRuns` (which runs a command makes from a settings file, their names and files, and what's said or refused about them), `SettingsSource` (a file, a link or standard input), `TaxCountries` (`--tax`), `UntaxedPlans` (a plan on rules that tax nothing, and its warning) and `SavedSettings` (`--save-settings`). |
 | `Running/` | `Calculations` (each engine through its runner, the tables of its report and their labels before the run, and the progress of the futures), `PlanCalculation` (the plan's tables and their labels), and `Status` (the warning, the progress line and `--verbose`, and the estimate of time and memory). |
 | `Output/` | `RunNames` (the prefix, the names and their characters), `Tables` (the columns and labels of every file, the percentiles' names, and `TableLines`, which writes every table's lines with the columns kept), `ColumnChoice` (the columns `--columns` keeps or `--drop-columns` drops, and what's said about names that change nothing and tables left empty), `CsvFormat` and `RunFiles` (each file written whole, then put in place, and the raw twins). |
 | `Texts/` | `Help`, `Summary` (with the bands it shows), `Texts` (the settings and the plan in words), `IssueTexts` (a message per kind of settings issue), `Words` (amounts, rates, durations, sizes and times in words, wrapping, and the disclaimer) and `Names` (kebab-case names, and lists joined with "and" or "or"). |
@@ -648,6 +749,10 @@ that become settings, and the report that becomes files.
 - The refusals, each both ways (`RefusalTests`), the taxes (`TaxTests`) and a plan without taxes (`UntaxedPlanTests`).
 - Settings files in and out (`SettingsFileTests`, `SaveTests`): a file, a link and standard input, and a saved file that
   reads without a problem and runs to the same result.
+- Runs from a settings file (`FromSettingsTests`, `MultipleRunsTests`): the defaults and every way of picking, the
+  combinations and their order, names matched and refused with their suggestion, the warnings when runs come out the
+  same, the list before the runs, the checks of every run first, the files of each run and the command's, and stopping
+  part-way.
 - Names and files (`NameTests`, `NamesAndFilesTests`) and the CSV (`CsvTests`).
 - The summary (`SummaryTests`, `PlanSummaryTests`) and what happens while it runs (`RunningTests`): the warning, the
   progress, `--verbose`, and runs that outgrow decimals or memory or are stopped, each writing nothing.

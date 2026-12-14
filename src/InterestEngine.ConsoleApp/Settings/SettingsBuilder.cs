@@ -23,6 +23,12 @@ internal sealed record OutputOptions
     /// <summary>Whether the files go in a folder of their own (<c>--run-folder</c>).</summary>
     public bool RunFolder { get; init; }
 
+    /// <summary>
+    /// The name of that folder after the prefix: the command's name, which every run of a command with more than one
+    /// shares; <see langword="null"/> for <see cref="Name"/>.
+    /// </summary>
+    public string? FolderName { get; init; }
+
     /// <summary>Whether the names leave out the stamp (<c>--no-prefix</c>).</summary>
     public bool NoPrefix { get; init; }
 
@@ -86,8 +92,17 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
     public SettingsSource? Source { get; init; }
 
     /// <summary>
+    /// The settings it picked its engine and its inflation and tax setting from: the file as the website would hold it
+    /// after importing it, or the website's examples; <see langword="null"/> for the plain base.
+    /// </summary>
+    public SettingsFile? From { get; init; }
+
+    /// <summary>The inflation <c>--inflation</c> gave, as written; <see langword="null"/> without it.</summary>
+    public RateSetting? InflationGiven { get; init; }
+
+    /// <summary>
     /// The shared settings it started from: a file's, or the website's for the example, a file without them and the plain
-    /// base. A settings file of what ran keeps the tax choice and the inflation history from them.
+    /// base. A settings file of what ran keeps the history from them.
     /// </summary>
     public GeneralSettings General { get; init; } = new();
 
@@ -109,9 +124,24 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
     /// <summary>What the run warns about before it calculates.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
+    /// <summary>The run's place among the command's runs, from 1.</summary>
+    public int Number { get; init; } = 1;
+
+    /// <summary>The engine's name in the settings file, like <c>Mortgage 2</c>; <see langword="null"/> without a file or the example.</summary>
+    public string? EngineName { get; init; }
+
+    /// <summary>The name of the tax setting the run takes its rules from; <see langword="null"/> when it takes none.</summary>
+    public string? TaxSettingName { get; init; }
+
+    /// <summary>The name of the inflation setting the run takes its prices from; <see langword="null"/> when it takes none.</summary>
+    public string? InflationSettingName { get; init; }
+
+    /// <summary>How the texts name the run among others: run 2 (Mortgage 2).</summary>
+    public string Named => $"run {Number.ToString(CultureInfo.InvariantCulture)} ({EngineName ?? Engine.Name})";
+
     /// <summary>
-    /// Where a settings file has a setting that an issue is about, like <c>pages.loan.amount in loan.json</c>: only for a
-    /// run from a file, and only when no flag of the command gave the setting.
+    /// Where a settings file has a setting that an issue is about, like <c>engines.loan[0].amount in loan.json</c>: only
+    /// for a run from a file, and only when no flag of the command gave the setting.
     /// </summary>
     /// <param name="field">The setting, as the issue names it.</param>
     /// <param name="flag">The flag that gives the setting, as the issue's text names it.</param>
@@ -122,8 +152,56 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
             return null;
         }
 
-        return Source.PlaceOf(field) is { } place ? $"{place} in {Source.Shown}" : null;
+        return Source.PlaceOf(field, Settings, TaxSettingName, InflationSettingName) is { } place ? $"{place} in {Source.Shown}" : null;
     }
+}
+
+/// <summary>
+/// The runs a command makes, in the order they run: one for most commands; for <c>from-settings</c> and the settings flags
+/// every combination of the engines, tax settings and inflation settings they pick.
+/// </summary>
+/// <param name="Runs">The runs, numbered from 1.</param>
+internal sealed record RunSet(IReadOnlyList<RunPlan> Runs)
+{
+    /// <summary>
+    /// The name the command's own files take, the summary and the settings file: <c>--name</c>, the engine's, or
+    /// <c>from-settings</c>.
+    /// </summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the command warns about before its first run, such as the first of a kind or runs that come out the same.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>How the runs add up, for the list before them: <c>5 engines × 2 tax settings × each engine's own inflation</c>.</summary>
+    public string Counted { get; init; } = "";
+}
+
+/// <summary>Where a run's settings came from: a settings file or the website's examples, and what it picked from them.</summary>
+internal sealed record RunOrigin
+{
+    /// <summary>The settings file; <see langword="null"/> for the plain base and the example.</summary>
+    public SettingsSource? Source { get; init; }
+
+    /// <summary>The file as the website would hold it after importing it, or the website's examples.</summary>
+    public SettingsFile? From { get; init; }
+
+    /// <summary>Whether it's the website's examples.</summary>
+    public bool Example { get; init; }
+
+    /// <summary>The engine's name.</summary>
+    public string? EngineName { get; init; }
+
+    /// <summary>The tax setting the run takes its rules from; <see langword="null"/> when it takes none.</summary>
+    public TaxSetting? TaxSetting { get; init; }
+
+    /// <summary>The name of the tax setting of the run.</summary>
+    public string? TaxSettingName { get; init; }
+
+    /// <summary>The name of the inflation setting of the run.</summary>
+    public string? InflationSettingName { get; init; }
+
+    /// <summary>Whether the command makes more than one run, so a flag that doesn't count in this one is left out of it.</summary>
+    public bool Several { get; init; }
 }
 
 /// <summary>
@@ -133,29 +211,25 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
 /// </summary>
 internal static class SettingsBuilder
 {
-    /// <summary>Builds the run.</summary>
-    /// <exception cref="UsageException">A value can't be read, or a flag wouldn't count.</exception>
-    /// <exception cref="FilesException">The settings file can't be read, or doesn't hold the engine's page.</exception>
-    public static RunPlan Build(RunCommand command, ConsoleEnvironment environment)
+    /// <summary>The runs a command makes: an engine command's, or every combination <c>from-settings</c> picks.</summary>
+    /// <exception cref="UsageException">A value can't be read, a name isn't in the file, or a flag wouldn't count.</exception>
+    /// <exception cref="FilesException">The settings file can't be read, or doesn't hold what the command runs.</exception>
+    /// <exception cref="SettingsRefusedException">An engine that runs names no inflation or tax setting the file has.</exception>
+    public static RunSet Runs(Command command, ConsoleEnvironment environment) => command switch
     {
-        var engine = command.Engine;
-        var example = command.Has("--example");
-        var file = command.Values.FirstOrDefault(pair => pair.Key.Flag == "--settings").Value?.Text ?? command.ValueOf("--settings");
-        if (file is not null && example)
-        {
-            throw new UsageException(command.Has("--settings")
-                ? "--settings and --example both say where the settings start: give one of them."
-                : "A settings file and --example both say where the settings start: give one of them.");
-        }
+        RunCommand run => SettingsRuns.OfEngine(run, environment),
+        SettingsCommand settings => SettingsRuns.OfFile(settings, environment),
+        _ => throw new UsageException("This command runs no engine."),
+    };
 
-        if (file is { Length: 0 })
-        {
-            throw new UsageException("--settings needs a settings file, a share link, or - for standard input.");
-        }
-
-        var source = file is null ? null : SettingsSource.Read(file, engine, environment);
-        var start = source?.Page() ?? (example ? ExampleOf(engine.Kind) : PlainOf(engine, environment.Time.GetLocalNow().Year));
-        var builder = new Builder(command);
+    /// <summary>
+    /// Builds a run from its start (the plain base, or an engine of a settings file or the website's examples with its
+    /// settings), the values and the flags.
+    /// </summary>
+    /// <exception cref="UsageException">A value can't be read, or a flag wouldn't count.</exception>
+    public static RunPlan Build(RunCommand command, IEngineSettings start, RunOrigin origin)
+    {
+        var builder = new Builder(command, origin.Several);
         IEngineSettings settings = start switch
         {
             CompoundInterestSettings savings => builder.Savings(savings),
@@ -167,12 +241,11 @@ internal static class SettingsBuilder
 
         builder.Shared(settings);
         var output = builder.Output(settings);
-        var general = source?.General ?? new GeneralSettings();
         var given = new HashSet<string>(command.Flags.Keys.Select(flag => flag.Name), StringComparer.Ordinal);
         given.UnionWith(command.Values.Keys.Select(slot => slot.Flag));
-        var rulesName = source is not null || example ? TaxNameOf(general) : null;
+        var rulesName = TaxNameOf(origin.TaxSetting);
         var nothingTaxed = builder.OnRulesThatTaxNothing;
-        var warnings = new List<string>();
+        var warnings = new List<string>(builder.Notes);
         if (nothingTaxed && UntaxedPlans.Warning((PlanSettings)settings, rulesName) is { } untaxed)
         {
             warnings.Add(untaxed);
@@ -183,41 +256,38 @@ internal static class SettingsBuilder
             warnings.Add("--save-raw-output without --columns or --drop-columns: each _raw file is the same as its table. Both are written.");
         }
 
-        return new RunPlan(engine, settings, output, builder.Tax, example)
+        return new RunPlan(command.Engine, settings, output, builder.Tax, origin.Example)
         {
-            Source = source,
-            General = general,
+            Source = origin.Source,
+            From = origin.From,
+            General = origin.From?.General ?? new GeneralSettings(),
             TaxName = !settings.IsTaxed() || nothingTaxed ? null
                 : builder.Tax is { } pick ? pick.Name
                 : rulesName,
             Given = given,
             OnRulesThatTaxNothing = nothingTaxed,
             Warnings = warnings,
+            EngineName = origin.EngineName,
+            TaxSettingName = origin.TaxSettingName,
+            InflationSettingName = origin.InflationSettingName,
+            InflationGiven = builder.InflationGiven,
         };
     }
 
-    /// <summary>How the texts name the tax rules of shared settings: a country's year, or the name of rules of one's own.</summary>
-    private static string? TaxNameOf(GeneralSettings general) => general switch
+    /// <summary>
+    /// How the texts name the rules of a tax setting: a country's year while they're its figures, and otherwise the
+    /// setting's name.
+    /// </summary>
+    private static string? TaxNameOf(TaxSetting? setting) => setting switch
     {
-        // Rules changed by hand after they were picked aren't the preset any more.
-        { TaxRulesChanged: true } => null,
-        { TaxChoice: { Kind: TaxChoiceKind.Own, Name: { } name } } => name,
-        { TaxChoice.Kind: TaxChoiceKind.Blank } => "rules of your own, from blank",
-        _ => TaxCountries.Of(general.TaxChoice)?.Name,
-    };
-
-    /// <summary>The website's example of an engine.</summary>
-    private static IEngineSettings ExampleOf(EngineKind engine) => engine switch
-    {
-        EngineKind.CompoundInterest => Example(new CompoundInterestSettings()),
-        EngineKind.Loan => Example(new LoanSettings()),
-        EngineKind.Mortgage => Example(new MortgageSettings()),
-        EngineKind.Pension => Example(new PensionSettings()),
-        _ => Example(PlanSettings.Example()),
+        null => null,
+        { Changed: true } => setting.Name,
+        { BasedOn.Kind: TaxChoiceKind.Blank } => "rules of your own, from blank",
+        _ => TaxCountries.Of(setting.BasedOn)?.Name ?? setting.Name,
     };
 
     /// <summary>The plain base of an engine: nothing the command doesn't say. The plan has none: it needs a file.</summary>
-    private static IEngineSettings PlainOf(EngineInfo engine, int thisYear) => engine.Kind switch
+    public static IEngineSettings PlainOf(EngineInfo engine, int thisYear) => engine.Kind switch
     {
         EngineKind.CompoundInterest => PlainSavings(thisYear),
         EngineKind.Loan => PlainLoan(thisYear),
@@ -225,14 +295,6 @@ internal static class SettingsBuilder
         EngineKind.Pension => PlainPension(thisYear),
         _ => throw new UsageException($"{engine.Name} needs a settings file or --example: {engine.Usage}."),
     };
-
-    /// <summary>The website's example of an engine as a first visitor sees it: its page's example with the shared settings.</summary>
-    private static TSettings Example<TSettings>(TSettings settings)
-        where TSettings : IEngineSettings
-    {
-        new GeneralSettings().ApplyTo(settings);
-        return settings;
-    }
 
     private static RateSetting Fixed(decimal rate) => new() { Minimum = rate, Maximum = rate };
 
@@ -276,9 +338,20 @@ internal static class SettingsBuilder
         Scenarios = new ScenarioSettings(),
     };
 
-    /// <summary>Applies the values and flags of one command.</summary>
-    private sealed class Builder(RunCommand command)
+    /// <summary>
+    /// Applies the values and flags of one command. A flag that wouldn't count is refused with a
+    /// <see cref="NotCountedException"/>, which a command with more than one run leaves out of the run instead.
+    /// </summary>
+    /// <param name="command">The command, with the flags of this run.</param>
+    /// <param name="several">Whether the command makes more than one run.</param>
+    private sealed class Builder(RunCommand command, bool several)
     {
+        /// <summary>What the run says about the flags before it calculates.</summary>
+        public List<string> Notes { get; } = [];
+
+        /// <summary>The inflation <c>--inflation</c> gave, as written; <see langword="null"/> without it.</summary>
+        public RateSetting? InflationGiven { get; private set; }
+
         /// <summary>The tax rules <c>--tax</c> picked; <see langword="null"/> when it wasn't given or said none.</summary>
         public TaxPick? Tax { get; private set; }
 
@@ -348,6 +421,17 @@ internal static class SettingsBuilder
             Flag("--inflation", text =>
             {
                 var inflation = ValueReader.RateOrRange("--inflation", text);
+                InflationGiven = inflation;
+                if (!inflation.IsFixed && several)
+                {
+                    // With other engines the range counts for them; the loan takes its middle, as from an inflation setting.
+                    settings.Inflation = Fixed(inflation.Expected);
+                    Notes.Add(
+                        $"--inflation {text} is a range, and a loan takes one rate, so the loans run with its middle, " +
+                        $"{Words.Percent(inflation.Expected)}.");
+                    return;
+                }
+
                 if (!inflation.IsFixed)
                 {
                     throw new UsageException(
@@ -499,7 +583,7 @@ internal static class SettingsBuilder
         {
             if (settings.Engine != EngineKind.Loan)
             {
-                Flag("--inflation", text => settings.Inflation = ValueReader.RateOrRange("--inflation", text));
+                Flag("--inflation", text => settings.Inflation = InflationGiven = ValueReader.RateOrRange("--inflation", text));
             }
 
             Flag("--start-year", text => settings.StartYear = ValueReader.Year("--start-year", text));
@@ -534,7 +618,8 @@ internal static class SettingsBuilder
 
             if (command.ValueOf("--runs") is { } runsText && scenarios.IncludeRandomRuns && !settings.HasRanges())
             {
-                throw new UsageException(
+                throw new NotCountedException(
+                    "--runs",
                     $"--runs only counts when a rate is a range, as the random futures pick each rate somewhere in its range: " +
                     $"write one as a range, like {RangeExample(settings)}, or leave --runs {runsText} out.");
             }
@@ -669,7 +754,7 @@ internal static class SettingsBuilder
                 };
                 if (yearly is not null)
                 {
-                    throw new UsageException($"--yearly has nothing to add up: {yearly}. Leave --yearly out.");
+                    throw new NotCountedException("--yearly", $"--yearly has nothing to add up: {yearly}. Leave --yearly out.");
                 }
             }
 
@@ -811,7 +896,7 @@ internal static class SettingsBuilder
         {
             if (!counts && command.Has(flag))
             {
-                throw new UsageException(message);
+                throw new NotCountedException(flag, message);
             }
         }
 

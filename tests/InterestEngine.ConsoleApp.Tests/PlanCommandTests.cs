@@ -10,22 +10,17 @@ public class PlanCommandTests : IDisposable
 
     public void Dispose() => _console.Dispose();
 
-    /// <summary>A file with the Settings page and the plan, the plan's years changed from the website's example.</summary>
+    /// <summary>A file with the shared settings and the plan, the plan's years changed from the website's example.</summary>
     private static SettingsFile PlanFile()
     {
-        var file = SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.Plan]);
-        file.Plan!.Years = 25;
-        file.Plan.StartingCash = 2_500m;
+        var file = SettingsFiles.WithEngine(EngineKind.Plan);
+        var plan = file.Engine<PlanSettings>();
+        plan.Years = 25;
+        plan.StartingCash = 2_500m;
         return file;
     }
 
-    private static PlanSettings Imported(SettingsFile file)
-    {
-        var here = file.ImportInto(SettingsFile.Examples(), [SettingsPart.SettingsPage, SettingsPart.Plan]);
-        var plan = here.Plan!;
-        here.General!.ApplyTo(plan);
-        return plan;
-    }
+    private static PlanSettings Imported(SettingsFile file) => SettingsFiles.Imported<PlanSettings>(file);
 
     [Fact]
     public void The_example_is_the_websites_example_plan_with_its_shared_settings() =>

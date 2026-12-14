@@ -9,7 +9,11 @@
                 How="@([C["Pension.How1"], C["Pension.How2"], C["Pension.How3"], C["Pension.How4"]])" />
     <div class="engine">
         <CascadingValue Value="IssueSet">
-            <SettingsCard Summary="@Summary" OnReset="Reset">
+            <SettingsCard Summary="@Summary" Picks="@Picks" OnReset="Reset">
+                <Picker>
+                    <ItemPicker Id="engine" Label="@KindName" Names="EngineNames" Current="@Settings.Name" OnPick="Pick" OnNew="AddEngine"
+                                OnCopy="CopyEngine" Rename="RenameEngine" Renamed="Changed" OnDelete="DeleteEngine" DeleteQuestion="@DeleteQuestion" />
+                </Picker>
                 <Essentials>
                     <Field Label="@L["What you put in each year"]" Path="Contribution" Unit="FieldUnit.Money">
                         <NumberBox TValue="decimal" Value="Settings.Contribution" ValueChanged="v => Settings.Contribution = v" Prefix="€" Class="w-sm" />
@@ -33,6 +37,9 @@
                     <SharedLine Settings="Settings" Issues="Issues" />
                 </Shared>
                 <Advanced>
+                    <Group Title="@L["Prices, taxes and currency"]">
+                        <EnginePicks Settings="Settings" Changed="Changed" />
+                    </Group>
                     <Group Title="@L["Ups and downs"]">
                         <Field Label="@L["The return varies by"]" Path="Return" Unit="FieldUnit.Percent"
                                Hint="@(Settings.Return.IsFixed ? L["With 0 the return is fixed, and there's one outcome."] : L["So between {0} and {1} a year.", Formats.Percent(Settings.Return.Minimum), Formats.Percent(Settings.Return.Maximum)])">
@@ -83,7 +90,7 @@
 </section>
 
 @code {
-    protected override string Key => SettingsStore.KeyOf(SettingsPart.Pension);
+    protected override EngineKind Kind => EngineKind.Pension;
 
     protected override PensionSettings Example() => new();
 

@@ -83,6 +83,16 @@ internal sealed class TestConsole : IDisposable
         return ConsoleApplication.SettingsOf(args, environment);
     }
 
+    /// <summary>The runs a command would make, without calculating them.</summary>
+    public RunSet RunsOf(params string[] args)
+    {
+        using var environment = EnvironmentWith(TextWriter.Null, TextWriter.Null);
+        return ConsoleApplication.RunsOf(args, environment);
+    }
+
+    /// <summary>The message a command whose runs can't be made is refused with.</summary>
+    public string RunsRefusal(params string[] args) => Should.Throw<UsageException>(() => RunsOf(args)).Message;
+
     /// <summary>The settings of a command for an engine, as that engine's settings.</summary>
     public TSettings SettingsOf<TSettings>(params string[] args)
         where TSettings : IEngineSettings =>

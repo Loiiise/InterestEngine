@@ -36,9 +36,9 @@ the code is under.
 | [data.md](data.md) | `InterestEngine.Data`: the ready-made tax systems, a JSON file per country with a version for every year of figures; the 21 euro countries and the EU's own staff, from their first euro year or as far back as their figures go, each compared with OECD or published examples. |
 | [rates.md](rates.md) | `InterestEngine.Data.Rates`: the history of inflation and interest rates per country, year by year, from Eurostat and the ECB; statistics over a span of years with a range an engine can take, and an estimate of how interest rates move with inflation. |
 | [plan.md](plan.md) | `InterestEngine.Plan`: a household plan that runs all engines together, with milestones, rules and joint taxes, for one taxpayer or two fiscal partners. |
-| [runner.md](runner.md) | `InterestEngine.Runner`: what a front end, the website or the console app, needs between its settings and the engines, for the four engines and the plan: settings, the settings they share and the tax presets, checks (with limits against typing errors that a front end may leave out), options, calculations that run the random runs one at a time, reports with the bands of the runs, and a time estimate; and every setting as one file or link, to take to another device. |
-| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, the Settings page with the tax rules and the history the rates are suggested from, the Export page that takes everything to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts, and the home page's download of the console app; and how it is released, from CI to the server. |
-| [console.md](console.md) | `InterestEngine.ConsoleApp`: the command-line program `interestengine`: its commands and where their settings start, the website's settings files, a plan without taxes, writing values and lists, the files with every column and choosing which to write, the bands of the random futures, the summary, what happens while it runs, and how it is released as a native program per platform. |
+| [runner.md](runner.md) | `InterestEngine.Runner`: what a front end, the website or the console app, needs between its settings and the engines, for the four engines and the plan: settings, the settings they share and the named inflation and tax settings they pick from, checks (with limits against typing errors that a front end may leave out), options, calculations that run the random runs one at a time, reports with the bands of the runs, and a time estimate; and everything as one settings file or link, with lists of named engines and settings, to take to another device or to run every combination of. |
+| [web.md](web.md) | `InterestEngine.Web`: the static Blazor WebAssembly site: its pages, the plan builder, a picker of named engines on every page, the Settings page with its lists of prices and tax rules and the history the rates are suggested from, the Export page that takes everything, or any item of it, to another device as a file or a link, how a calculation runs in the browser, remembering, languages, themes and charts, and the home page's download of the console app; and how it is released, from CI to the server. |
+| [console.md](console.md) | `InterestEngine.ConsoleApp`: the command-line program `interestengine`: its commands and where their settings start, the website's settings files and every combination of their engines, tax settings and inflation settings in one command (`from-settings`), a plan without taxes, writing values and lists, the files with every column and choosing which to write, the bands of the random futures, the summary, what happens while it runs, and how it is released as a native program per platform. |
 
 ## The solution
 
@@ -196,7 +196,8 @@ Once a feature is implemented, the pages in `docs/` that describe it are updated
 
 One follow-up issue of the plan: selling a home; converting money between currencies, or between the money of
 different years beyond the real values every result already has; and returns of shares, bonds and homes from the past,
-next to the inflation and interest rates the history already holds. Tax rules of one's own can already be made on the
-website's Settings page, from a country's figures or from scratch.
+next to the inflation and interest rates the history already holds. Tax rules and prices of one's own can already be
+made on the website's Settings page, as many as one likes, from a country's figures or from scratch, and the console app
+runs every combination of them at once.
 
 Each page lists what its part leaves out.
