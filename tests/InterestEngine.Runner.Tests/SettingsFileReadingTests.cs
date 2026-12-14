@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace InterestEngine.Runner.Tests;
 
-// Reading a file back: what makes the whole file unusable, what only one part, and what is fine.
+// Reading a file back: what makes the whole file unusable, what only one item or list, and what is fine.
 public class SettingsFileReadingTests
 {
     [Fact]
@@ -14,7 +14,7 @@ public class SettingsFileReadingTests
         var read = SettingsFile.Read(new string(' ', SettingsFile.MaximumLength + 1));
 
         read.Problem.ShouldBe(ImportProblem.TooLarge);
-        read.Parts.ShouldBeEmpty();
+        read.Items.ShouldBeEmpty();
     }
 
     [Theory]
@@ -24,39 +24,41 @@ public class SettingsFileReadingTests
     [InlineData("[]")]
     [InlineData("42")]
     [InlineData("{}")]
-    [InlineData("{\"format\": \"something.else\", \"version\": 1}")]
-    [InlineData("{\"format\": 7, \"version\": 1}")]
+    [InlineData("{\"format\": \"something.else\", \"version\": 2}")]
+    [InlineData("{\"format\": 7, \"version\": 2}")]
+    [InlineData("{\"format\": \"interestengine.settings\", \"version\": \"two\"}")]
     public void What_isnt_a_settings_file_of_this_site_is_no_settings(string json)
     {
         var read = SettingsFile.Read(json);
 
         read.Problem.ShouldBe(ImportProblem.NotSettings);
-        read.File.Parts.ShouldBeEmpty();
+        read.File.Items.ShouldBeEmpty();
         read.Problems.ShouldBeEmpty();
     }
 
     [Fact]
-    public void One_pages_remembered_settings_are_no_settings_file() =>
+    public void One_engines_remembered_settings_are_no_settings_file() =>
         SettingsFile.Read(RunnerJson.Serialize(new LoanSettings())).Problem.ShouldBe(ImportProblem.NotSettings);
 
     [Fact]
     public void A_file_of_a_later_version_is_refused_whole()
     {
         var json = SettingsFiles.Changed().Json();
-        json["version"] = RunnerJson.CurrentVersion + 1;
+        json["version"] = 3;
 
         var read = SettingsFiles.Read(json);
 
         read.Problem.ShouldBe(ImportProblem.LaterVersion);
-        read.Parts.ShouldBeEmpty();
+        read.Items.ShouldBeEmpty();
     }
 
     [Fact]
     public void A_file_with_nothing_in_it_has_nothing_to_import()
     {
-        var read = SettingsFile.Read($"{{\"format\": \"{SettingsFile.Format}\", \"version\": 1}}");
+        var read = SettingsFile.Read($"{{\"format\": \"{SettingsFile.Format}\", \"version\": 2}}");
 
         read.Problem.ShouldBeNull();
+        read.Items.ShouldBeEmpty();
         read.Parts.ShouldBeEmpty();
     }
 
@@ -73,122 +75,212 @@ public class SettingsFileReadingTests
     }
 
     [Fact]
-    public void A_part_of_a_later_version_is_reported_and_the_others_can_be_imported()
+    public void An_item_of_a_later_version_is_reported_and_the_others_can_be_imported()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("mortgage")["version"] = RunnerJson.CurrentVersion + 1;
+        json.Engine("mortgage", 1)["version"] = 3;
 
         var read = SettingsFiles.Read(json);
 
         read.Problem.ShouldBeNull();
-        read.Problems.Keys.ShouldBe([SettingsPart.Mortgage]);
-        read.Problems[SettingsPart.Mortgage].ShouldBe(ImportProblem.LaterVersion);
-        read.File.Mortgage.ShouldBeNull();
-        read.File.Parts.ShouldNotContain(SettingsPart.Mortgage);
-        read.File.Loan.ShouldNotBeNull();
-        read.Parts.ShouldBe(Enum.GetValues<SettingsPart>());
+        read.Problems.ShouldBe([new ItemProblem(SettingsPart.Mortgage, "Mortgage 2", 1, ImportProblem.LaterVersion)]);
+        read.File.Engines.Mortgage.Select(engine => engine.Name).ShouldBe(["Mortgage"]);
+        read.File.Engines.Loan.ShouldNotBeEmpty();
+        read.Parts.ShouldContain(SettingsPart.Mortgage);
     }
 
     [Fact]
     public void Shared_settings_of_a_later_version_are_reported()
     {
         var json = SettingsFiles.Changed().Json();
-        json.General()["version"] = RunnerJson.CurrentVersion + 1;
+        json.General()["version"] = 3;
 
         var read = SettingsFiles.Read(json);
 
-        read.Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.LaterVersion);
+        read.Problems.ShouldBe([new ItemProblem(SettingsPart.General, null, null, ImportProblem.LaterVersion)]);
         read.File.General.ShouldBeNull();
-        read.File.TaxPresets.ShouldBeNull();
-        read.File.Plan.ShouldNotBeNull();
+        read.File.Engines.Plan.ShouldNotBeEmpty();
+        read.Parts.ShouldContain(SettingsPart.General);
     }
 
     [Fact]
-    public void Presets_of_a_later_version_are_reported_for_the_settings_page()
+    public void Settings_of_a_later_version_are_reported_one_by_one()
     {
         var json = SettingsFiles.Changed().Json();
-        json["taxPresets"]!["version"] = RunnerJson.CurrentVersion + 1;
-
-        SettingsFiles.Read(json).Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.LaterVersion);
-    }
-
-    [Fact]
-    public void A_part_that_holds_another_pages_settings_is_damaged()
-    {
-        var json = SettingsFiles.Changed().Json();
-        json["pages"]!["mortgage"] = json.Page("loan").DeepClone();
+        json.Inflation(1)["version"] = 3;
+        json.Tax()["version"] = 3;
 
         var read = SettingsFiles.Read(json);
 
-        read.Problems[SettingsPart.Mortgage].ShouldBe(ImportProblem.Damaged);
-        read.File.Loan.ShouldNotBeNull();
+        read.Problems.ShouldBe([
+            new ItemProblem(SettingsPart.InflationSettings, "Sticky high prices", 1, ImportProblem.LaterVersion),
+            new ItemProblem(SettingsPart.TaxSettings, "My rules", 0, ImportProblem.LaterVersion),
+        ]);
+        read.File.InflationSettings.Select(setting => setting.Name).ShouldBe(["Dutch history"]);
+        read.File.TaxSettings.Select(setting => setting.Name).ShouldBe(["Germany 2025"]);
     }
 
     [Fact]
-    public void A_value_of_the_wrong_kind_damages_its_part_only()
+    public void An_engine_under_another_kind_is_damaged()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("loan")["amount"] = "lots";
+        json["engines"]!["mortgage"]!.AsArray().Add(json.Engine("loan").DeepClone());
 
         var read = SettingsFiles.Read(json);
 
-        read.Problems.Keys.ShouldBe([SettingsPart.Loan]);
-        read.Problems[SettingsPart.Loan].ShouldBe(ImportProblem.Damaged);
-        read.File.Parts.Count.ShouldBe(5);
+        read.Problems.ShouldBe([new ItemProblem(SettingsPart.Mortgage, "Loan", 2, ImportProblem.Damaged)]);
+        read.File.Engines.Loan.ShouldNotBeEmpty();
     }
 
     [Fact]
-    public void A_choice_the_site_doesnt_know_damages_its_part()
+    public void A_value_of_the_wrong_kind_damages_its_item_only()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("loan")["repaymentType"] = "Whenever";
+        json.Engine("loan")["amount"] = "lots";
+        json.Inflation()["movement"] = "Sometimes";
 
-        SettingsFiles.Read(json).Problems[SettingsPart.Loan].ShouldBe(ImportProblem.Damaged);
+        var read = SettingsFiles.Read(json);
+
+        read.Problems.ShouldBe([
+            new ItemProblem(SettingsPart.InflationSettings, "Dutch history", 0, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Loan, "Loan", 0, ImportProblem.Damaged),
+        ]);
+        read.File.Items.Count.ShouldBe(SettingsFiles.Changed().Items.Count - 2);
     }
 
     [Fact]
-    public void A_part_that_isnt_an_object_is_damaged()
+    public void A_choice_the_program_doesnt_know_damages_its_item()
     {
         var json = SettingsFiles.Changed().Json();
-        json["pages"]!["pension"] = "my pension";
+        json.Engine("loan")["repaymentType"] = "Whenever";
+        json.Tax(1)["basedOn"]!["country"] = "Atlantis";
 
-        SettingsFiles.Read(json).Problems[SettingsPart.Pension].ShouldBe(ImportProblem.Damaged);
+        SettingsFiles.Read(json).Problems.Select(problem => (problem.Part, problem.Problem)).ShouldBe([
+            (SettingsPart.TaxSettings, ImportProblem.Damaged), (SettingsPart.Loan, ImportProblem.Damaged),
+        ]);
     }
 
     [Fact]
-    public void Nothing_where_a_value_is_needed_damages_its_part()
+    public void An_item_that_isnt_an_object_is_damaged_without_a_name()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("plan")["accounts"] = null;
-        json.Page("mortgage")["income"] = null;
+        json["engines"]!["pension"]![0] = "my pension";
+
+        SettingsFiles.Read(json).Problems.ShouldBe([new ItemProblem(SettingsPart.Pension, null, 0, ImportProblem.Damaged)]);
+    }
+
+    [Fact]
+    public void An_item_without_a_name_is_damaged()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json.Engine("pension").Remove("name");
+        json.Inflation()["name"] = 5;
+        json.Tax()["name"] = null;
+
+        SettingsFiles.Read(json).Problems.ShouldBe([
+            new ItemProblem(SettingsPart.InflationSettings, null, 0, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.TaxSettings, null, 0, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Pension, null, 0, ImportProblem.Damaged),
+        ]);
+    }
+
+    [Fact]
+    public void A_list_that_isnt_a_list_is_damaged_whole()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json["taxSettings"] = "Dutch";
+        json["engines"]!["loan"] = new JsonObject();
+
+        var read = SettingsFiles.Read(json);
+
+        read.Problems.ShouldBe([
+            new ItemProblem(SettingsPart.TaxSettings, null, null, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Loan, null, null, ImportProblem.Damaged),
+        ]);
+        read.File.TaxSettings.ShouldBeEmpty();
+        read.File.Engines.Plan.ShouldNotBeEmpty();
+        read.Parts.ShouldContain(SettingsPart.TaxSettings);
+    }
+
+    [Fact]
+    public void Engines_that_arent_listed_by_kind_damage_every_kind()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json["engines"] = new JsonArray();
+
+        var read = SettingsFiles.Read(json);
+
+        read.Problems.Select(problem => problem.Part).ShouldBe([
+            SettingsPart.CompoundInterest, SettingsPart.Mortgage, SettingsPart.Pension, SettingsPart.Loan, SettingsPart.Plan,
+        ]);
+        read.File.General.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void Shared_settings_that_arent_an_object_are_damaged()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json["general"] = 2026;
+
+        SettingsFiles.Read(json).Problems.ShouldBe([new ItemProblem(SettingsPart.General, null, null, ImportProblem.Damaged)]);
+    }
+
+    [Fact]
+    public void Nothing_where_a_value_is_needed_damages_its_item()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json.Engine("plan")["accounts"] = null;
+        json.Engine("mortgage")["income"] = null;
         json.General()["history"] = null;
+        json.Inflation(1)["inflation"] = null;
 
-        var read = SettingsFiles.Read(json);
-
-        read.Problems[SettingsPart.Plan].ShouldBe(ImportProblem.Damaged);
-        read.Problems[SettingsPart.Mortgage].ShouldBe(ImportProblem.Damaged);
-        read.Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.Damaged);
+        SettingsFiles.Read(json).Problems.ShouldBe([
+            new ItemProblem(SettingsPart.General, null, null, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.InflationSettings, "Sticky high prices", 1, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Mortgage, "Mortgage", 0, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Plan, "Plan", 0, ImportProblem.Damaged),
+        ]);
     }
 
     [Fact]
-    public void Nothing_in_a_list_damages_its_part()
+    public void Nothing_in_a_list_damages_its_item_or_its_place()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("plan")["accounts"]!.AsArray().Add(null);
+        json.Engine("plan")["accounts"]!.AsArray().Add(null);
+        json["inflationSettings"]!.AsArray().Add(null);
 
-        SettingsFiles.Read(json).Problems[SettingsPart.Plan].ShouldBe(ImportProblem.Damaged);
+        SettingsFiles.Read(json).Problems.ShouldBe([
+            new ItemProblem(SettingsPart.InflationSettings, null, 2, ImportProblem.Damaged),
+            new ItemProblem(SettingsPart.Plan, "Plan", 0, ImportProblem.Damaged),
+        ]);
     }
 
     [Fact]
     public void Nothing_where_nothing_is_allowed_is_fine()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("mortgage")["followUpRate"] = null;
+        json.Engine("mortgage")["followUpRate"] = null;
+        json.Engine("mortgage")["taxSetting"] = null;
+        json.Engine("mortgage")["inflationSetting"] = null;
 
         var read = SettingsFiles.Read(json);
 
         read.Problems.ShouldBeEmpty();
-        read.File.Mortgage!.FollowUpRate.ShouldBeNull();
+        var mortgage = read.File.Engines.Mortgage[0];
+        mortgage.FollowUpRate.ShouldBeNull();
+        (mortgage.TaxSetting, mortgage.InflationSetting).ShouldBe((null, null));
+    }
+
+    [Fact]
+    public void Settings_an_engine_doesnt_name_are_none_not_a_standard_name()
+    {
+        var json = SettingsFiles.Changed().Json();
+        json.Engine("pension").Remove("taxSetting");
+        json.Engine("pension").Remove("inflationSetting");
+
+        var pension = SettingsFiles.Read(json).File.Engines.Pension[0];
+
+        (pension.TaxSetting, pension.InflationSetting).ShouldBe((null, null));
     }
 
     [Fact]
@@ -196,136 +288,100 @@ public class SettingsFileReadingTests
     {
         // A page shows these problems as it does for anything typed in.
         var json = SettingsFiles.Changed().Json();
-        json.Page("loan")["termInMonths"] = -5;
+        json.Engine("loan")["termInMonths"] = -5;
+        json.Engine("loan")["name"] = "";
+        json.Engine("loan")["inflationSetting"] = "Nobody's";
+        json.Tax()["name"] = "all";
 
         var read = SettingsFiles.Read(json);
 
         read.Problems.ShouldBeEmpty();
-        read.File.Loan!.TermInMonths.ShouldBe(-5);
-    }
-
-    [Theory]
-    [InlineData("My rules", "my rules ")]
-    [InlineData("My rules", "")]
-    [InlineData("My rules", "   ")]
-    [InlineData("My rules", "This name is far too long to be used for a preset of one's own")]
-    public void Presets_with_names_that_cant_be_used_damage_the_settings_page(string first, string second)
-    {
-        var file = SettingsFiles.Changed();
-        file.TaxPresets = SettingsFiles.Presets(SettingsFiles.Preset(first), SettingsFiles.Preset("Other"));
-        var json = file.Json();
-        json["taxPresets"]!["presets"]![1]!["name"] = second;
-
-        var read = SettingsFiles.Read(json);
-
-        read.Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.Damaged);
-        read.File.General.ShouldBeNull();
-        read.File.Plan.ShouldNotBeNull();
+        (read.File.Engines.Loan[0].TermInMonths, read.File.Engines.Loan[0].Name).ShouldBe((-5, ""));
+        read.File.Engines.Loan[0].InflationSetting.ShouldBe("Nobody's");
+        read.File.TaxSettings[0].Name.ShouldBe("all");
     }
 
     [Fact]
-    public void Shared_settings_without_presets_have_none()
+    public void Names_given_twice_are_read_as_they_are()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Remove("taxPresets");
-        json.General()["taxChoice"] = JsonNode.Parse("{\"kind\": \"Country\", \"country\": \"Netherlands\"}");
+        json.Engine("mortgage", 1)["name"] = "mortgage";
 
         var read = SettingsFiles.Read(json);
 
         read.Problems.ShouldBeEmpty();
-        read.File.TaxPresets!.Presets.ShouldBeEmpty();
+        read.File.Engines.Mortgage.Select(engine => engine.Name).ShouldBe(["Mortgage", "mortgage"]);
     }
 
     [Fact]
-    public void Presets_without_shared_settings_damage_the_settings_page()
+    public void Rules_left_out_of_a_tax_setting_that_follows_its_figures_are_the_programs_figures()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Remove("general");
+        json.Tax(1).Remove("rules");
 
         var read = SettingsFiles.Read(json);
 
-        read.Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.Damaged);
-        read.Parts.ShouldContain(SettingsPart.SettingsPage);
-    }
-
-    [Fact]
-    public void Rules_named_by_a_country_are_the_sites_figures()
-    {
-        var file = new SettingsFile { General = new() { TaxChoice = TaxChoice.Of(Country.Germany, 2025), TaxRules = new() } };
-
-        var read = SettingsFile.Read(file.ToJson());
-
-        SettingsFiles.Of(read.File.General!.TaxRules).ShouldBe(SettingsFiles.Of(TaxSystemPresets.Version(Country.Germany, 2025).Rules));
-        read.File.General.TaxRulesChanged.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Rules_named_by_a_preset_in_the_file_are_that_presets()
-    {
-        var read = SettingsFile.Read(SettingsFiles.Changed().ToJson());
-
-        SettingsFiles.Of(read.File.General!.TaxRules).ShouldBe(SettingsFiles.Of(SettingsFiles.Preset("My rules").Rules));
-    }
-
-    [Fact]
-    public void Blank_rules_named_as_such_are_blank()
-    {
-        var file = new SettingsFile { General = new() { TaxChoice = TaxChoice.Blank(), TaxRules = new() } };
-
-        SettingsFiles.Of(SettingsFile.Read(file.ToJson()).File.General!.TaxRules).ShouldBe(SettingsFiles.Of(new TaxSystemData()));
+        read.Problems.ShouldBeEmpty();
+        SettingsFiles.Of(read.File.TaxSettings[1].Rules).ShouldBe(SettingsFiles.Of(TaxSystemPresets.Version(Country.Germany, 2025).Rules));
+        read.File.TaxSettings[1].Changed.ShouldBeFalse();
     }
 
     [Theory]
     [InlineData("{\"kind\": \"Country\", \"country\": \"Croatia\", \"year\": 2010}", false)]
-    [InlineData("{\"kind\": \"Own\", \"name\": \"Not in the file\"}", false)]
     [InlineData("{\"kind\": \"Country\", \"country\": \"Netherlands\"}", true)]
-    public void Rules_that_arent_written_out_and_cant_be_rebuilt_damage_the_settings_page(string choice, bool changed)
+    public void Rules_left_out_that_cant_be_rebuilt_damage_their_tax_setting(string choice, bool changed)
     {
         var json = SettingsFiles.Changed().Json();
-        json.General()["taxChoice"] = JsonNode.Parse(choice);
-        json.General()["taxRulesChanged"] = changed;
-        json.General().Remove("taxRules");
+        json.Tax(1)["basedOn"] = JsonNode.Parse(choice);
+        json.Tax(1)["changed"] = changed;
+        json.Tax(1).Remove("rules");
 
-        SettingsFiles.Read(json).Problems[SettingsPart.SettingsPage].ShouldBe(ImportProblem.Damaged);
+        SettingsFiles.Read(json).Problems.ShouldBe([new ItemProblem(SettingsPart.TaxSettings, "Germany 2025", 1, ImportProblem.Damaged)]);
     }
 
     [Fact]
-    public void Rules_written_out_are_read_as_they_are_even_when_the_site_cant_rebuild_them()
+    public void Rules_written_out_are_read_as_they_are_even_when_the_program_has_other_figures()
     {
-        var file = new SettingsFile { General = new() { TaxChoice = TaxChoice.Of(Country.Croatia, 2010), TaxRules = SettingsFiles.Preset("x").Rules } };
+        var json = SettingsFiles.Changed().Json();
+        json.Tax(1)["basedOn"] = JsonNode.Parse("{\"kind\": \"Country\", \"country\": \"Croatia\", \"year\": 2010}");
+        json.Tax(1)["rules"] = JsonNode.Parse(SettingsFiles.Of(SettingsFiles.MyRules().Rules))!["rules"]!.DeepClone();
 
-        var read = SettingsFile.Read(file.ToJson());
+        var read = SettingsFiles.Read(json);
 
         read.Problems.ShouldBeEmpty();
-        SettingsFiles.Of(read.File.General!.TaxRules).ShouldBe(SettingsFiles.Of(SettingsFiles.Preset("x").Rules));
+        SettingsFiles.Of(read.File.TaxSettings[1].Rules).ShouldBe(SettingsFiles.Of(SettingsFiles.MyRules().Rules));
+        read.File.TaxSettings[1].Changed.ShouldBeFalse();
     }
 
     [Fact]
-    public void Parts_this_site_doesnt_know_are_passed_over()
+    public void Parts_and_kinds_this_program_doesnt_know_are_passed_over()
     {
         var json = SettingsFiles.Changed().Json();
-        json["pages"]!["savingsGoal"] = new JsonObject { ["version"] = 1, ["amount"] = 5 };
+        json["engines"]!["savingsGoal"] = new JsonArray(new JsonObject { ["version"] = 2, ["name"] = "Goal" });
         json["somethingNew"] = 1;
 
         var read = SettingsFiles.Read(json);
 
         read.Problem.ShouldBeNull();
         read.Problems.ShouldBeEmpty();
-        read.Parts.ShouldBe(Enum.GetValues<SettingsPart>());
+        read.Items.ShouldBe(SettingsFiles.Changed().Items);
     }
 
     [Fact]
     public void A_setting_the_file_doesnt_hold_keeps_its_default()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("compoundInterest").Remove("years");
-        json.Page("compoundInterest").Remove("version");
+        json.Engine("compoundInterest").Remove("years");
+        json.Engine("compoundInterest").Remove("version");
+        json.Engine("compoundInterest").Remove("currency");
+        json.Inflation(1).Remove("persistence");
 
         var read = SettingsFiles.Read(json);
 
         read.Problems.ShouldBeEmpty();
-        read.File.CompoundInterest!.Years.ShouldBe(new CompoundInterestSettings().Years);
-        read.File.CompoundInterest.StartingAmount.ShouldBe(2_500m);
+        var pot = read.File.Engines.CompoundInterest[0];
+        (pot.Years, pot.StartingAmount, pot.Currency).ShouldBe((new CompoundInterestSettings().Years, 2_500m, Currency.EUR));
+        read.File.InflationSettings[1].Persistence.ShouldBe(RateMovement.Default.Persistence);
     }
 
     [Fact]
@@ -335,26 +391,27 @@ public class SettingsFileReadingTests
             {
               // Written by hand.
               "format": "{{SettingsFile.Format}}",
-              "version": 1,
-              "pages": { "loan": { "amount": 1234, }, },
+              "version": 2,
+              "engines": { "loan": [ { "name": "Car", "amount": 1234, }, ], },
             }
             """;
 
         var read = SettingsFile.Read(json);
 
         read.Problem.ShouldBeNull();
-        read.File.Loan!.Amount.ShouldBe(1_234m);
+        read.File.Engines.Loan.Single().Amount.ShouldBe(1_234m);
     }
 
     [Fact]
     public void The_parts_list_everything_the_file_holds_in_order()
     {
-        var json = SettingsFiles.Changed().Only([SettingsPart.Plan, SettingsPart.Loan, SettingsPart.SettingsPage]).Json();
-        json.Page("loan")["amount"] = "lots";
+        var json = SettingsFiles.Changed().Only([SettingsPart.Plan, SettingsPart.Loan, SettingsPart.General]).Json();
+        json.Engine("loan")["amount"] = "lots";
 
         var read = SettingsFiles.Read(json);
 
-        read.Parts.ShouldBe([SettingsPart.SettingsPage, SettingsPart.Loan, SettingsPart.Plan]);
-        read.File.Parts.ShouldBe([SettingsPart.SettingsPage, SettingsPart.Plan]);
+        read.Parts.ShouldBe([SettingsPart.General, SettingsPart.InflationSettings, SettingsPart.TaxSettings, SettingsPart.Loan, SettingsPart.Plan]);
+        read.File.Parts.ShouldBe([SettingsPart.General, SettingsPart.InflationSettings, SettingsPart.TaxSettings, SettingsPart.Plan]);
+        read.Items.ShouldBe(read.File.Items);
     }
 }

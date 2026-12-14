@@ -4,7 +4,7 @@ namespace InterestEngine.Runner;
 
 /// <summary>
 /// The settings of a page that can pay taxes: the compound interest pot, the mortgage, the pension and the plan. Their
-/// tax rules are a copy of those on the Settings page (<see cref="GeneralSettings.ApplyTo"/>), so a report's snapshot
+/// tax rules are a copy of those on the Settings page (<see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/>), so a report's snapshot
 /// holds the rules it was calculated with.
 /// </summary>
 public interface ITaxedSettings : IEngineSettings
@@ -14,4 +14,11 @@ public interface ITaxedSettings : IEngineSettings
     /// taxed, and checked only then.
     /// </summary>
     TaxSystemData TaxRules { get; set; }
+
+    /// <summary>
+    /// The name of the tax setting it uses (<see cref="SettingsFile.TaxSettings"/>), also while it isn't taxed, so switching
+    /// taxes on uses it; <see langword="null"/> when it names none. The rules come in with
+    /// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/>.
+    /// </summary>
+    string? TaxSetting { get; set; }
 }

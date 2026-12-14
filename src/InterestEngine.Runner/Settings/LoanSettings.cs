@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InterestEngine.Core;
 using InterestEngine.Loan;
 
@@ -14,6 +15,13 @@ public sealed class LoanSettings : IEngineSettings
 
     /// <inheritdoc />
     public int Version { get; set; } = RunnerJson.CurrentVersion;
+
+    /// <inheritdoc />
+    public string Name { get; set; } = "Loan";
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? InflationSetting { get; set; }
 
     /// <summary>How much is borrowed: the engine's starting amount. Above zero.</summary>
     public decimal Amount { get; set; } = 15_000m;

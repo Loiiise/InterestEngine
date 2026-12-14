@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InterestEngine.Core;
 using InterestEngine.Data.TaxSystems;
 using InterestEngine.Mortgage;
@@ -17,6 +18,17 @@ public sealed class MortgageSettings : ITaxedSettings
 
     /// <inheritdoc />
     public int Version { get; set; } = RunnerJson.CurrentVersion;
+
+    /// <inheritdoc />
+    public string Name { get; set; } = "Mortgage";
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? InflationSetting { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TaxSetting { get; set; }
 
     /// <summary>How much is borrowed in all: the engine's starting amount. The main loan part takes what the additional parts leave.</summary>
     public decimal Amount { get; set; } = 350_000m;
@@ -68,7 +80,7 @@ public sealed class MortgageSettings : ITaxedSettings
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> puts a copy of the rules of the Settings page here. They count only when
     /// <see cref="Taxed"/>.
     /// </remarks>
     public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();

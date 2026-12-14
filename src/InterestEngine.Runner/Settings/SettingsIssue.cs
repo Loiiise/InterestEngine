@@ -106,4 +106,7 @@ public enum IssueKind
     /// where a plan keeps one pool of losses.
     /// </summary>
     RulesDisagree,
+
+    /// <summary>A name the command line keeps for a word of its own: <see cref="SettingsNames.All"/>.</summary>
+    Reserved,
 }

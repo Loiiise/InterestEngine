@@ -117,29 +117,91 @@ public class RunnerJsonTests
         var settings = new GeneralSettings
         {
             StartYear = 2030,
-            Inflation = Samples.Between(0.015m, 0.035m),
-            Scenarios = new() { IncludeRandomRuns = true, Runs = 500, Seed = 3 },
+            IncludeRandomRuns = true,
+            Runs = 500,
+            Seed = 3,
             PlanRuns = 80,
-            TaxChoice = TaxChoice.Own("Mine"),
-            TaxRulesChanged = true,
             History = new HistoryChoice { Country = Country.Belgium, FromYear = 2005, ToYear = 2020 },
         };
-        settings.TaxRules.Savings[0].Allowance = 1m;
-        settings.TaxRules.IncomeTax[0].Contributions.Add(new SocialContributionData
+
+        var copy = RoundTrips(settings);
+
+        (copy.StartYear, copy.IncludeRandomRuns, copy.Runs, copy.Seed, copy.PlanRuns).ShouldBe((2030, true, 500, 3, 80));
+        (copy.History.Country, copy.History.FromYear, copy.History.ToYear).ShouldBe((Country.Belgium, 2005, 2020));
+    }
+
+    [Fact]
+    public void The_general_settings_hold_nothing_an_engine_takes_from_its_own_settings()
+    {
+        var json = RunnerJson.Serialize(new GeneralSettings());
+
+        foreach (var name in new[] { "currency", "inflation", "scenarios", "movement", "taxChoice", "taxRules", "taxRulesChanged" })
+        {
+            json.ShouldNotContain($"\"{name}\"");
+        }
+    }
+
+    [Fact]
+    public void An_inflation_setting_survives_a_round_trip()
+    {
+        var setting = new InflationSetting
+        {
+            Name = "Sticky high prices",
+            Inflation = Samples.Between(0.03m, 0.06m),
+            Movement = MovementKind.Custom,
+            Correlation = 0.5m,
+            Persistence = 0.85m,
+        };
+
+        var copy = RoundTrips(setting);
+
+        (copy.Name, copy.Inflation.Minimum, copy.Inflation.Maximum).ShouldBe(("Sticky high prices", 0.03m, 0.06m));
+        (copy.Movement, copy.Correlation, copy.Persistence).ShouldBe((MovementKind.Custom, 0.5m, 0.85m));
+    }
+
+    [Fact]
+    public void A_tax_setting_survives_a_round_trip()
+    {
+        var setting = new TaxSetting
+        {
+            Name = "Mine",
+            BasedOn = TaxChoice.Of(Country.Netherlands, 2025),
+            Changed = true,
+            Rules = TaxSystemPresets.Version(Country.Netherlands, 2025).Rules,
+        };
+        setting.Rules.Savings[0].Allowance = 1m;
+        setting.Rules.IncomeTax[0].Contributions.Add(new SocialContributionData
         {
             Name = "Premie",
             Brackets = [new BracketData { Rate = 0.1m }],
             DeductibleShare = 0.5m,
         });
 
-        var copy = RoundTrips(settings);
+        var copy = RoundTrips(setting);
 
-        copy.TaxChoice.ShouldBe(TaxChoice.Own("Mine"));
-        copy.TaxRulesChanged.ShouldBeTrue();
-        copy.PlanRuns.ShouldBe(80);
-        copy.TaxRules.Savings[0].Allowance.ShouldBe(1m);
-        copy.TaxRules.IncomeTax[0].Contributions[0].Name.ShouldBe("Premie");
-        (copy.History.Country, copy.History.FromYear, copy.History.ToYear).ShouldBe((Country.Belgium, 2005, 2020));
+        (copy.Name, copy.BasedOn, copy.Changed).ShouldBe(("Mine", TaxChoice.Of(Country.Netherlands, 2025), true));
+        copy.Rules.Savings[0].Allowance.ShouldBe(1m);
+        copy.Rules.IncomeTax[0].Contributions[0].Name.ShouldBe("Premie");
+    }
+
+    [Fact]
+    public void An_engines_name_and_settings_survive_a_round_trip()
+    {
+        var copy = RoundTrips(new MortgageSettings { Name = "Mortgage 2", InflationSetting = "Sticky high prices", TaxSetting = "Germany 2025" });
+
+        (copy.Name, copy.InflationSetting, copy.TaxSetting).ShouldBe(("Mortgage 2", "Sticky high prices", "Germany 2025"));
+        RoundTrips(new LoanSettings { Name = "Car", InflationSetting = "Dutch history" }).Name.ShouldBe("Car");
+    }
+
+    [Fact]
+    public void Settings_an_engine_doesnt_name_arent_written()
+    {
+        var json = RunnerJson.Serialize(new MortgageSettings());
+
+        json.ShouldContain("\"name\":\"Mortgage\"");
+        json.ShouldNotContain("inflationSetting");
+        json.ShouldNotContain("taxSetting");
+        RunnerJson.Serialize(new LoanSettings { InflationSetting = "Dutch history" }).ShouldNotContain("taxSetting");
     }
 
     [Fact]
@@ -157,33 +219,6 @@ public class RunnerJsonTests
         var json = RunnerJson.Serialize(new GeneralSettings { History = new HistoryChoice { Country = Country.Belgium } });
 
         json.ShouldContain("\"history\":{\"country\":\"Belgium\"");
-    }
-
-    [Fact]
-    public void The_presets_of_ones_own_survive_a_round_trip()
-    {
-        var presets = new OwnTaxPresets
-        {
-            Presets =
-            [
-                new OwnTaxPreset
-                {
-                    Name = "Mine",
-                    BasedOn = TaxChoice.Of(Country.Netherlands, 2025),
-                    Saved = new DateOnly(2026, 11, 28),
-                    Rules = TaxSystemPresets.Version(Country.Netherlands, 2025).Rules,
-                },
-                new OwnTaxPreset { Name = "From scratch", Saved = new DateOnly(2026, 12, 1) },
-            ],
-        };
-
-        var copy = RoundTrips(presets);
-
-        copy.Presets.Select(preset => preset.Name).ShouldBe(["Mine", "From scratch"]);
-        copy.Presets[0].BasedOn.ShouldBe(TaxChoice.Of(Country.Netherlands, 2025));
-        copy.Presets[0].Saved.ShouldBe(new DateOnly(2026, 11, 28));
-        copy.Presets[1].BasedOn.ShouldBeNull();
-        copy.Presets[0].Rules.ToTaxSystem().ShouldHaveTheRulesOf(TaxSystemPresets.For(Country.Netherlands, 2025));
     }
 
     [Fact]

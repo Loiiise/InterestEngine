@@ -12,10 +12,22 @@ public interface IEngineSettings : ISettings
     /// <summary>The engine these settings are for.</summary>
     EngineKind Engine { get; }
 
+    /// <summary>
+    /// The name, unique among the engines of a settings file (<see cref="SettingsFile.Engines"/>); the page's name in English
+    /// unless set.
+    /// </summary>
+    string Name { get; set; }
+
+    /// <summary>
+    /// The name of the inflation setting it uses (<see cref="SettingsFile.InflationSettings"/>); <see langword="null"/> when
+    /// it names none. The values come in with <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/>.
+    /// </summary>
+    string? InflationSetting { get; set; }
+
     /// <summary>The calendar year of the first year of the calculation. It labels the years and starts the taxes.</summary>
     int StartYear { get; set; }
 
-    /// <summary>The currency of every amount.</summary>
+    /// <summary>The currency of every amount: the engine's own, written in a settings file.</summary>
     Currency Currency { get; set; }
 
     /// <summary>Inflation per year, as a range or a fixed rate.</summary>

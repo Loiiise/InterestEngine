@@ -1,6 +1,6 @@
 namespace InterestEngine.Runner.Tests;
 
-// What importing each part would do here, for the page to show before anything is imported.
+// What importing each item would do here, for the page to show before anything is imported.
 public class SettingsFileComparisonTests
 {
     [Fact]
@@ -8,173 +8,142 @@ public class SettingsFileComparisonTests
         Should.Throw<ArgumentNullException>(() => SettingsFiles.Changed().CompareWith(null!));
 
     [Fact]
-    public void Each_part_of_the_file_is_compared_in_order() =>
-        SettingsFiles.Changed().Only([SettingsPart.Plan, SettingsPart.SettingsPage]).CompareWith(SettingsFile.Examples())
-            .Select(comparison => comparison.Part).ShouldBe([SettingsPart.SettingsPage, SettingsPart.Plan]);
+    public void Each_item_of_the_file_is_compared_in_order()
+    {
+        var file = SettingsFiles.Changed();
+
+        file.CompareWith(SettingsFile.Examples()).Select(comparison => comparison.Item).ShouldBe(file.Items);
+    }
 
     [Fact]
     public void The_examples_on_a_new_device_are_the_same_as_there()
     {
         foreach (var comparison in SettingsFile.Examples().CompareWith(SettingsFile.Examples()))
         {
-            comparison.HoldsExample.ShouldBeTrue(comparison.Part.ToString());
-            comparison.SameAsHere.ShouldBeTrue(comparison.Part.ToString());
-            comparison.ReplacesOwn.ShouldBeFalse(comparison.Part.ToString());
-            comparison.AddedPresets.ShouldBeEmpty();
-            comparison.ReplacedPresets.ShouldBeEmpty();
+            comparison.ShouldBe(new ItemComparison(comparison.Item, HoldsExample: true, SameAsHere: true, ReplacesOwn: false, IsNew: false));
         }
     }
 
     [Fact]
-    public void Settings_of_ones_own_replace_nothing_on_a_new_device()
+    public void Items_of_ones_own_replace_nothing_on_a_new_device()
     {
-        var comparisons = SettingsFiles.Changed().CompareWith(SettingsFile.Examples());
+        var comparisons = SettingsFiles.Changed().CompareWith(SettingsFile.Examples()).ToDictionary(comparison => comparison.Item);
 
-        comparisons.Count.ShouldBe(6);
-        foreach (var comparison in comparisons)
-        {
-            comparison.HoldsExample.ShouldBeFalse(comparison.Part.ToString());
-            comparison.SameAsHere.ShouldBeFalse(comparison.Part.ToString());
-            comparison.ReplacesOwn.ShouldBeFalse(comparison.Part.ToString());
-        }
-
-        comparisons[0].AddedPresets.ShouldBe(["My rules", "Holiday home"]);
-        comparisons[0].ReplacedPresets.ShouldBeEmpty();
-        comparisons[1].AddedPresets.ShouldBeEmpty();
+        comparisons[SettingsItem.General].ShouldBe(new ItemComparison(SettingsItem.General, false, false, false, false));
+        comparisons[SettingsItem.Inflation("Dutch history")].ShouldBe(new ItemComparison(SettingsItem.Inflation("Dutch history"), false, false, false, false));
+        comparisons[SettingsItem.Inflation("Sticky high prices")].IsNew.ShouldBeTrue();
+        comparisons[SettingsItem.Tax("My rules")].IsNew.ShouldBeTrue();
+        var mortgage = SettingsItem.Engine(EngineKind.Mortgage, "Mortgage");
+        comparisons[mortgage].ShouldBe(new ItemComparison(mortgage, false, false, false, false));
+        comparisons[SettingsItem.Engine(EngineKind.Mortgage, "Mortgage 2")].IsNew.ShouldBeTrue();
+        comparisons.Values.ShouldAllBe(comparison => !comparison.ReplacesOwn);
     }
 
     [Fact]
-    public void The_examples_replace_settings_of_ones_own()
+    public void An_example_under_another_name_holds_the_example()
+    {
+        var mortgage2 = SettingsItem.Engine(EngineKind.Mortgage, "Mortgage 2");
+
+        var comparison = SettingsFiles.Changed().Only([mortgage2]).CompareWith(SettingsFile.Examples()).Single(c => c.Item == mortgage2);
+
+        comparison.HoldsExample.ShouldBeFalse();
+        var example = new SettingsFile { Engines = new() { Mortgage = [new MortgageSettings { Name = "Second", InflationSetting = "Elsewhere" }] } };
+        example.CompareWith(SettingsFile.Examples()).Single().ShouldBe(
+            new ItemComparison(SettingsItem.Engine(EngineKind.Mortgage, "Second"), HoldsExample: true, SameAsHere: false, ReplacesOwn: false, IsNew: true));
+    }
+
+    [Fact]
+    public void The_examples_replace_items_of_ones_own()
     {
         var comparisons = SettingsFile.Examples().CompareWith(SettingsFiles.Changed());
 
         foreach (var comparison in comparisons)
         {
-            comparison.HoldsExample.ShouldBeTrue(comparison.Part.ToString());
-            comparison.SameAsHere.ShouldBeFalse(comparison.Part.ToString());
-            comparison.ReplacesOwn.ShouldBeTrue(comparison.Part.ToString());
+            comparison.ShouldBe(new ItemComparison(comparison.Item, HoldsExample: true, SameAsHere: false, ReplacesOwn: true, IsNew: false));
         }
-
-        // Presets join those here, so none of them is replaced by a file that holds none.
-        comparisons[0].ReplacedPresets.ShouldBeEmpty();
-        comparisons[0].AddedPresets.ShouldBeEmpty();
     }
 
     [Fact]
-    public void Only_what_differs_replaces_settings_of_ones_own()
+    public void Only_what_differs_replaces_items_of_ones_own()
     {
         var file = SettingsFiles.Changed();
-        file.Mortgage!.Amount = 290_000m;
+        file.Engines.Mortgage[0].Amount = 290_000m;
+        file.TaxSettings[0].Rules.AmountsIndexation.AnnualIncrease = 0.05m;
 
-        var comparisons = file.CompareWith(SettingsFiles.Changed());
-
-        foreach (var comparison in comparisons)
+        foreach (var comparison in file.CompareWith(SettingsFiles.Changed()))
         {
-            var mortgage = comparison.Part == SettingsPart.Mortgage;
-            comparison.SameAsHere.ShouldBe(!mortgage, comparison.Part.ToString());
-            comparison.ReplacesOwn.ShouldBe(mortgage, comparison.Part.ToString());
+            var differs = comparison.Item == SettingsItem.Engine(EngineKind.Mortgage, "Mortgage") || comparison.Item == SettingsItem.Tax("My rules");
+            comparison.SameAsHere.ShouldBe(!differs, comparison.Item.ToString());
+            comparison.ReplacesOwn.ShouldBe(differs, comparison.Item.ToString());
+            comparison.IsNew.ShouldBeFalse();
         }
     }
 
     [Fact]
-    public void What_a_page_takes_from_the_settings_page_doesnt_count()
+    public void Items_meet_by_name_whatever_its_case()
     {
-        var here = SettingsFiles.Changed();
-        here.Mortgage!.StartYear = 1999;
-        here.Mortgage.Inflation = Samples.Fixed(0.10m);
-        here.Mortgage.TaxRules = new TaxSystemData();
-        here.Mortgage.Scenarios = Samples.Runs(3);
+        var file = SettingsFiles.Changed();
+        file.Engines.Pension[0].Name = "PENSION";
 
-        var mortgage = SettingsFiles.Changed().CompareWith(here).Single(comparison => comparison.Part == SettingsPart.Mortgage);
+        var comparison = file.CompareWith(SettingsFiles.Changed()).Single(c => c.Item.Part == SettingsPart.Pension);
 
-        mortgage.SameAsHere.ShouldBeTrue();
-        mortgage.ReplacesOwn.ShouldBeFalse();
+        (comparison.IsNew, comparison.SameAsHere, comparison.ReplacesOwn).ShouldBe((false, false, true));
     }
 
     [Fact]
-    public void A_page_that_only_takes_other_shared_settings_is_still_the_example()
+    public void What_an_engine_takes_from_its_settings_doesnt_count()
+    {
+        var here = SettingsFiles.Changed();
+        foreach (var engine in here.Engines.All)
+        {
+            here.Apply(engine);
+        }
+
+        SettingsFiles.Changed().CompareWith(here).ShouldAllBe(comparison => comparison.SameAsHere);
+    }
+
+    [Fact]
+    public void An_engine_that_names_other_settings_differs()
+    {
+        var file = SettingsFiles.Changed();
+        file.Engines.Plan[0].InflationSetting = "Sticky high prices";
+
+        var comparison = file.CompareWith(SettingsFiles.Changed()).Single(c => c.Item.Part == SettingsPart.Plan);
+
+        (comparison.SameAsHere, comparison.ReplacesOwn).ShouldBe((false, true));
+    }
+
+    [Fact]
+    public void An_engine_that_only_names_other_settings_is_still_the_example()
     {
         var file = SettingsFile.Examples();
-        file.Loan!.StartYear = 2030;
-        file.Loan.Scenarios = Samples.Runs(3);
+        file.Engines.Loan[0].InflationSetting = "Sticky high prices";
 
-        file.CompareWith(SettingsFile.Examples()).Single(comparison => comparison.Part == SettingsPart.Loan).HoldsExample.ShouldBeTrue();
+        var comparison = file.CompareWith(SettingsFile.Examples()).Single(c => c.Item.Part == SettingsPart.Loan);
+
+        (comparison.HoldsExample, comparison.SameAsHere, comparison.ReplacesOwn).ShouldBe((true, false, false));
     }
 
     [Fact]
-    public void Unchanged_rules_compare_by_where_they_came_from()
+    public void A_tax_setting_with_changed_rules_is_one_of_ones_own()
     {
-        // The site brings unchanged rules in line with their preset anyway, so stale values don't make a difference.
+        var file = SettingsFile.Examples();
+        file.TaxSettings[0].Rules.AmountsIndexation.AnnualIncrease = 0.05m;
+        file.TaxSettings[0].Changed = true;
+
+        var comparison = file.CompareWith(SettingsFile.Examples()).Single(c => c.Item.Part == SettingsPart.TaxSettings);
+
+        (comparison.HoldsExample, comparison.SameAsHere, comparison.ReplacesOwn).ShouldBe((false, false, false));
+        file.CompareWith(file).Single(c => c.Item.Part == SettingsPart.TaxSettings).SameAsHere.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Shared_settings_here_are_new_when_there_are_none()
+    {
         var here = SettingsFile.Examples();
-        here.General!.TaxRules = new TaxSystemData();
+        here.General = null;
 
-        var settings = SettingsFile.Examples().CompareWith(here)[0];
-
-        settings.SameAsHere.ShouldBeTrue();
-        settings.ReplacesOwn.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Changed_rules_are_settings_of_ones_own()
-    {
-        var here = SettingsFile.Examples();
-        here.General!.TaxRules.AmountsIndexation.InflationLinkage = 0.5m;
-        here.General.TaxRulesChanged = true;
-
-        var settings = SettingsFile.Examples().CompareWith(here)[0];
-
-        settings.SameAsHere.ShouldBeFalse();
-        settings.ReplacesOwn.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void Presets_join_those_here()
-    {
-        var here = SettingsFiles.Changed();
-        here.TaxPresets = SettingsFiles.Presets(SettingsFiles.Preset("Other"), SettingsFiles.Preset("My rules"));
-
-        var settings = SettingsFiles.Changed().CompareWith(here)[0];
-
-        settings.AddedPresets.ShouldBe(["Holiday home"]);
-        settings.ReplacedPresets.ShouldBeEmpty();
-        settings.SameAsHere.ShouldBeFalse();
-        settings.ReplacesOwn.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void A_different_preset_with_the_same_name_replaces_the_one_here()
-    {
-        var here = SettingsFiles.Changed();
-        here.TaxPresets = SettingsFiles.Presets(SettingsFiles.Preset(" my RULES", 0.03m), SettingsFiles.Preset("Holiday home", 0.02m));
-
-        var settings = SettingsFiles.Changed().CompareWith(here)[0];
-
-        settings.ReplacedPresets.ShouldBe([" my RULES"]);
-        settings.AddedPresets.ShouldBeEmpty();
-        settings.SameAsHere.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void The_same_presets_are_neither_added_nor_replaced()
-    {
-        var here = SettingsFiles.Changed();
-        here.TaxPresets!.Presets.Add(SettingsFiles.Preset("Only here"));
-
-        var settings = SettingsFiles.Changed().CompareWith(here)[0];
-
-        settings.AddedPresets.ShouldBeEmpty();
-        settings.ReplacedPresets.ShouldBeEmpty();
-        settings.SameAsHere.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void A_part_this_device_doesnt_hold_replaces_nothing()
-    {
-        foreach (var comparison in SettingsFiles.Changed().CompareWith(new SettingsFile()))
-        {
-            comparison.SameAsHere.ShouldBeFalse(comparison.Part.ToString());
-            comparison.ReplacesOwn.ShouldBeFalse(comparison.Part.ToString());
-        }
+        SettingsFiles.Changed().CompareWith(here).First().ShouldBe(new ItemComparison(SettingsItem.General, false, false, false, IsNew: true));
     }
 
     [Fact]
@@ -182,11 +151,10 @@ public class SettingsFileComparisonTests
     {
         var file = SettingsFiles.Changed();
         var here = SettingsFile.Examples();
-        var (fileBefore, hereBefore) = (file.ToJson(), here.ToJson());
+        var before = (file.ToJson(), here.ToJson());
 
         file.CompareWith(here);
 
-        file.ToJson().ShouldBe(fileBefore);
-        here.ToJson().ShouldBe(hereBefore);
+        (file.ToJson(), here.ToJson()).ShouldBe(before);
     }
 }

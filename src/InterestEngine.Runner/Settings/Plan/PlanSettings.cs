@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InterestEngine.Core;
 using InterestEngine.Data.TaxSystems;
 using InterestEngine.Mortgage;
@@ -29,6 +30,17 @@ public sealed partial class PlanSettings : ITaxedSettings
     public int Version { get; set; } = RunnerJson.CurrentVersion;
 
     /// <inheritdoc />
+    public string Name { get; set; } = "Plan";
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? InflationSetting { get; set; }
+
+    /// <inheritdoc />
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? TaxSetting { get; set; }
+
+    /// <inheritdoc />
     public int StartYear { get; set; } = 2026;
 
     /// <summary>How many years, from 1 to <see cref="SettingsLimits.MaximumYears"/>; 40 unless set.</summary>
@@ -54,7 +66,7 @@ public sealed partial class PlanSettings : ITaxedSettings
 
     /// <inheritdoc />
     /// <remarks>
-    /// <see cref="GeneralSettings.ApplyTo"/> puts a copy of the rules of the Settings page here. They count only when
+    /// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> puts a copy of the rules of the Settings page here. They count only when
     /// <see cref="Taxed"/>.
     /// </remarks>
     public TaxSystemData TaxRules { get; set; } = TaxDefaults.Rules();

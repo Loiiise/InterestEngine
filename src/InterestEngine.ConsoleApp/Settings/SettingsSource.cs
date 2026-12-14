@@ -103,12 +103,12 @@ internal sealed class SettingsSource
             throw new FilesException(ProblemText(problem, kind, given));
         }
 
-        if (import.Problems.TryGetValue(part, out var pageProblem))
+        if (import.PartProblems.TryGetValue(part, out var pageProblem))
         {
             throw new FilesException(PartProblemText($"The {engine.Name} page in {Named(kind, given)}", pageProblem));
         }
 
-        if (import.Problems.TryGetValue(SettingsPart.SettingsPage, out var sharedProblem))
+        if (import.PartProblems.TryGetValue(SettingsPart.SettingsPage, out var sharedProblem))
         {
             throw new FilesException(PartProblemText($"The shared settings in {Named(kind, given)}", sharedProblem));
         }

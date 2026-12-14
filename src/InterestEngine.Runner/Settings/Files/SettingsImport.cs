@@ -3,7 +3,7 @@ namespace InterestEngine.Runner;
 /// <summary>
 /// What reading a settings file or a link gave (<see cref="SettingsFile.Read"/>, <see cref="SettingsFile.ReadLinkData"/>):
 /// the parts that could be read, and why the others can't be imported. Reading imports nothing;
-/// <see cref="SettingsFile.ImportInto"/> does.
+/// <see cref="SettingsFile.ImportInto(SettingsFile, IEnumerable{SettingsItem})"/> does.
 /// </summary>
 public sealed class SettingsImport
 {
@@ -12,14 +12,14 @@ public sealed class SettingsImport
     {
         Problem = problem;
         File = new SettingsFile();
-        Problems = new Dictionary<SettingsPart, ImportProblem>();
+        PartProblems = new Dictionary<SettingsPart, ImportProblem>();
     }
 
     /// <summary>A file that could be read, with the parts that couldn't.</summary>
     internal SettingsImport(SettingsFile file, IReadOnlyDictionary<SettingsPart, ImportProblem> problems)
     {
         File = file;
-        Problems = problems;
+        PartProblems = problems;
     }
 
     /// <summary>
@@ -33,12 +33,21 @@ public sealed class SettingsImport
     public SettingsFile File { get; }
 
     /// <summary>The parts the file holds that can't be imported, each with why.</summary>
-    public IReadOnlyDictionary<SettingsPart, ImportProblem> Problems { get; }
+    public IReadOnlyDictionary<SettingsPart, ImportProblem> PartProblems { get; }
+
+    /// <summary>
+    /// The items the file holds that can't be imported, each with why, in the order of the file; a list that can't be read
+    /// at all is one problem.
+    /// </summary>
+    public IReadOnlyList<ItemProblem> Problems => [];
+
+    /// <summary>The items that could be read, in the order of <see cref="SettingsFile.Items"/>.</summary>
+    public IReadOnlyList<SettingsItem> Items => throw new NotImplementedException();
 
     /// <summary>
     /// Every part the file holds, whether it can be imported or not, in the order of <see cref="SettingsPart"/>: what a page
     /// lists.
     /// </summary>
     public IReadOnlyList<SettingsPart> Parts =>
-        Enum.GetValues<SettingsPart>().Where(part => File.Parts.Contains(part) || Problems.ContainsKey(part)).ToList();
+        Enum.GetValues<SettingsPart>().Where(part => File.Parts.Contains(part) || PartProblems.ContainsKey(part)).ToList();
 }

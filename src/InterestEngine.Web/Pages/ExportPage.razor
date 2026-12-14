@@ -100,7 +100,7 @@
                         <ul class="parts">
                             @foreach (var part in import.Parts)
                             {
-                                var readable = !import.Problems.ContainsKey(part);
+                                var readable = !import.PartProblems.ContainsKey(part);
                                 <li class="@(readable ? null : "off")">
                                     <input type="checkbox" id="@($"import-{part}")" disabled="@(!readable)" checked="@(readable && _importParts.Contains(part))" @onchange="() => ToggleImport(part)" />
                                     <label for="@($"import-{part}")">@PartName(part)</label>
@@ -238,10 +238,10 @@
         _here.General = Shared.General;
         _here.TaxPresets = Shared.Catalog.Own;
         _here.ExportedOn = Today;
-        _hereStatus = _here.CompareWith(SettingsFile.Examples()).ToDictionary(comparison => comparison.Part);
+        _hereStatus = _here.ComparePartsWith(SettingsFile.Examples()).ToDictionary(comparison => comparison.Part);
         if (_import is not null)
         {
-            _comparisons = _import.File.CompareWith(_here).ToDictionary(comparison => comparison.Part);
+            _comparisons = _import.File.ComparePartsWith(_here).ToDictionary(comparison => comparison.Part);
         }
     }
 
@@ -299,7 +299,7 @@
         _problem = import.Problem;
         _import = import.Problem is null ? import : null;
         _importParts = [.. import.File.Parts];
-        _comparisons = import.File.CompareWith(_here).ToDictionary(comparison => comparison.Part);
+        _comparisons = import.File.ComparePartsWith(_here).ToDictionary(comparison => comparison.Part);
     }
 
     private void ChooseAnother()
@@ -401,7 +401,7 @@
     /// <summary>What a part of the file holds and what importing it would do here, in pieces joined by "·".</summary>
     private IEnumerable<(string Text, Tone Tone)> ImportStatus(SettingsImport import, SettingsPart part)
     {
-        if (import.Problems.TryGetValue(part, out var problem))
+        if (import.PartProblems.TryGetValue(part, out var problem))
         {
             yield return (problem == ImportProblem.LaterVersion
                 ? L["Can't be imported: made by a newer version of the site."]

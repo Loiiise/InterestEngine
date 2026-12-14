@@ -267,7 +267,7 @@ public sealed class TaxPresetCatalog
 
     /// <summary>
     /// Whether two names are the same, without regard to case or the spaces around them; also how a settings file's presets
-    /// meet those here (<see cref="SettingsFile.ImportInto"/>).
+    /// meet those here (<see cref="SettingsFile.ImportInto(SettingsFile, IEnumerable{SettingsItem})"/>).
     /// </summary>
     internal static bool SameName(string? first, string? second) =>
         first is not null && second is not null && string.Equals(first.Trim(), second.Trim(), StringComparison.OrdinalIgnoreCase);

@@ -22,11 +22,11 @@ public class SettingsFileLinkTests
     }
 
     [Fact]
-    public void Each_part_survives_a_link_on_its_own()
+    public void Each_item_survives_a_link_on_its_own()
     {
-        foreach (var part in Enum.GetValues<SettingsPart>())
+        foreach (var item in SettingsFiles.Changed().Items)
         {
-            var file = SettingsFiles.Changed().Only([part]);
+            var file = SettingsFiles.Changed().Only([item]);
 
             SettingsFile.ReadLinkData(file.ToLinkData()).File.ShouldHoldTheSameAs(file);
         }
@@ -37,13 +37,17 @@ public class SettingsFileLinkTests
         Regex.IsMatch(SettingsFiles.Changed().ToLinkData(), "^[A-Za-z0-9_-]+$").ShouldBeTrue();
 
     [Fact]
-    public void The_examples_make_a_link_short_enough_for_almost_anywhere() =>
-        // Under 2,000 characters a link fits a chat message nearly everywhere; this keeps it from quietly growing.
-        SettingsFile.Examples().ToLinkData().Length.ShouldBeLessThan(2_000);
+    public void The_examples_make_a_link_far_shorter_than_an_address_bar_shows() =>
+        // The examples carry a country's tax rules, about 1,000 characters; this keeps the link from quietly growing.
+        SettingsFile.Examples().ToLinkData().Length.ShouldBeLessThan(4_000);
 
     [Fact]
-    public void A_page_alone_makes_a_short_link() =>
-        SettingsFiles.Changed().Only([SettingsPart.Mortgage]).ToLinkData().Length.ShouldBeLessThan(600);
+    public void An_engine_without_taxes_alone_makes_a_short_link() =>
+        SettingsFiles.Changed().Only([SettingsItem.Engine(EngineKind.Loan, "Loan")]).ToLinkData().Length.ShouldBeLessThan(600);
+
+    [Fact]
+    public void An_engine_with_its_tax_rules_makes_a_link_far_shorter_than_an_address_bar_shows() =>
+        SettingsFiles.Changed().Only([SettingsItem.Engine(EngineKind.Mortgage, "Mortgage 2")]).ToLinkData().Length.ShouldBeLessThan(4_000);
 
     [Fact]
     public void A_link_holds_the_same_json_as_the_file() =>
@@ -83,14 +87,14 @@ public class SettingsFileLinkTests
         SettingsFile.ReadLinkData(new string('A', SettingsFile.MaximumLength + 1)).Problem.ShouldBe(ImportProblem.TooLarge);
 
     [Fact]
-    public void A_damaged_part_in_a_link_leaves_the_others()
+    public void A_damaged_item_in_a_link_leaves_the_others()
     {
         var json = SettingsFiles.Changed().Json();
-        json.Page("loan")["amount"] = "lots";
+        json.Engine("loan")["amount"] = "lots";
 
         var read = SettingsFile.ReadLinkData(SettingsFiles.LinkOf(json.ToJsonString()));
 
-        read.Problems[SettingsPart.Loan].ShouldBe(ImportProblem.Damaged);
-        read.File.Plan.ShouldNotBeNull();
+        read.Problems.ShouldBe([new ItemProblem(SettingsPart.Loan, "Loan", 0, ImportProblem.Damaged)]);
+        read.File.Engines.Plan.ShouldNotBeEmpty();
     }
 }

@@ -6,7 +6,7 @@ namespace InterestEngine.Runner;
 
 /// <summary>
 /// The settings every calculation shares, which the Settings page edits: the tax rules, how prices rise, the random
-/// futures, the start year and the currency, and the history the rates are suggested from. <see cref="ApplyTo"/> copies
+/// futures, the start year and the currency, and the history the rates are suggested from. <see cref="ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> copies
 /// them into a page's settings before it checks or calculates them; the history it leaves, as it changes no calculation.
 /// </summary>
 /// <remarks>
@@ -46,6 +46,21 @@ public sealed class GeneralSettings : ISettings
     public ScenarioSettings Scenarios { get; set; } = new();
 
     /// <summary>
+    /// Whether a calculation with a range takes random futures as well as its three cases; off unless set. How the rates
+    /// move in them is each inflation setting's (<see cref="InflationSetting.Movement"/>).
+    /// </summary>
+    public bool IncludeRandomRuns { get; set; }
+
+    /// <summary>
+    /// The random futures a calculator takes, from 100 (<see cref="Band.FewestRuns"/>) to
+    /// <see cref="ScenarioSettings.MaximumRuns"/>; the plan takes <see cref="PlanRuns"/>. 1,000 unless set.
+    /// </summary>
+    public int Runs { get; set; } = RandomScenarioOptions.DefaultRuns;
+
+    /// <summary>The seed of the random futures, so the same settings give the same futures; 42 unless set.</summary>
+    public int Seed { get; set; } = ScenarioSettings.DefaultSeed;
+
+    /// <summary>
     /// The random futures a plan takes, from 100 (<see cref="Band.FewestRuns"/>) to <see cref="ScenarioSettings.MaximumRuns"/>:
     /// fewer than a calculator, as a plan month costs as much as several periods of an engine.
     /// <see cref="PlanSettings.DefaultRuns"/> unless set.
@@ -60,7 +75,7 @@ public sealed class GeneralSettings : ISettings
 
     /// <summary>
     /// The history the rates are suggested from: the Netherlands over all its years unless set. Only the suggestions a page
-    /// shows next to its rates use it, so <see cref="ApplyTo"/> doesn't copy it.
+    /// shows next to its rates use it, so <see cref="ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> doesn't copy it.
     /// </summary>
     public HistoryChoice History { get; set; } = new();
 
@@ -71,7 +86,7 @@ public sealed class GeneralSettings : ISettings
     public bool TaxRulesChanged { get; set; }
 
     /// <summary>
-    /// The settings of a page that <see cref="ApplyTo"/> sets, by the names of their properties. A settings file leaves them
+    /// The settings of a page that <see cref="ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> sets, by the names of their properties. A settings file leaves them
     /// out of every page (<see cref="SettingsFile"/>), as a page takes them over again when it opens; this list keeps the
     /// two in step.
     /// </summary>
@@ -113,6 +128,20 @@ public sealed class GeneralSettings : ISettings
             taxed.TaxRules = TaxRules?.Copy()!;
         }
     }
+
+    /// <summary>
+    /// Copies these settings into an engine's settings, with the inflation setting and the tax setting it uses: the start
+    /// year and the random futures (with <see cref="PlanRuns"/> for a plan), how prices rise and how the rates move, and,
+    /// for an engine that can pay taxes, a copy of the tax rules. The loan takes the expected inflation as a fixed rate, as
+    /// it only uses it for amounts in today's money. The currency is the engine's own, and the history changes no
+    /// calculation, so neither is copied.
+    /// </summary>
+    /// <param name="settings">An engine's settings; it gets copies, so changing these settings later leaves it as it is.</param>
+    /// <param name="inflation">The inflation setting; <see langword="null"/> leaves the engine's inflation and movement as they are.</param>
+    /// <param name="tax">The tax setting; <see langword="null"/> leaves the engine's tax rules as they are.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>.</exception>
+    public void ApplyTo(IEngineSettings settings, InflationSetting? inflation, TaxSetting? tax) =>
+        throw new NotImplementedException();
 
     /// <summary>
     /// Checks the settings: the start year, the currency, inflation, the random futures and the plan's runs when they are

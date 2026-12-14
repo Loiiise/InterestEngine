@@ -1,0 +1,427 @@
+{
+  "format": "interestengine.settings",
+  "version": 1,
+  "exportedOn": "2026-12-04",
+  "general": {
+    "version": 1,
+    "startYear": 2026,
+    "currency": "EUR",
+    "inflation": {
+      "minimum": 0.002,
+      "maximum": 0.044
+    },
+    "scenarios": {
+      "includeRandomRuns": false,
+      "runs": 1000,
+      "seed": 42,
+      "movement": "Default",
+      "correlation": 0.2,
+      "persistence": 0.6
+    },
+    "planRuns": 200,
+    "taxChoice": {
+      "kind": "Country",
+      "country": "Netherlands",
+      "year": null,
+      "name": null
+    },
+    "history": {
+      "country": "Netherlands",
+      "fromYear": null,
+      "toYear": null
+    },
+    "taxRulesChanged": false
+  },
+  "taxPresets": {
+    "version": 1,
+    "presets": []
+  },
+  "pages": {
+    "compoundInterest": {
+      "engine": "CompoundInterest",
+      "version": 1,
+      "startingAmount": 10000,
+      "contribution": 200,
+      "period": "Month",
+      "years": 30,
+      "return": {
+        "minimum": 0.02,
+        "maximum": 0.08
+      },
+      "contributionGrowth": {
+        "kind": "FollowsInflation",
+        "annualIncrease": 0,
+        "inflationLinkage": 0
+      },
+      "taxed": false,
+      "assetClass": "Investments",
+      "rateConvention": "Effective",
+      "contributionTiming": "Start"
+    },
+    "mortgage": {
+      "engine": "Mortgage",
+      "version": 1,
+      "amount": 350000,
+      "repaymentType": "Annuity",
+      "interestRate": 0.04,
+      "fixedRateMonths": 120,
+      "termYears": 30,
+      "interestDeductionMonths": null,
+      "additionalParts": [],
+      "followUpRate": {
+        "minimum": 0.03,
+        "maximum": 0.06
+      },
+      "homeValue": 400000,
+      "homeValueGrowth": {
+        "kind": "FollowsInflation",
+        "annualIncrease": 0,
+        "inflationLinkage": 0
+      },
+      "rateConvention": "Nominal",
+      "taxed": true,
+      "income": {
+        "amount": 65000,
+        "growth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "fromYear": null,
+        "untilYear": null
+      },
+      "otherIncomes": [],
+      "statePensionYear": null
+    },
+    "pension": {
+      "engine": "Pension",
+      "version": 1,
+      "contribution": 5000,
+      "accumulationYears": 25,
+      "payoutYears": 20,
+      "salary": 60000,
+      "return": {
+        "minimum": 0.02,
+        "maximum": 0.08
+      },
+      "contributionGrowth": {
+        "kind": "FollowsInflation",
+        "annualIncrease": 0,
+        "inflationLinkage": 0
+      },
+      "statePension": 19500,
+      "statePensionYear": null,
+      "taxed": true,
+      "pensionAccrual": 0,
+      "otherIncomes": [],
+      "alternativeAssetClass": "Investments",
+      "startingCapital": 0
+    },
+    "loan": {
+      "engine": "Loan",
+      "version": 1,
+      "amount": 15000,
+      "interestRate": {
+        "minimum": 0.079,
+        "maximum": 0.079
+      },
+      "termInMonths": 60,
+      "repaymentType": "Annuity",
+      "payment": null,
+      "period": "Month",
+      "rateConvention": "Effective"
+    },
+    "plan": {
+      "engine": "Plan",
+      "version": 1,
+      "years": 40,
+      "startingCash": 10000,
+      "cash": {
+        "interestRate": {
+          "minimum": 0,
+          "maximum": 0
+        },
+        "reserve": 0,
+        "reserveGrowth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "assetClass": null
+      },
+      "taxed": true,
+      "you": {
+        "incomes": [
+          {
+            "amount": 65000,
+            "growth": {
+              "kind": "FollowsInflation",
+              "annualIncrease": 0,
+              "inflationLinkage": 0
+            },
+            "fromYear": null,
+            "untilYear": null
+          }
+        ],
+        "statePensionYear": null,
+        "pensionAccrual": 0
+      },
+      "partner": null,
+      "netIncomeFromTaxation": true,
+      "incomes": [],
+      "rent": {
+        "name": "Huur",
+        "monthlyAmount": 1300,
+        "growth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "realTarget": null,
+        "from": {
+          "kind": "Start",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        },
+        "until": {
+          "kind": "Never",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        }
+      },
+      "livingCosts": {
+        "name": "Levensonderhoud",
+        "monthlyAmount": 1500,
+        "growth": {
+          "kind": "FollowsInflation",
+          "annualIncrease": 0,
+          "inflationLinkage": 0
+        },
+        "realTarget": null,
+        "from": {
+          "kind": "Start",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        },
+        "until": {
+          "kind": "Never",
+          "year": 0,
+          "month": 1,
+          "milestoneId": null
+        }
+      },
+      "otherExpenses": [],
+      "accounts": [
+        {
+          "kind": "pot",
+          "startingBalance": 0,
+          "return": {
+            "minimum": 0.01,
+            "maximum": 0.03
+          },
+          "assetClass": "Savings",
+          "id": "savings",
+          "name": "Spaarrekening"
+        },
+        {
+          "kind": "pot",
+          "startingBalance": 0,
+          "return": {
+            "minimum": -0.02,
+            "maximum": 0.10
+          },
+          "assetClass": "Investments",
+          "id": "investments",
+          "name": "Beleggingen"
+        },
+        {
+          "kind": "loan",
+          "principal": 15000,
+          "interestRate": {
+            "minimum": 0.07,
+            "maximum": 0.07
+          },
+          "repaymentType": "Annuity",
+          "termInMonths": 48,
+          "payment": null,
+          "rateConvention": "Effective",
+          "id": "car-loan",
+          "name": "Autolening"
+        },
+        {
+          "kind": "pension",
+          "startingBalance": 0,
+          "return": {
+            "minimum": 0.02,
+            "maximum": 0.08
+          },
+          "accumulationYears": 30,
+          "payoutYears": 20,
+          "heldByPartner": false,
+          "id": "pension",
+          "name": "Lijfrente"
+        }
+      ],
+      "homes": [],
+      "milestones": [
+        {
+          "kind": "goal",
+          "accountIds": [
+            "savings"
+          ],
+          "amount": 50000,
+          "amountGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "id": "goal",
+          "name": "Spaardoel",
+          "notBefore": {
+            "kind": "Start",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        },
+        {
+          "kind": "purchase",
+          "home": {
+            "name": "Huis",
+            "value": 350000,
+            "valueGrowth": {
+              "kind": "FollowsInflation",
+              "annualIncrease": 0,
+              "inflationLinkage": 0
+            },
+            "isOwnHome": true,
+            "yearlyCostShare": 0.01,
+            "mortgages": [
+              {
+                "name": "Bank",
+                "principal": null,
+                "repaymentType": "Annuity",
+                "interestRate": 0.04,
+                "termYears": 30,
+                "fixedRateMonths": null,
+                "followUpRate": null,
+                "interestDeductionMonths": null,
+                "additionalParts": [],
+                "rateConvention": "Nominal"
+              },
+              {
+                "name": "Familielening",
+                "principal": 30000,
+                "repaymentType": "Linear",
+                "interestRate": 0.02,
+                "termYears": 30,
+                "fixedRateMonths": null,
+                "followUpRate": null,
+                "interestDeductionMonths": null,
+                "additionalParts": [],
+                "rateConvention": "Nominal"
+              }
+            ]
+          },
+          "downPaymentShare": 0.05,
+          "costsShare": 0.04,
+          "paidFromIds": [
+            "savings"
+          ],
+          "id": "house",
+          "name": "Huis gekocht",
+          "notBefore": {
+            "kind": "Milestone",
+            "year": 0,
+            "month": 1,
+            "milestoneId": "goal"
+          }
+        }
+      ],
+      "rules": [
+        {
+          "kind": "save",
+          "accountId": "savings",
+          "share": 1,
+          "monthlyAmount": null,
+          "target": null,
+          "amountsGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "paidFromIds": [],
+          "from": {
+            "kind": "Start",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          },
+          "until": {
+            "kind": "Milestone",
+            "year": 0,
+            "month": 1,
+            "milestoneId": "house"
+          }
+        },
+        {
+          "kind": "contribute",
+          "pensionId": "pension",
+          "yearlyAmount": null,
+          "amountGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "paidFromIds": [
+            "investments"
+          ],
+          "from": {
+            "kind": "Milestone",
+            "year": 0,
+            "month": 1,
+            "milestoneId": "house"
+          },
+          "until": {
+            "kind": "Never",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        },
+        {
+          "kind": "save",
+          "accountId": "investments",
+          "share": 1,
+          "monthlyAmount": null,
+          "target": null,
+          "amountsGrowth": {
+            "kind": "FollowsInflation",
+            "annualIncrease": 0,
+            "inflationLinkage": 0
+          },
+          "paidFromIds": [],
+          "from": {
+            "kind": "Milestone",
+            "year": 0,
+            "month": 1,
+            "milestoneId": "house"
+          },
+          "until": {
+            "kind": "Never",
+            "year": 0,
+            "month": 1,
+            "milestoneId": null
+          }
+        }
+      ],
+      "withdrawals": [
+        "savings",
+        "investments"
+      ]
+    }
+  }
+}

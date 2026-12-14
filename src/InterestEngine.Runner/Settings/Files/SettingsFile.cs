@@ -16,7 +16,7 @@ namespace InterestEngine.Runner;
 /// Everything a visitor set on the site, to keep or to take to another device: the Settings page (the shared settings and
 /// the presets of one's own) and the settings of every page, as a file (<see cref="ToJson"/>) or as what a link carries
 /// (<see cref="ToLinkData"/>). Every part is optional: a file holds the parts chosen when it was exported
-/// (<see cref="Only"/>).
+/// (<see cref="Only(IEnumerable{SettingsItem})"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,7 +25,7 @@ namespace InterestEngine.Runner;
 /// </para>
 /// <para>
 /// Everything is written once. A page leaves out what it takes from the Settings page (what
-/// <see cref="GeneralSettings.ApplyTo"/> copies in), and tax rules that weren't changed are named by where they came from
+/// <see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/> copies in), and tax rules that weren't changed are named by where they came from
 /// when the site can rebuild them from that, as it does on every start (<see cref="TaxPresetCatalog.Refresh"/>). The file
 /// carries a marker (<see cref="Format"/>) and the version of its format (<see cref="RunnerJson.CurrentVersion"/>), and
 /// every part is read on its own (<see cref="Read"/>), so a damaged part, or one written by a later version of the site,
@@ -98,6 +98,12 @@ public sealed class SettingsFile
     /// <summary>What a link unpacks to must be text, or it isn't a settings file.</summary>
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
+    /// <summary>
+    /// The names the file gives what it makes (<see cref="AddEngine"/>, <see cref="Copy(SettingsItem)"/>,
+    /// <see cref="PickFigures"/>); English unless set. They aren't written in the file.
+    /// </summary>
+    public SettingsNames Names { get; set; } = SettingsNames.English;
+
     /// <summary>The day the file was exported; <see langword="null"/> when it doesn't say.</summary>
     public DateOnly? ExportedOn { get; set; }
 
@@ -112,6 +118,21 @@ public sealed class SettingsFile
     /// <see langword="null"/> there means none.
     /// </summary>
     public OwnTaxPresets? TaxPresets { get; set; }
+
+    /// <summary>The inflation settings, in the order of the list; the first is the one a new engine takes.</summary>
+    public List<InflationSetting> InflationSettings { get; set; } = [];
+
+    /// <summary>The tax settings, in the order of the list; the first is the one a new engine takes.</summary>
+    public List<TaxSetting> TaxSettings { get; set; } = [];
+
+    /// <summary>The engines, a list per kind.</summary>
+    public EngineLists Engines { get; set; } = new();
+
+    /// <summary>
+    /// Every item it holds, in the order of <see cref="SettingsPart"/> and of each list: the shared settings when they're
+    /// set, then every inflation setting, every tax setting, and every engine, kind by kind.
+    /// </summary>
+    public IReadOnlyList<SettingsItem> Items => throw new NotImplementedException();
 
     /// <summary>The compound interest page's settings; <see langword="null"/> when the file doesn't hold them.</summary>
     public CompoundInterestSettings? CompoundInterest { get; set; }
@@ -147,8 +168,12 @@ public sealed class SettingsFile
         }
     }
 
-    /// <summary>What a new visitor has: the default shared settings, no presets of one's own, and every page's example.</summary>
-    public static SettingsFile Examples() => new()
+    /// <summary>
+    /// What a new visitor has: the default shared settings, one inflation setting and one tax setting with their defaults,
+    /// and one engine of every kind, each its page's example, named after its page and using those two settings.
+    /// </summary>
+    /// <param name="names">The names to give them; English unless given.</param>
+    public static SettingsFile Examples(SettingsNames? names = null) => new()
     {
         General = new GeneralSettings(),
         TaxPresets = new OwnTaxPresets(),
@@ -158,6 +183,15 @@ public sealed class SettingsFile
         Loan = new LoanSettings(),
         Plan = PlanSettings.Example(),
     };
+
+    /// <summary>
+    /// A copy with only the chosen items, of those it holds, and the inflation and tax settings the chosen engines use, so the
+    /// copy runs on its own: what an export writes.
+    /// </summary>
+    /// <param name="items">The items to keep.</param>
+    /// <returns>A file of settings of its own, so changing one leaves the other as it is.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
+    public SettingsFile Only(IEnumerable<SettingsItem> items) => throw new NotImplementedException();
 
     /// <summary>A copy with only the chosen parts, of those it holds: what an export writes.</summary>
     /// <param name="parts">The parts to keep.</param>
@@ -214,7 +248,8 @@ public sealed class SettingsFile
     /// settings file of this site, or was written by a later version.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
-    public static SettingsImport Read(string json)
+    /// <param name="names">The names the file gives what it makes, also when it converts a file of version 1.</param>
+    public static SettingsImport Read(string json, SettingsNames? names = null)
     {
         ArgumentNullException.ThrowIfNull(json);
         if (json.Length > MaximumLength)
@@ -264,7 +299,8 @@ public sealed class SettingsFile
     /// </summary>
     /// <param name="data">What the link carries after <c>#settings=</c>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="data"/> is <see langword="null"/>.</exception>
-    public static SettingsImport ReadLinkData(string data)
+    /// <param name="names">The names the file gives what it makes, also when it converts a file of version 1.</param>
+    public static SettingsImport ReadLinkData(string data, SettingsNames? names = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         if (data.Length > MaximumLength)
@@ -302,7 +338,7 @@ public sealed class SettingsFile
     /// </summary>
     /// <param name="here">What this device has: every part, with the example where a page holds nothing.</param>
     /// <exception cref="ArgumentNullException"><paramref name="here"/> is <see langword="null"/>.</exception>
-    public IReadOnlyList<PartComparison> CompareWith(SettingsFile here)
+    public IReadOnlyList<PartComparison> ComparePartsWith(SettingsFile here)
     {
         ArgumentNullException.ThrowIfNull(here);
         var examples = Examples();
@@ -331,7 +367,7 @@ public sealed class SettingsFile
     /// here and adds its presets of one's own to those here, replacing one with the same name; rules from a preset of one's
     /// own that this file doesn't hold count as changed; then rules that weren't changed follow their preset
     /// (<see cref="TaxPresetCatalog.Refresh"/>). Each chosen page replaces the page here and takes the shared settings it
-    /// then has (<see cref="GeneralSettings.ApplyTo"/>). A part not chosen, or not in this file, stays as it is.
+    /// then has (<see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/>). A part not chosen, or not in this file, stays as it is.
     /// </summary>
     /// <param name="here">What this device has; it isn't changed.</param>
     /// <param name="parts">The parts to import.</param>
@@ -383,6 +419,163 @@ public sealed class SettingsFile
         result.Plan = Imported(chosen, SettingsPart.Plan, Plan, result.Plan, result.General);
         return result;
     }
+
+
+    /// <summary>
+    /// For each item this file holds, what importing it would do to <paramref name="here"/>, in the order of
+    /// <see cref="Items"/>. An item of a list meets the one here with the same name (<see cref="SettingsNames.Same"/>).
+    /// </summary>
+    /// <param name="here">What this device has.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="here"/> is <see langword="null"/>.</exception>
+    public IReadOnlyList<ItemComparison> CompareWith(SettingsFile here) => throw new NotImplementedException();
+
+    /// <summary>
+    /// What this device has after importing the chosen items of this file. The shared settings replace those here. An item
+    /// of a list replaces the one here with the same name, where it is, or is added at the end of its list; a chosen engine
+    /// brings the inflation and tax settings it uses. A tax setting whose rules differ from what its figures give now counts
+    /// as changed, so it keeps the file's rules. Every engine imported then takes its settings
+    /// (<see cref="Apply"/>). An item not chosen, or not in this file, stays as it is.
+    /// </summary>
+    /// <remarks>
+    /// An engine from a file of version 1 that held only pages names no settings, as it took the shared settings of the
+    /// device it was imported on: it takes the first of each list here.
+    /// </remarks>
+    /// <param name="here">What this device has; it isn't changed.</param>
+    /// <param name="items">The items to import.</param>
+    /// <returns>A new file of settings of its own: nothing in it is shared with this file or with <paramref name="here"/>.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public SettingsFile ImportInto(SettingsFile here, IEnumerable<SettingsItem> items) => throw new NotImplementedException();
+
+    /// <summary>The inflation setting with a name (<see cref="SettingsNames.Same"/>); <see langword="null"/> when there's none.</summary>
+    /// <param name="name">The name.</param>
+    public InflationSetting? FindInflationSetting(string? name) => throw new NotImplementedException();
+
+    /// <summary>The tax setting with a name (<see cref="SettingsNames.Same"/>); <see langword="null"/> when there's none.</summary>
+    /// <param name="name">The name.</param>
+    public TaxSetting? FindTaxSetting(string? name) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Adds an engine of a kind at the end of its list: its page's example, named after its page with the lowest free number
+    /// when that's taken (<see cref="NextName"/>), using the first inflation setting and, when it can pay taxes, the first tax
+    /// setting, which it takes (<see cref="Apply"/>).
+    /// </summary>
+    /// <param name="kind">The kind of engine.</param>
+    /// <returns>The engine added.</returns>
+    public IEngineSettings AddEngine(EngineKind kind) => throw new NotImplementedException();
+
+    /// <summary>Adds an inflation setting with the defaults at the end of the list, named as <see cref="NextName"/> says.</summary>
+    /// <returns>The setting added.</returns>
+    public InflationSetting AddInflationSetting() => throw new NotImplementedException();
+
+    /// <summary>
+    /// Adds a tax setting with the rules of the figures given at the end of the list, named after them as
+    /// <see cref="NextName"/> says.
+    /// </summary>
+    /// <param name="choice">The figures.</param>
+    /// <returns>The setting added.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="choice"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The choice names no figures.</exception>
+    public TaxSetting AddTaxSetting(TaxChoice choice) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Copies an item of a list, under its name with the lowest free number (<see cref="NextName"/>), at the end of its list.
+    /// A copy of an engine names the same settings.
+    /// </summary>
+    /// <param name="item">The item to copy.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentException">The file holds no such item, or it's the shared settings.</exception>
+    public SettingsItem Copy(SettingsItem item) => throw new NotImplementedException();
+
+    /// <summary>Renames an item of a list; renaming a setting follows into every engine that uses it.</summary>
+    /// <param name="item">The item.</param>
+    /// <param name="newName">The new name, without the spaces around it.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="newName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// The file holds no such item, it's the shared settings, or the new name breaks a rule of <see cref="CheckName"/>.
+    /// </exception>
+    public void Rename(SettingsItem item, string newName) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Removes an item of a list. Engines that used a removed setting move to the first of its list, which they take
+    /// (<see cref="Apply"/>).
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <exception cref="ArgumentException">The file holds no such item, or it's the shared settings.</exception>
+    /// <exception cref="InvalidOperationException">It's the last of its list, or the last engine of its kind.</exception>
+    public void Remove(SettingsItem item) => throw new NotImplementedException();
+
+    /// <summary>
+    /// The name to give a new item of a part: the name given when it's free, and otherwise that name, without a number it
+    /// ends in, with the lowest free number from 2 (<i>Mortgage 2</i>). Engines are numbered across every kind.
+    /// </summary>
+    /// <param name="part">The part the item goes into.</param>
+    /// <param name="name">The name it would have.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The part is the shared settings.</exception>
+    public string NextName(SettingsPart part, string name) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Checks a name for an item of a part: it's needed, at most <see cref="SettingsNames.MaximumLength"/> characters, not
+    /// <see cref="SettingsNames.All"/>, and no other item of the list may have it (no other engine, for an engine).
+    /// </summary>
+    /// <param name="part">The part.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="except">The name of an item being renamed, which the new name may equal.</param>
+    /// <returns>The problems, with the path <c>Name</c>; none for a good name.</returns>
+    public IReadOnlyList<SettingsIssue> CheckName(SettingsPart part, string? name, string? except = null) =>
+        throw new NotImplementedException();
+
+    /// <summary>
+    /// Picks figures for a tax setting (<see cref="TaxFigures.Pick"/>). A name that follows the figures it had, as
+    /// <see cref="SettingsNames.Tax"/> gives it (with a number or not), follows the new ones; a name of one's own stays.
+    /// </summary>
+    /// <param name="taxSetting">The tax setting's name.</param>
+    /// <param name="choice">The figures.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="choice"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The file has no such tax setting, or the choice names no figures.</exception>
+    public void PickFigures(string taxSetting, TaxChoice choice) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Checks the file as a whole: the shared settings, the names of every item, every inflation and tax setting, and the
+    /// settings each engine names. A taxed engine needs a tax setting the file has, and every engine an inflation setting;
+    /// an untaxed engine may name none, or one the file doesn't have. The engines' own values are checked per run
+    /// (<see cref="Resolve"/>, <see cref="IEngineSettings.Check"/>).
+    /// </summary>
+    /// <returns>The problems, each at its place in the file, such as <c>engines.mortgage[0].taxSetting</c>.</returns>
+    public IReadOnlyList<SettingsIssue> Check() => throw new NotImplementedException();
+
+    /// <summary>The place of an item in the file as it writes it, such as <c>engines.mortgage[1]</c> or <c>general</c>.</summary>
+    /// <param name="item">The item.</param>
+    /// <exception cref="ArgumentException">The file holds no such item.</exception>
+    public string PathOf(SettingsItem item) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Gives an engine the shared settings (the defaults when the file holds none) and the inflation and tax settings it
+    /// names, as far as the file has them (<see cref="GeneralSettings.ApplyTo(IEngineSettings, InflationSetting?, TaxSetting?)"/>).
+    /// </summary>
+    /// <param name="engine">The engine; it gets copies.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="engine"/> is <see langword="null"/>.</exception>
+    public void Apply(IEngineSettings engine) => throw new NotImplementedException();
+
+    /// <summary>A copy of an engine that has taken its settings (<see cref="Apply"/>), to check or calculate.</summary>
+    /// <param name="engine">The engine; it isn't changed.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="engine"/> is <see langword="null"/>.</exception>
+    public IEngineSettings Resolve(IEngineSettings engine) => throw new NotImplementedException();
+
+    /// <summary>
+    /// Every combination of the engines, tax settings and inflation settings named: engine by engine, then tax setting by tax
+    /// setting, then inflation setting by inflation setting. The count is always engines × tax settings × inflation
+    /// settings: an engine that can't pay taxes runs once for every tax setting too.
+    /// </summary>
+    /// <param name="engines">The engines' names; <see langword="null"/> for every engine.</param>
+    /// <param name="taxSettings">The tax settings' names; <see langword="null"/> for each engine's own.</param>
+    /// <param name="inflationSettings">The inflation settings' names; <see langword="null"/> for each engine's own.</param>
+    /// <returns>The runs, each with a copy of its engine that has taken the run's settings.</returns>
+    /// <exception cref="ArgumentException">A name isn't in the file.</exception>
+    public IReadOnlyList<SettingsRun> Runs(
+        IReadOnlyList<string>? engines = null,
+        IReadOnlyList<string>? taxSettings = null,
+        IReadOnlyList<string>? inflationSettings = null) => throw new NotImplementedException();
 
     /// <summary>The settings of a page part; <see langword="null"/> when this file doesn't hold them.</summary>
     private IEngineSettings? PageOf(SettingsPart part) => part switch
