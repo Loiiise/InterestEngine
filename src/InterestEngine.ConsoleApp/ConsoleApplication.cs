@@ -53,6 +53,12 @@ internal static class ConsoleApplication
             ? SettingsBuilder.Build(run, environment).Settings
             : throw new UsageException("This command runs no engine.");
 
+    /// <summary>The runs a command would make, after its refusals, without calculating them.</summary>
+    /// <param name="args">The words after the program's name.</param>
+    /// <param name="environment">The environment, for this year and files to read.</param>
+    /// <exception cref="UsageException">The command can't be used as typed.</exception>
+    public static RunSet RunsOf(IReadOnlyList<string> args, ConsoleEnvironment environment) => throw new NotImplementedException();
+
     /// <summary>Runs an engine: warns before a long run, calculates, writes the tables and prints the summary.</summary>
     private static async Task<int> RunAsync(RunPlan plan, IReadOnlyList<string> args, ConsoleEnvironment environment)
     {
@@ -246,7 +252,7 @@ internal static class ConsoleApplication
                 {
                     if (kind == FileKind.Settings)
                     {
-                        return SavedSettings.Json(plan, started);
+                        return SavedSettings.Json([plan], started);
                     }
 
                     // The summary in its file is the one on the screen, which lists the summary file too.

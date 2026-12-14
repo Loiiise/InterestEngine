@@ -10,77 +10,14 @@ namespace InterestEngine.ConsoleApp;
 internal static class SavedSettings
 {
     /// <summary>The file's JSON.</summary>
-    /// <param name="plan">The run.</param>
-    /// <param name="started">When the run started: the file's export date.</param>
-    public static string Json(RunPlan plan, DateTimeOffset started) => File(plan, started).ToJson();
+    /// <param name="runs">The runs of the command.</param>
+    /// <param name="started">When the command started: the file's export date.</param>
+    public static string Json(IReadOnlyList<RunPlan> runs, DateTimeOffset started) => File(runs, started).ToJson();
 
     /// <summary>
-    /// The file: the shared settings of what ran (the start year, inflation, the random futures and the tax rules), with
-    /// the tax choice and the inflation history of where the run started, and the engine's page.
+    /// The file: the shared settings of what ran (the start year and the random futures) with the inflation history of where
+    /// the runs started, every engine that ran, and the inflation and tax settings they ran with, each holding the values
+    /// that ran. An engine that ran with several settings is in it once, naming the ones of its first run.
     /// </summary>
-    public static SettingsFile File(RunPlan plan, DateTimeOffset started)
-    {
-        var settings = plan.Settings;
-        var start = plan.General;
-        var isPlan = settings is PlanSettings;
-
-        // The plan counts its random futures on a setting of its own, so the calculators' number stays as it was.
-        var scenarios = Copy(settings.Scenarios);
-        if (isPlan)
-        {
-            scenarios.Runs = start.Scenarios.Runs;
-        }
-
-        var general = new GeneralSettings
-        {
-            StartYear = settings.StartYear,
-            Currency = settings.Currency,
-            Inflation = new RateSetting { Minimum = settings.Inflation.Minimum, Maximum = settings.Inflation.Maximum },
-            Scenarios = scenarios,
-            PlanRuns = isPlan ? settings.Scenarios.Runs : start.PlanRuns,
-
-            // --tax names the rules, and without a year it follows the newest; otherwise they're where the run started. Rules
-            // that tax nothing are kept as rules from blank, changed by hand, so they read back as they ran.
-            TaxChoice = plan.OnRulesThatTaxNothing ? TaxChoice.Blank() : plan.Tax?.Choice ?? start.TaxChoice,
-            TaxRules = settings is ITaxedSettings taxed ? taxed.TaxRules.Copy() : start.TaxRules.Copy(),
-            TaxRulesChanged = plan.OnRulesThatTaxNothing || (plan.Tax is null && start.TaxRulesChanged),
-            History = start.History,
-        };
-        var file = new SettingsFile
-        {
-            ExportedOn = DateOnly.FromDateTime(started.DateTime),
-            General = general,
-            TaxPresets = plan.Source?.Here.TaxPresets,
-        };
-        switch (settings)
-        {
-            case CompoundInterestSettings savings:
-                file.CompoundInterest = savings;
-                break;
-            case LoanSettings loan:
-                file.Loan = loan;
-                break;
-            case MortgageSettings mortgage:
-                file.Mortgage = mortgage;
-                break;
-            case PensionSettings pension:
-                file.Pension = pension;
-                break;
-            case PlanSettings planSettings:
-                file.Plan = planSettings;
-                break;
-        }
-
-        return file;
-    }
-
-    private static ScenarioSettings Copy(ScenarioSettings scenarios) => new()
-    {
-        IncludeRandomRuns = scenarios.IncludeRandomRuns,
-        Runs = scenarios.Runs,
-        Seed = scenarios.Seed,
-        Movement = scenarios.Movement,
-        Correlation = scenarios.Correlation,
-        Persistence = scenarios.Persistence,
-    };
+    public static SettingsFile File(IReadOnlyList<RunPlan> runs, DateTimeOffset started) => throw new NotImplementedException();
 }

@@ -109,6 +109,18 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
     /// <summary>What the run warns about before it calculates.</summary>
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
+    /// <summary>The run's place among the command's runs, from 1.</summary>
+    public int Number { get; init; } = 1;
+
+    /// <summary>The engine's name in the settings file, like <c>Mortgage 2</c>; <see langword="null"/> without a file or the example.</summary>
+    public string? EngineName { get; init; }
+
+    /// <summary>The name of the tax setting the run takes its rules from; <see langword="null"/> when it takes none.</summary>
+    public string? TaxSettingName { get; init; }
+
+    /// <summary>The name of the inflation setting the run takes its prices from; <see langword="null"/> when it takes none.</summary>
+    public string? InflationSettingName { get; init; }
+
     /// <summary>
     /// Where a settings file has a setting that an issue is about, like <c>pages.loan.amount in loan.json</c>: only for a
     /// run from a file, and only when no flag of the command gave the setting.
@@ -127,12 +139,37 @@ internal sealed record RunPlan(EngineInfo Engine, IEngineSettings Settings, Outp
 }
 
 /// <summary>
+/// The runs a command makes, in the order they run: one for most commands; for <c>from-settings</c> and the settings flags
+/// every combination of the engines, tax settings and inflation settings they pick.
+/// </summary>
+/// <param name="Runs">The runs, numbered from 1.</param>
+internal sealed record RunSet(IReadOnlyList<RunPlan> Runs)
+{
+    /// <summary>
+    /// The name the command's own files take, the summary and the settings file: <c>--name</c>, the engine's, or
+    /// <c>from-settings</c>.
+    /// </summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the command warns about before its first run, such as the first of a kind or runs that come out the same.</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
+
+    /// <summary>How the runs add up, for the list before them: <c>5 engines × 2 tax settings × each engine's own inflation</c>.</summary>
+    public string Counted { get; init; } = "";
+}
+
+/// <summary>
 /// Builds a run from a command: the engine's base (the plain base, the website's example with <c>--example</c>, or a
 /// website settings file with <c>--settings</c>), then the values, then the flags. A flag the calculation would ignore
 /// is refused with the reason, checked on the final settings, so a value the base already has is fine.
 /// </summary>
 internal static class SettingsBuilder
 {
+    /// <summary>The runs a command makes: an engine command's, or every combination <c>from-settings</c> picks.</summary>
+    /// <exception cref="UsageException">A value can't be read, a name isn't in the file, or a flag wouldn't count.</exception>
+    /// <exception cref="FilesException">The settings file can't be read, or doesn't hold what the command runs.</exception>
+    public static RunSet Runs(Command command, ConsoleEnvironment environment) => throw new NotImplementedException();
+
     /// <summary>Builds the run.</summary>
     /// <exception cref="UsageException">A value can't be read, or a flag wouldn't count.</exception>
     /// <exception cref="FilesException">The settings file can't be read, or doesn't hold the engine's page.</exception>
@@ -170,7 +207,7 @@ internal static class SettingsBuilder
         var general = source?.General ?? new GeneralSettings();
         var given = new HashSet<string>(command.Flags.Keys.Select(flag => flag.Name), StringComparer.Ordinal);
         given.UnionWith(command.Values.Keys.Select(slot => slot.Flag));
-        var rulesName = source is not null || example ? TaxNameOf(general) : null;
+        var rulesName = source is not null ? TaxNameOf(source.TaxSetting) : example ? TaxNameOf(SettingsFile.Examples().TaxSettings[0]) : null;
         var nothingTaxed = builder.OnRulesThatTaxNothing;
         var warnings = new List<string>();
         if (nothingTaxed && UntaxedPlans.Warning((PlanSettings)settings, rulesName) is { } untaxed)
@@ -196,14 +233,16 @@ internal static class SettingsBuilder
         };
     }
 
-    /// <summary>How the texts name the tax rules of shared settings: a country's year, or the name of rules of one's own.</summary>
-    private static string? TaxNameOf(GeneralSettings general) => general switch
+    /// <summary>
+    /// How the texts name the rules of a tax setting: a country's year while they're its figures, and otherwise the
+    /// setting's name.
+    /// </summary>
+    private static string? TaxNameOf(TaxSetting? setting) => setting switch
     {
-        // Rules changed by hand after they were picked aren't the preset any more.
-        { TaxRulesChanged: true } => null,
-        { TaxChoice: { Kind: TaxChoiceKind.Own, Name: { } name } } => name,
-        { TaxChoice.Kind: TaxChoiceKind.Blank } => "rules of your own, from blank",
-        _ => TaxCountries.Of(general.TaxChoice)?.Name,
+        null => null,
+        { Changed: true } => setting.Name,
+        { BasedOn.Kind: TaxChoiceKind.Blank } => "rules of your own, from blank",
+        _ => TaxCountries.Of(setting.BasedOn)?.Name ?? setting.Name,
     };
 
     /// <summary>The website's example of an engine.</summary>
@@ -226,11 +265,21 @@ internal static class SettingsBuilder
         _ => throw new UsageException($"{engine.Name} needs a settings file or --example: {engine.Usage}."),
     };
 
-    /// <summary>The website's example of an engine as a first visitor sees it: its page's example with the shared settings.</summary>
+    /// <summary>
+    /// The website's example of an engine as a first visitor sees it: its page's example with the shared settings and the
+    /// first inflation and tax setting.
+    /// </summary>
     private static TSettings Example<TSettings>(TSettings settings)
         where TSettings : IEngineSettings
     {
-        new GeneralSettings().ApplyTo(settings);
+        var examples = SettingsFile.Examples();
+        settings.InflationSetting = examples.InflationSettings[0].Name;
+        if (settings is ITaxedSettings taxed)
+        {
+            taxed.TaxSetting = examples.TaxSettings[0].Name;
+        }
+
+        examples.Apply(settings);
         return settings;
     }
 

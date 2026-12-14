@@ -34,6 +34,27 @@ internal sealed record RunCommand(EngineInfo Engine, IReadOnlyDictionary<ValueSl
 }
 
 /// <summary>
+/// A run of what a settings file holds (<c>from-settings</c>): every engine, or those <c>--engine-settings</c> names, each
+/// with the tax and inflation settings it names or those the settings flags pick.
+/// </summary>
+/// <param name="Settings">The settings file, link or <c>-</c> as given, by its position or by <c>--settings</c>; <see langword="null"/> with <c>--example</c>.</param>
+/// <param name="Flags">Every flag given, with its values, as for <see cref="RunCommand"/>.</param>
+internal sealed record SettingsCommand(GivenValue? Settings, IReadOnlyDictionary<Flag, IReadOnlyList<string>> Flags) : Command
+{
+    /// <summary>The word that starts the command.</summary>
+    public const string Word = "from-settings";
+
+    /// <summary>Whether a flag was given, by its name.</summary>
+    public bool Has(string name) => Flags.Keys.Any(flag => flag.Name == name);
+
+    /// <summary>The value a flag was given, by its name; <see langword="null"/> when it wasn't.</summary>
+    public string? ValueOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value is { Count: > 0 } values ? values[0] : null;
+
+    /// <summary>Every value a flag that repeats or a list was given, by its name, in order.</summary>
+    public IReadOnlyList<string> ValuesOf(string name) => Flags.FirstOrDefault(pair => pair.Key.Name == name).Value ?? [];
+}
+
+/// <summary>
 /// Turns the words of a command into a <see cref="Command"/>: the engine first, then values and flags in any order. A
 /// flag takes its value after a space or an '=', and a list every word after it up to the next flag; a word that starts
 /// with a dash and a digit, such as <c>-500</c>, is a value, and so is a lone <c>-</c>; after <c>--</c> every word is a
@@ -59,6 +80,11 @@ internal static class Parser
         if (first == "--version")
         {
             return new VersionCommand();
+        }
+
+        if (first == SettingsCommand.Word)
+        {
+            throw new NotImplementedException();
         }
 
         var engine = Engines.Find(first) ?? throw UnknownEngine(first);

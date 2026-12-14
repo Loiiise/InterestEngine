@@ -27,9 +27,6 @@ internal sealed class SettingsSource
     /// <summary>What a share link puts before the file it carries.</summary>
     private const string LinkMarker = "#settings=";
 
-    /// <summary>What a page takes from the shared settings, by the names of its settings.</summary>
-    private static readonly string[] Shared = ["StartYear", "Currency", "Inflation", "Scenarios", "TaxRules"];
-
     private SettingsSource(string given, SourceKind kind, SettingsFile here, bool hasShared, SettingsPart part)
     {
         Given = given;
@@ -54,8 +51,8 @@ internal sealed class SettingsSource
     };
 
     /// <summary>
-    /// What the website would hold after importing the file's shared settings and the command's page: every part, the
-    /// website's examples where the file had nothing.
+    /// What the website would hold after importing the file: the website's shared settings, inflation setting and tax
+    /// setting where the file had none.
     /// </summary>
     public SettingsFile Here { get; }
 
@@ -65,8 +62,11 @@ internal sealed class SettingsSource
     /// <summary>The command's page.</summary>
     public SettingsPart Part { get; }
 
-    /// <summary>The shared settings the page runs with: the file's, or the website's when it had none.</summary>
+    /// <summary>The shared settings the engine runs with: the file's, or the website's when it had none.</summary>
     public GeneralSettings General => Here.General!;
+
+    /// <summary>The tax setting the command's engine names, as imported; <see langword="null"/> when it names none.</summary>
+    public TaxSetting? TaxSetting => throw new NotImplementedException();
 
     /// <summary>Whether a value of the command is a share link rather than the name of a file.</summary>
     public static bool IsLink(string given) => given.Contains(LinkMarker, StringComparison.Ordinal);
@@ -76,66 +76,11 @@ internal sealed class SettingsSource
     /// page over the website's examples.
     /// </summary>
     /// <exception cref="FilesException">It can't be read, isn't a settings file, or doesn't hold the engine's page.</exception>
-    public static SettingsSource Read(string given, EngineInfo engine, ConsoleEnvironment environment)
-    {
-        SourceKind kind;
-        SettingsImport import;
-        var marker = given.IndexOf(LinkMarker, StringComparison.Ordinal);
-        if (given == "-")
-        {
-            kind = SourceKind.StandardInput;
-            import = SettingsFile.Read(Limited(environment.In).TrimStart('﻿'));
-        }
-        else if (marker >= 0)
-        {
-            kind = SourceKind.Link;
-            import = SettingsFile.ReadLinkData(given[(marker + LinkMarker.Length)..]);
-        }
-        else
-        {
-            kind = SourceKind.File;
-            import = SettingsFile.Read(TextOf(given, environment.CurrentDirectory));
-        }
-
-        var part = PartOf(engine.Kind);
-        if (import.Problem is { } problem)
-        {
-            throw new FilesException(ProblemText(problem, kind, given));
-        }
-
-        if (import.PartProblems.TryGetValue(part, out var pageProblem))
-        {
-            throw new FilesException(PartProblemText($"The {engine.Name} page in {Named(kind, given)}", pageProblem));
-        }
-
-        if (import.PartProblems.TryGetValue(SettingsPart.SettingsPage, out var sharedProblem))
-        {
-            throw new FilesException(PartProblemText($"The shared settings in {Named(kind, given)}", sharedProblem));
-        }
-
-        if (!import.File.Parts.Contains(part))
-        {
-            throw new FilesException(MissingText(engine, kind, given, import.Parts));
-        }
-
-        var here = import.File.ImportInto(SettingsFile.Examples(), [SettingsPart.SettingsPage, part]);
-        return new SettingsSource(given, kind, here, import.File.General is not null, part);
-    }
+    public static SettingsSource Read(string given, EngineInfo engine, ConsoleEnvironment environment) =>
+        throw new NotImplementedException();
 
     /// <summary>The command's page, with the shared settings it runs with, as the website's page has it after the import.</summary>
-    public IEngineSettings Page()
-    {
-        IEngineSettings page = Part switch
-        {
-            SettingsPart.CompoundInterest => Here.CompoundInterest!,
-            SettingsPart.Mortgage => Here.Mortgage!,
-            SettingsPart.Pension => Here.Pension!,
-            SettingsPart.Loan => Here.Loan!,
-            _ => Here.Plan!,
-        };
-        General.ApplyTo(page);
-        return page;
-    }
+    public IEngineSettings Page() => throw new NotImplementedException();
 
     /// <summary>
     /// The place of a setting in the file, by the names the file writes, like <c>pages.plan.accounts[1].interestRate</c>
@@ -143,23 +88,7 @@ internal sealed class SettingsSource
     /// website.
     /// </summary>
     /// <param name="field">The setting as an issue names it, like <c>Accounts[1].InterestRate</c>.</param>
-    public string? PlaceOf(string field)
-    {
-        var end = field.IndexOfAny(['.', '[']);
-        var root = end < 0 ? field : field[..end];
-        if (!Shared.Contains(root, StringComparer.Ordinal))
-        {
-            return $"pages.{KeyOf(Part)}.{Json(field)}";
-        }
-
-        if (!HasShared)
-        {
-            return null;
-        }
-
-        // The plan's number of random futures has a setting of its own on the Settings page.
-        return Part == SettingsPart.Plan && field == "Scenarios.Runs" ? "general.planRuns" : $"general.{Json(field)}";
-    }
+    public string? PlaceOf(string field) => throw new NotImplementedException();
 
     /// <summary>The page part of an engine.</summary>
     public static SettingsPart PartOf(EngineKind engine) => engine switch
@@ -281,9 +210,9 @@ internal sealed class SettingsSource
     /// <summary>A file without the command's page: what it holds instead, and what to do.</summary>
     private static string MissingText(EngineInfo engine, SourceKind kind, string given, IReadOnlyList<SettingsPart> parts)
     {
-        var pages = parts.Where(part => part != SettingsPart.SettingsPage).Select(EngineOf).ToList();
+        var pages = parts.Where(part => SettingsParts.EngineOf(part) is not null).Select(EngineOf).ToList();
         var holds = new List<string>();
-        if (parts.Contains(SettingsPart.SettingsPage))
+        if (parts.Contains(SettingsPart.General))
         {
             holds.Add("the shared settings");
         }

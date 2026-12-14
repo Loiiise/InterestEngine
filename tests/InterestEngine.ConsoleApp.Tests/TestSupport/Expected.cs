@@ -26,9 +26,13 @@ internal static class Expected
     public static GrowthSetting Custom(decimal increase, decimal linkage = 0m) =>
         new() { Kind = GrowthKind.Custom, AnnualIncrease = increase, InflationLinkage = linkage };
 
-    /// <summary>A country's tax rules from the website's presets: those of a year, or the newest.</summary>
+    /// <summary>A country's tax rules from its figures: those of a year, or the newest.</summary>
     public static TaxSystemData Rules(Country country, int? year = null) =>
-        new TaxPresetCatalog(new OwnTaxPresets()).RulesOf(year is { } calendarYear ? TaxChoice.Of(country, calendarYear) : TaxChoice.Newest(country));
+        TaxFigures.RulesOf(year is { } calendarYear ? TaxChoice.Of(country, calendarYear) : TaxChoice.Newest(country));
+
+    /// <summary>Asserts that two sets of tax rules hold the same values, compared as their JSON.</summary>
+    public static void ShouldBeRules(this TaxSystemData actual, TaxSystemData expected) =>
+        RunnerJson.Serialize(new TaxSetting { Rules = actual }).ShouldBe(RunnerJson.Serialize(new TaxSetting { Rules = expected }));
 
     /// <summary>
     /// The rules <c>--tax none</c> runs a plan on when the plan needs taxes: none of the rules that tax, only the limit on
@@ -97,11 +101,21 @@ internal static class Expected
         Scenarios = new ScenarioSettings(),
     };
 
-    /// <summary>The website's example of an engine as a first visitor sees it: its page's example with the shared settings.</summary>
+    /// <summary>
+    /// The website's example of an engine as a first visitor sees it: its page's example, using the first inflation setting
+    /// and tax setting, with the shared settings and theirs.
+    /// </summary>
     public static TSettings Example<TSettings>(TSettings settings)
         where TSettings : IEngineSettings
     {
-        new GeneralSettings().ApplyTo(settings);
+        var examples = SettingsFile.Examples();
+        settings.InflationSetting = examples.InflationSettings[0].Name;
+        if (settings is ITaxedSettings taxed)
+        {
+            taxed.TaxSetting = examples.TaxSettings[0].Name;
+        }
+
+        examples.Apply(settings);
         return settings;
     }
 
@@ -121,6 +135,27 @@ internal static class Expected
     {
         actual.GetType().ShouldBe(expected.GetType());
         Json(actual).ShouldBe(Json(expected));
+    }
+
+    /// <summary>
+    /// Asserts that settings run the same: the same engine with the same values, whatever its name and the names of the
+    /// settings it took them from.
+    /// </summary>
+    public static void ShouldRunTheSameAs(this IEngineSettings actual, IEngineSettings expected)
+    {
+        actual.GetType().ShouldBe(expected.GetType());
+        Unnamed(Json(actual)).ShouldBe(Unnamed(Json(expected)));
+    }
+
+    private static string Unnamed(string json)
+    {
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        foreach (var key in new[] { "name", "inflationSetting", "taxSetting" })
+        {
+            node.Remove(key);
+        }
+
+        return node.ToJsonString();
     }
 
     /// <summary>An amount as the CSV writes it: rounded once to cents, half away from zero, never "-0.00".</summary>

@@ -146,9 +146,10 @@ public class BandsTests : IDisposable
     [Fact]
     public async Task A_settings_file_with_too_few_futures_names_the_setting_in_the_file()
     {
-        var file = SettingsFile.Examples().Only([SettingsPart.SettingsPage, SettingsPart.CompoundInterest]);
-        file.General!.Scenarios = new ScenarioSettings { IncludeRandomRuns = true, Runs = 50 };
-        file.CompoundInterest!.Return = Expected.Range(0.02m, 0.08m);
+        var file = SettingsFiles.WithEngine(EngineKind.CompoundInterest);
+        file.General!.IncludeRandomRuns = true;
+        file.General.Runs = 50;
+        file.Engine<CompoundInterestSettings>().Return = Expected.Range(0.02m, 0.08m);
         _console.Write("savings.json", file.ToJson());
 
         var result = await _console.RunAsync("savings", "--settings", "savings.json");

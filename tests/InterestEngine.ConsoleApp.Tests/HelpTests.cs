@@ -1,12 +1,15 @@
 namespace InterestEngine.ConsoleApp.Tests;
 
-// Help: the overview with every engine and the disclaimer; each engine's help with its values and every flag it takes;
-// every flag's own help, with or without its dashes and for one engine; help on the output and on settings files;
-// suggestions for typos.
+// Help: the overview with every engine, from-settings and the disclaimer; each engine's help with its values and every
+// flag it takes; from-settings' help; every flag's own help, with or without its dashes and for one engine; help on the
+// output and on settings files; suggestions for typos.
 public class HelpTests : IDisposable
 {
     private static readonly string[] EveryEngine =
-        ["--inflation", "--start-year", "--runs", "--bands", "--seed", "--movement", "--correlation", "--persistence", "--example", "--settings"];
+        [
+            "--inflation", "--start-year", "--runs", "--bands", "--seed", "--movement", "--correlation", "--persistence", "--example", "--settings",
+            "--engine-settings", "--tax-settings", "--inflation-settings",
+        ];
 
     private static readonly string[] Output =
         [
@@ -62,6 +65,7 @@ public class HelpTests : IDisposable
         }
 
         result.Out.ShouldContain("savings");
+        result.Out.ShouldContain("interestengine from-settings <settings file or link>");
         result.Out.ShouldContain("interestengine help <engine>");
         result.Out.ShouldContain("interestengine help output | settings");
         Text.Words(result.Out).ShouldEndWith(Text.Disclaimer);
@@ -79,6 +83,64 @@ public class HelpTests : IDisposable
         foreach (var flag in Own[engine].Concat(EveryEngine))
         {
             result.Out.ShouldContain(flag);
+        }
+    }
+
+    [Fact]
+    public async Task From_settings_has_its_own_help_with_every_flag_it_takes()
+    {
+        var result = await _console.RunAsync("help", "from-settings");
+
+        result.ExitCode.ShouldBe(ExitCodes.Done);
+        result.Out.ShouldContain("interestengine from-settings <settings file or link>");
+        result.Out.ShouldContain("interestengine from-settings --example");
+        foreach (var flag in EveryEngine.Concat(Output).Append("--tax"))
+        {
+            result.Out.ShouldContain(flag);
+        }
+
+        result.Out.ShouldContain("every engine");
+        result.Out.ShouldContain("--engine-settings Mortgage");
+        result.Out.ShouldNotContain("--rate");
+        Text.Words(result.Out).ShouldEndWith(Text.Disclaimer);
+    }
+
+    [Theory]
+    [InlineData("--engine-settings", "engine")]
+    [InlineData("--tax-settings", "tax setting")]
+    [InlineData("--inflation-settings", "inflation setting")]
+    public async Task The_help_of_a_settings_flag_says_it_takes_names_or_all_from_a_file(string flag, string what)
+    {
+        var help = (await _console.RunAsync("help", flag)).Out;
+
+        help.ShouldStartWith(flag + " <name>... | all");
+        help.ShouldContain(what);
+        help.ShouldContain("all");
+        help.ShouldContain("--settings");
+        help.ShouldContain("Examples:");
+    }
+
+    [Fact]
+    public async Task The_help_of_engine_settings_says_an_engine_command_runs_the_first_of_its_kind() =>
+        (await _console.RunAsync("help", "--engine-settings")).Out.ShouldContain("the first");
+
+    [Fact]
+    public async Task Help_on_an_engines_flag_for_from_settings_says_it_isnt_one_of_its_flags()
+    {
+        var result = await _console.RunAsync("help", "from-settings", "--rate");
+
+        result.ExitCode.ShouldBe(ExitCodes.Usage);
+        result.Error.ShouldContain("--rate isn't a flag of from-settings");
+    }
+
+    [Fact]
+    public async Task Help_on_settings_explains_the_lists_of_a_file()
+    {
+        var help = (await _console.RunAsync("help", "settings")).Out;
+
+        foreach (var text in new[] { "from-settings", "--engine-settings", "--tax-settings", "--inflation-settings", "version 1" })
+        {
+            help.ShouldContain(text);
         }
     }
 
