@@ -30,18 +30,21 @@ all of the above, Plan and Data included  ←  Runner  ←  Web, ConsoleApp
   engine options they become, calculations that take the three scenarios and, when asked, the random runs one at a time,
   and reports (see [runner.md](runner.md)). It knows no web framework, so it is tested like the rest, and a front end of
   another kind can stand on it as well. Its limits against typing errors are the website's: a front end may leave them
-  out, and the engines' own rules are checked either way. It covers the four engines and the plan, and the settings they
-  share: the tax rules (presets of one's own included), prices, random futures, the start year and the currency, which
-  every page takes a copy of, and the history its rates are suggested from. It also writes everything a visitor set to
-  one file or link, and reads it back part by part, to take to another device.
+  out, and the engines' own rules are checked either way. It covers the four engines and the plan, the settings they
+  share (random futures, the start year, and the history their rates are suggested from), and named inflation settings
+  and tax settings that every engine picks one of and takes a copy of. It also holds everything a visitor set as one
+  settings file or link, with lists of named engines and settings, reads it back item by item, and gives every
+  combination of its engines and settings, to take to another device or run in the console app.
 - **Web** is the website (see [web.md](web.md)): Blazor WebAssembly pages that edit the Runner's settings, with a
-  Settings page for the ones they share and an Export page that takes all of them to another device, show their problems
+  picker of named engines on every page, a Settings page for the ones they share and the lists they pick from, and an
+  Export page that takes all of them or some to another device, show their problems
   in the visitor's language, and draw its reports. It depends on Runner only. It is released as a container image
   that does nothing but serve the published files, from this repository's workflows (see
   [web.md](web.md#deploying)).
 - **ConsoleApp** is the command line (see [console.md](console.md)): a program, `interestengine`, that builds the
   Runner's settings from words, a website settings file or a share link, runs them through the same runners without the
-  limits against typing errors, and writes the reports to CSV files. It depends on Runner only. It is released as one
+  limits against typing errors, one run per combination of a file's engines and settings when asked, and writes the
+  reports to CSV files. It depends on Runner only. It is released as one
   native program per platform, compiled ahead of time, when a version tag is pushed (see
   [console.md](console.md#releasing)).
 

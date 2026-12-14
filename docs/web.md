@@ -103,25 +103,32 @@ to this repository.
 
 **The home page** says what the site works out and why it shows ranges, with a card per calculator and the plan. Its
 section "Free, open, and yours to run" (`#run-yourself`) points to the code on GitHub and offers the console app for
-calculations too long for a browser: what it's for, a download button for the newest release, one example and a link to
-[console.md](console.md), with the build from the code folded away under them. The red note of a long calculation links
-there (see [The estimate](#how-a-calculation-runs)).
+calculations too long for a browser: what it's for, that it runs a file exported here with every engine and every
+combination of its prices and tax rules at once (`interestengine from-settings my-settings.json`), a download button for
+the newest release and a link to [console.md](console.md), with the build from the code folded away under them. The red
+note of a long calculation links there (see [The estimate](#how-a-calculation-runs)).
 
 Every engine page has the same anatomy:
 
 - **A header** with the engine's icon, one plain sentence on what it's for, and "How does this work?", which folds out
   a few bullets.
+- **The picker**, above the settings, shows the page's engines, one at a time (*Mortgage*, *Mortgage 2*). **New**
+  starts from the page's example, **Copy** copies the one shown, the name field renames it, and **Delete** asks first
+  and is off for the last one (`ItemPicker`). A name is needed, at most 60 characters, not another engine's, and not
+  *all*, which the console app uses for every one. Switching engines forgets the results, which wait for Calculate, and
+  the page opens on the engine it showed last.
 - **The settings**, in two layers. "Your situation" holds the essentials anyone can fill in, with the page's worked
-  example as the defaults. Under them, **the shared line** says what the page takes from the Settings page: how prices
-  rise, the tax rules when the page pays taxes, the start year and the random futures, with a link there. When a
-  setting there has a problem, the line says so instead, as the page can't calculate until it's fixed there.
-  "Advanced settings" are folded away, with a summary line that says what they're set to, so the assumptions are
-  visible without opening them: what the rates vary by, what grows with prices and what is taxed, joined with "·" and
-  worded the same on every page (`Summaries`). Opened, they stand in groups under a heading each, named by what the
-  page has to assume: compound interest asks about the ups and downs, what you add, taxes and the details; a mortgage
-  about the loan, what happens after the fixed period, the home and taxes; a pension about when you retire. A rate is
-  asked as an expected rate in the essentials, and how much it varies under Advanced; together they make the engine's
-  range (a `RateSetting`).
+  example as the defaults. Under them, **the shared line** says what the engine takes from the Settings page: the prices
+  and, when it pays taxes, the tax rules it uses, by name, the start year and the random futures, with a link there.
+  When a setting there has a problem, the line says so instead, as the page can't calculate until it's fixed there.
+  "Advanced settings" are folded away, with a summary line that says what they're set to, so the assumptions are visible
+  without opening them: what the rates vary by, what grows with prices and what is taxed, joined with "·" and worded the
+  same on every page (`Summaries`). Opened, they stand in groups under a heading each, named by what the page has to
+  assume: compound interest asks about the ups and downs, what you add, taxes and the details; a mortgage about the
+  loan, what happens after the fixed period, the home and taxes; a pension about when you retire. The first group,
+  "Prices, taxes and currency", picks the engine's prices and tax rules from the Settings page's lists, each by its name
+  (prices with their range), and its currency (`EnginePicks`). A rate is asked as an expected rate in the essentials,
+  and how much it varies under Advanced; together they make the engine's range (a `RateSetting`).
 - **The results**, which only appear after Calculate. Their header stays in view and holds the button, the time
   estimate and the progress. After a calculation, changing a setting doesn't recalculate: the results dim, a line says
   they belong to the previous settings, and the button says Recalculate.
@@ -150,30 +157,26 @@ tien toekomsten buiten de brede bandbreedte vallen.*).
 
 **The plan builder** edits a `PlanSettings` in sections: the basics, the household and its taxes, income and spending,
 accounts, homes, milestones (in order), and where the money goes (the rules, in order, and the withdrawals). The basics
-carry the same shared line as an engine page: prices, the tax rules, the start year, the currency and the random
-futures come from the Settings page, so a plan assumes what the calculators do. Each item is a one-line summary that
-opens into its editor, with its essentials first and the rest under "More options". Pickers only offer what's valid: a
-rule saves into a pot, a "not before" offers only earlier milestones. Removing an item that others use asks first and lists them (`PlanSettings.UsesOf`), and then
-takes out what can't stay without it (`PlanSettings.Remove`). The rail beside the builder holds Calculate with its
-estimate first, so it's always in reach, then the checks, then the plan written out in words, generated from the
-settings so you can check it says what you meant, the tax rules it uses included. The Results tab stays empty until
-you calculate.
+carry the same picker and picks as an engine page, and the same shared line: the start year and the random futures come
+from the Settings page, and the prices and tax rules from its lists, so a plan assumes what the calculators do. Each
+item is a one-line summary that opens into its editor, with its essentials first and the rest under "More options".
+Pickers only offer what's valid: a rule saves into a pot, a "not before" offers only earlier milestones. Removing an
+item that others use asks first and lists them (`PlanSettings.UsesOf`), and then takes out what can't stay without it
+(`PlanSettings.Remove`). The rail beside the builder holds Calculate with its estimate first, so it's always in reach,
+then the checks, then the plan written out in words, generated from the settings so you can check it says what you
+meant, the tax rules it uses included. The Results tab stays empty until you calculate.
 
 ## The Settings page
 
-What every calculation shares is set here once, so the calculators and the plan all assume the same prices, start year
-and tax rules, and a tax rule changed here reaches every page. It edits the Runner's `GeneralSettings` (see
-[runner.md](runner.md)), and every page takes a copy of them when it opens (`ApplyTo`), which keeps each page's own
-settings a whole description of its calculation. The menu has Settings below Plan, as it applies to the plan too, and
-Export below Settings.
+What the calculations share, or pick from, is set here once, so a change reaches every engine that uses it. It edits
+the Runner's `GeneralSettings` and the two lists of settings (see [runner.md](runner.md#shared-settings-and-lists)), and
+every engine takes a copy of the shared settings and of the settings it names when it opens (`ApplyTo`), which keeps
+each engine's own settings a whole description of its calculation. The menu has Settings below Plan, as it applies to
+the plan too, and Export below Settings.
 
-**Every calculator.** The first card holds how prices rise (a loan takes the middle of the range), the history the rates
-are suggested from, the random futures, with the number a plan tries, and the details: the start year and the currency.
-The defaults say what they're based on: under prices, that the range comes from Dutch prices over every year of the
-history; under how the rates move, when they move the default way ("As in the history of the euro countries"), the
-years it was estimated from and what its two figures mean (see [rates.md](rates.md)).
-"Reset to defaults" puts this card back and leaves the tax rules as they are, as those have a way back of their own that
-asks first.
+**Every calculator.** The first card holds the random futures, with the number a plan tries, the start year, and the
+history the rates are suggested from. "Reset to defaults" puts this card back and leaves the lists as they are, as
+those have their own way back.
 
 **History of rates.** A country (the euro area first) and a span of years, the whole series unless picked, under which a
 chart draws the country's inflation per year with the suggested range as a band, the years outside it in another color.
@@ -182,23 +185,34 @@ range; nothing changes by itself, and once the range is the suggestion the line 
 figures are from, and says so when the chosen country has too few years and the euro area's stand in (see
 [rates.md](rates.md)):
 
-- prices, on this page;
+- prices, in the card below;
 - the movement of the random futures, when they move a custom way: how much the rates moved together and stayed put;
 - a savings pot's return, on the compound interest page and in the plan, when the pot counts as savings;
 - a loan's rate, on the loan page and for a plan's loans;
 - a mortgage's follow-up rate, for its fixed-rate period and in its convention, on the mortgage page and in the plan.
 
-**Tax rules.** The second card starts with the newest Dutch figures.
+**Prices and how rates move.** The second card is the list of inflation settings, *Dutch history* to start with, with
+the same picker as an engine page and a line that names the engines using the one shown (*Used by Compound interest,
+Mortgage and Plan.*), or says none does yet. Each holds how prices rise (a loan takes the middle of the range) and how
+the rates move in the random futures, both with their history line and **Use**. The defaults say what they're based on:
+under prices, that the range comes from Dutch prices over every year of the history; under how the rates move, when
+they move the default way ("As in the history of the euro countries"), the years it was estimated from and what its two
+figures mean (see [rates.md](rates.md)). The movement sits with the prices because it describes the economy, as the
+range does, and comes from the same history.
 
-- **The picker** offers the countries with figures, your presets, and blank rules to fill in from scratch. For a
-  country, "Figures of" picks a year, or the newest, which moves on as newer figures reach the site.
+**Tax rules.** The third card is the list of tax settings, with the same picker and line, starting with the newest
+Dutch figures (*Netherlands (newest)*).
+
+- **"Figures of"** offers the countries with figures and blank rules to fill in from scratch. For a country, "Of the
+  year" picks a year, or the newest, which moves on as newer figures reach the site. A name the visitor didn't type
+  follows the figures picked, so *Netherlands (newest)* becomes *Germany (newest)*; a name they typed stays.
 - **A status line** under it says where the rules come from: for a country, the date its figures were known on, with
-  what they hold and leave out and their sources folded away; for a preset of one's own, what it was made from and when
-  it was saved, with Rename and Delete; for blank rules, that nothing is taxed until rules are added.
-- **Every value can be changed**, and the calculators use the change at once. The status line then says the rules were
-  changed, and offers to save them as a preset of one's own under a name, to save over the preset of one's own they
-  came from, or to undo them. Picking other rules asks before it replaces changes, and deleting a preset of one's own
-  keeps its rules in use, as changes of what it was made from, so nothing is lost by accident.
+  what they hold and leave out and their sources folded away; for blank rules, that nothing is taxed until rules are
+  added.
+- **Every value can be changed**, and the engines that use the rules calculate with the change at once. The status line
+  then says the rules were changed and what they were made from, with **Undo changes**. Picking other figures asks
+  before it replaces changes. To keep rules of one's own next to a country's, **Copy** them and change the copy: what
+  saving a preset did before the lists (see [runner.md](runner.md#tax-settings)).
 - **The rules editor** shows every rule, folded by kind with a summary line as the advanced settings are: the income tax
   (box 1) with its brackets, tax credits (*heffingskortingen*), social contributions and deductions; the income tax
   from the state pension age; the own home; the taxes on capital (box 3) per kind of asset; how debts lower them; the
@@ -206,52 +220,69 @@ figures are from, and says so when the chosen country has too few years and the 
   names none, so "Rules for other years" adds the rules of a later span. Every value shows its own problem, by the same
   paths as the Runner's checks (`TaxRulesChecks`).
 
-A page that has its taxes switched off doesn't mention them in its shared line, but it still takes the rules, so
-switching its taxes on uses them.
+**The lists.** A new engine takes the first of each list, so the first is the default. Deleting a setting that engines
+use asks first and says where they move: *Delete "Belgium 2026"? Mortgage 2 and Plan then use "Netherlands (newest)".*
+The last of a list can't be deleted, so every engine always has a setting to use, and an engine on the website never
+names one that isn't there.
+
+An engine that has its taxes switched off doesn't mention them in its shared line, but it still names a tax setting, so
+switching its taxes on uses it.
 
 ## The Export page
 
-Everything set on the site can be taken to another device, or kept: the Settings page, with the presets of one's own,
-and every calculator and the plan. The page has a card to export and a card to import, side by side when there's room,
-and above them, in view rather than folded away, the note that results aren't in the file: after an import every page
-calculates again, and though the random futures start from the same seed, they can come out slightly differently, for
-example when the site was updated in between. The Runner does the work (`SettingsFile`, see [runner.md](runner.md)); the
-page collects what this browser holds, hands it over, and stores what an import gives back.
+Everything set on the site can be taken to another device, kept, or run in the console app: the Settings page, every
+inflation and tax setting, and every engine of every page. The page has a card to export and a card to import, side by
+side when there's room, and above them, in view rather than folded away, the note that results aren't in the file:
+after an import every page calculates again, and though the random futures start from the same seed, they can come out
+slightly differently, for example when the site was updated in between. The Runner does the work (`SettingsFile`, see
+[runner.md](runner.md#settings-files)); the page hands it what this browser holds, and stores what an import gives back.
 
-**Export.** Every part has a checkbox, all ticked, and a line that says what it holds: for the Settings page the tax
-rules, prices, start year and the number of presets of one's own, for a page whether it's the example or settings of
-one's own. Unticking leaves a part out, such as everything but the plan when sharing a plan.
+**Export.** "What goes in the file" lists the parts: the Settings page, the prices, the tax rules and every page, each
+with how many items it has and their names. A list opens with its arrow, with a checkbox per item, and the list's own
+checkbox ticks them all (`ItemTree`). Everything is ticked unless unticked, such as everything but one plan when sharing
+it. Each item says what it is: an engine whether it's the example or settings of one's own, a setting how many engines
+use it. A setting that a ticked engine uses is ticked with it and can't be unticked, with *goes with Mortgage 2*, so a
+file always runs on its own (`SettingsFile.Only`).
 
 - **Export settings** hands over `interestengine-settings-<day>.json`, made in the page as a table's CSV is
   (`interestEngine.saveFile`), never uploaded.
-- **Copy link** copies a link to this page that carries the same parts after `#settings=`. The browser never sends that
+- **Copy link** copies a link to this page that carries the same items after `#settings=`. The browser never sends that
   part of an address to a server, so the site never sees it. The page says how long the link is, and above 2,000
-  characters that some apps cut long messages short and the file always works. When the browser refuses the clipboard,
-  the link shows in a box to copy by hand.
+  characters that some apps cut long messages short and the file always works. Above 32,768 characters, the most
+  Chrome's address bar shows, Copy link is off, and the page says to export the file instead or leave something out; a
+  country's tax rules take about 1,200 characters of a link. When the browser refuses the clipboard, the link shows in a
+  box to copy by hand.
 - A line under the buttons says that the file and the link hold every amount filled in, to keep as any financial
   document.
+- **The console app** is named under it, as the faster way on one's own computer: the command that runs the file,
+  `interestengine from-settings interestengine-settings-<day>.json`, every engine in it and every combination of its
+  settings at once, with a link to its download.
 
-**Import.** A file is chosen or dropped on the dashed area (Blazor's `InputFile`, read in the page, at most 5 MB), or a
-link is opened: it lands on this page, which reads what it carries and takes it out of the address
-(`history.replaceState`), so it doesn't stay in view or get read again on a reload. A link opened while the page is open
-is read too. Nothing changes until Import.
+**Import.** A file is chosen or dropped on the dashed area (Blazor's `InputFile`, read in the page, at most 5 MB): one
+exported on this site, on this device or another, or written by the console app (`--save-settings`). Or a link is
+opened: it lands on this page, which reads what it carries and takes it out of the address (`history.replaceState`), so
+it doesn't stay in view or get read again on a reload. A link opened while the page is open is read too. Nothing
+changes until Import.
 
-- **The list** shows every part the file holds with a checkbox, ticked, and what it holds; then what importing it does
-  here: *the same as here*, or *replaces your own settings here* in amber, and for the Settings page which presets of
-  one's own it adds and which it replaces (`PartComparison`). A part that can't be imported says why, without a checkbox.
-  When the Settings page isn't imported, a line says that the pages take their prices, tax rules, start year and random
-  futures from this device's Settings page.
-- **Import asks first** when it would replace settings of one's own here, naming the pages and presets, as the Settings
-  page asks before other rules replace changed ones. Otherwise it imports at once.
-- **After an import** a line names what was imported, with a link to each page, and **Undo** puts back what was here
-  before, presets included, until the page is left: the page keeps a copy of everything here from just before the import.
-  The pages wait for Calculate, as for a returning visitor.
+- **The list** shows the file's items in the same tree, ticked, each with what it holds and what importing it does here
+  (`ItemComparison`): *the same as here*, *new here*, or *would replace your own settings here* in amber. An item that
+  can't be imported says why, by its name or its number in its list, without a checkbox. A setting that a ticked engine
+  uses goes with it, as on export, so an engine runs as it did where it was exported.
+- **Items join by name.** An item replaces the one here with the same name, where it is in its list, and the others are
+  added at the end. Tax rules that differ from what their figures give on this site count as changed, so the file's
+  rules stay as they were written (see [runner.md](runner.md#comparing-and-importing)).
+- **Import asks first** when it would replace settings of one's own here, naming them, as the Settings page asks before
+  other figures replace changed rules. Otherwise it imports at once.
+- **After an import** a line names what was imported, with a link to each page, and every page shows the first engine
+  of its kind the file brought. **Undo** puts back what was here before, and the engines the pages showed, until the
+  page is left: the page keeps a copy of everything here from just before the import. The pages wait for Calculate, as
+  for a returning visitor.
 - **A file or link that can't be read** gets one sentence: not a settings file of this site, or a link that may have been
   cut short; made by a newer version of the site, to reload and try again; or too large.
 
-The shared settings and presets are stored through `SharedSettings.Replace`, which also renews what it holds in memory,
-and the pages through `SettingsStore` (`Pages`, `SavePages`), which names every page's key in one place (`KeyOf`), so
-the pages and the Export page agree.
+What the site holds is in `SettingsStore` (`Here`), which stores every list under its own key (see
+[Remembering](#remembering)) and on an import renews what it holds in memory (`Replace`), so the pages and the Export
+page agree.
 
 ## How a calculation runs
 
@@ -269,8 +300,9 @@ only when asked, can be cancelled, keeps the last report, and says whether that 
 
 **The estimate.** Before you press Calculate, the results header says how long it will take on this device
 (`RunEstimate`). Up to 15 seconds that's all; up to 90 an amber note says it may take a while; above that a red note
-suggests running it on your own computer, and links to the home page's download of the console app. It is only as good
-as what it knows of the device (`DeviceSpeed`):
+says it runs up to twice as fast on one's own computer: export the settings and run them with the console app, with
+links to the Export page and the home page's download. It is only as good as what it knows of the device
+(`DeviceSpeed`):
 
 - **A first measurement.** The first estimate measures this device with a short sample of random futures, about 60
   milliseconds of them (`RunEstimate.MeasureDevice`), so even a first visit gets an estimate that fits. A development
@@ -283,19 +315,40 @@ as what it knows of the device (`DeviceSpeed`):
 
 ## Remembering
 
-Every page remembers its settings in the browser's own storage (`localStorage`), as the versioned JSON of `RunnerJson`,
-and "Reset to example" puts the example back, with the shared settings taken over again. Results are never remembered:
-a returning visitor finds their numbers filled in and the page waiting for Calculate. Settings that can't be read, such
-as JSON written by a later version, give the example. The language, the theme and the device factor are remembered the
-same way. A browser may refuse storage, in a private window for example; the site then works on and simply doesn't
-remember.
+Everything set on the site is remembered in the browser's own storage (`localStorage`), as the versioned JSON of
+`RunnerJson`, and "Reset to example" puts the page's example back in the engine shown. Results are never remembered: a
+returning visitor finds their numbers filled in and the page waiting for Calculate. The language, the theme and the
+device factor are remembered too. A browser may refuse storage, in a private window for example; the site then works
+on and simply doesn't remember.
 
-The shared settings are remembered under `interestengine.settings.general`, and the presets of one's own under
-`interestengine.taxpresets` (`SharedSettings`); a page under `interestengine.settings.<page>`, with its key from
-`SettingsStore.KeyOf`. The Export page reads and writes the same storage. The language, the theme and the device factor
-stay with the device: they aren't exported. The countries' figures are never stored: they always come from the site
-itself, so when it starts, rules that weren't changed are brought in line with the preset they came from
-(`TaxPresetCatalog.Refresh`), and a correction or a newer year reaches every visitor. Changed rules stay as they are.
+`SettingsStore` keeps the site's settings file in memory (`Here`) and stores it a list per key, each written as a
+settings file that holds only that list. So it's read item by item, as an import is, and an item that can't be read,
+such as one written by a later version, costs only itself.
+
+| Key | What it holds |
+|---|---|
+| `interestengine.settings.general` | the shared settings |
+| `interestengine.settings.inflation` | the inflation settings |
+| `interestengine.settings.taxes` | the tax settings |
+| `interestengine.settings.<page>` | that page's engines, by its key from `SettingsStore.KeyOf`: `compound-interest`, `mortgage`, `pension`, `loan` or `plan` |
+| `interestengine.shown.<page>` | the engine the page showed last |
+
+The Export page reads and writes the same storage. The language, the theme and the device factor stay with the device:
+they aren't exported.
+
+- **The names are made in the visitor's language** (`SiteNames`): a Dutch visitor's first mortgage is *Hypotheek*, and
+  their prices *Nederlands verleden*. A name stays as it was made when the language changes, as it's the visitor's to
+  change; the console app makes its names in English.
+- **Version 1 is converted once.** What the site stored before the lists, the shared settings with prices, movement,
+  currency and one set of tax rules, the presets of one's own under `interestengine.taxpresets`, and one page's settings
+  per key, is read by the Runner as a settings file of version 1, imported over the site's defaults and stored the new
+  way, and the old presets key is removed. So the presets become tax settings and every page's settings an engine, and
+  nothing is lost.
+- **The countries' figures are never stored**: they always come from the site itself, so when it starts, rules that
+  weren't changed are brought in line with their figures (`TaxFigures.Refresh`), and a correction or a newer year
+  reaches every visitor. Changed rules stay as they are.
+- **Nothing is ever missing.** When the site starts, an empty list gets its default, a missing kind of engine its
+  example, and an engine whose setting is gone the first of the list, so every page can show an engine and calculate.
 
 ## Languages
 
@@ -351,8 +404,11 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 - Spreading the runs over Web Workers. The runs don't depend on each other, so they could be, without changing a number.
 - Other bands than the likely and the wide range. The Runner measures any band a front end asks for, and the console
   app writes them; a chart would need a color and a name for each, and a page a way to pick them.
-- A QR code of a settings link, to move from a laptop to a phone: everything without presets of one's own would just fit
-  one, and it needs a library.
+- A QR code of a settings link, to move from a laptop to a phone: the examples, at about 3,000 characters, would just
+  fit one, and it needs a library.
+- Running every combination of the lists, as the console app does: `SettingsFile.Runs` is in the Runner, so a page can
+  follow. Until then the Export page points to the console app.
+- Reordering a list: the first stays the default for new engines.
 - Other open tabs of the site keep the settings they had in memory after an import until they're reloaded, and could
   write them back, as when two tabs are edited at once.
 - Other currencies, and returns of shares, bonds and homes from the past: they wait for the engines and the data.
@@ -366,16 +422,16 @@ The history's chart (`HistoryChart`) is a small SVG of its own: a bar per year, 
 | `Program.cs`, `App.razor`, `_Imports.razor` | Startup, routing and the shared usings. |
 | `Layout/MainLayout.razor` | The menu (with Settings below Plan and Export below Settings, the theme switch, the language choice and the second disclaimer), the phone's top bar and drawer, and the first disclaimer. |
 | `Pages/Home.razor`, `Pillar.razor`, `EngineCard.razor` | The main page, with the console app's download under "Free, open, and yours to run". |
-| `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (remembering, taking over the shared settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
-| `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the picker, the status line, saving, renaming and deleting presets. |
-| `Pages/ExportPage.razor` | The Export page: the parts to export, the file and the link, reading a file or a link, the list of what it holds and does here, asking first, importing and undo. |
+| `Pages/Engines/` | The four engine pages and their results, `EnginePageBase` (the engine shown and its picker, taking over its settings, checking, resetting, turning random futures on), `Paths` (which path a table shows), `Spread` and `SpreadText` (a figure's value and range, and how they're drawn and worded, for fixed rates, the three cases or the futures) and `Summaries` (the summary lines under Advanced, and the shared line). |
+| `Pages/SettingsPage.razor` | The Settings page: the shared settings, the history and its movement line, the prices and the tax rules with their pickers, "used by", the figures and the status line, and deleting a setting that engines use. |
+| `Pages/ExportPage.razor` | The Export page: the items to export and the settings that go with them, the file and the link, reading a file or a link, the list of what it holds and does here, asking first, importing and undo. |
 | `Components/History/` | `HistoryHint` (what history suggests for a rate, with Use), `HistoryChart` (a series per year with the suggested range) and `HistoryText` (the euro area's name, the kinds of rates, the line, and where the default inflation and movement come from). |
 | `Pages/Taxes/` | The rules editor: `TaxRulesEditor` (the folded sections), `IncomeTaxEditor`, `CapitalTaxEditor`, `BracketsEditor` and `YearsFields`, and `TaxText` (the countries' names, where the rules come from, and the summary lines). |
 | `Pages/Plan/` | The plan builder: `PlanPage`, the item and its editors, the moment and pot pickers, `PlanRail`, `PlanWords` (the plan in words), `PlanText` (summaries, item names, "used by") and `PlanResults`. |
-| `Components/` | The page header, the settings card and its groups, the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |
-| `Formatting/` | `Formats` (amounts, rates, months), `IssueText` (the check messages) and `FieldUnit`. |
-| `Localization/` | The languages, the marker classes of the resource files, and `TextCasing`. |
-| `Browser/` | Storage (also the clipboard and the address after `#`), the theme, the language, the remembered settings with every page's key (`SettingsStore`), the shared settings and the presets of one's own (`SharedSettings`), and the device factor (`DeviceSpeed`). |
+| `Components/` | The page header, the settings card and its groups, the picker of a list (`ItemPicker`), an engine's picks of prices, tax rules and currency (`EnginePicks`), the tree of items to export or import (`ItemTree`, `ItemRows`), the shared line (`SharedLine`), the form fields (`Components/Forms`, random futures in `ScenarioFields`, how rates move in `MovementFields`, and `IssueLine` for the problems of a whole rule), and the results: `Calculation`, `ResultsPanel`, the estimate, `BandChart`, tiles, tables and the note under a chart without random futures (`CasesNote`) (`Components/Results`). |
+| `Formatting/` | `Formats` (amounts, rates, months), `IssueText` (the check messages), `Words` (lists joined with "and") and `FieldUnit`. |
+| `Localization/` | The languages, the marker classes of the resource files, `TextCasing`, and `SiteNames` (the names a new item gets, in the visitor's language). |
+| `Browser/` | Storage (also the clipboard and the address after `#`), the theme, the language, the remembered settings with a key per list and the engine each page shows (`SettingsStore`, which also converts version 1 once), the helpers on the Runner's engine lists the store needs (`EngineListsExtensions`), and the device factor (`DeviceSpeed`). |
 | `Resources/Localization/` | `UiText.nl.resx`, `ContentText.resx` and `ContentText.nl.resx`. |
 | `wwwroot/` | `index.html` (theme and language before the runtime starts), `css/app.css`, `js/site.js` and the logos under `img/logo`. |
 
