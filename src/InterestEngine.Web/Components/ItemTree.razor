@@ -1,0 +1,84 @@
+@* The parts of a settings file as the Export page lists them: each list opens with its arrow and has a box that ticks all
+   of its items; an item has a box of its own. A setting that a ticked engine uses is ticked with it, and an item that
+   can't be imported can't be ticked. *@
+@inject IStringLocalizer<UiText> L
+
+<ul class="parts" aria-label="@Label">
+    @foreach (var part in Parts)
+    {
+        var id = $"{Id}-{part.Part}";
+        var open = !part.Single && _open.Contains(part.Part);
+        var usable = part.Items.Where(item => !item.Off && item.Lock is null).ToList();
+        var inCount = part.Items.Count(item => item.In);
+        var some = inCount > 0 && inCount < part.Items.Count(item => !item.Off);
+        <li class="@(part.Items.All(item => item.Off) ? "off" : null)">
+            <div class="part">
+                @if (part.Single)
+                {
+                    <span class="ar"></span>
+                }
+                else
+                {
+                    <button type="button" class="ar" aria-expanded="@(open ? "true" : "false")" aria-controls="@($"{id}-items")"
+                            title="@(open ? L["Close the list"] : L["Open the list"])" @onclick="() => Toggle(part.Part)">@(open ? "▾" : "▸")</button>
+                }
+                <input type="checkbox" id="@id" class="@(some ? "some" : null)" checked="@(inCount > 0)" disabled="@(usable.Count == 0)"
+                       @onchange="() => OnTogglePart.InvokeAsync(part.Part)" />
+                <label for="@id">@part.Name@if (!part.Single) {<small>@part.Items.Count</small>}</label>
+                <span class="part-status">
+                    @if (part.Single && part.Items.Count == 1)
+                    {
+                        <Pieces Status="part.Items[0].Status" />
+                    }
+                    else if (!open)
+                    {
+                        @string.Join(", ", part.Items.Select(item => item.Name))
+                    }
+                </span>
+            </div>
+            @if (open)
+            {
+                <ul class="sub-items" id="@($"{id}-items")">
+                    @foreach (var (index, item) in part.Items.Index())
+                    {
+                        var itemId = $"{id}-{index}";
+                        <li class="@(item.Off ? "off" : null)">
+                            <input type="checkbox" id="@itemId" checked="@item.In" disabled="@(item.Off || item.Lock is not null)"
+                                   @onchange="() => Pick(item)" />
+                            <label for="@itemId">@item.Name@if (item.Lock is { } locked) {<span class="lock">@locked</span>}</label>
+                            <span class="part-status"><Pieces Status="item.Status" /></span>
+                        </li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    private readonly HashSet<SettingsPart> _open = [];
+
+    /// <summary>What the ids of its boxes start with, unique on the page.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    /// <summary>What the lists are, for a screen reader.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter, EditorRequired] public IReadOnlyList<PartRow> Parts { get; set; } = [];
+
+    /// <summary>Ticks or unticks an item.</summary>
+    [Parameter] public EventCallback<SettingsItem> OnToggleItem { get; set; }
+
+    /// <summary>Ticks every item of a part, or unticks them when they're all ticked.</summary>
+    [Parameter] public EventCallback<SettingsPart> OnTogglePart { get; set; }
+
+    private void Toggle(SettingsPart part)
+    {
+        if (!_open.Remove(part))
+        {
+            _open.Add(part);
+        }
+    }
+
+    private Task Pick(ItemRow row) => row.Item is { } item ? OnToggleItem.InvokeAsync(item) : Task.CompletedTask;
+}

@@ -1,17 +1,35 @@
-@* What a page takes from the Settings page, in one line under its essentials, with the way there. When the settings
-   there have a problem, the line says so instead: the page can't calculate until it's fixed there. *@
+@* What a page takes from the Settings page, in one line under its essentials, with the way there: the prices and tax
+   rules the engine uses, by name, the start year and the random futures. When those settings have a problem, the line
+   says so instead: the page can't calculate until it's fixed there. *@
 @inject IStringLocalizer<UiText> L
-@inject SharedSettings Shared
 
 <div class="shared @(Problem ? "problem" : null)">
     <Icon Name="@(Problem ? "warn" : "sliders")" />
-    <span>@(Problem ? L["The Settings page has something to fix first."] : Summaries.Shared(L, Shared.General, Settings))</span>
+    @if (Problem)
+    {
+        <span>@L["The Settings page has something to fix first."]</span>
+    }
+    else
+    {
+        var (prices, taxes, others) = Summaries.Shared(L, Settings);
+        <span>
+            @if (prices is not null)
+            {
+                @L["Prices"]<text> </text><b>@prices</b><text> · </text>
+            }
+            @if (taxes is not null)
+            {
+                @L["Tax rules"].ToLowerFirst()<text> </text><b>@taxes</b><text> · </text>
+            }
+            @others
+        </span>
+    }
     <a href="settings">@L["Settings"] →</a>
 </div>
 
 @code {
     /// <summary>The fields a page takes from the Settings page.</summary>
-    private static readonly string[] SharedFields = ["StartYear", "Currency", "Inflation", "Scenarios", "TaxRules"];
+    private static readonly string[] SharedFields = ["StartYear", "Inflation", "Scenarios", "TaxRules"];
 
     [Parameter, EditorRequired] public IEngineSettings Settings { get; set; } = null!;
 

@@ -1,0 +1,56 @@
+@* An engine's own picks: the inflation setting and, when it can pay taxes, the tax setting it uses, from the lists on the
+   Settings page, and the currency of its amounts. A change gives the engine its new settings right away. *@
+@inject SettingsStore Store
+@inject IStringLocalizer<UiText> L
+
+<div class="picks">
+    <Field Label="@L["Prices"]" Path="InflationSetting">
+        <SelectBox T="string" Options="Inflations" Value="@(Settings.InflationSetting ?? "")" ValueChanged="PickInflation" AriaLabel="@L["Prices"]" />
+    </Field>
+    @if (Settings is ITaxedSettings taxed)
+    {
+        <Field Label="@L["Tax rules"]" Path="TaxSetting">
+            <SelectBox T="string" Options="Taxes" Value="@(taxed.TaxSetting ?? "")" ValueChanged="PickTax" AriaLabel="@L["Tax rules"]" />
+        </Field>
+    }
+    <Field Label="@L["Currency"]" Path="Currency">
+        <SelectBox T="Currency" Options="@([(Currency.EUR, "EUR (€)")])" Value="Settings.Currency" ValueChanged="PickCurrency" AriaLabel="@L["Currency"]" />
+    </Field>
+</div>
+<div class="field-hint">@L["Prices and tax rules come from the lists on the Settings page, where you add and change them."] <a href="settings">@L["Settings"] →</a></div>
+
+@code {
+    [Parameter, EditorRequired] public IEngineSettings Settings { get; set; } = null!;
+
+    /// <summary>Called after a pick changed the engine.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private IReadOnlyList<(string, string)> Inflations =>
+        [.. Store.Here.InflationSettings.Select(setting => (setting.Name, $"{setting.Name} · {Summaries.Range(setting.Inflation)}"))];
+
+    private IReadOnlyList<(string, string)> Taxes => [.. Store.Here.TaxSettings.Select(setting => (setting.Name, setting.Name))];
+
+    private Task PickInflation(string name)
+    {
+        Settings.InflationSetting = name;
+        return Apply();
+    }
+
+    private Task PickTax(string name)
+    {
+        ((ITaxedSettings)Settings).TaxSetting = name;
+        return Apply();
+    }
+
+    private Task PickCurrency(Currency currency)
+    {
+        Settings.Currency = currency;
+        return Changed.InvokeAsync();
+    }
+
+    private Task Apply()
+    {
+        Store.Here.Apply(Settings);
+        return Changed.InvokeAsync();
+    }
+}

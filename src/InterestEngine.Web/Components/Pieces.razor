@@ -1,0 +1,21 @@
+@* A status in pieces joined by "·", each read plainly, as a warning, or as why something can't be done. *@
+@foreach (var (index, (text, tone)) in Status.Index())
+{
+    @(index > 0 ? " · " : "")
+    @if (tone == Tone.Replaces)
+    {
+        <span class="replaces">@text</span>
+    }
+    else if (tone == Tone.Cant)
+    {
+        <span class="cant">@text</span>
+    }
+    else
+    {
+        @text
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<(string Text, Tone Tone)> Status { get; set; } = [];
+}

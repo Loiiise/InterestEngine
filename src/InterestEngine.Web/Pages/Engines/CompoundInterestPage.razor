@@ -10,7 +10,11 @@
                 How="@([C["Compound.How1"], C["Compound.How2"], C["Compound.How3"], C["Compound.How4"]])" />
     <div class="engine">
         <CascadingValue Value="IssueSet">
-            <SettingsCard Summary="@Summary" OnReset="Reset">
+            <SettingsCard Summary="@Summary" Picks="@Picks" OnReset="Reset">
+                <Picker>
+                    <ItemPicker Id="engine" Label="@KindName" Names="EngineNames" Current="@Settings.Name" OnPick="Pick" OnNew="AddEngine"
+                                OnCopy="CopyEngine" Rename="RenameEngine" Renamed="Changed" OnDelete="DeleteEngine" DeleteQuestion="@DeleteQuestion" />
+                </Picker>
                 <Essentials>
                     <Field Label="@L["What you have now"]" Path="StartingAmount" Unit="FieldUnit.Money">
                         <NumberBox TValue="decimal" Value="Settings.StartingAmount" ValueChanged="v => Settings.StartingAmount = v" Prefix="€" />
@@ -38,6 +42,9 @@
                     <SharedLine Settings="Settings" Issues="Issues" />
                 </Shared>
                 <Advanced>
+                    <Group Title="@L["Prices, taxes and currency"]">
+                        <EnginePicks Settings="Settings" Changed="Changed" />
+                    </Group>
                     <Group Title="@L["Ups and downs"]">
                         <Field Label="@L["The return varies by"]" Path="Return" Unit="FieldUnit.Percent" Hint="@VariationHint(Settings.Return)">
                             <NumberBox TValue="decimal" Value="Settings.Return.Variation" ValueChanged="v => Settings.Return.Variation = v" Scale="100" Decimals="1" Prefix="±" Suffix="%" Class="w-sm" />
@@ -79,7 +86,7 @@
 </section>
 
 @code {
-    protected override string Key => SettingsStore.KeyOf(SettingsPart.CompoundInterest);
+    protected override EngineKind Kind => EngineKind.CompoundInterest;
 
     protected override CompoundInterestSettings Example() => new();
 

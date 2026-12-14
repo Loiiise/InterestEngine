@@ -104,7 +104,7 @@
     <value>Grote berekeningen, zoals een huishoudplan met duizenden toekomsten, duren even in een browser, en langer op een telefoon. Op je eigen computer gaan ze tot twee keer zo snel, zonder de grenzen van de browser.</value>
   </data>
   <data name="Home.Open.Program" xml:space="preserve">
-    <value>Daarvoor is er &lt;code&gt;interestengine&lt;/code&gt;: dezelfde berekeningen als programma voor Windows, macOS en Linux, zonder iets te installeren. Het schrijft elke maand of elk jaar naar CSV-bestanden, voor een spreadsheet of een eigen script. Bewaar je plan als bestand op de pagina Exporteren, en draai dan:</value>
+    <value>Daarvoor is er &lt;code&gt;interestengine&lt;/code&gt;: dezelfde berekeningen als programma voor Windows, macOS en Linux, zonder iets te installeren. Het schrijft elke maand of elk jaar naar CSV-bestanden, voor een spreadsheet of een eigen script. Exporteer je instellingen als bestand op de pagina Exporteren, en draai dan elke rekenmodule erin, en elke combinatie van de prijzen en belastingregels, in één keer:</value>
   </data>
   <data name="Home.Open.Download" xml:space="preserve">
     <value>Download het programma</value>
@@ -230,25 +230,25 @@
     <value>Bouw je plan op het tabblad &lt;b&gt;Opbouwen&lt;/b&gt; en druk dan op &lt;b&gt;Bereken&lt;/b&gt;. Je ziet wanneer je je mijlpalen haalt, hoe je vermogen zich ontwikkelt, en waar je geld naartoe gaat.</value>
   </data>
   <data name="Settings.Lead" xml:space="preserve">
-    <value>Wat elke rekenmodule aanneemt: de belastingregels, hoe de prijzen stijgen, het startjaar en de valuta, en of je willekeurige toekomsten probeert. Een wijziging hier geldt voor allemaal, en voor je plan.</value>
+    <value>Wat elke rekenmodule aanneemt: het startjaar, of je willekeurige toekomsten probeert, de geschiedenis waaruit rentes worden voorgesteld, en de lijsten met prijzen en belastingregels waaruit ze kiezen. Een wijziging hier geldt voor elke rekenmodule die ze gebruikt.</value>
   </data>
   <data name="Settings.How1" xml:space="preserve">
-    <value>Elke rekenmodule en je plan nemen deze instellingen over als ze openen, dus ze gaan allemaal uit van dezelfde prijzen, hetzelfde startjaar en dezelfde belastingregels.</value>
+    <value>Elke rekenmodule en je plan beginnen in hetzelfde jaar en proberen dezelfde willekeurige toekomsten. Elk kiest zijn prijzen en belastingregels uit de lijsten hier, onder de geavanceerde instellingen, zodat twee hypotheken Duitse en Nederlandse regels kunnen vergelijken.</value>
   </data>
   <data name="Settings.How2" xml:space="preserve">
-    <value>De belastingregels beginnen als de nieuwste Nederlandse cijfers. Kies een jaar om met oudere cijfers te rekenen, pas elke waarde aan, en bewaar het resultaat als eigen voorinstelling.</value>
+    <value>Belastingregels beginnen als de nieuwste Nederlandse cijfers. Kies een ander land of jaar, pas elke waarde aan, of kopieer eerst een instelling om het origineel te houden. Nieuw voegt er een toe, het naamveld geeft de getoonde een andere naam, en Verwijderen vraagt het eerst.</value>
   </data>
   <data name="Settings.How3" xml:space="preserve">
-    <value>Je voorinstellingen en instellingen blijven in deze browser; er wordt niets verstuurd. De cijfers van de landen komen altijd van de site zelf, dus ze zijn nooit verouderd.</value>
+    <value>Je instellingen blijven in deze browser; er wordt niets verstuurd. De cijfers van de landen komen altijd van de site zelf, dus regels die je niet hebt aangepast zijn nooit verouderd.</value>
   </data>
   <data name="Export.Lead" xml:space="preserve">
     <value>Neem wat je hier hebt ingesteld mee naar een ander apparaat, of bewaar een kopie: exporteer het als bestand of link, en importeer het daar.</value>
   </data>
   <data name="Export.How1" xml:space="preserve">
-    <value>Het bestand bevat de pagina Instellingen, met je eigen voorinstellingen, en elke rekenmodule en je plan zoals je ze achterliet. Vink uit wat je liever weglaat, bijvoorbeeld als je een plan deelt.</value>
+    <value>Het bestand bevat de pagina Instellingen, je prijzen en belastingregels, en elke rekenmodule en elk plan zoals je ze achterliet. Open een lijst met het pijltje om één onderdeel weg te laten; een rekenmodule neemt altijd de prijzen en belastingregels mee die hij gebruikt.</value>
   </data>
   <data name="Export.How2" xml:space="preserve">
-    <value>Een link bevat hetzelfde, om naar jezelf of iemand anders te sturen; als je hem opent, kom je hier. Bij importeren zie je wat het bestand of de link bevat en wat het hier zou vervangen; er wordt eerst gevraagd voordat je eigen instellingen vervangen worden, en je kunt het meteen daarna ongedaan maken.</value>
+    <value>Een link bevat hetzelfde, om naar jezelf of iemand anders te sturen; als je hem opent, kom je hier. Bij importeren zie je per onderdeel wat het hier zou doen: nieuwe onderdelen worden toegevoegd, er wordt eerst gevraagd voordat je eigen instellingen met dezelfde naam vervangen worden, en je kunt het meteen daarna ongedaan maken.</value>
   </data>
   <data name="Export.How3" xml:space="preserve">
     <value>Beide worden in deze browser gemaakt en gelezen: er gaat niets naar de site, en het deel van een link na # bereikt nooit een server. Er staat wel elk bedrag in dat je hebt ingevuld, dus bewaar ze zoals je elk financieel document zou bewaren.</value>

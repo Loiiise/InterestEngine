@@ -10,7 +10,11 @@
                 How="@([C["Loan.How1"], C["Loan.How2"], C["Loan.How3"], C["Loan.How4"]])" />
     <div class="engine">
         <CascadingValue Value="IssueSet">
-            <SettingsCard Summary="@Summary" OnReset="Reset">
+            <SettingsCard Summary="@Summary" Picks="@Picks" OnReset="Reset">
+                <Picker>
+                    <ItemPicker Id="engine" Label="@KindName" Names="EngineNames" Current="@Settings.Name" OnPick="Pick" OnNew="AddEngine"
+                                OnCopy="CopyEngine" Rename="RenameEngine" Renamed="Changed" OnDelete="DeleteEngine" DeleteQuestion="@DeleteQuestion" />
+                </Picker>
                 <Essentials>
                     <Field Label="@L["How much you borrow"]" Path="Amount" Unit="FieldUnit.Money">
                         <NumberBox TValue="decimal" Value="Settings.Amount" ValueChanged="v => Settings.Amount = v" Prefix="€" Class="w-sm" />
@@ -50,6 +54,9 @@
                     <SharedLine Settings="Settings" Issues="Issues" />
                 </Shared>
                 <Advanced>
+                    <Group Title="@L["Prices, taxes and currency"]">
+                        <EnginePicks Settings="Settings" Changed="Changed" />
+                    </Group>
                     <Group Title="@L["Payments"]">
                         <div class="row2">
                             <Field Label="@L["Paid every"]" Path="Period">
@@ -79,7 +86,7 @@
 </section>
 
 @code {
-    protected override string Key => SettingsStore.KeyOf(SettingsPart.Loan);
+    protected override EngineKind Kind => EngineKind.Loan;
 
     protected override LoanSettings Example() => new();
 

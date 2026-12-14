@@ -477,15 +477,30 @@ details.dev[open] > :not(summary) { animation: rise .25s ease; }
 .status.ok { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-soft-ink); }
 .status.ok > svg { color: var(--accent-soft-ink); }
 .parts-label { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+/* The parts of a settings file (ItemTree): a list opens with its arrow, and every item has a box. */
 .parts { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-.parts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 10px; row-gap: 1px; padding: 9px 12px; border-bottom: 1px solid var(--border); }
-.parts li:last-child { border-bottom: 0; }
+.parts > li { border-bottom: 1px solid var(--border); }
+.parts > li:last-child { border-bottom: 0; }
+.parts .part { display: grid; grid-template-columns: 20px 18px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; align-items: start; padding: 9px 12px; }
+.parts .sub-items { list-style: none; margin: 0; padding: 2px 0 4px; background: var(--surface-2); border-top: 1px solid var(--border); }
+.parts .sub-items li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; padding: 7px 12px 7px 40px; }
+.parts .ar { width: 20px; height: 20px; margin-top: -1px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12px; line-height: 20px; cursor: pointer; }
+.parts button.ar:hover { background: var(--surface-2); color: var(--ink); }
 .parts input { margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
-.parts label { font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.parts input.some { opacity: .55; }
+.parts input:disabled { cursor: default; }
+.parts label { font-weight: 600; font-size: 13.5px; cursor: pointer; overflow-wrap: anywhere; }
+.parts label small { margin-left: 6px; padding: 0 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 600; }
+.parts .lock { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.parts .part .part-status { grid-column: 3; }
 .parts .part-status { grid-column: 2; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 .parts .replaces { color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 6px; padding: 0 5px; }
 .parts .cant { color: var(--danger-ink); }
-.parts li.off label, .parts li.off input { color: var(--muted); cursor: default; }
+.parts .off label, .parts .off input { color: var(--muted); cursor: default; }
+.tipbox { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 10px 12px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-2); font-size: 12.5px; line-height: 1.55; }
+.tipbox > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--accent-text); }
+.tipbox code { display: block; margin: 4px 0; padding: 4px 7px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border); font-size: 11.5px; overflow-wrap: anywhere; }
+.tipbox a { font-weight: 600; }
 .export-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 4px; }
 .link-box { display: block; width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--input-bg); color: var(--ink); font: 12px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; word-break: break-all; resize: vertical; }
 /* The file input lies over the whole drop area, so a click anywhere or a dropped file reaches it. */
@@ -623,3 +638,20 @@ table.bk td.x { width: 34px; text-align: center; }
 .menu-pop button.mi { width: 100%; background: none; border: 0; text-align: left; color: inherit; }
 .empty-list { color: var(--muted); font-size: 12.5px; padding: 10px 2px 2px; }
 .field.wide { grid-column: 1 / -1; }
+
+/* The picker over a list of named settings (ItemPicker): an engine page's engines, the Settings page's lists. */
+.picker { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius) var(--radius) 0 0; }
+.picker-label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.picker select.sel { width: auto; min-width: 150px; max-width: 100%; padding: 6px 9px; font-size: 13.5px; font-weight: 600; }
+.picker .name-ig { flex: 1 1 150px; }
+.picker .name-ig input { padding: 6px 10px; font-size: 13.5px; }
+.picker-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.picker .btn.small { padding: 5px 10px; font-size: 12.5px; }
+.picker .btn:disabled { opacity: .45; cursor: default; }
+.picker-note { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+.picker-error { margin: 6px 18px 0; }
+.picker-confirm { margin: 10px 18px 0; }
+.psec > .picker + .picker-error, .psec > .picker + .picker-confirm { margin-bottom: 4px; }
+
+/* An engine's own picks in its advanced settings: prices, tax rules and currency. */
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
