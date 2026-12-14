@@ -23,24 +23,25 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   publish:
-    name: Publish (${{ matrix.rid }})
+    name: Publish (${{ matrix.name }})
     needs: test
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
 
     strategy:
-      # One platform failing doesn't cancel the others, so a run shows every platform's result. The release
-      # still needs all six.
+      # One job failing doesn't cancel the others, so a run shows every platform's result. The release still
+      # needs all six.
       fail-fast: false
+      # A job builds the platforms in rids, separated by spaces. Both Macs are built by one job on Apple silicon,
+      # cross-compiling for Intel: a second job asking for a macOS runner at the same time often waited for one that
+      # never came online, and timed out.
       matrix:
         include:
-          - { rid: linux-x64, os: ubuntu-22.04, program: interestengine, archive: tar.gz }
-          - { rid: linux-arm64, os: ubuntu-22.04-arm, program: interestengine, archive: tar.gz }
-          - { rid: win-x64, os: windows-latest, program: interestengine.exe, archive: zip }
-          - { rid: win-arm64, os: windows-11-arm, program: interestengine.exe, archive: zip }
-          - { rid: osx-arm64, os: macos-latest, program: interestengine, archive: tar.gz }
-          # Built on Apple silicon, cross-compiled for Intel.
-          - { rid: osx-x64, os: macos-latest, program: interestengine, archive: tar.gz }
+          - { name: linux-x64, rids: linux-x64, os: ubuntu-22.04, program: interestengine, archive: tar.gz }
+          - { name: linux-arm64, rids: linux-arm64, os: ubuntu-22.04-arm, program: interestengine, archive: tar.gz }
+          - { name: win-x64, rids: win-x64, os: windows-latest, program: interestengine.exe, archive: zip }
+          - { name: win-arm64, rids: win-arm64, os: windows-11-arm, program: interestengine.exe, archive: zip }
+          - { name: osx, rids: osx-arm64 osx-x64, os: macos-latest, program: interestengine, archive: tar.gz }
 
     steps:
       - name: Checkout
@@ -63,38 +64,49 @@ jobs:
       # slash for a path and rewrites it (to C:/Program Files/Git/warnaserror, a second project to MSBuild).
       - name: Publish
         shell: bash
-        run: >
-          dotnet publish src/InterestEngine.ConsoleApp
-          --configuration Release
-          --runtime ${{ matrix.rid }}
-          --output publish
-          -p:Version="${GITHUB_REF_NAME#v}"
-          -warnaserror
+        run: |
+          for rid in ${{ matrix.rids }}; do
+            dotnet publish src/InterestEngine.ConsoleApp \
+              --configuration Release \
+              --runtime "$rid" \
+              --output "publish/$rid" \
+              -p:Version="${GITHUB_REF_NAME#v}" \
+              -warnaserror
+          done
 
-      # The archive holds one folder with the program, the license, the README and the sources of the data it carries;
+      # Each archive holds one folder with the program, the license, the README and the sources of the data it carries;
       # not the debug symbols or the libraries' documentation, which the publish puts next to it.
       - name: Gather the files
         shell: bash
         run: |
-          mkdir -p dist/interestengine
-          cp "publish/${{ matrix.program }}" LICENSE README.md DATA-SOURCES.md dist/interestengine/
+          for rid in ${{ matrix.rids }}; do
+            mkdir -p "dist/$rid/interestengine"
+            cp "publish/$rid/${{ matrix.program }}" LICENSE README.md DATA-SOURCES.md "dist/$rid/interestengine/"
+          done
 
       - name: Archive (tar.gz)
         if: matrix.archive == 'tar.gz'
         working-directory: dist
-        run: tar -czf "interestengine-${{ matrix.rid }}.tar.gz" interestengine
+        shell: bash
+        run: |
+          for rid in ${{ matrix.rids }}; do
+            tar -czf "interestengine-$rid.tar.gz" -C "$rid" interestengine
+          done
 
       - name: Archive (zip)
         if: matrix.archive == 'zip'
         working-directory: dist
         shell: pwsh
-        run: Compress-Archive -Path interestengine -DestinationPath "interestengine-${{ matrix.rid }}.zip"
+        run: |
+          foreach ($rid in '${{ matrix.rids }}'.Split(' ')) {
+            Compress-Archive -Path "$rid/interestengine" -DestinationPath "interestengine-$rid.zip"
+          }
 
-      - name: Upload the archive
+      - name: Upload the archives
         uses: actions/upload-artifact@v7
         with:
-          name: interestengine-${{ matrix.rid }}
-          path: dist/interestengine-${{ matrix.rid }}.${{ matrix.archive }}
+          name: interestengine-${{ matrix.name }}
+          path: dist/interestengine-*.${{ matrix.archive }}
           if-no-files-found: error
 
   release:
